@@ -3,6 +3,10 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage agent. Newest first.
 
+### 2026-11-29
+
+- **PR #270**: chore: resync installed Loom surfaces
+
 ### 2026-11-24
 
 - **PR #265**: docs: sync ROADMAP item 3 DRC rule count to 43
