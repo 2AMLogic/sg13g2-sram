@@ -6,7 +6,7 @@ refreshes this file. Date the snapshot with `git log -1 -- WORK_PLAN.md`.
 Only the region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-11-27T16:36:29Z (snapshot; compare against live labels)_
+_Generated: 2026-11-30T22:51:11Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -43,6 +43,7 @@ _None._
 
 - **#37**: Post-hoc two-key ratification review of spec/sram.md as merged in #7 — open PR #77 (held)
 - **#56**: Consolidate duplicated helpers across sim/*_post.py into one shared module — open PR #64 (held)
+- **#69**: spec: confirm the 1 ns write-pulse window — open PR #84 (held)
 - **#72**: spec: internal inconsistencies in sram.md text — open PR #78 (held)
 - **#74**: spec: no area target, min-clock-pulse, power or retention rows — open PR #80 (held)
 - **#126**: netlist: scalar WEN vs the origin's per-bit WEN[31:0]; Views row ratified by #79 assumes the per-bit interface — open PR #130 (held)
@@ -51,7 +52,6 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#69**: spec: confirm the 1 ns write-pulse window
 - **#71**: spec: write-margin definition under-specified
 - **#208**: Re-vendor build-osdi.sh at the new owner hash and read pins from --print-pins
 
@@ -90,6 +90,7 @@ Issues carrying `loom:curated`.
 ## Proposed (Architect / Hermit)
 
 - **#56**: Consolidate duplicated helpers across sim/*_post.py into one shared module *(hermit)*
+- **#274**: Unify the two embedded Python blocks in layout/reports/generate-array-check.sh *(hermit)*
 
 ## Epics
 
@@ -103,11 +104,11 @@ _None._
 | Very important | 1 |
 | Important | 7 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 3 |
+| In Progress (`loom:building`) | 2 |
 | Held, no other bucket | 3 |
 | PRs awaiting review | 4 |
 | Approved PRs awaiting merge | 0 |
 | Curated | 12 |
-| Architect / Hermit proposals | 1 |
+| Architect / Hermit proposals | 2 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
