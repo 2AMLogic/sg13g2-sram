@@ -240,6 +240,9 @@ if check:
     # is deliberately not compared: it floats when PyPI ships a newer klayout wheel under
     # uvx --from klayout-tools==0.9.1.
     for path, want_hash in rec["provenance"]["inputs"].items():
+        if path.startswith("(derived)") and path != CLIP_LABEL:
+            sys.exit(f"FAIL: {out} records derived input\n  {path}\nbut this run derives\n  {CLIP_LABEL}"
+                     " (the clip label changed in generate-array-check.sh) -- mint a new record")
         p = f"{work}/{t['clip_out']}" if path == CLIP_LABEL else path
         if sha(p) != want_hash:
             sys.exit(f"FAIL: {path} differs from {out}"
