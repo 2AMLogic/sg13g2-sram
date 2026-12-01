@@ -3,6 +3,13 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage agent. Newest first.
 
+### 2026-12-01
+
+- **PR #280**: fix: report a drifted derived-clip label as FAIL in generate-array-check --check
+- **Issue #279** (closed): generate-array-check.sh --check: report a drifted derived-clip provenance label as FAIL, not a traceback
+- **PR #278**: refactor: unify the two embedded Python blocks in generate-array-check.sh
+- **Issue #274** (closed): Unify the two embedded Python blocks in layout/reports/generate-array-check.sh
+
 ### 2026-11-30
 
 - **PR #272**: chore(loom): resync installed Loom to v0.20.59
