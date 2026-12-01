@@ -5,6 +5,8 @@ triage agent. Newest first.
 
 ### 2026-12-01
 
+- **PR #281**: refactor: collapse test_macro.py netlist-extraction wrappers into one _probe_nets helper
+- **Issue #276** (closed): Remove duplicated helpers and unreachable routing scaffolding in layout/sram_256x32
 - **PR #280**: fix: report a drifted derived-clip label as FAIL in generate-array-check --check
 - **Issue #279** (closed): generate-array-check.sh --check: report a drifted derived-clip provenance label as FAIL, not a traceback
 - **PR #278**: refactor: unify the two embedded Python blocks in generate-array-check.sh
