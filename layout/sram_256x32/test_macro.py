@@ -91,22 +91,18 @@ def test_bus_ends_present():
 
 
 # ---- array-interface routing: net tracing on the generated layout -------------
-_CONN = (("poly", "cont"), ("cont", "m1"), ("m1", "v1"), ("v1", "m2"), ("m2", "v2"), ("v2", "m3"))
+_STACK = dict(poly=g.bc.L_GATPOLY, cont=g.bc.L_CONT, m1=g.bc.L_METAL1, v1=g.L_VIA1,
+              m2=g.L_METAL2, v2=g.L_VIA2, m3=g.L_METAL3)
 
 
-def _extract(mutate=None):
-    """Flat connectivity of the generated layout (GatPoly-Cont-Metal1-Via1-Metal2-
-    Via2-Metal3). ``mutate(layout, top)`` may damage the layout first."""
-    layout, gen, top = _built()
-    if mutate:
-        mutate(layout, top)
-    top.flatten(True)
-    bc = g.bc
-    names = dict(poly=bc.L_GATPOLY, cont=bc.L_CONT, m1=bc.L_METAL1, v1=g.L_VIA1,
-                 m2=g.L_METAL2, v2=g.L_VIA2, m3=g.L_METAL3)
-    l2n = kdb.LayoutToNetlist(kdb.RecursiveShapeIterator(layout, top, []))
-    ly = {n: l2n.make_layer(layout.layer(*lp), n) for n, lp in names.items()}
-    for a, b in _CONN:
+def _probe_nets(layout, cell, start="poly"):
+    """``net(layer, x, y) -> cluster id | None`` over ``cell``: the _STACK layers from ``start`` up to Metal3
+    (GatPoly-Cont-Metal1-Via1-Metal2-Via2-Metal3), adjacent layers connected, as are shapes on one layer."""
+    stack = list(_STACK)
+    names = stack[stack.index(start):]
+    l2n = kdb.LayoutToNetlist(kdb.RecursiveShapeIterator(layout, cell, []))
+    ly = {n: l2n.make_layer(layout.layer(*_STACK[n]), n) for n in names}
+    for a, b in zip(names, names[1:]):
         l2n.connect(ly[a], ly[b])
     for n in ly:
         l2n.connect(ly[n])
@@ -116,7 +112,17 @@ def _extract(mutate=None):
         n = l2n.probe_net(ly[layer], kdb.DPoint(x, y))
         return None if n is None else n.cluster_id
 
-    return gen, net
+    return net
+
+
+def _extract(mutate=None):
+    """Flat connectivity of the generated layout (GatPoly-Cont-Metal1-Via1-Metal2-
+    Via2-Metal3). ``mutate(layout, top)`` may damage the layout first."""
+    layout, gen, top = _built()
+    if mutate:
+        mutate(layout, top)
+    top.flatten(True)
+    return gen, _probe_nets(layout, top)
 
 
 def _wl_ids(gen, net, rows):
@@ -212,13 +218,12 @@ def test_every_periphery_device_has_a_body_tie():
 
 
 def test_tie_labels_name_the_netlist_bulk():
-    layout, _, _ = _built()
-    nets = {i.nets[3] for sc in g.parse_netlist(g.NETLIST).values() for i in sc.insts
-            if i.ref in ("sg13_lv_nmos", "sg13_lv_pmos")}
+    layout, gen, _ = _built()
+    nets = {i.nets[3] for sc in gen.nl.values() for i in sc.insts if i.ref in ("sg13_lv_nmos", "sg13_lv_pmos")}
     assert nets == {"VSS", "VDD"}
     texts = set()
     for c in layout.each_cell():
-        if c.name.startswith("sg13_lv_") or c.name in g.Gen().nl:
+        if c.name.startswith("sg13_lv_") or c.name in gen.nl:
             for s in c.shapes(layout.layer(*g.bc.L_METAL1_LBL)).each():
                 texts.add(s.text_string)
     assert {"VSS", "VDD"} <= texts
@@ -373,19 +378,8 @@ def test_flat_nets_exclude_supply_bit_lines_and_wordlines():
 # ---- the router (issue #104) ----------------------------------------------------
 def _scratch_extract(layout, cell, points):
     """Net ids of ``points`` ({name: (layer, x, y)}) over Metal2-Via2-Metal3 of ``cell`` (Metal1/Via1 landings aside)."""
-    names = dict(m2=g.L_METAL2, v2=g.L_VIA2, m3=g.L_METAL3)
-    l2n = kdb.LayoutToNetlist(kdb.RecursiveShapeIterator(layout, cell, []))
-    ly = {n: l2n.make_layer(layout.layer(*lp), n) for n, lp in names.items()}
-    l2n.connect(ly["m2"], ly["v2"])
-    l2n.connect(ly["v2"], ly["m3"])
-    for n in ly:
-        l2n.connect(ly[n])
-    l2n.extract_netlist()
-    out = {}
-    for k, (layer, x, y) in points.items():
-        n = l2n.probe_net(ly[layer], kdb.DPoint(x, y))
-        out[k] = None if n is None else n.cluster_id
-    return out
+    net = _probe_nets(layout, cell, "m2")
+    return {k: net(layer, x, y) for k, (layer, x, y) in points.items()}
 
 
 def _draw_nets(nets, box=3000):
@@ -497,21 +491,9 @@ def test_router_rejects_aimed_search_at_more_than_one_goal():
 
 # ---- leaf-cell nets on the generated layout (issue #104) ----------------------------
 def _extract_cell(layout, cell):
-    """Hierarchical connectivity of one leaf cell: Cont-Metal1-Via1-Metal2-Via2-Metal3."""
-    names = dict(cont=g.bc.L_CONT, m1=g.bc.L_METAL1, v1=g.L_VIA1, m2=g.L_METAL2, v2=g.L_VIA2, m3=g.L_METAL3)
-    l2n = kdb.LayoutToNetlist(kdb.RecursiveShapeIterator(layout, cell, []))
-    ly = {n: l2n.make_layer(layout.layer(*lp), n) for n, lp in names.items()}
-    for a, b in (("cont", "m1"), ("m1", "v1"), ("v1", "m2"), ("m2", "v2"), ("v2", "m3")):
-        l2n.connect(ly[a], ly[b])
-    for n in ly:
-        l2n.connect(ly[n])
-    l2n.extract_netlist()
-
-    def net(x, y):
-        n = l2n.probe_net(ly["m1"], kdb.DPoint(x, y))
-        return None if n is None else n.cluster_id
-
-    return net
+    """Hierarchical connectivity of one leaf cell, probed on Metal1: Cont-Metal1-Via1-Metal2-Via2-Metal3."""
+    net = _probe_nets(layout, cell, "cont")
+    return lambda x, y: net("m1", x, y)
 
 
 def _leaf_nets(layout, gen, name):
@@ -605,15 +587,6 @@ def test_leaf_cell_trace_has_teeth_via2():
 
 
 # ---- nets between the leaf cells of the latch and control cells (issue #106) ---------
-_HIER = {}
-
-
-def _hier_build():
-    if not _HIER:
-        _HIER["layout"], _HIER["gen"], _ = _built()
-    return _HIER["layout"], _HIER["gen"]
-
-
 def _flat_net(lay, name):
     """Flat connectivity of ``name`` (the cluster ids of a hierarchical extraction are local to each cell)."""
     flat = lay.dup()
@@ -639,7 +612,7 @@ def _hier_points(gen, name):
 
 
 def test_hier_cell_nets_are_one_net_each_and_never_short():
-    layout, gen = _hier_build()
+    layout, gen = _cached_build()[:2]
     assert set(gen.hier_report) == set(g.HIER_ROUTED)
     for name in g.HIER_ROUTED:
         net = _flat_net(layout, name)
@@ -656,7 +629,7 @@ def test_hier_cell_nets_are_one_net_each_and_never_short():
 
 
 def test_hier_cell_undrawn_nets_are_listed():
-    _, gen = _hier_build()
+    _, gen = _cached_build()[:2]
     for name in g.HIER_ROUTED:
         rep = gen.hier_report[name]
         nets = {n for inst in gen.nl[name].insts if inst.ref in gen.nl and inst.ref not in g.DEVICE_REFS for n in inst.nets}
@@ -666,7 +639,7 @@ def test_hier_cell_undrawn_nets_are_listed():
 
 def _hier_split(name, erase_lp, pick):
     """Cluster ids per label after erasing, in a copy of the layout, the shape ``pick(gen, layout)`` -> (x, y) names."""
-    layout, gen = _hier_build()
+    layout, gen = _cached_build()[:2]
     lay = layout.dup()
     cell = lay.cell(name)
     pts = _hier_points(gen, name)
@@ -699,7 +672,7 @@ def test_hier_cell_trace_has_teeth_wire():
 
 # ---- nets between the child cells of the decoder (issue #105) ---------------------------
 def test_decoder_nets_are_all_drawn_and_listed():
-    _, gen = _hier_build()
+    _, gen = _cached_build()[:2]
     decoder = ("predec3", "predec4", "wl_drivers", "row_decoder")
     assert set(decoder) <= set(g.HIER_ROUTED) and "wl_driver" in g.LEAF_ROUTED
     assert {n: gen.hier_report[n]["failed"] for n in decoder} == {n: [] for n in decoder}
