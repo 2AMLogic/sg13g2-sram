@@ -48,7 +48,7 @@ K=(uvx --from "$KLT_PIN" klt)
 
 # Invocation table (issue #249): the single source for every klt array-check
 # argument this script passes. The live run() calls below read it through the T
-# map, and both python blocks receive it whole and rebuild the recorded
+# map, and the python block below receives it whole and rebuilds the recorded
 # invocations[].command strings from it -- the mint writes them, and --check
 # asserts the committed record's copies byte-for-byte. An argument edited here
 # without re-minting layout/reports/array-check-macro.json therefore fails
@@ -128,130 +128,38 @@ scan_ok() { # scan_ok <record.json>
   fi
 }
 
-if [ -n "$MODE" ]; then
-python3 -I - "$WORK" "$OUT" "$TABLE" <<'CHEOF'
-import hashlib, json, sys
-
-work, out, table_raw = sys.argv[1:4]
-t = dict(line.split("=", 1) for line in table_raw.splitlines() if line.strip() and not line.lstrip().startswith("#"))
-load = lambda n: json.load(open(f"{work}/{n}.json"))
-rec = json.load(open(out))
-inv = {i["name"]: i for i in rec["invocations"]}
-
-# Rebuild every invocations[].command from the same table that drove the live
-# run() calls (issue #249), so an argument -- above all a tolerance -- edited in
-# this script without re-minting fails here instead of silently re-running at
-# the recorded value.
-def command_for(key):
-    e = {k[len(key) + 1:]: v for k, v in t.items() if k.startswith(key + ".")}
-    label = {"slice": t["macro"], "tile2x2": t["tile"]}.get(key, f"<work>/{t['clip_out']}")
-    s = f"klt array-check {label} --cell {e['cell']}"
-    if "pitch" in e:
-        s += f" --pitch {e['pitch']} --count {e['count']} --direction {e['direction']}"
-        if "tolerance" in e:
-            s += f" --tolerance {e['tolerance']}"
-    if "translate" in e:
-        s += f" --translate '{e['translate']}' --layers '{e['layers']}'"
-    if e.get("clip") == "true":
-        s = (f"klt clip {t['macro']} --cell {t['clip_cell']}"
-             f" -o <work>/{t['clip_out']} && {s}")
-    return e["name"], s + " --format json"
-
-want_cmds = dict(command_for(k) for k in ("slice", "column", "sym", "tile2x2"))
-if sorted(inv) != sorted(want_cmds):
-    sys.exit(f"FAIL: record invocations {sorted(inv)} do not match the invocation table"
-             f" {sorted(want_cmds)} -- mint a new record")
-for name, want in want_cmds.items():
-    if inv[name]["command"] != want:
-        sys.exit(f"FAIL: {name} documents\n  {inv[name]['command']}\nbut this run used\n  {want}\n"
-                 "-- an argument changed in generate-array-check.sh without"
-                 " re-minting the record")
-print(f"PASS: all {len(want_cmds)} recorded invocations[].command strings match"
-      " the arguments this run used")
-
-# The two abutment configurations are assertions: a non-clean status fails the check. Their
-# tolerances are the measured shared-edge overlap of mirror abutment, not slack -- read the
-# tolerance_rationale in the record before touching them.
-for n, name in (("slice", "macro-slice-abutment"), ("column", "macro-column-abutment")):
-    st = load(n)["status"]
-    if st != "clean":
-        sys.exit(f"FAIL: abutment {name} reports status '{st}', expected clean")
-    print(f"PASS: abutment {name} is clean")
-
-# The symmetry run is a *characterized* result, not a pass: 8 residuals at the finite-array end
-# and at seam 0, both documented in the record. Assert the recorded count and y bands so a change
-# that breaks interior symmetry fails here instead of being absorbed. Do NOT raise --tolerance
-# to make this report clean.
-want = inv["column-translation-symmetry"]["characterization"]
-got = load("symmetry")
-bands = [tuple(b) for b in want["y_bands_um"]]
-if got["violation_count"] != want["residual_count"]:
-    sys.exit(f"FAIL: {got['violation_count']} symmetry residuals, record says {want['residual_count']}"
-             " -- interior symmetry may have changed; mint a new record deliberately,"
-             " do not retune tolerance")
-stray = [v["bbox"] for v in got["violations"]
-         if not any(lo - 1e-6 <= v["bbox"]["bottom"] and v["bbox"]["top"] <= hi + 1e-6
-                    for lo, hi in bands)]
-if stray:
-    sys.exit(f"FAIL: {len(stray)} symmetry residual(s) outside the recorded y bands {bands}: {stray}")
-# Per-layer residual counts (issue #249): each violation reports its layer, so a
-# redistribution across layers that kept the total at 8 inside the recorded
-# bands cannot slip through either. Recorded zero-count layers (5/0) must stay
-# at zero; residuals on unrecorded layers fail.
-live_by_layer = {}
-for v in got["violations"]:
-    live_by_layer[v["layer"]] = live_by_layer.get(v["layer"], 0) + 1
-for layer, n in want["by_layer"].items():
-    if live_by_layer.get(layer, 0) != n:
-        sys.exit(f"FAIL: {live_by_layer.get(layer, 0)} symmetry residuals on layer {layer},"
-                 f" record says {n} -- mint a new record deliberately")
-extra = sorted(set(live_by_layer) - set(want["by_layer"]))
-if extra:
-    sys.exit(f"FAIL: symmetry residuals on unrecorded layers {extra}:"
-             f" {[(l, live_by_layer[l]) for l in extra]}")
-print(f"PASS: {got['violation_count']} symmetry residuals, all within the recorded y bands {bands}"
-      f" and per-layer counts {want['by_layer']} (finite-array end + seam 0)")
-
-# Every provenance input hash must match: the committed GDS files directly, and the derived
-# bl_pair clip re-clipped from the committed macro.gds by this very run. provenance.klayout_version
-# is deliberately not compared: it floats when PyPI ships a newer klayout wheel under
-# uvx --from klayout-tools==0.9.1.
-for path, want_hash in rec["provenance"]["inputs"].items():
-    p = f"{work}/{t['clip_out']}" if path.startswith("(derived)") else path
-    got = "sha256:" + hashlib.sha256(open(p, "rb").read()).hexdigest()
-    if got != want_hash:
-        sys.exit(f"FAIL: {path} differs from {out}"
-                 " -- the array changed, so mint a new record (records are append-only)")
-print(f"PASS: {out} pins the committed GDS inputs (including the derived bl_pair clip)")
-CHEOF
-scan_ok "$OUT"
-echo "PASS: $OUT reproduces against the committed inputs (generate-array-check.sh --check)"
-exit 0
+# `env-provenance emit` is a mint's provenance source: --check reads the committed record's
+# provenance and never rebuilds it.
+if [ -z "$MODE" ]; then
+  "${K[@]}" env-provenance emit --path macro="$MACRO" --path tile="$TILE" --format json > "$WORK/env.json"
 fi
 
-"${K[@]}" env-provenance emit --path macro="$MACRO" --path tile="$TILE" --format json > "$WORK/env.json"
-
-# Mint to a temp file and scan it before replacing the committed record -- a failed or dirty
-# mint must not touch it (same contract as generate-erc-macro.sh).
-python3 -I - "$WORK" "$KLT_PIN" "$TABLE" <<'PYEOF' > "$WORK/record.json"
+# One python block serves both modes (issue #274): the table parser, the command builder and
+# the abutment and symmetry assertions are defined once, so the mint and --check cannot drift
+# apart. The mint writes a temp file that is scanned before it replaces the committed record --
+# a failed or dirty mint must not touch it (same contract as generate-erc-macro.sh).
+python3 -I - "$WORK" "$OUT" "$KLT_PIN" "$TABLE" "$MODE" <<'PYEOF'
 import hashlib, json, sys
 
-work, pin, table_raw = sys.argv[1:4]
+work, out, pin, table_raw, mode = sys.argv[1:6]
+check = mode == "--check"
 t = dict(line.split("=", 1) for line in table_raw.splitlines() if line.strip() and not line.lstrip().startswith("#"))
 macro, tile = t["macro"], t["tile"]
 sha = lambda p: "sha256:" + hashlib.sha256(open(p, "rb").read()).hexdigest()
 load = lambda n: json.load(open(f"{work}/{n}.json"))
-env = load("env")
 
-SYM_COUNT = 8
-SYM_BANDS = [[7.065, 7.355], [461.440, 461.585]]
-SYM_BY_LAYER = {"1/0": 2, "8/0": 4, "10/0": 2, "5/0": 0}
+# The clipped column is a derived intermediate in a mktemp dir; klt records its absolute path in
+# `file`. Replace that with a stable logical name so the record is byte-for-byte reproducible, and
+# pin the intermediate by content hash instead.
+CLIP_LABEL = f"(derived) {t['clip_cell']} column clipped from {macro}"
 
-# The same builder --check uses (issue #249): the minted invocations[].command
-# strings and the strings --check rebuilds and compares come from one table.
+# Rebuild every invocations[].command from the same table that drove the live run() calls (issue
+# #249): the mint writes them and --check compares the committed record's copies byte-for-byte, so
+# an argument -- above all a tolerance -- edited in this script without re-minting fails there
+# instead of silently re-running at the recorded value.
 def command_for(key):
     e = {k[len(key) + 1:]: v for k, v in t.items() if k.startswith(key + ".")}
-    label = {"slice": t["macro"], "tile2x2": t["tile"]}.get(key, f"<work>/{t['clip_out']}")
+    label = {"slice": macro, "tile2x2": tile}.get(key, f"<work>/{t['clip_out']}")
     s = f"klt array-check {label} --cell {e['cell']}"
     if "pitch" in e:
         s += f" --pitch {e['pitch']} --count {e['count']} --direction {e['direction']}"
@@ -260,45 +168,88 @@ def command_for(key):
     if "translate" in e:
         s += f" --translate '{e['translate']}' --layers '{e['layers']}'"
     if e.get("clip") == "true":
-        s = (f"klt clip {t['macro']} --cell {t['clip_cell']}"
+        s = (f"klt clip {macro} --cell {t['clip_cell']}"
              f" -o <work>/{t['clip_out']} && {s}")
     return e["name"], s + " --format json"
 
 cmds = dict(command_for(k) for k in ("slice", "column", "sym", "tile2x2"))
 
-# Mint-time assertions (issue #247): check the run results against the expectations this record
-# stamps before writing it, so an abutment or interior-symmetry regression fails the mint instead
-# of being recorded as if expected.
-for n, name in (("slice", "macro-slice-abutment"), ("column", "macro-column-abutment")):
-    st = load(n)["status"]
-    if st != "clean":
-        sys.exit(f"FAIL: abutment {name} reports status '{st}', expected clean")
-sym = load("symmetry")
-if sym["violation_count"] != SYM_COUNT:
-    sys.exit(f"FAIL: {sym['violation_count']} symmetry residuals, expected {SYM_COUNT}"
-             " -- interior symmetry may have changed; mint deliberately, do not retune tolerance")
-stray = [v["bbox"] for v in sym["violations"]
-         if not any(lo - 1e-6 <= v["bbox"]["bottom"] and v["bbox"]["top"] <= hi + 1e-6
-                    for lo, hi in SYM_BANDS)]
-if stray:
-    sys.exit(f"FAIL: {len(stray)} symmetry residual(s) outside the characterized y bands"
-             f" {SYM_BANDS}: {stray}")
-live_by_layer = {}
-for v in sym["violations"]:
-    live_by_layer[v["layer"]] = live_by_layer.get(v["layer"], 0) + 1
-for layer, n in SYM_BY_LAYER.items():
-    if live_by_layer.get(layer, 0) != n:
-        sys.exit(f"FAIL: {live_by_layer.get(layer, 0)} symmetry residuals on layer {layer},"
-                 f" expected {n} -- interior symmetry may have changed; mint deliberately")
-extra = sorted(set(live_by_layer) - set(SYM_BY_LAYER))
-if extra:
-    sys.exit(f"FAIL: symmetry residuals on uncharacterized layers {extra}:"
-             f" {[(l, live_by_layer[l]) for l in extra]}")
+# The symmetry run is a *characterized* result, not a pass: 8 residuals at the finite-array end
+# and at seam 0, both documented in the record. The mint asserts the run against these
+# expectations before stamping them (issue #247); --check asserts it against the record's own
+# copy, so a change that breaks interior symmetry fails there instead of being absorbed. Do NOT
+# raise --tolerance to make this report clean.
+SYM_COUNT = 8
+SYM_BANDS = [[7.065, 7.355], [461.440, 461.585]]
+SYM_BY_LAYER = {"1/0": 2, "8/0": 4, "10/0": 2, "5/0": 0}
 
-# The clipped column is a derived intermediate in a mktemp dir; klt records its absolute path in
-# `file`. Replace that with a stable logical name so the record is byte-for-byte reproducible, and
-# pin the intermediate by content hash instead.
-CLIP_LABEL = f"(derived) {t['clip_cell']} column clipped from {t['macro']}"
+def assert_expectations(sym_count, sym_bands, sym_by_layer):
+    # The two abutment configurations are assertions: a non-clean status fails. Their tolerances
+    # are the measured shared-edge overlap of mirror abutment, not slack -- read the
+    # tolerance_rationale in the record before touching them.
+    for n, name in (("slice", "macro-slice-abutment"), ("column", "macro-column-abutment")):
+        st = load(n)["status"]
+        if st != "clean":
+            sys.exit(f"FAIL: abutment {name} reports status '{st}', expected clean")
+        print(f"PASS: abutment {name} is clean")
+    got = load("symmetry")
+    if got["violation_count"] != sym_count:
+        sys.exit(f"FAIL: {got['violation_count']} symmetry residuals, expected {sym_count}"
+                 " -- interior symmetry may have changed; mint a new record deliberately,"
+                 " do not retune tolerance")
+    stray = [v["bbox"] for v in got["violations"]
+             if not any(lo - 1e-6 <= v["bbox"]["bottom"] and v["bbox"]["top"] <= hi + 1e-6
+                        for lo, hi in sym_bands)]
+    if stray:
+        sys.exit(f"FAIL: {len(stray)} symmetry residual(s) outside the y bands {sym_bands}: {stray}")
+    # Per-layer residual counts (issue #249): each violation reports its layer, so a
+    # redistribution across layers that kept the total inside the recorded bands cannot slip
+    # through either. Recorded zero-count layers (5/0) must stay at zero; residuals on
+    # unrecorded layers fail.
+    live_by_layer = {}
+    for v in got["violations"]:
+        live_by_layer[v["layer"]] = live_by_layer.get(v["layer"], 0) + 1
+    for layer, n in sym_by_layer.items():
+        if live_by_layer.get(layer, 0) != n:
+            sys.exit(f"FAIL: {live_by_layer.get(layer, 0)} symmetry residuals on layer {layer},"
+                     f" expected {n} -- mint a new record deliberately")
+    extra = sorted(set(live_by_layer) - set(sym_by_layer))
+    if extra:
+        sys.exit(f"FAIL: symmetry residuals on unrecorded layers {extra}:"
+                 f" {[(l, live_by_layer[l]) for l in extra]}")
+    print(f"PASS: {got['violation_count']} symmetry residuals, all within the y bands {sym_bands}"
+          f" and per-layer counts {sym_by_layer} (finite-array end + seam 0)")
+
+if check:
+    rec = json.load(open(out))
+    inv = {i["name"]: i for i in rec["invocations"]}
+    if sorted(inv) != sorted(cmds):
+        sys.exit(f"FAIL: record invocations {sorted(inv)} do not match the invocation table"
+                 f" {sorted(cmds)} -- mint a new record")
+    for name, want in cmds.items():
+        if inv[name]["command"] != want:
+            sys.exit(f"FAIL: {name} documents\n  {inv[name]['command']}\nbut this run used\n  {want}\n"
+                     "-- an argument changed in generate-array-check.sh without"
+                     " re-minting the record")
+    print(f"PASS: all {len(cmds)} recorded invocations[].command strings match"
+          " the arguments this run used")
+    char = inv["column-translation-symmetry"]["characterization"]
+    assert_expectations(char["residual_count"], char["y_bands_um"], char["by_layer"])
+    # Every provenance input hash must match: the committed GDS files directly, and the derived
+    # bl_pair clip re-clipped from the committed macro.gds by this very run. provenance.klayout_version
+    # is deliberately not compared: it floats when PyPI ships a newer klayout wheel under
+    # uvx --from klayout-tools==0.9.1.
+    for path, want_hash in rec["provenance"]["inputs"].items():
+        p = f"{work}/{t['clip_out']}" if path == CLIP_LABEL else path
+        if sha(p) != want_hash:
+            sys.exit(f"FAIL: {path} differs from {out}"
+                     " -- the array changed, so mint a new record (records are append-only)")
+    print(f"PASS: {out} pins the committed GDS inputs (including the derived bl_pair clip)")
+    sys.exit(0)
+
+env = load("env")
+assert_expectations(SYM_COUNT, SYM_BANDS, SYM_BY_LAYER)
+
 def result(name, source):
     r = load(name)
     if source == CLIP_LABEL:
@@ -378,7 +329,7 @@ invocations = [
     },
 ]
 
-print(json.dumps({
+record = json.dumps({
     "schema_version": 1,
     "record_command": "./layout/reports/generate-array-check.sh",
     "issue": 160,
@@ -432,8 +383,15 @@ print(json.dumps({
             CLIP_LABEL: sha(f"{work}/{t['clip_out']}"),
         },
     },
-}, indent=2))
+}, indent=2)
+with open(f"{work}/record.json", "w") as f:
+    f.write(record + "\n")
 PYEOF
+if [ -n "$MODE" ]; then
+  scan_ok "$OUT"
+  echo "PASS: $OUT reproduces against the committed inputs (generate-array-check.sh --check)"
+  exit 0
+fi
 scan_ok "$WORK/record.json"
 mv "$WORK/record.json" "$OUT"
 echo "record written to $OUT"
