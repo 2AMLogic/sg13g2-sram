@@ -6,13 +6,13 @@ refreshes this file. Date the snapshot with `git log -1 -- WORK_PLAN.md`.
 Only the region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-02T10:38:39Z (snapshot; compare against live labels)_
+_Generated: 2026-12-02T21:00:35Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
 - **#286**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
-- **#289**: chore(loom): resync installed Loom to v0.20.69 *(held: champion merge-risk hold)*
+- **#297**: chore(loom): resync installed Loom to v0.20.69 *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -42,20 +42,20 @@ _None._
 
 `loom:issue` issues an open linked PR already holds — native admission would refuse them (`OPEN_PR`); listed with the PR and its stage, not counted above.
 
-- **#37**: Post-hoc two-key ratification review of spec/sram.md as merged in #7 — open PR #77 (held)
-- **#56**: Consolidate duplicated helpers across sim/*_post.py into one shared module — open PR #64 (held)
-- **#69**: spec: confirm the 1 ns write-pulse window — open PR #84 (held)
-- **#72**: spec: internal inconsistencies in sram.md text — open PR #78 (held)
-- **#74**: spec: no area target, min-clock-pulse, power or retention rows — open PR #80 (held)
-- **#126**: netlist: scalar WEN vs the origin's per-bit WEN[31:0]; Views row ratified by #79 assumes the per-bit interface — open PR #130 (held)
+_None._
 
 ## In Progress
 
 Issues currently being built (`loom:building`).
 
+- **#37**: Post-hoc two-key ratification review of spec/sram.md as merged in #7
+- **#56**: Consolidate duplicated helpers across sim/*_post.py into one shared module
+- **#69**: spec: confirm the 1 ns write-pulse window
 - **#71**: spec: write-margin definition under-specified
+- **#72**: spec: internal inconsistencies in sram.md text
+- **#74**: spec: no area target, min-clock-pulse, power or retention rows
+- **#126**: netlist: scalar WEN vs the origin's per-bit WEN[31:0]; Views row ratified by #79 assumes the per-bit interface
 - **#208**: Re-vendor build-osdi.sh at the new owner hash and read pins from --print-pins
-- **#290**: Remove the npm lint placeholder that always reports success
 
 ## PRs Awaiting Review
 
@@ -65,14 +65,13 @@ PRs waiting on Judge (`loom:review-requested`).
 - **#78**: docs: make spec/sram.md internally consistent on corners, signoff, open items, typical point *(held)*
 - **#80**: docs: add decision record for area, min-clock-pulse, power and retention spec rows *(held)*
 - **#81**: docs(spec): pin the write-margin definition in a decision record *(held)*
-- **#292**: fix: remove the no-op npm lint script
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
 - **#286**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
-- **#289**: chore(loom): resync installed Loom to v0.20.69 *(held: champion merge-risk hold)*
+- **#297**: chore(loom): resync installed Loom to v0.20.69 *(held: champion merge-risk hold)*
 
 ## Proposed
 
@@ -107,9 +106,9 @@ _None._
 | Very important | 1 |
 | Important | 7 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 3 |
-| Held, no other bucket | 4 |
-| PRs awaiting review | 5 |
+| In Progress (`loom:building`) | 8 |
+| Held, no other bucket | 2 |
+| PRs awaiting review | 4 |
 | Approved PRs awaiting merge | 2 |
 | Curated | 12 |
 | Architect / Hermit proposals | 1 |
