@@ -3,6 +3,11 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage agent. Newest first.
 
+### 2026-12-02
+
+- **PR #288**: fix: replace placeholder check:all script with npm test
+- **Issue #287** (closed): Run the repository test suite from npm run check:all
+
 ### 2026-12-01
 
 - **PR #281**: refactor: collapse test_macro.py netlist-extraction wrappers into one _probe_nets helper
