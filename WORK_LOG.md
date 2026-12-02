@@ -5,6 +5,8 @@ triage agent. Newest first.
 
 ### 2026-12-02
 
+- **PR #292**: fix: remove the no-op npm lint script
+- **Issue #290** (closed): Remove the npm lint placeholder that always reports success
 - **PR #288**: fix: replace placeholder check:all script with npm test
 - **Issue #287** (closed): Run the repository test suite from npm run check:all
 
