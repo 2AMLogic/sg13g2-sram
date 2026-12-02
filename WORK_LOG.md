@@ -3,8 +3,14 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage agent. Newest first.
 
+## Entries
+
 ### 2026-12-02
 
+- **Issue #296** (closed): Remove dangling worktree:return npm script from package.json
+- **PR #298**: fix: remove dangling worktree:return script from package.json
+- **Issue #256** (closed): chore: resync Loom installed surfaces — pick up deterministic *(held)* WORK_PLAN suffix (follow-up from #245)
+- **Issue #242** (closed): Judge docs-only fast path is unreachable: its WORK_LOG check reads a nonexistent `gh pr view --json baseRepository` field
 - **PR #292**: fix: remove the no-op npm lint script
 - **Issue #290** (closed): Remove the npm lint placeholder that always reports success
 - **PR #288**: fix: replace placeholder check:all script with npm test
