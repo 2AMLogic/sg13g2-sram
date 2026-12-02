@@ -6,12 +6,13 @@ refreshes this file. Date the snapshot with `git log -1 -- WORK_PLAN.md`.
 Only the region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-11-30T23:11:10Z (snapshot; compare against live labels)_
+_Generated: 2026-12-02T10:38:39Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-_None._
+- **#286**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
+- **#289**: chore(loom): resync installed Loom to v0.20.69 *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -54,6 +55,7 @@ Issues currently being built (`loom:building`).
 
 - **#71**: spec: write-margin definition under-specified
 - **#208**: Re-vendor build-osdi.sh at the new owner hash and read pins from --print-pins
+- **#290**: Remove the npm lint placeholder that always reports success
 
 ## PRs Awaiting Review
 
@@ -63,12 +65,14 @@ PRs waiting on Judge (`loom:review-requested`).
 - **#78**: docs: make spec/sram.md internally consistent on corners, signoff, open items, typical point *(held)*
 - **#80**: docs: add decision record for area, min-clock-pulse, power and retention spec rows *(held)*
 - **#81**: docs(spec): pin the write-margin definition in a decision record *(held)*
+- **#292**: fix: remove the no-op npm lint script
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-_None._
+- **#286**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
+- **#289**: chore(loom): resync installed Loom to v0.20.69 *(held: champion merge-risk hold)*
 
 ## Proposed
 
@@ -90,7 +94,6 @@ Issues carrying `loom:curated`.
 ## Proposed (Architect / Hermit)
 
 - **#56**: Consolidate duplicated helpers across sim/*_post.py into one shared module *(hermit)*
-- **#274**: Unify the two embedded Python blocks in layout/reports/generate-array-check.sh *(hermit)*
 
 ## Epics
 
@@ -100,15 +103,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 0 |
+| Operator merge-risk holds | 2 |
 | Very important | 1 |
 | Important | 7 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 2 |
-| Held, no other bucket | 3 |
-| PRs awaiting review | 4 |
-| Approved PRs awaiting merge | 0 |
+| In Progress (`loom:building`) | 3 |
+| Held, no other bucket | 4 |
+| PRs awaiting review | 5 |
+| Approved PRs awaiting merge | 2 |
 | Curated | 12 |
-| Architect / Hermit proposals | 2 |
+| Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
