@@ -173,11 +173,16 @@ def words(name):  # one launch's words, as launch() wrote them: NUL-terminated
 
 def display(ws):
     parts = []
-    for s in ws:
-        if s.startswith(work + "/"):
-            parts.append("<work>" + s[len(work):])
-        else:
-            parts.append(s if PLAIN.fullmatch(s) else f"'{s}'")
+    for word in ws:
+        prefix = ""
+        if word.startswith(work + "/"):
+            prefix, word = "<work>", word[len(work):]
+        shown = prefix + word
+        # The placeholder stays bare for plain paths. Quote the whole argument
+        # for other paths and values, escaping apostrophes outside single quotes.
+        if not PLAIN.fullmatch(word):
+            shown = "'" + shown.replace("'", r"'\''") + "'"
+        parts.append(shown)
     return " ".join(parts)
 
 clip_cmd = "klt " + display(words("clip"))
