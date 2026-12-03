@@ -6,13 +6,12 @@ refreshes this file. Date the snapshot with `git log -1 -- WORK_PLAN.md`.
 Only the region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-02T21:00:35Z (snapshot; compare against live labels)_
+_Generated: 2026-12-03T06:10:34Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#286**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
-- **#297**: chore(loom): resync installed Loom to v0.20.69 *(held: champion merge-risk hold)*
+- **#300**: chore(loom): resync installed Loom to v0.20.77 *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -70,8 +69,7 @@ PRs waiting on Judge (`loom:review-requested`).
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#286**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
-- **#297**: chore(loom): resync installed Loom to v0.20.69 *(held: champion merge-risk hold)*
+- **#300**: chore(loom): resync installed Loom to v0.20.77 *(held: champion merge-risk hold)*
 
 ## Proposed
 
@@ -102,14 +100,14 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 2 |
+| Operator merge-risk holds | 1 |
 | Very important | 1 |
 | Important | 7 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 8 |
 | Held, no other bucket | 2 |
 | PRs awaiting review | 4 |
-| Approved PRs awaiting merge | 2 |
+| Approved PRs awaiting merge | 1 |
 | Curated | 12 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |
