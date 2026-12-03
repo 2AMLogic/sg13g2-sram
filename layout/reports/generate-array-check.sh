@@ -4,8 +4,8 @@
 # bitcell tile, then write layout/reports/array-check-macro.json -- or, with
 # `--check`, leave the committed record untouched and assert it still reproduces
 # (both abutment configurations clean, the symmetry characterization including its
-# per-layer residual counts, every invocations[].command string rebuilt from the
-# invocation table below, every provenance input hash, no home-directory-shaped
+# per-layer residual counts, every invocations[].command string matching the words
+# this run launched klt with, every provenance input hash, no home-directory-shaped
 # absolute path). `layout/verify.sh` step 10 is exactly that
 # `--check` call: one script owns the invocations, the assertions and the exit-code
 # handling in both modes, so the mint and the check cannot drift apart. Nothing is
@@ -46,37 +46,28 @@ MODE=""
 KLT_PIN="klayout-tools==0.9.1"
 K=(uvx --from "$KLT_PIN" klt)
 
-# Invocation table (issue #249): the single source for every klt array-check
-# argument this script passes. The live run() calls below read it through the T
-# map, and the python block below receives it whole and rebuilds the recorded
-# invocations[].command strings from it -- the mint writes them, and --check
-# asserts the committed record's copies byte-for-byte. An argument edited here
-# without re-minting layout/reports/array-check-macro.json therefore fails
-# --check: a tolerance can no longer be retuned unnoticed. Flat key=value lines,
-# parsed into T below and handed to python as one argv; no value contains '='.
+# Invocation table (issue #249): every klt argument value this script passes. The launch word
+# lists below read it through the T map, and the python block receives it whole for the input
+# paths it hashes. The recorded invocations[].command strings are not rebuilt from it (issue
+# #306): they are rendered from the words each launch handed klt. Flat key=value lines, parsed
+# into T below and handed to python as one argv; no value contains '='.
 TABLE='macro=layout/sram_256x32/macro.gds
 tile=layout/bitcell/sg13g2_sram_bitcell_tile2x2.gds
 clip_cell=bl_pair
 clip_out=bl_pair.gds
-slice.name=macro-slice-abutment
 slice.cell=bit_slice
 slice.pitch=5.74
 slice.count=32
 slice.direction=x
 slice.tolerance=0.48
-column.name=macro-column-abutment
-column.clip=true
 column.cell=bitcell
 column.pitch=3.605
 column.count=128
 column.direction=y
 column.tolerance=0.27
-sym.name=column-translation-symmetry
-sym.clip=true
 sym.cell=bl_pair
 sym.translate=0,7.21
 sym.layers=[[1,0],[5,0],[8,0],[10,0]]
-tile2x2.name=tile2x2-abutment-limitation
 tile2x2.cell=bitcell_leaf
 tile2x2.pitch=2.87
 tile2x2.count=2
@@ -93,26 +84,42 @@ OUT=layout/reports/array-check-macro.json
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
+# Each word list is built once (issue #306) and used twice: launch() hands it to klt and writes
+# it to <name>.argv, and the python block below renders invocations[].command from that very file
+# -- nothing rebuilds a flag from the table -- so the record cannot document an argument, above
+# all a tolerance, that differs from the one the run used, whichever table entry a list picks.
+# An argument changed here without re-minting layout/reports/array-check-macro.json therefore
+# fails --check: a tolerance cannot be retuned unnoticed.
+launch() { # launch <name> <klt args...>
+  local name="$1"; shift
+  printf '%s\0' "$@" > "$WORK/$name.argv"
+  "${K[@]}" "$@"
+}
+CLIP=(clip "$MACRO" --cell "${T[clip_cell]}" -o "$WORK/${T[clip_out]}")
+SLICE=(array-check "$MACRO" --cell "${T[slice.cell]}" --pitch "${T[slice.pitch]}" --count "${T[slice.count]}" --direction "${T[slice.direction]}" --tolerance "${T[slice.tolerance]}")
+COLUMN=(array-check "$WORK/${T[clip_out]}" --cell "${T[column.cell]}" --pitch "${T[column.pitch]}" --count "${T[column.count]}" --direction "${T[column.direction]}" --tolerance "${T[column.tolerance]}")
+SYM=(array-check "$WORK/${T[clip_out]}" --cell "${T[sym.cell]}" --translate "${T[sym.translate]}" --layers "${T[sym.layers]}")
+TILE2X2=(array-check "$TILE" --cell "${T[tile2x2.cell]}" --pitch "${T[tile2x2.pitch]}" --count "${T[tile2x2.count]}" --direction "${T[tile2x2.direction]}")
+
 # `array-check`'s abutment mode is one-dimensional: pointed at the whole macro with --cell bitcell
 # it finds all 8192 placements (every column at once) while measuring array length along a single
 # column, so `length == count x pitch` is unsatisfiable at any pitch/count. Clipping one column out
 # is the only way to scope the abutment check to one axis today (klayout-tools#5698).
-"${K[@]}" clip "$MACRO" --cell "${T[clip_cell]}" -o "$WORK/${T[clip_out]}" > /dev/null
+launch clip "${CLIP[@]}" > /dev/null
 
 # array-check exits 3 on `violated` -- a successful run with findings, not an error. Capture it.
-run() { # run <out.json> <args...>
-  local out="$1"; shift
-  local rc=0
-  "${K[@]}" array-check "$@" --format json > "$out" || rc=$?
+run() { # run <name> <array-check args...>
+  local name="$1" rc=0
+  launch "$@" --format json > "$WORK/$name.json" || rc=$?
   if [ "$rc" -ne 0 ] && [ "$rc" -ne 3 ]; then
     echo "FAIL: klt array-check exited $rc" >&2; exit "$rc"
   fi
 }
 
-run "$WORK/slice.json"    "$MACRO"               --cell "${T[slice.cell]}"   --pitch "${T[slice.pitch]}"  --count "${T[slice.count]}"  --direction "${T[slice.direction]}" --tolerance "${T[slice.tolerance]}"
-run "$WORK/column.json"   "$WORK/${T[clip_out]}" --cell "${T[column.cell]}"  --pitch "${T[column.pitch]}" --count "${T[column.count]}" --direction "${T[column.direction]}" --tolerance "${T[column.tolerance]}"
-run "$WORK/symmetry.json" "$WORK/${T[clip_out]}" --cell "${T[sym.cell]}"     --translate "${T[sym.translate]}" --layers "${T[sym.layers]}"
-run "$WORK/tile.json"     "$TILE"                --cell "${T[tile2x2.cell]}" --pitch "${T[tile2x2.pitch]}" --count "${T[tile2x2.count]}" --direction "${T[tile2x2.direction]}"
+run slice    "${SLICE[@]}"
+run column   "${COLUMN[@]}"
+run symmetry "${SYM[@]}"
+run tile     "${TILE2X2[@]}"
 
 # scan exits 3 when it finds a home-directory-shaped absolute path; report that rather than
 # letting `set -e` abort silently.
@@ -139,7 +146,7 @@ fi
 # apart. The mint writes a temp file that is scanned before it replaces the committed record --
 # a failed or dirty mint must not touch it (same contract as generate-erc-macro.sh).
 python3 -I - "$WORK" "$OUT" "$KLT_PIN" "$TABLE" "$MODE" <<'PYEOF'
-import hashlib, json, sys
+import hashlib, json, re, sys
 
 work, out, pin, table_raw, mode = sys.argv[1:6]
 check = mode == "--check"
@@ -153,26 +160,34 @@ load = lambda n: json.load(open(f"{work}/{n}.json"))
 # pin the intermediate by content hash instead.
 CLIP_LABEL = f"(derived) {t['clip_cell']} column clipped from {macro}"
 
-# Rebuild every invocations[].command from the same table that drove the live run() calls (issue
-# #249): the mint writes them and --check compares the committed record's copies byte-for-byte, so
-# an argument -- above all a tolerance -- edited in this script without re-minting fails there
-# instead of silently re-running at the recorded value.
-def command_for(key):
-    e = {k[len(key) + 1:]: v for k, v in t.items() if k.startswith(key + ".")}
-    label = {"slice": macro, "tile2x2": tile}.get(key, f"<work>/{t['clip_out']}")
-    s = f"klt array-check {label} --cell {e['cell']}"
-    if "pitch" in e:
-        s += f" --pitch {e['pitch']} --count {e['count']} --direction {e['direction']}"
-        if "tolerance" in e:
-            s += f" --tolerance {e['tolerance']}"
-    if "translate" in e:
-        s += f" --translate '{e['translate']}' --layers '{e['layers']}'"
-    if e.get("clip") == "true":
-        s = (f"klt clip {macro} --cell {t['clip_cell']}"
-             f" -o <work>/{t['clip_out']} && {s}")
-    return e["name"], s + " --format json"
+# Every invocations[].command is rendered from the words launch() actually handed klt (issues
+# #249, #306): it wrote each word list to <name>.argv before launching, and nothing here rebuilds
+# a flag from the table, so an argument edited in this script without re-minting -- above all a
+# tolerance -- fails --check instead of silently re-running at the recorded value. Only the display
+# differs from the launch: the mktemp dir is named <work>, and a word a shell would split is
+# single-quoted.
+PLAIN = re.compile(r"[A-Za-z0-9_./-]+")
 
-cmds = dict(command_for(k) for k in ("slice", "column", "sym", "tile2x2"))
+def words(name):  # one launch's words, as launch() wrote them: NUL-terminated
+    return open(f"{work}/{name}.argv", "rb").read().decode().split("\0")[:-1]
+
+def display(ws):
+    parts = []
+    for s in ws:
+        if s.startswith(work + "/"):
+            parts.append("<work>" + s[len(work):])
+        else:
+            parts.append(s if PLAIN.fullmatch(s) else f"'{s}'")
+    return " ".join(parts)
+
+clip_cmd = "klt " + display(words("clip"))
+cmds = {}
+for name, key in (("macro-slice-abutment", "slice"), ("macro-column-abutment", "column"),
+                  ("column-translation-symmetry", "symmetry"), ("tile2x2-abutment-limitation", "tile")):
+    w = words(key)
+    s = "klt " + display(w)
+    # A launch that reads the clip's output is documented behind the clip that produces it.
+    cmds[name] = f"{clip_cmd} && {s}" if f"{work}/{t['clip_out']}" in w else s
 
 # The symmetry run is a *characterized* result, not a pass: 8 residuals at the finite-array end
 # and at seam 0, both documented in the record. The mint asserts the run against these
@@ -224,8 +239,8 @@ if check:
     rec = json.load(open(out))
     inv = {i["name"]: i for i in rec["invocations"]}
     if sorted(inv) != sorted(cmds):
-        sys.exit(f"FAIL: record invocations {sorted(inv)} do not match the invocation table"
-                 f" {sorted(cmds)} -- mint a new record")
+        sys.exit(f"FAIL: record invocations {sorted(inv)} do not match the invocations this script"
+                 f" launched {sorted(cmds)} -- mint a new record")
     for name, want in cmds.items():
         if inv[name]["command"] != want:
             sys.exit(f"FAIL: {name} documents\n  {inv[name]['command']}\nbut this run used\n  {want}\n"
