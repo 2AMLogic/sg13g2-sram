@@ -25,12 +25,14 @@ done
 EOS
 chmod +x "$TMP/bin/uvx"
 
-# fresh_root NAME -> sets R to a fresh copy with attest/, the CI workflow.
+# fresh_root NAME -> sets R to a fresh copy with attest/, scripts/klt_pin.sh and workflows.
 fresh_root() {
   R="$TMP/$1"
-  mkdir -p "$R/attest" "$R/.github/workflows"
+  mkdir -p "$R/attest" "$R/scripts" "$R/.github/workflows"
   cp "$SRC/attest/mint.sh" "$R/attest/"
+  cp "$SRC/scripts/klt_pin.sh" "$R/scripts/"
   cp "$SRC/.github/workflows/ci.yml" "$R/.github/workflows/"
+  cp "$SRC/.github/workflows/signoff.yml" "$R/.github/workflows/"
   : >"$TMP/stub.log"
   export STUB_LOG="$TMP/stub.log"
 }
@@ -110,5 +112,22 @@ cp -p "$TMP/bin/uvx" "$TMP/nojq-bin/uvx"
 run_mint 9 "$TMP/nojq-bin"; RC=$?
 check_refusal "jq unavailable"
 grep -q 'jq is required' "$TMP/out" || fail "jq unavailable: no diagnostic"
+
+# 6. signoff/ci pin mismatch and ATTEST_MINT_CI_WORKFLOW refusal
+fresh_root pin-mismatch
+cp "$SRC/attest/item10.json" "$R/attest/"
+sed 's/KLT_VERSION: "[^"]*"/KLT_VERSION: "0.0.0"/' "$SRC/.github/workflows/ci.yml" >"$R/.github/workflows/ci.yml"
+run_mint 10; RC=$?
+if [ "$RC" -ne 0 ] && [ "$(calls)" = 0 ] && grep -q 'KLT_VERSION mismatch' "$TMP/out"; then
+  ok "signoff.yml/ci.yml mismatch: refused, no stub call"
+else fail "signoff.yml/ci.yml mismatch: rc=$RC calls=$(calls)"; fi
+
+fresh_root pin-bad-hook
+cp "$SRC/attest/item10.json" "$R/attest/"
+printf 'env:\n  KLT_VERSION: ""\n' >"$R/bad.yml"
+ATTEST_MINT_CI_WORKFLOW="$R/bad.yml" run_mint 10; RC=$?
+if [ "$RC" -ne 0 ] && [ "$(calls)" = 0 ] && grep -q 'refusing to mint' "$TMP/out"; then
+  ok "ATTEST_MINT_CI_WORKFLOW unparseable: refused, no stub call"
+else fail "ATTEST_MINT_CI_WORKFLOW unparseable: rc=$RC calls=$(calls)"; fi
 
 [ "$FAILS" -eq 0 ] && echo "all passed" || { echo "$FAILS failed"; exit 1; }

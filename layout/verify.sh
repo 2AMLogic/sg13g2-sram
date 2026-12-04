@@ -18,6 +18,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
+# shellcheck source=/dev/null
+source "$ROOT/scripts/klt_pin.sh"
+
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
@@ -88,9 +91,7 @@ klt drc --deck sg13g2 --top macro $D/macro.gds
 # record is minted by generate-drc-macro.sh against the pin's released deck (#251) -- a
 # dev-build host klt ships a different deck and would report drift that is the tool's,
 # not the layout's (same pattern as step 12).
-KLT_PIN="$(sed -n 's/^  KLT_VERSION: "\(.*\)"$/\1/p' .github/workflows/signoff.yml)"
-[ -n "$KLT_PIN" ] || { echo "cannot read KLT_VERSION from .github/workflows/signoff.yml"; exit 1; }
-uvx --from "klayout-tools==$KLT_PIN" klt drc --check layout/reports/drc-macro.json
+signoff_klt drc --check layout/reports/drc-macro.json
 
 hr "9. macro: the latest (supply-terminal routing, issue #231) record matches the committed layout; every tie, periphery supply D/S pad and riser reaches its rail; no rail below Metal4 in the wordline gap"
 python3 - <<'PYEOF'
@@ -191,11 +192,8 @@ else
   echo "FAIL: macro.supply.json differs from supply_spec.py output"; exit 1
 fi
 # Always the signoff pin (the report's provenance), never whichever klt is on PATH.
-KLT_PIN="$(sed -n 's/^  KLT_VERSION: "\(.*\)"$/\1/p' .github/workflows/signoff.yml)"
-[ -n "$KLT_PIN" ] || { echo "cannot read KLT_VERSION from .github/workflows/signoff.yml"; exit 1; }
-pinned_klt() { uvx --from "klayout-tools==$KLT_PIN" klt "$@"; }
-pinned_klt erc --validate-spec $D/macro.supply.json
-if pinned_klt erc --check layout/reports/erc-macro.json > /dev/null; then
+signoff_klt erc --validate-spec $D/macro.supply.json
+if signoff_klt erc --check layout/reports/erc-macro.json > /dev/null; then
   echo "PASS: layout/reports/erc-macro.json matches the committed macro.gds and spec (cheap hash mode)"
 else
   echo "FAIL: erc-macro.json drifted from its inputs -- mint a new record (append-only), do not edit it"; exit 1

@@ -30,9 +30,10 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
+# shellcheck source=/dev/null
+source "$ROOT/scripts/klt_pin.sh"
 D=layout/sram_256x32
-KLT_VERSION="$(sed -n 's/^  KLT_VERSION: "\(.*\)"$/\1/p' .github/workflows/signoff.yml)"
-[ -n "$KLT_VERSION" ] || { echo "cannot read KLT_VERSION from .github/workflows/signoff.yml"; exit 1; }
+PIN="$(signoff_klt_pin)"
 
 # klt drc exits 3 on violations -- this record is evidence of a *clean* DRC, so
 # a findings run fails the mint instead of being committed as if clean. Write to
@@ -41,12 +42,12 @@ KLT_VERSION="$(sed -n 's/^  KLT_VERSION: "\(.*\)"$/\1/p' .github/workflows/signo
 TMP="$(mktemp layout/reports/.drc-macro.XXXXXX)"
 trap 'rm -f "$TMP"' EXIT
 rc=0
-uvx --from "klayout-tools==$KLT_VERSION" klt drc --deck sg13g2 --top macro $D/macro.gds \
+signoff_klt drc --deck sg13g2 --top macro $D/macro.gds \
   --format json > "$TMP" || rc=$?
 if [ "$rc" -ne 0 ]; then
   echo "FAIL: klt drc exited $rc (previous report left untouched)"; exit "$rc"
 fi
-python3 -I - "$TMP" "$KLT_VERSION" "$D/macro.gds" <<'PYEOF'
+python3 -I - "$TMP" "$PIN" "$D/macro.gds" <<'PYEOF'
 import hashlib, json, sys
 
 report, pin, gds = sys.argv[1:4]
