@@ -7,6 +7,8 @@ triage agent. Newest first.
 
 ### 2026-12-04
 
+- **PR #314**: refactor: centralize klt signoff-pin reader in scripts/klt_pin.sh
+- **Issue #313** (closed): Single helper for the klt signoff-pin read copied in six scripts
 - **PR #308**: chore(loom): resync installed Loom to v0.20.84
 
 ### 2026-12-03
