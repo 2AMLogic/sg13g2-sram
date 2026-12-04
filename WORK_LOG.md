@@ -5,6 +5,11 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-03
+
+- **PR #307**: fix: build each array-check word list once and render the record from it
+- **Issue #306** (closed): Build the array-check command once so the recorded tolerance matches the run
+
 ### 2026-12-02
 
 - **Issue #296** (closed): Remove dangling worktree:return npm script from package.json
