@@ -5,6 +5,10 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-04
+
+- **PR #308**: chore(loom): resync installed Loom to v0.20.84
+
 ### 2026-12-03
 
 - **PR #307**: fix: build each array-check word list once and render the record from it
