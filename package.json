@@ -5,6 +5,6 @@
   "scripts": {
     "check:ci": "npm test",
     "check:all": "npm test",
-    "test": "python3 -I sim/lib/common/test_snm_extract.py && python3 -I sim/bitcell/test_bitcell_post.py && python3 -I sim/bitcell/test_measure_pex.py && python3 -I scripts/test_check_readme_spec_table.py && python3 -I scripts/check_readme_spec_table.py && python3 -I sim/column/test_column_post.py && python3 -I sim/array/test_array_post.py && ./sim/harness/common/test_setup.sh && ./attest/test_mint.sh"
+    "test": "python3 -I sim/lib/common/test_snm_extract.py && python3 -I sim/bitcell/test_bitcell_post.py && python3 -I sim/bitcell/test_measure_pex.py && python3 -I scripts/test_check_readme_spec_table.py && python3 -I scripts/check_readme_spec_table.py && python3 -I sim/column/test_column_post.py && python3 -I sim/array/test_array_post.py && ./sim/harness/common/test_setup.sh && ./scripts/test_klt_pin.sh && ./sim/bitcell/test_run_pex_pin.sh && ./attest/test_mint.sh"
   }
 }

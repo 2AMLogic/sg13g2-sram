@@ -36,13 +36,14 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${HERE}/../harness/common/setup.sh"
 sim_setup
 
-# The CI klt pin (KLT_VERSION in .github/workflows/ci.yml): the committed
-# digests and envelope must be reproducible at it, so never the host `klt`
-# (same rule as attest/mint.sh; the host tool is a dev build).
-KLT_VERSION="$(sed -n 's/.*KLT_VERSION: "\([^"]*\)".*/\1/p' "${REPO}/.github/workflows/ci.yml" | head -1)"
-: "${KLT_VERSION:?run_pex.sh: no KLT_VERSION pin found in .github/workflows/ci.yml}"
-KLT=(uvx --from "klayout-tools==${KLT_VERSION}" klt)
-export PEX_KLT="uvx --from klayout-tools==${KLT_VERSION} klt"
+# The signoff klt pin (KLT_VERSION in .github/workflows/signoff.yml, verified
+# against ci.yml): the committed digests and envelope must be reproducible at
+# it, so never the host `klt` (same rule as attest/mint.sh; the host tool is a
+# dev build).
+# shellcheck source=/dev/null
+source "${REPO}/scripts/klt_pin.sh"
+PIN="$(signoff_klt_pin)"
+export PEX_KLT="uvx --from klayout-tools==${PIN} klt"
 
 GDS="${REPO}/layout/bitcell/sg13g2_sram_bitcell_6t.gds"
 REF="${REPO}/design/bitcell/bitcell.spice"
@@ -51,7 +52,7 @@ new_record "${HERE}/records" reports curves measure
 
 # --- 1. PDK-free extract-only: the digest verify.sh re-checks ----------------
 rc=0
-"${KLT[@]}" pex "$GDS" --deck sg13g2 --extract-only --reference-netlist "$REF" \
+signoff_klt_at "$PIN" pex "$GDS" --deck sg13g2 --extract-only --reference-netlist "$REF" \
   -o "$WORK/free.spice" --envelope-out "$WORK/free-envelope.json" \
   --outdir "$WORK/free-out" --format json >/dev/null 2> "$WORK/free.stderr" || rc=$?
 # extract-only measures nothing: exit 4 with status not_checked is the result.
@@ -71,7 +72,7 @@ PY
 # applies to layout/reports/).
 cd "${REPO}"
 rc=0
-"${KLT[@]}" pex "$GDS" --deck sg13g2 --pdk ihp-sg13g2 --pdk-root "${PDK_ROOT}" \
+signoff_klt_at "$PIN" pex "$GDS" --deck sg13g2 --pdk ihp-sg13g2 --pdk-root "${PDK_ROOT}" \
   --backend batch --wait-for-capacity 600 --measure-timeout-s 7200 \
   --measure-command "python3 -I sim/bitcell/measure_pex.py" \
   --reference-netlist "$REF" \
@@ -103,7 +104,7 @@ for side in schematic extracted; do
 done
 
 PDKTAG="$(pdk_release_tag)"
-python3 -I - "${REC}" "${STAMP}" "${PDKTAG}" "${KLT_VERSION}" <<'PY'
+python3 -I - "${REC}" "${STAMP}" "${PDKTAG}" "${PIN}" <<'PY'
 import hashlib, json, re, sys
 
 rec, stamp, pdktag, klt_pin = sys.argv[1:5]

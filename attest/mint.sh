@@ -41,10 +41,13 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
+# shellcheck source=/dev/null
+source "$ROOT/scripts/klt_pin.sh"
+
 # Only ever read the pin; a seventh hardcoded copy is exactly the bug.
-# ATTEST_MINT_CI_WORKFLOW is a test hook (point it at a copy of ci.yml to
+# ATTEST_MINT_CI_WORKFLOW is a test hook (point it at a copy of a workflow to
 # exercise the unparseable-pin branch) -- not for normal use.
-CI_WORKFLOW="${ATTEST_MINT_CI_WORKFLOW:-.github/workflows/ci.yml}"
+PIN_SOURCE="${ATTEST_MINT_CI_WORKFLOW:-.github/workflows/signoff.yml}"
 
 die() { printf '%s\n' "$@" >&2; exit 1; }
 
@@ -52,8 +55,8 @@ pin_sync_set() {
   cat >&2 <<'EOS'
 
 The klt pin is recorded at 6 sites, which must be kept in sync:
-  .github/workflows/ci.yml        KLT_VERSION (the one this script reads)
-  .github/workflows/signoff.yml   KLT_VERSION
+  .github/workflows/signoff.yml   KLT_VERSION (read by scripts/klt_pin.sh)
+  .github/workflows/ci.yml        KLT_VERSION (verified to match signoff.yml)
   README.md                       signoff-record mint invocation
   README.md                       item 10 --check invocation
   manifests/README.md             grading invocation
@@ -176,21 +179,10 @@ else
   SKIP_LOCAL_ONLY=()
 fi
 
-[ -f "$CI_WORKFLOW" ] || {
-  printf '%s\n' "cannot read the klt pin: $CI_WORKFLOW does not exist." >&2
-  pin_sync_set
-  exit 1
-}
-
-PIN="$(sed -n \
-  's/^[[:space:]]*KLT_VERSION:[[:space:]]*"\([^"]\{1,\}\)"[[:space:]]*$/\1/p' \
-  "$CI_WORKFLOW" | head -n 1)"
-
-[ -n "$PIN" ] || {
+PIN="$(signoff_klt_pin ${ATTEST_MINT_CI_WORKFLOW:+"$ATTEST_MINT_CI_WORKFLOW"})" || {
   printf '%s\n' \
-    "cannot parse KLT_VERSION from $CI_WORKFLOW -- refusing to mint rather" \
-    "than falling back to a default pin, which would silently commit an" \
-    "envelope graded against a version nobody declared." >&2
+    "refusing to mint rather than falling back to a default pin, which" \
+    "would silently commit an envelope graded against a version nobody declared." >&2
   pin_sync_set
   exit 1
 }
@@ -209,7 +201,7 @@ if [ ${#SKIP_LOCAL_ONLY[@]} -gt 0 ]; then
   cp "$ENVELOPE" "$WORK/envelope.json"
 fi
 
-echo "minting $ENVELOPE with klayout-tools==$PIN (pin from $CI_WORKFLOW)" >&2
+echo "minting $ENVELOPE with klayout-tools==$PIN (pin from $PIN_SOURCE)" >&2
 uvx --from "klayout-tools==$PIN" klt signoff --attest "$ITEM" \
   --inventory "$INVENTORY" ${SKIP_LOCAL_ONLY[@]+"${SKIP_LOCAL_ONLY[@]}"} \
   -o "$WORK/envelope.json"
