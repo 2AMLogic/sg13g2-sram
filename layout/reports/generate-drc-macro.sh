@@ -42,7 +42,7 @@ PIN="$(signoff_klt_pin)"
 TMP="$(mktemp layout/reports/.drc-macro.XXXXXX)"
 trap 'rm -f "$TMP"' EXIT
 rc=0
-signoff_klt drc --deck sg13g2 --top macro $D/macro.gds \
+signoff_klt_at "$PIN" drc --deck sg13g2 --top macro $D/macro.gds \
   --format json > "$TMP" || rc=$?
 if [ "$rc" -ne 0 ]; then
   echo "FAIL: klt drc exited $rc (previous report left untouched)"; exit "$rc"

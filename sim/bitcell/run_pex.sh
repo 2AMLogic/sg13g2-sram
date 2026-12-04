@@ -52,7 +52,7 @@ new_record "${HERE}/records" reports curves measure
 
 # --- 1. PDK-free extract-only: the digest verify.sh re-checks ----------------
 rc=0
-signoff_klt pex "$GDS" --deck sg13g2 --extract-only --reference-netlist "$REF" \
+signoff_klt_at "$PIN" pex "$GDS" --deck sg13g2 --extract-only --reference-netlist "$REF" \
   -o "$WORK/free.spice" --envelope-out "$WORK/free-envelope.json" \
   --outdir "$WORK/free-out" --format json >/dev/null 2> "$WORK/free.stderr" || rc=$?
 # extract-only measures nothing: exit 4 with status not_checked is the result.
@@ -72,7 +72,7 @@ PY
 # applies to layout/reports/).
 cd "${REPO}"
 rc=0
-signoff_klt pex "$GDS" --deck sg13g2 --pdk ihp-sg13g2 --pdk-root "${PDK_ROOT}" \
+signoff_klt_at "$PIN" pex "$GDS" --deck sg13g2 --pdk ihp-sg13g2 --pdk-root "${PDK_ROOT}" \
   --backend batch --wait-for-capacity 600 --measure-timeout-s 7200 \
   --measure-command "python3 -I sim/bitcell/measure_pex.py" \
   --reference-netlist "$REF" \

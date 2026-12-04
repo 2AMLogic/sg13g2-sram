@@ -11,6 +11,7 @@
 #                                when present.
 #   signoff_klt [args...]        invoke `uvx --from "klayout-tools==<pin>" klt`
 #                                at the signoff pin.
+#   signoff_klt_at PIN [args...] invoke klt with a previously resolved pin.
 #
 # This file is sourced, not executed, so it has no shebang.
 # shellcheck shell=bash
@@ -61,5 +62,11 @@ signoff_klt() {
   local pin
   # shellcheck disable=SC2119
   pin="$(signoff_klt_pin)" || return $?
+  signoff_klt_at "$pin" "$@"
+}
+
+signoff_klt_at() {
+  local pin="$1"
+  shift
   uvx --from "klayout-tools==${pin}" klt "$@"
 }

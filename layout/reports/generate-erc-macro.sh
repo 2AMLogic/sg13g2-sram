@@ -22,7 +22,7 @@ cd "$ROOT"
 # shellcheck source=/dev/null
 source "$ROOT/scripts/klt_pin.sh"
 D=layout/sram_256x32
-signoff_klt_pin >/dev/null
+PIN="$(signoff_klt_pin)"
 
 uv run --with klayout python3 $D/supply_spec.py
 if git diff --quiet -- $D/macro.supply.json; then
@@ -38,7 +38,7 @@ fi
 TMP="$(mktemp layout/reports/.erc-macro.XXXXXX)"
 trap 'rm -f "$TMP"' EXIT
 rc=0
-signoff_klt erc $D/macro.gds $D/macro.supply.json \
+signoff_klt_at "$PIN" erc $D/macro.gds $D/macro.supply.json \
   --top macro --deck sg13g2 --omit-antenna-tables --format json \
   > "$TMP" || rc=$?
 if [ "$rc" -ne 0 ] && [ "$rc" -ne 3 ]; then

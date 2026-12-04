@@ -192,8 +192,9 @@ else
   echo "FAIL: macro.supply.json differs from supply_spec.py output"; exit 1
 fi
 # Always the signoff pin (the report's provenance), never whichever klt is on PATH.
-signoff_klt erc --validate-spec $D/macro.supply.json
-if signoff_klt erc --check layout/reports/erc-macro.json > /dev/null; then
+ERC_PIN="$(signoff_klt_pin)"
+signoff_klt_at "$ERC_PIN" erc --validate-spec $D/macro.supply.json
+if signoff_klt_at "$ERC_PIN" erc --check layout/reports/erc-macro.json > /dev/null; then
   echo "PASS: layout/reports/erc-macro.json matches the committed macro.gds and spec (cheap hash mode)"
 else
   echo "FAIL: erc-macro.json drifted from its inputs -- mint a new record (append-only), do not edit it"; exit 1
