@@ -1,6 +1,6 @@
 # Decision record: area, minimum clock pulse, power and retention rows
 
-**Status**: Proposed, 2026-10-29 (not self-ratified)
+**Status**: Proposed, 2026-10-29; rationale revised 2026-12-06 against `main` (not self-ratified)
 **Resolves**: #74, "spec: no area target, min-clock-pulse, power or retention rows"
 (market-key findings F2, F3 from the #37 ratification review)
 **Origin**: `gf180-sram` `spec/sram.md` @ `d0bacc0` has no area, minimum
@@ -22,8 +22,8 @@ for any of them. The comp figures are the reference scale, not a target.
 
 | Quantity | Form | Measured where | Pass threshold |
 |---|---|---|---|
-| Area | recorded | drawn array layout (GDS/LEF) | none; reference scale only |
-| Minimum clock pulse | recorded, Liberty output only | Liberty characterization | none |
+| Area | recorded | drawn macro layout (GDS/LEF) | none; reference scale only |
+| Minimum clock pulse | recorded, characterization output | Liberty characterization; a width-sweep bench is not built | none |
 | Power | open item, not measured | characterization issue (not yet filed) | none |
 | Retention | covered by hold SNM; data-retention voltage is an open item | hold SNM bench | hold SNM > 0 (existing row) |
 
@@ -34,36 +34,59 @@ for any of them. The comp figures are the reference scale, not a target.
 1. The unit is stated first: **macro area (µm²) is the recorded figure**, with
    **area per bit** (macro area / 8,192) and **bitcell area** recorded
    alongside, so a buyer can compare at any of the three levels.
-2. Comp figures, per the `spec/sram.md` Reference table (read 2026-10-17, and
-   marked unverified against primary Liberty/LEF by #76): macro
-   49,488.5 µm², 6.04 µm²/bit, bitcell 3.50 µm², array efficiency about 58%.
-3. A numeric target would have to come from drawn geometry. The bitcell here
-   is a custom 6T on `sg13_lv_*` devices whose area is unmeasured
-   (`spec/bitcell-decision.md` already expects it to be larger than 3.50 µm²
-   and says the ratio is "recorded, not required"). Setting "at most comp
-   6.04 µm²/bit" now would pre-judge a layout that does not exist, and would
-   fail or pass on an assumed array efficiency. Rejected.
-4. Once the array layout exists, a numeric area target may be proposed by a
-   new decision record, derived from the drawn bitcell and the measured
-   array efficiency. Until then the repo neither claims nor fails area, and
-   the recorded ratio to the comp is the statement a buyer gets.
+2. Comp figures, re-derived from the primary files in the PDK
+   (`RM_IHPSG13_1P_256x32_c2_bm_bist`): LEF `SIZE 416.64 BY 118.78` and
+   Liberty `area : 49488.4992` (all three corner files) give 49,488.5 µm²,
+   49,488.5 / 8,192 = 6.04 µm²/bit; `BITKIT_CELL_SUB` 1.76 × 1.99 = 3.50 µm²;
+   array efficiency 3.50 / 6.04 = about 58%. The macro figure includes
+   periphery, bit mask and BIST, so per-bit area is like-for-like with this
+   macro's but the bitcell figure is a different denominator. (#76 closed;
+   the earlier "unverified" caveat no longer applies.)
+3. This repo's drawn figures, measured on `main` at 2026-12-06:
+   `layout/bitcell/sg13g2_sram_bitcell_6t.gds` pitch box 2.870 × 3.605 µm =
+   10.346 µm² (2.96× the 3.50 µm² reference,
+   `layout/reports/bitcell-record.json`); `layout/sram_256x32/macro.lef`
+   `SIZE 417.8800 BY 616.3950` = 257,579 µm² (5.20× the comp macro) =
+   31.44 µm²/bit; array efficiency 8,192 × 10.346 / 257,579 = 0.329. These are
+   recorded, not required. `layout/README.md` already records the same
+   figures as "recorded, no threshold".
+4. A numeric target is still not set. The drawn geometry now exists, but the
+   spec has no basis for a bound: the cell is a custom 6T on `sg13_lv_*`
+   devices and `spec/bitcell-decision.md` expects it larger than the foundry
+   cell and says the ratio is "recorded, not required". A threshold such as
+   "at most comp 6.04 µm²/bit" would fail the current layout by 5×, so it is a
+   product decision, not a fix. Rejected here; a numeric target may be
+   proposed by a new decision record.
+5. Form follows the origin: `gf180-sram`
+   `spec/area-clock-pulse-power-decision.md` also records and sets no
+   threshold, and splits macro, per-bit and bitcell figures with distinct
+   statuses. Sources are cited per figure above.
 
 ### Minimum clock pulse
 
-1. Comp Liberty `A_CLK` minimum pulse width: 0.12 / 0.21 / 0.40 ns (fast /
-   typ / slow), per the Reference table.
-2. It is a **Liberty-characterized output, recorded**, not a spec row with a
-   threshold. It is a property of the periphery's clock path, which does not
-   exist yet, and the spec's timing stance is that no independent macro timing
-   target is ratified (`spec/write-pulse-width-decision.md`).
+1. Comp Liberty `A_CLK` minimum pulse width (`timing_type : "min_pulse_width"`,
+   `rise_constraint`, re-derived from the three shipped `.lib` files):
+   0.12 / 0.21 / 0.40 ns (fast / typ / slow).
+2. It is **recorded, with no pass threshold**. It is **uncharacterized** for
+   this macro: no bench exists. The origin defines it as a measured quantity,
+   the shortest `CLK` width at which the macro still completes a correct read
+   or write (2AMLogic/gf180-sram#328). This repo defines it the same way once
+   a bench exists: a width sweep judged by successful reads and writes, per
+   corner, stating whether it covers the high phase only or also the low
+   phase needed for precharge. Until then the Liberty `min_pulse_width`
+   entry, if generated, is a characterization artifact and not evidence.
 3. Relation to the fixed 1 ns write pulse: the write pulse is the
    **testbench wordline window** used to measure write margin; the minimum
-   clock pulse is the **narrowest clock high time the finished macro is
-   characterized to accept**. They are different quantities. The comp's
-   slowest minimum pulse (0.40 ns) is below 1 ns, so the comp does not
-   contradict the 1 ns window. When the macro's own minimum clock pulse is
-   characterized, it is recorded next to the write pulse; if the write needs
-   more than the characterized minimum pulse allows, that is reported as a
+   clock pulse is a property of the finished macro's clock path. They are
+   different quantities and neither bounds the other. The macro's internal
+   wordline enable is gated by a delayed copy of the clock inside `XCTL`
+   (`design/control/control.spice`), so external clock high time and internal
+   wordline duration differ by path delays that vary with PVT and load.
+   The comp's 0.40 ns constraint is a weaker requirement than a 1 ns window
+   and neither corroborates nor contradicts it; what would bind a 1 ns window
+   is minimum cycle time, which no record ratifies. When the macro's own
+   minimum pulse is measured, it is recorded next to the write pulse; if the
+   write needs more than the measured minimum allows, that is reported as a
    finding, not absorbed by editing either number.
 
 ### Power
@@ -74,9 +97,16 @@ the characterization issue that owns Liberty power tables:
 
 - Dynamic: energy per read and per write access, from the same column or
   array testbench that produces access time.
-- Leakage: standby supply current with `CEN` deasserted, array holding data.
-- Corners: the 45-corner set in `spec/sram.md`; leakage is worst at
-  `mos_ff`, 125 °C, 1.32 V, which must be among those recorded.
+- Leakage: standby supply current with `CEN` deasserted, array holding a
+  stated data pattern. Standby current depends on stored state, temperature
+  and off-device bias, so each figure names its pattern.
+- Corners: the 45-corner set in `spec/sram.md`. `mos_ff`, 125 °C, 1.32 V is
+  the candidate worst leakage corner and must be among those recorded; the
+  reported maximum is the measured maximum across the grid, not an assumed
+  corner.
+- Each energy figure names its DUT scope (column, array or macro) and its
+  integration window; a column-only measurement omits macro loads and
+  control energy.
 
 The comp's Liberty power tables have not been read into the Reference table,
 so no comparison figure is quoted here. Marked: **comp power not read; this
@@ -98,8 +128,8 @@ repo's power not measured.**
 
 | Item | Status | Owner |
 |---|---|---|
-| Numeric area target | open; proposed only after the array layout gives drawn area and array efficiency | array layout issue |
-| Macro minimum clock pulse | open, Liberty characterization output | Liberty generation issue |
+| Numeric area target | open; drawn figures recorded above, no bound proposed | none; a new decision record if proposed |
+| Macro minimum clock pulse | open, uncharacterized; needs a width-sweep bench | Liberty generation and characterization issues |
 | Dynamic and leakage power | open, not measured | characterization issue |
 | Data-retention voltage | non-goal at the canary tier | none |
 
@@ -111,12 +141,19 @@ and open-item rows. `spec/sram.md` stays Proposed; no ratified row is
 relaxed and the Reference table is not edited.
 
 Wording note: "recorded, no pass threshold" is the same form as the access
-time row. #73 asks whether that form is acceptable for access time; if #73
-lands first, this record follows its wording.
+time row. `spec/access-time-target-decision.md` (Proposed) has since proposed a
+typical-corner access-time threshold relative to the comp. This record does
+not follow it: it sets no threshold for area, minimum clock pulse or power,
+because no ratified or proposed basis exists for a bound on them, and records
+that divergence for the reviewers rather than silently inheriting either
+form.
 
 ## References
 
 - `spec/sram.md` Reference table; `spec/bitcell-decision.md`;
   `spec/write-pulse-width-decision.md`
 - `gf180-sram` `spec/sram.md` @ `d0bacc0`; origin finding filed as 2AMLogic/gf180-sram#293
-- #73 (access time), #75 (view and corner scope), #76 (comp verification)
+- #73 (access time), #75 (view and corner scope), #76 (comp verification, closed)
+- `layout/README.md`, `layout/reports/bitcell-record.json`,
+  `layout/sram_256x32/macro.lef`; `design/control/control.spice`;
+  `spec/access-time-target-decision.md`; 2AMLogic/gf180-sram#328

@@ -159,6 +159,20 @@ belongs to another host. `--watch-pid` on `lease ensure` must be the process
 doing the work, never an inherited `$PPID` in a subagent: that is the parent
 session, which outlives the subagent and keeps the lease live.
 
+`lease release` prints each renewer it stopped (`pid=N sweep=ID`). **A sweep
+child (Builder) must not release the orchestrator's lease**: when
+`/loom:sweep` published the lease in-session, the orchestrator owns it and its
+renewer, and releasing from a child stops that renewer and yields the lease
+while the sweep is still running. Release only a lease this session itself took
+(a hand-claim via `lease ensure`).
+
+**Reuse of an orchestrator's lease (#13252).** A Builder's `worktree.sh N` runs
+`lease ensure`. If this host already holds exactly one live lease on the issue
+under another sweep id (the orchestrator's, which a tool-call subshell does not
+inherit as `LOOM_SWEEP_RUN_ID`) and no other host holds one, `lease ensure`
+reuses it: no second lease comment and no second renewer; it reports `reusing
+it`. A foreign live lease still falls through to publish's refusal.
+
 **Before a loop exists: the deferred publisher (#10570).** When an attended
 `loom-daemon lease ensure` is declined (publish exit 4, a peer lease still in
 its TTL, or exit 2, a failed `gh` write), there is no lease to renew yet. A
@@ -411,6 +425,33 @@ the hard way (#7876):
 - **Keep `> /dev/null 2>&1`.** The loop is disowned but inherits whatever
   stdout it was given; attach a pipe (e.g. `| tail`) and the calling tool call
   blocks until the loop exits — i.e. for the lifetime of the sweep.
+- **Launch it once, in the foreground of a single tool call; never with a
+  trailing `&` or `nohup`** (#13252). `start` already forks its own detached
+  loop and returns the loop pid. A job backgrounded with `&`/`nohup` from a
+  short-lived Bash call belongs to that call's process group, and the harness
+  reaps it when the call returns, so the renewer dies and the lease ages out at
+  the TTL. Recipe: `LEASE_PID=$(sweep-lease-renew.sh start N --watch-pid
+  "$PPID" --host H --sweep-id S 2>/dev/null)` — with stderr redirected, never
+  piped. If a call blocks, stdout/stderr is still attached to a pipe.
+
+### Attended renewal terminal receipts
+
+When an attended issue renewer reaches an observed exit branch, it writes one
+local JSON line to `.loom/logs/lease-ensure/issue-<N>.terminal.jsonl` at the
+resolved workspace root. The line contains the issue number, a SHA-256
+fingerprint of its sweep ID, the observation time and a bounded reason. It
+includes the last observed successful renewal time when available. A failed
+renewal attempt can be present as `last_attempt=renewal-failed` evidence even
+when the loop kept running and later exited for another reason. The workspace's
+existing ensure log carries the matching startup outcome.
+
+The sidecar has owner-only file permissions and rotates at 64 KiB with two
+retained generations. The writer does not keep the launcher's pipes open.
+A missing terminal entry means the outcome is unknown. A process can be
+interrupted before it reaches the writer, including a hard stop, or its
+local log may be unavailable or already rotated away. An external release
+still uses its existing Forge yield. The receipt does not change ownership,
+renewal or recovery decisions.
 
 ## What this does not do (Phase 1 scope)
 
