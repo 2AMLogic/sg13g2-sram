@@ -5,6 +5,15 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-06
+
+- **PR #64**: refactor: share SPICE post-processor helpers in sim/lib/common/post_common.py
+- **Issue #56** (closed): Consolidate duplicated helpers across sim/*_post.py into one shared module
+- **PR #209**: build: re-vendor build-osdi.sh and read OpenVAF tag via --print-pins
+- **Issue #208** (closed): Re-vendor build-osdi.sh at the new owner hash and read pins from --print-pins
+- **PR #323**: fix: make supply-spec freshness checks read-only and byte-exact
+- **PR #321**: fix: read the macro CI klayout-tools pin from the signoff helper
+
 ### 2026-12-05
 
 - **PR #317**: chore(loom): resync installed Loom to v0.20.92
