@@ -81,12 +81,15 @@ def test_sweep_request(tmp: Path) -> None:
     here = Path(__file__).resolve().parent
     cell = tmp / "cell.spice"
     cell.write_text("* cell\n")
-    for pw, t_end, t_fin, stop in ((0.5, "0.8n", "2n", "2.5n"), (1.0, "1.3n", "2.5n", "3n"), (2.0, "2.3n", "3.5n", "4n")):
+    # 2.2 ns: t_end = 2.5n equals the base retention time; chained replaces would rewrite it again
+    for pw, t_end, t_fin, stop in ((0.5, "0.8n", "2n", "2.5n"), (1.0, "1.3n", "2.5n", "3n"), (2.0, "2.3n", "3.5n", "4n"),
+                                   (2.2, "2.5n", "3.7n", "4.2n")):
         out = tmp / f"pw{pw}"
         bitcell_post.cmd_sweep_request(str(here / "request_write.json"), str(here / "bench_write.cir"), str(out), pw, str(cell))
         req = json.load(open(out / "request.json"))
         by = {m["name"]: m["spice"] for m in req["measurements"]}
-        assert f"AT={t_end}" in by["d_end_5"] and f"AT={t_fin}" in by["d_fin_5"], by["d_end_5"]
+        assert f"AT={t_end}" in by["d_end_5"] and f"AT={t_fin}" in by["d_fin_5"], (by["d_end_5"], by["d_fin_5"])
+        assert f"AT={t_fin}" not in by["d_end_5"] or t_end == t_fin
         assert req["analysis"]["args"] == f"5p {stop}", req["analysis"]
         assert "tflip_0" in by and req["corners"] == bitcell_post.SWEEP_CORNERS
         bench = (out / "bench_write.cir").read_text()
@@ -96,6 +99,13 @@ def test_sweep_request(tmp: Path) -> None:
     base = json.load(open(here / "request_write.json"))
     one = json.load(open(tmp / "pw1.0" / "request.json"))
     assert base["measurements"] == one["measurements"] and base["analysis"] == one["analysis"]
+
+
+def test_write_decision_is_absolute(tmp: Path) -> None:
+    write_report(tmp / "d.json", 0.2e-9, 3)
+    for pw, want in ((0.5, "(0.8n) and at 2n"), (1.0, "(1.3n) and at 2.5n"), (2.0, "(2.3n) and at 3.5n")):
+        d = bitcell_post.cmd_write(str(tmp / "d.json"), "t", pw)["decision"]
+        assert d == f"flipped iff Q<QB at end of pulse {want}", d
 
 
 def test_write_sweep(tmp: Path) -> None:
@@ -126,6 +136,7 @@ def main() -> int:
         test_flip_time(Path(d))
         test_request_flags_probe_optional()
         test_sweep_request(Path(d))
+        test_write_decision_is_absolute(Path(d))
         test_write_sweep(Path(d))
     test_search_margin()
     test_pilot_cost()

@@ -3,7 +3,7 @@
   "kind": "simulated",
   "bl_step_v": 0.025,
   "pulse_ns": 2.0,
-  "decision": "flipped iff Q<QB at end of pulse (2.3n) and 3.5n after it",
+  "decision": "flipped iff Q<QB at end of pulse (2.3n) and at 3.5n",
   "corners": [
     {
       "corner_id": "mos_sf/1.080V/-40C",

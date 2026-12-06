@@ -32,6 +32,7 @@ from __future__ import annotations
 import gzip
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -154,7 +155,8 @@ def cmd_sweep_request(src: str, bench: str, out_dir: str, pulse_ns: float, cell:
     r["netlist"] = "bench_write.cir"
     r["analysis"]["args"] = f"5p {_ns(t_fin + STOP_AFTER_FINAL_NS)}"
     for m in r["measurements"]:
-        m["spice"] = m["spice"].replace("AT=1.3n", f"AT={_ns(t_end)}").replace("AT=2.5n", f"AT={_ns(t_fin)}")
+        # one pass: chained replaces re-substitute when a new time equals the next old one
+        m["spice"] = re.sub(r"AT=(1\.3n|2\.5n)", lambda mo: f"AT={_ns(t_end if mo.group(1) == '1.3n' else t_fin)}", m["spice"])
     json.dump(r, open(d / "request.json", "w"), indent=2)
     open(d / "request.json", "a").write("\n")
 
@@ -227,7 +229,7 @@ def cmd_write(report: str, label: str, pulse_ns: float = 1.0) -> dict:
     rep = load_report(report)
     out = {"label": label, "kind": "simulated", "bl_step_v": BL_STEP_V, "pulse_ns": pulse_ns,
            "decision": f"flipped iff Q<QB at end of pulse ({_ns(WL_T0_NS + pulse_ns)}) and "
-                       f"{_ns(WL_T0_NS + pulse_ns + FINAL_AFTER_END_NS)} after it",
+                       f"at {_ns(WL_T0_NS + pulse_ns + FINAL_AFTER_END_NS)}",
            "corners": []}
     for c in rep["corners"]:
         entry = {"corner_id": c["corner_id"], "klt_status": c["status"]}
