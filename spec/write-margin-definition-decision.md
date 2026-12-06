@@ -2,90 +2,100 @@
 
 **Status**: Proposed, 2026-10-29 (not self-ratified)
 **Resolves**: #71, EE-key finding F4 on #37 (write margin under-determined in `spec/sram.md`)
-**Origin**: `gf180-sram` margin definitions (rule inherited); this record only
-pins what the `sim/` code in this repo already measures.
+**Origin**: `gf180-sram` at `d0bacc0` supplies the strictly positive margin
+rule. The SG13G2 benches define the voltage measurement described here.
 
 ## Question
 
-`spec/sram.md` says write margin is the "minimum bit-line / write-driver drive
-that flips the cell within a fixed 1 ns write pulse. Strictly positive." That
-states no unit, no sign, no zero point, no resolution, no flip criterion and no
-no-flip rule, and "minimum drive" reads opposite to what the benches report
-(the highest bit-line low level that still flips). What exactly is measured?
+The inherited wording asks for the minimum drive that flips the cell in a
+fixed 1 ns pulse. What quantity does the column report, and what makes a
+write pass?
 
-## Answer
+## Array write margin
 
-This record describes the definition `sim/bitcell/` and `sim/array/` use today.
-It changes no bench, grid, corner set or pass rule, and relaxes no margin.
+At each corner the array reports the smaller of the write-0 and write-1
+values of `L_trip − L_drv`, in volts. Each polarity uses the same standalone
+trip level (`L_trip`) and its own measured bit-line low level (`L_drv`).
+The [array reducer](../sim/array/array_post.py) records the two differences
+as `margin_v` and their minimum as `write_margin_v`.
 
-1. **Quantity and unit**: volts, on the bit-line **low** level (the side of the
-   bit-line pair being pulled down; the other bit line is held at VDD).
-2. **Trip level, `L_trip`**: the **highest** constant bit-line low level at which
-   a stand-alone cell, starting from the opposite value, flips. A weaker drive
-   is a higher low level, so a larger `L_trip` means the cell is easier to
-   write. "Minimum drive" in the spec is this: the weakest drive that still
-   writes.
-3. **Search grid**: 33 levels, `L_k = 25 mV * k`, k = 0..32 (0 to 0.8 V), as
-   absolute volts that do **not** scale with the supply corner
-   (`BL_STEP_V`, `N_LEVELS` in `sim/bitcell/bitcell_post.py` and
-   `sim/array/array_post.py`). If the top level (0.8 V) still flips, the
-   result is flagged saturated and is a lower bound, not a value.
-4. **Resolution**: 25 mV. `L_trip` is a quantisation of the sweep, not a
-   measurement noise floor.
-5. **Flip criterion** (a level "flips"): the cell reads the written value at the
-   end of the 1 ns wordline pulse **and** still reads it at a later check time
-   with the wordline off. Bitcell bench: 1.3 ns and 2.5 ns absolute
-   (`sim/bitcell/bench_write.cir`). Array bench: 1.95 ns and 3.4 ns absolute
-   (`sim/array/bench_write.cir`, `T_END_NS`, `T_FINAL_NS`). The pulse is the
-   1 ns of `spec/write-pulse-width-decision.md`.
-6. **Sign convention and zero point**: for the cell-level bench, margin is
-   `L_trip`. Margin **0** means the cell flips only with the bit line at 0 V;
-   **strictly positive** means the bit line need not reach 0 V. Margin 0 is
-   not positive, so it fails the spec's "strictly positive".
-7. **No-flip rule**: if no level flips, even at 0 V, the margin is `null`. A
-   `null` margin is not positive and counts as failing. It is never dropped
-   from a result and never recorded as 0 or as a negative number. A corner with
-   a missing or non-numeric measurement also counts as failing.
+In the [column bench](../sim/array/bench_write.cir), the driver pulls BL
+low for write-0 and BLB low for write-1. The bench samples that line at
+1.95 ns, while the wordline is high. Its 50% rising and falling edges are at
+1.01 ns and 2.03 ns. A positive margin means the sampled line is below the
+constant low level at which the reference cell wrote successfully. Equality
+gives zero margin and fails. This comparison of a transient sample with a
+fixed-level sweep is a figure of merit. The bench checks the actual write
+separately.
 
-## Which bench is the signed-off one
+Both polarities must pass all of the following checks for the corner to pass.
 
-Two benches carry the name, and they measure different things.
+- The case margin is strictly positive.
+- The selected cell has a measured Q/QB crossing with a delay of less than
+  1 ns from the wordline’s 50% rising edge.
+- At **both** 1.95 ns (during the pulse) and 3.4 ns (after it), the selected
+  cell has `Q − QB < −0.5 V` for write-0 or `Q − QB > 0.5 V` for write-1.
+- At 3.4 ns the half-selected cell retains its original polarity with more
+  than 0.5 V differential.
 
-- **Array bench (signed off)**: write through the real write driver in the real
-  column (`design/column/column.spice`). Margin per case is
-  `write_margin_v = L_trip - L_drv`, where `L_trip` is item 2 (from 33
-  stand-alone cells of the column's own bitcell at the same corner) and
-  `L_drv` is the bit-line low level the driver actually holds in situ at the
-  end of the pulse. It is positive iff the driver pulls the bit line below the
-  level the cell needs, and it **can be negative** (driver too weak). Both
-  write-0 and write-1 are measured, because the drivers are asymmetric, and the
-  recorded margin is the **worse (smaller) of the two**. The corner passes only
-  if, in addition, the cell flipped within the pulse, the value holds at the
-  later check time, and the half-selected cell is retained
-  (`verdict_write` in `sim/array/array_post.py`). Only `L_trip` carries the
-  25 mV quantisation; `L_drv` is a continuous measurement.
-- **Bitcell bench (cell-level companion)**: bit line forced directly, no
-  driver. It reports `L_trip` itself (item 2), so it answers "how weak a drive
-  can this cell tolerate", not "does the real driver have margin". It is
-  evidence about the cell, and does not stand in for the array margin.
+A failed driven write keeps its numeric margin when the measurements are
+available. In the [archived weak-driver control](../sim/array/records/20261028T144609Z/negctl_write.json)
+at TT, 1.20 V and 25 °C, the trip level is 0.400 V. The write-0 driver
+delivers 0.464208 V and the write-1 driver 0.463697 V. Both writes fail,
+and the corner reports the smaller margin, **−0.064208 V**. Missing required
+data also fails the corner. An error entry can omit the margin field.
+
+## Standalone trip sweep and bitcell companion
+
+The array obtains `L_trip` from 33 standalone cells at the same corner.
+The [bitcell bench](../sim/bitcell/bench_write.cir) reports this trip level
+itself as its cell-level companion measurement. Both sweeps start each cell
+at Q=1 and attempt to write 0, with BL held at a constant low level and BLB
+at VDD. A higher successful BL level means that a weaker drive can write the
+cell within the [fixed 1 ns pulse](write-pulse-width-decision.md).
+
+A reference cell flips and holds if **Q < QB at both samples**. The bitcell
+bench samples at 1.3 ns and 2.5 ns, the array reference cells at 1.95 ns and
+3.4 ns. The first sample is during the pulse and the second is after release.
+
+The 33 BL levels run from 0 to 0.8 V inclusive in 25 mV steps, in absolute
+volts at every supply corner. Both reducers select the **highest passing
+level**, even if a lower level failed. The [bitcell reducer](../sim/bitcell/bitcell_post.py)
+flags a gap below that level with `monotonic: false`. The array records the
+full pattern in `trip_flips`. Three boundary cases matter.
+
+- If only the 0 V level flips, `L_trip` is 0 V. The cell-level margin fails
+  strict positivity.
+- If none of the reference cells flips, `L_trip` is `null`. The array
+  margin is also `null` and the corner fails.
+- If the 0.8 V level flips, the reducer flags saturation. The reported
+  0.8 V is a lower bound on the highest successful level.
+
+The bitcell reducer records a value, a null, or a measurement error.
+The [bitcell run summary](../sim/bitcell/run_bitcell.sh) checks for strict
+positivity.
 
 ## Monte Carlo
 
-The 25 mV resolution of `L_trip` is a quantisation that the Monte Carlo
-treatment (#68) must carry into its Cpk, sigma-to-spec and yield statements. A
-per-sample margin takes values on a 25 mV lattice offset by a continuous
-`L_drv`, in the array bench, or sits exactly on the lattice, in the bitcell
-bench. The statement of any statistic on it must say which, and must not claim
-a precision finer than the quantisation without saying how it was handled.
+For a monotonic, unsaturated sweep with a passing level, the last pass and
+next failure bracket the transition within 25 mV. Reporting the last pass
+rounds the trip level down. Only `L_trip` is quantised by this grid.
+`L_drv` is a sampled analog voltage, so the array difference can fall
+between grid points. Cpk, sigma-to-spec and yield statements for #68 must
+identify the search resolution and account for it when claiming finer
+precision.
+
+The shared write-0 trip level assumes cell symmetry when applied to
+write-1. Device mismatch can break that symmetry. A mismatch study using
+this definition must identify the measured polarity and either measure the
+opposite trip level or state the symmetry assumption when reporting both.
+The [bitcell search pilot](../sim/bitcell/README.md#write-margin-cost-pilot)
+compares the grid with a 6.25 mV bracket tolerance for the cell-level
+measurement.
 
 ## What this record changes
 
-`spec/sram.md` write-margin bullet states this definition and links this
-record. Nothing else. `spec/sram.md` stays Proposed. Existing `sim/` records
-are not edited (append-only), and no pass rule changes.
-
-## References
-
-- `sim/bitcell/README.md` (`bench_write`), `sim/bitcell/bitcell_post.py` `cmd_write`
-- `sim/array/README.md`, `sim/array/array_post.py` `verdict_write`, `cmd_write`
-- `spec/write-pulse-width-decision.md`
+The proposed write-margin bullet in [the SRAM spec](sram.md) names the
+driver-inclusive quantity measured by the existing column bench. The fixed
+pulse, corner matrix and strictly positive pass threshold are inherited
+from the existing SG13G2 specification.

@@ -90,12 +90,15 @@ margin, not a pass/fail:
 - **Read SNM**: minimum butterfly-curve square side, bit lines precharged,
   wordline asserted, cell holding both values. Strictly positive.
 - **Hold SNM**: same measurement in standby. Strictly positive.
-- **Write margin**: in volts on the bit-line low level, the highest level at
-  which the cell still flips within a fixed **1 ns** write pulse
-  (`spec/write-pulse-width-decision.md`), taken through the real write driver
-  (worse of write-0 and write-1) as the signed-off figure. Strictly positive;
-  a cell that never flips is `null` and fails. Unit, sign, 25 mV resolution
-  and flip criterion are pinned in `spec/write-margin-definition-decision.md`.
+- **Write margin** is the smaller of the write-0 and write-1 values of
+  `L_trip − L_drv`, in volts, for the fixed [1 ns write pulse](write-pulse-width-decision.md).
+  `L_trip` is the highest standalone write-0 bit-line low level that flips
+  and holds on the 25 mV grid. `L_drv` is the loaded column’s driven low
+  level sampled during the pulse for each polarity. The array requires
+  strictly positive margin, successful writes and half-select retention.
+  A sweep with no flip gives a null margin and fails. A failed driven write
+  keeps its measured margin. The [decision record](write-margin-definition-decision.md)
+  gives the pass criteria and the cell-level companion measurement.
   No independent macro timing target is ratified.
 - **Access time**: clock edge to valid output, and write completion, per
   corner. Feeds the Liberty tables. Recorded at every corner; the typical
