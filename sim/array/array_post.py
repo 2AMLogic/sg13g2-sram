@@ -339,12 +339,13 @@ def verdict_write(m: dict) -> dict:
         cs: dict = {"written": written}
         try:
             tf = g("tf")
+            crossing_ns = None if tf is None else tf * 1e9
             cs.update(q_minus_qb_at_pulse_end_v=g("fl"), q_minus_qb_final_v=g("ff"),
                       driver_bit_line_low_v=g("ldrv"),
-                      flip_time_ns=None if tf is None else round(tf * 1e9 - T_WL_RISE_NS, 4),
+                      flip_time_ns=None if crossing_ns is None else round(crossing_ns - T_WL_RISE_NS, 4),
                       half_selected_cell_after_v=g("hs"))
-            cs["flipped_within_pulse"] = w * cs["q_minus_qb_at_pulse_end_v"] > 0.5 and cs["flip_time_ns"] is not None \
-                and cs["flip_time_ns"] < PULSE_NS
+            cs["flipped_within_pulse"] = w * cs["q_minus_qb_at_pulse_end_v"] > 0.5 and crossing_ns is not None \
+                and T_WL_RISE_NS <= crossing_ns < T_WL_RISE_NS + PULSE_NS
             cs["value_holds"] = w * cs["q_minus_qb_final_v"] > 0.5
             cs["half_selected_retained"] = (1 if written == 1 else -1) * cs["half_selected_cell_after_v"] > 0.5
             cs["margin_v"] = None if trip is None else round(trip - cs["driver_bit_line_low_v"], 6)
