@@ -26,14 +26,22 @@ def step_vtc(vm: float, w: float, n: int = 201):
     return pts
 
 
-def write_report(path: Path, tflip) -> None:
-    """One-corner klt report: BL levels 0..3 flip (d < 0 at both samples), the rest do not."""
+NOT_MEASURED = object()
+ABSENT = object()
+
+
+def write_report(path: Path, tflip, top: int | None = 3) -> None:
+    """One-corner klt report: BL levels 0..top flip (d < 0 at both samples), the rest do not.
+    tflip: seconds, ABSENT (klt status "absent": ran, no Q = QB crossing) or NOT_MEASURED
+    (no tflip_0 entry, as in reports from before the probe existed)."""
     ms = []
     for k in range(bitcell_post.N_LEVELS):
-        d = -0.5 if k <= 3 else 0.5
+        d = -0.5 if top is not None and k <= top else 0.5
         ms += [{"name": f"d_end_{k}", "value": d}, {"name": f"d_fin_{k}", "value": d}]
-    if tflip is not False:
-        ms.append({"name": "tflip_0", "value": tflip})
+    if tflip is ABSENT:
+        ms.append({"name": "tflip_0", "value": None, "status": "absent"})
+    elif tflip is not NOT_MEASURED:
+        ms.append({"name": "tflip_0", "value": tflip, "status": "pass"})
     path.write_text(json.dumps({"corners": [{"corner_id": "c", "status": "pass", "measurements": ms}]}))
 
 
@@ -43,12 +51,30 @@ def test_flip_time(tmp: Path) -> None:
     assert check(None, 1.0) == "never_flips"
     assert check(1.2e-9, 1.0) == "after_pulse_end"  # flips, but only after the wordline fell
     assert check(0.6e-9, 0.5) == "after_pulse_end"
-    for tflip, want in ((0.2e-9, "within_pulse"), (None, "never_flips"), (False, "never_flips")):
-        rep = tmp / "r.json"
-        write_report(rep, tflip)
-        c = bitcell_post.cmd_write(str(rep), "t")["corners"][0]
-        assert c["write_margin_v"] == 0.075 and c["flip_time_check"] == want, c
-        assert c["flip_time_s"] == (tflip if tflip is not False else None)
+    rep = tmp / "r.json"
+    # probe measured a crossing
+    write_report(rep, 0.2e-9)
+    c = bitcell_post.cmd_write(str(rep), "t")["corners"][0]
+    assert c["write_margin_v"] == 0.075 and c["flip_time_check"] == "within_pulse" and c["flip_time_s"] == 0.2e-9, c
+    # probe ran and saw no crossing, and the end/retention samples agree: no flip at any level
+    write_report(rep, ABSENT, top=None)
+    c = bitcell_post.cmd_write(str(rep), "t")["corners"][0]
+    assert c["write_margin_v"] is None and c["flips"] == "0" * bitcell_post.N_LEVELS, c
+    assert c["flip_time_check"] == "never_flips" and c["flip_time_s"] is None, c
+    # replay of a report that has no probe: the cell flips, the timing was never measured
+    write_report(rep, NOT_MEASURED)
+    c = bitcell_post.cmd_write(str(rep), "t")["corners"][0]
+    assert c["write_margin_v"] == 0.075 and c["flips"][0] == "1", c
+    assert c["flip_time_check"] == "not_measured" and c["flip_time_s"] is None, c
+
+
+def test_request_flags_probe_optional() -> None:
+    """A cell that never crosses must grade `absent`, not error the corner: klt errors a
+    value-less measurement unless it is optional. Only the timing probe may be optional."""
+    here = Path(__file__).resolve().parent
+    req = json.load(open(here / "request_write.json"))
+    opt = {m["name"] for m in req["measurements"] if m.get("optional")}
+    assert opt == {"tflip_0"}, opt
 
 
 def test_sweep_request(tmp: Path) -> None:
@@ -73,8 +99,8 @@ def test_sweep_request(tmp: Path) -> None:
 
 
 def test_write_sweep(tmp: Path) -> None:
-    for ns, tf in ((0.5, None), (1.0, 0.2e-9)):
-        write_report(tmp / f"w{ns}.json", tf if tf is not None else False)
+    for ns, tf, top in ((0.5, ABSENT, None), (1.0, 0.2e-9, 3)):
+        write_report(tmp / f"w{ns}.json", tf, top)
         (tmp / f"w{ns}.out").write_text(json.dumps(bitcell_post.cmd_write(str(tmp / f"w{ns}.json"), "t", ns)))
     s = bitcell_post.cmd_write_sweep("s", [(1.0, str(tmp / "w1.0.out")), (0.5, str(tmp / "w0.5.out"))])
     assert s["pulse_widths_ns"] == [0.5, 1.0]
@@ -98,6 +124,7 @@ def main() -> int:
     assert skew is not None and skew < sq, skew
     with tempfile.TemporaryDirectory() as d:
         test_flip_time(Path(d))
+        test_request_flags_probe_optional()
         test_sweep_request(Path(d))
         test_write_sweep(Path(d))
     test_search_margin()

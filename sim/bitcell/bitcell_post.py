@@ -238,9 +238,15 @@ def cmd_write(report: str, label: str, pulse_ns: float = 1.0) -> dict:
             entry["error"] = "; ".join(d["message"] for d in c.get("diagnostics", []))[:300] or "missing flip measurements"
             out["corners"].append(entry)
             continue
-        tf = m.get("tflip_0")
+        probe = next((x for x in c.get("measurements", []) if x["name"] == "tflip_0"), None)
+        tf = probe["value"] if probe else None
         entry["flip_time_s"] = tf if isinstance(tf, (int, float)) else None
-        entry["flip_time_check"] = flip_time_check(entry["flip_time_s"], pulse_ns)
+        if probe is None:
+            # reports from before the probe existed: timing was never measured
+            entry["flip_time_check"] = "not_measured"
+        else:
+            # klt status "absent": the probe ran and ngspice found no Q = QB crossing
+            entry["flip_time_check"] = flip_time_check(entry["flip_time_s"], pulse_ns)
         entry["flips"] = "".join("1" if f else "0" for f in flips)
         top = max((k for k, f in enumerate(flips) if f), default=None)
         entry["monotonic"] = all(flips[k] for k in range(top + 1)) if top is not None else True
