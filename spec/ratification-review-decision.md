@@ -32,7 +32,10 @@ did not read the EE comment.
 ## Outcome
 
 Both keys reviewed the version of `spec/sram.md` merged in #7 (`2597199`).
-The verdicts and findings below refer to that revision.
+The verdicts and findings below apply to that revision. By `15db730` on
+`main`, the spec differed by 37 added lines and 15 removed lines. Those
+changes include the corner-count, typical-temperature and signoff
+clarifications in the [spec consistency decision for #72](sram-text-consistency-decision.md).
 
 | Key | Verdict | Run id | Comment |
 |---|---|---|---|
@@ -45,7 +48,7 @@ until the access-time row is settled.
 
 ## Findings
 
-Each is filed as its own issue:
+The October 29 reviews identified the following issues.
 
 - #68 margins row has no Monte Carlo evidence (EE F1)
 - #69 1 ns write-pulse window unconfirmed (EE F2)
@@ -63,8 +66,19 @@ not filed.
 ## For the operator
 
 At the October 29 review, the recommendation was to reject the spec or hold
-it pending decision records for #68, #69 and #73. Since then, the
-[access-time decision](access-time-target-decision.md) has addressed #73.
-The Monte Carlo evidence (#68) and write-pulse window (#69) remain open.
+it pending decision records for #68, #69 and #73.
+
+PR #84 supplied the two write-pulse checks requested in #69. With a 1 ns
+wordline pulse, the slowest simulated bitcell flip across 45 corners took
+36.7 ps at `mos_ss`, 1.08 V and 125 °C. Across the six corners in the
+pulse-width sweep, changing the pulse between 0.5, 1 and 2 ns changed the
+write margin by at most 25 mV. See the [flip-time record](../sim/bitcell/records/20261029T225412Z/record.json)
+and [pulse-width sweep](../sim/bitcell/records/20261029T225412Z/write_pulse_sweep.json).
+
+[Issue #69](https://github.com/2AMLogic/sg13g2-sram/issues/69) was reopened
+after #84 merged and awaits operator disposition. The Monte Carlo margin
+campaign remains open under #68. For #73, the
+[access-time decision](access-time-target-decision.md) proposes a typical
+clock-to-Q limit of 3.05 ns.
 The spec stays "Proposed" pending the operator's decision. This review did
 not release T1 items 5–8 on #3.
