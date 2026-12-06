@@ -31,7 +31,8 @@ did not read the EE comment.
 
 ## Outcome
 
-Reviewed text: `spec/sram.md` at `2597199` (#7), unchanged since.
+Both keys reviewed the version of `spec/sram.md` merged in #7 (`2597199`).
+The verdicts and findings below refer to that revision.
 
 | Key | Verdict | Run id | Comment |
 |---|---|---|---|
@@ -61,6 +62,9 @@ not filed.
 
 ## For the operator
 
-The spec stays "Proposed". Reject, or hold until #68, #69 and #73 are
-resolved by decision record; the operator flips the status line, not an agent.
-#3 T1 items 5-8 stay unreleased.
+At the October 29 review, the recommendation was to reject the spec or hold
+it pending decision records for #68, #69 and #73. Since then, the
+[access-time decision](access-time-target-decision.md) has addressed #73.
+The Monte Carlo evidence (#68) and write-pulse window (#69) remain open.
+The spec stays "Proposed" pending the operator's decision. This review did
+not release T1 items 5–8 on #3.
