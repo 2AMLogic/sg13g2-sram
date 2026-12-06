@@ -149,6 +149,94 @@ else
   fail "signoff_klt exit propagation: expected 3, got $RC"
 fi
 
+# 10-12. The macro CI install step (layout-macro-tests.yml) installs the pin
+#        signoff_klt_pin resolves, not a literal (issue #320).
+# step_run WORKFLOW "STEP NAME" -> the step's run script: a plain scalar, or a
+# block body dedented. Nonzero when the step or its run is absent.
+step_run() { # workflow step-name
+  awk -v want="$2" '
+    function indent(s) { match(s, /^ */); return RLENGTH }
+    body {
+      if ($0 ~ /^[[:space:]]*$/) { print ""; next }
+      if (indent($0) < n) exit
+      print substr($0, n + 1); next
+    }
+    waiting && $0 ~ /^[[:space:]]*$/ { next }
+    waiting { n = indent($0); waiting = 0; body = 1; print substr($0, n + 1); next }
+    /^[[:space:]]*- name: / { instep = ($0 ~ ("^[[:space:]]*- name: " want "$")); next }
+    instep && /^[[:space:]]*run:/ {
+      rest = $0; sub(/^[[:space:]]*run:[[:space:]]*/, "", rest)
+      if (rest ~ /^[|>][-+]?$/) { waiting = 1; next }
+      print rest; found = 1; exit
+    }
+    END { if (!found && !body) exit 1 }
+  ' "$1"
+}
+
+cat >"$TMP/bin/pip" <<'EOS'
+#!/usr/bin/env bash
+printf '%s\n' "$@" >"$STUB_ARGV"
+exit "${STUB_RC:-0}"
+EOS
+chmod +x "$TMP/bin/pip"
+
+# run_install_step DIR -> the install step, run from DIR as Actions runs `run:`
+# without `shell:` (bash -e {0}), with pip stubbed to record its argv.
+run_install_step() { # dir
+  ( cd "$1" && PATH="$TMP/bin:$PATH" STUB_ARGV="$TMP/pip-argv.txt" bash -e "$TMP/install-step.sh" ) 2>"$TMP/err"
+}
+
+# with_pin WORKFLOW PIN -> the workflow with its KLT_VERSION declaration rewritten.
+with_pin() { sed "s/KLT_VERSION: \"[^\"]*\"/KLT_VERSION: \"$2\"/" "$1"; }
+
+# make_macro_repo NAME SIGNOFF_PIN CI_PIN -> sets R to a scratch copy of the pin
+# helper, the install step and both KLT_VERSION workflows.
+make_macro_repo() { # name signoff-pin ci-pin
+  R="$TMP/$1"
+  mkdir -p "$R/scripts" "$R/.github/workflows"
+  cp "$SRC/scripts/klt_pin.sh" "$R/scripts/"
+  cp "$TMP/install-step.sh" "$R/install-step.sh"
+  with_pin "$SRC/.github/workflows/signoff.yml" "$2" >"$R/.github/workflows/signoff.yml"
+  with_pin "$SRC/.github/workflows/ci.yml" "$3" >"$R/.github/workflows/ci.yml"
+}
+
+STEP="$(step_run "$SRC/.github/workflows/layout-macro-tests.yml" "Install pinned klayout-tools")" \
+  || fail "macro workflow: no run script for the klayout-tools install step"
+printf '%s\n' "$STEP" >"$TMP/install-step.sh"
+
+# 10. Committed declarations: the step installs the signoff.yml pin
+rm -f "$TMP/pip-argv.txt"
+if run_install_step "$SRC" && [ "$(cat "$TMP/pip-argv.txt" 2>/dev/null)" = $'install\nklayout-tools=='"$EXPECTED_PIN" ]; then
+  ok "macro install step at the committed pin -> klayout-tools==$EXPECTED_PIN"
+else
+  fail "macro install step at the committed pin: pip argv '$(cat "$TMP/pip-argv.txt" 2>/dev/null)' (err: $(cat "$TMP/err"))"
+fi
+
+# 11. Bumping only the two declarations moves the macro install with them
+make_macro_repo bump 0.9.3 0.9.3
+rm -f "$TMP/pip-argv.txt"
+if run_install_step "$R" && [ "$(cat "$TMP/pip-argv.txt" 2>/dev/null)" = $'install\nklayout-tools==0.9.3' ]; then
+  ok "two-declaration bump -> macro step installs klayout-tools==0.9.3"
+else
+  fail "two-declaration bump: pip argv '$(cat "$TMP/pip-argv.txt" 2>/dev/null)' (err: $(cat "$TMP/err"))"
+fi
+
+# 12. Declarations that disagree or cannot be read stop the step before pip runs
+for case_name in mismatch missing; do
+  make_macro_repo "stop-$case_name" 0.9.2 0.9.1
+  case "$case_name" in
+    mismatch) diag='KLT_VERSION mismatch' ;;
+    missing)  rm "$R/.github/workflows/signoff.yml"; diag='does not exist' ;;
+  esac
+  rm -f "$TMP/pip-argv.txt"
+  run_install_step "$R"; RC=$?
+  if [ "$RC" -ne 0 ] && [ ! -e "$TMP/pip-argv.txt" ] && grep -q "$diag" "$TMP/err"; then
+    ok "bad declarations ($case_name): step exits before pip"
+  else
+    fail "bad declarations ($case_name): rc=$RC pip-argv='$(cat "$TMP/pip-argv.txt" 2>/dev/null)' (err: $(cat "$TMP/err"))"
+  fi
+done
+
 if [ "$FAILS" -eq 0 ]; then
   echo "all passed"
 else
