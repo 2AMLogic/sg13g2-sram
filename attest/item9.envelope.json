@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 33/33 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 34/34 attestation checks passed (klt signoff --attest)",
   "source": "attest/item9.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 33,
-    "passed_count": 33,
+    "check_count": 34,
+    "passed_count": 34,
     "checks": [
       {
         "check": "present",
@@ -31,7 +31,7 @@
         "role": "testbench",
         "path": "sim/array/array_post.py",
         "passed": true,
-        "content_hash": "sha256:b1febab77ce7fb9a0e83335b958b07f26ef0ccec482930f18f60ae35d178e990"
+        "content_hash": "sha256:5de04675d162d686d36049a44d2f3c812937dfd7e943c9573f554320191595e5"
       },
       {
         "check": "present",
@@ -66,7 +66,7 @@
         "role": "testbench",
         "path": "sim/array/test_array_post.py",
         "passed": true,
-        "content_hash": "sha256:d876ea4f9ac225974f5563b36d35470305261d48d188043c25783585f352d47e"
+        "content_hash": "sha256:3400a14835ea0a44df43832f6f391bb2d737be0b62ccf1bccb389fd749564b25"
       },
       {
         "check": "present",
@@ -94,7 +94,7 @@
         "role": "testbench",
         "path": "sim/bitcell/bitcell_post.py",
         "passed": true,
-        "content_hash": "sha256:1091ef31e109004f6baccb437f3166c01232173187b0ef9281695be0c5dd06bc"
+        "content_hash": "sha256:18ff3b839be792827a18d7e0b3badfb5a53e2029c0583a8323d86decbd991dc8"
       },
       {
         "check": "present",
@@ -150,7 +150,7 @@
         "role": "testbench",
         "path": "sim/column/column_post.py",
         "passed": true,
-        "content_hash": "sha256:c8da82ebb6e7e8f618dd67d6cbce5f1229f295f5b8f227eeb3a7274f9847a06f"
+        "content_hash": "sha256:e5568a5855fe1acd1b43f6ce7e0bbbc82ce20429475af0558a272b3d75037150"
       },
       {
         "check": "present",
@@ -164,7 +164,7 @@
         "role": "testbench",
         "path": "sim/column/test_column_post.py",
         "passed": true,
-        "content_hash": "sha256:d255122af919706467a5c040757e4d28a1e2f4b235c57f3cd89c39acf93d36dc"
+        "content_hash": "sha256:c1bb265603f88f77ee9452b4e096d7ae24ad54faafdbe687380f982e4f6de316"
       },
       {
         "check": "present",
@@ -200,6 +200,13 @@
         "path": "sim/harness/common/tools/build-osdi.sh",
         "passed": true,
         "content_hash": "sha256:5f9e30473de9b017596da4ed89420a409838d59a9941abc9942a2e60b177bad3"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/lib/common/post_common.py",
+        "passed": true,
+        "content_hash": "sha256:dd994b366ed557d0832eab5b3339178c6071361fcac8bf98acaf17e07cb05a27"
       },
       {
         "check": "present",
@@ -264,7 +271,7 @@
         "path": "attest/item9.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:83ac2940522682494f63635bb49ebb5d921c53df87c87e93d77c50210cc02d9f"
+      "content_hash": "sha256:8de80d5fa674948c400bfe3b0d639d19598faa9d6e92ef944fe3acaeceba5427"
     }
   }
 }
