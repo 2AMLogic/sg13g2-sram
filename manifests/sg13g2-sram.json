@@ -2,8 +2,10 @@
   "block": "sg13g2-sram",
   "kind": "analog",
   "evidence": {
-    "1": {"file": "attest/item1.envelope.json", "content_hash": "sha256:22729c8aea6a4cc503f7c6ed964c146a0f975a4e4ee3ca508ff7d8dd9428cb61"},
-    "9": {"file": "attest/item9.envelope.json", "content_hash": "sha256:58a0c5cdadf935f99bc22293c37b378cd8d22e4a94c6286ec6e5c955b109c4dc"},
+    "1": {"file": "attest/item1.envelope.json", "content_hash": "sha256:abf3a3d9aa236e75fef1fb21857141403560ac4efea47e4adad1a63c5a101b5f"},
+    "2": {"file": "attest/item2.envelope.json", "content_hash": "sha256:abf46bc3386b691810b88bfad498738dc9c260b2fec498512bdaf52f97bbcf00"},
+    "3": {"file": "layout/reports/drc-macro.json", "content_hash": "sha256:abf46bc3386b691810b88bfad498738dc9c260b2fec498512bdaf52f97bbcf00"},
+    "9": {"file": "attest/item9.envelope.json", "content_hash": "sha256:83ac2940522682494f63635bb49ebb5d921c53df87c87e93d77c50210cc02d9f"},
     "10": {"file": "attest/item10.envelope.json", "content_hash": "sha256:c832c41b5efc0695a644af8245a849fc590fbe41cdc7e0c4d7b057825cb8aa09"}
   }
 }

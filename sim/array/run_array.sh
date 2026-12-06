@@ -19,13 +19,9 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SIM_DIR="$(cd "${HERE}/.." && pwd)"
-REPO="$(cd "${SIM_DIR}/.." && pwd)"
 # shellcheck source=/dev/null
-source "${SIM_DIR}/harness/common/env.sh"
-: "${PDK_ROOT:?run_array.sh: no PDK install resolved; see sim/README.md}"
-command -v klt >/dev/null || { echo "run_array.sh: klt not on PATH" >&2; exit 3; }
-POST=(python3 -I "${HERE}/array_post.py")
+source "${HERE}/../harness/common/setup.sh"
+sim_setup --post array_post.py
 TYPICAL=()
 [[ "${1:-}" == "--typical" ]] && TYPICAL=(--typical)
 
@@ -38,30 +34,9 @@ TYPICAL=()
 "${POST[@]}" gen-access "${REPO}/design/macro/macro.spice" "${HERE}/bench_access.cir" --check \
   || { echo "run_array.sh: bench_access.cir is stale (regenerate: array_post.py gen-access)" >&2; exit 5; }
 
-STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
-REC="${HERE}/records/${STAMP}"
-[[ -e "${REC}" ]] && { echo "run_array.sh: ${REC} exists (records are append-only)" >&2; exit 4; }
-mkdir -p "${REC}/reports" "${REC}/curves" "${REC}/negctl"
-WORK="$(mktemp -d)"
-trap 'rm -rf "${WORK}" "${HERE}"/.req_*.json' EXIT
+new_record --scratch .req_snm.json --scratch .req_write.json --scratch .req_access.json \
+  "${HERE}/records" reports curves negctl
 
-run_klt() {   # run_klt <request> <name>
-  local req="$1" name="$2" rc=0
-  klt sim "${req}" --backend batch -o "${WORK}/${name}" \
-    --report-out "${REC}/reports/${name}.json.gz" --format json \
-    > "${WORK}/${name}.out" 2> "${WORK}/${name}.stderr" || rc=$?
-  sed -E 's#s3://[^ /]+#s3://<bucket>#g' "${WORK}/${name}.stderr" > "${REC}/reports/${name}.stderr"
-  # exit 3 = a measurement limit failed; exit 4 = an errored corner (a measurement without a value, e.g. a
-  # driver that never flips the cell leaves a crossing time empty). Both are RESULTS when the report
-  # exists: the post-processing counts a corner without its measurements as failing, never drops it.
-  # An exit 4 with no report is a fleet/tool error and stops the run.
-  if [[ "${rc}" -eq 4 && -s "${REC}/reports/${name}.json.gz" ]]; then rc=0; fi
-  if [[ "${rc}" -ne 0 && "${rc}" -ne 3 ]]; then
-    echo "run_array.sh: klt sim ${name} failed (exit ${rc}); batch error, no local fallback:" >&2
-    tail -5 "${REC}/reports/${name}.stderr" >&2
-    exit 6
-  fi
-}
 
 # --- negative controls (mos_tt, 1.20 V, 25 C, a grid corner) --------------------------------------------------------
 COL="${REPO}/design/column/column.spice"
@@ -75,13 +50,13 @@ grep -q 'w=0\.15u' "${REC}/negctl/macro_weakdrv.spice" || { echo "run_array.sh: 
 "${POST[@]}" negctl-bench "${HERE}/bench_access.cir" "${REC}/negctl/bench_access.cir" --replace macro.spice=./macro_weakdrv.spice
 for b in snm write access; do
   "${POST[@]}" request "${b}" "${REC}/negctl/request_${b}.json" --typical --netlist bench_${b}.cir
-  run_klt "${REC}/negctl/request_${b}.json" "negctl_${b}"
+  run_klt "${REC}/negctl/request_${b}.json" "negctl_${b}" 1
 done
 
 # --- the grid ---------------------------------------------------------------------------------
 for b in snm write access; do
   "${POST[@]}" request "${b}" "${HERE}/.req_${b}.json" "${TYPICAL[@]}"
-  run_klt "${HERE}/.req_${b}.json" "${b}"
+  run_klt "${HERE}/.req_${b}.json" "${b}" 1
 done
 
 # --- post-process and record --------------------------------------------------------------------
@@ -92,7 +67,7 @@ done
 "${POST[@]}" write "${REC}/reports/negctl_write.json.gz" negctl_weak_driver > "${REC}/negctl_write.json"
 "${POST[@]}" access "${REC}/reports/negctl_access.json.gz" negctl_weak_driver > "${REC}/negctl_access.json"
 
-PDKTAG="$(grep -o '"release_tag": *"[^"]*"' "${SIM_DIR}/pdk.json" | head -1 | cut -d'"' -f4)"
+PDKTAG="$(pdk_release_tag)"
 python3 -I - "${REC}" "${STAMP}" "${PDKTAG}" "${TYPICAL[*]:-}" <<'PY'
 import gzip, json, sys
 rec, stamp, pdktag, typical = sys.argv[1:5]

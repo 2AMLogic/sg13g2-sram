@@ -3,21 +3,21 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 30/30 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 33/33 attestation checks passed (klt signoff --attest)",
   "source": "attest/item9.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 30,
-    "passed_count": 30,
+    "check_count": 33,
+    "passed_count": 33,
     "checks": [
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/README.md",
         "passed": true,
-        "content_hash": "sha256:cf87f68ccfbad9e795d8a7cebe8fd02b8e3ca31925961f3ccdccf1cfe3f34353"
+        "content_hash": "sha256:b17ecbd54359f9956edc0fdec4d759bc2428da8fe82c52d12c20a64e3f7af37e"
       },
       {
         "check": "present",
@@ -59,7 +59,7 @@
         "role": "testbench",
         "path": "sim/array/run_array.sh",
         "passed": true,
-        "content_hash": "sha256:9c22db0f7c1505fedbc8241e74ff38eca630f64a962c09a82d38eba6968b7ca0"
+        "content_hash": "sha256:1fa58b1d856aefa5565ee5e1c396847570d45bfbcaadbbe8c79271292b32896a"
       },
       {
         "check": "present",
@@ -73,7 +73,7 @@
         "role": "testbench",
         "path": "sim/bitcell/README.md",
         "passed": true,
-        "content_hash": "sha256:a47f102697ee244529082e55dd390ac894c2dea1703f05771bf6cdcdfb12416c"
+        "content_hash": "sha256:087961cb1c79672459ab0d4950c538e68b38f6617e50d616ac645d5b0920a6c3"
       },
       {
         "check": "present",
@@ -94,7 +94,7 @@
         "role": "testbench",
         "path": "sim/bitcell/bitcell_post.py",
         "passed": true,
-        "content_hash": "sha256:61480c2de926de82b94a31e0b8bc679ede7edea5ae7b4ad152538831fa8b3954"
+        "content_hash": "sha256:1091ef31e109004f6baccb437f3166c01232173187b0ef9281695be0c5dd06bc"
       },
       {
         "check": "present",
@@ -115,14 +115,14 @@
         "role": "testbench",
         "path": "sim/bitcell/run_bitcell.sh",
         "passed": true,
-        "content_hash": "sha256:ffc89cab26e674cdbf5a3ba2cd02db6822e28a0662df239fe1a0797679fa67cc"
+        "content_hash": "sha256:539e476f173560e3d86563c9cf11d0b285e3af6fcf587d1f6fb1d0a2877edf42"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/bitcell/test_bitcell_post.py",
         "passed": true,
-        "content_hash": "sha256:93120ae749a4b0dfa8f91fa432cdb91d916269eca3ffd5c9b56cfe976f24939b"
+        "content_hash": "sha256:dbcf1aaac54b0fee62e7d85d30280fea4e9897fe1dde6ebff09e13784cf95553"
       },
       {
         "check": "present",
@@ -157,7 +157,7 @@
         "role": "testbench",
         "path": "sim/column/run_column.sh",
         "passed": true,
-        "content_hash": "sha256:98e5ebe11701728b553381600d36fe3d5de1408b8d33b940abeacbb9f529cc46"
+        "content_hash": "sha256:588a9c9288e70a4a6ca2cb96591e51685ad6f2ad3b39f74e21cccbfe0e4a0a6e"
       },
       {
         "check": "present",
@@ -172,6 +172,27 @@
         "path": "sim/harness/common/env.sh",
         "passed": true,
         "content_hash": "sha256:f4efe75194c10df579fe4b42bd0d6e8475f9f89c17c0c7563ffe6d980945ba61"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/harness/common/run_klt.sh",
+        "passed": true,
+        "content_hash": "sha256:02098e3456b8e7e2b79c91f8ea565930161a517df5cfc679e9322cf310fdadf9"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/harness/common/setup.sh",
+        "passed": true,
+        "content_hash": "sha256:f055932c34b30c8c9c763375cd9b1be49edba7cdd8bc4f2bc70a27aa0dcd5669"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/harness/common/test_setup.sh",
+        "passed": true,
+        "content_hash": "sha256:1754b44364aa27a2ea9956aa3611dcc94364841bdaeb11a1f6ad51ac25c69367"
       },
       {
         "check": "present",
@@ -234,7 +255,7 @@
     ]
   },
   "provenance": {
-    "klt_version": "0.8.1.dev567+gfcc34ee6b141",
+    "klt_version": "0.9.2",
     "klayout_version": null,
     "pdk": null,
     "deck": null,
@@ -243,7 +264,7 @@
         "path": "attest/item9.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:58a0c5cdadf935f99bc22293c37b378cd8d22e4a94c6286ec6e5c955b109c4dc"
+      "content_hash": "sha256:83ac2940522682494f63635bb49ebb5d921c53df87c87e93d77c50210cc02d9f"
     }
   }
 }
