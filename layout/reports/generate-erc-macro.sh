@@ -5,6 +5,9 @@
 # records it) and write layout/reports/erc-macro.json. `layout/verify.sh` step 12
 # checks this report against the committed inputs (`klt erc --check`), and
 # test_erc_controls.py reads it as the as-built baseline of the negative controls.
+# A stale macro.supply.json (not byte-identical to supply_spec.py's output, or
+# missing) stops the mint before any report is replaced: the spec is checked
+# read-only (`supply_spec.py --check`, issue #322), never regenerated in place.
 #
 # --omit-antenna-tables is part of the record, not a convenience: without a --pdk
 # every antenna verdict is 'unchecked', and the all-ungraded gates[] table of the
@@ -24,11 +27,11 @@ source "$ROOT/scripts/klt_pin.sh"
 D=layout/sram_256x32
 PIN="$(signoff_klt_pin)"
 
-uv run --with klayout python3 $D/supply_spec.py
+uv run --with klayout python3 $D/supply_spec.py --check
 if git diff --quiet -- $D/macro.supply.json; then
-  echo "PASS: macro.supply.json matches supply_spec.py output"
+  echo "PASS: macro.supply.json matches supply_spec.py output and the committed spec"
 else
-  echo "FAIL: macro.supply.json differs from supply_spec.py output; commit the regenerated spec"; exit 1
+  echo "FAIL: macro.supply.json differs from the committed spec; commit the regenerated spec"; exit 1
 fi
 
 # klt erc exits 3 on findings -- the as-built report is expected to carry them

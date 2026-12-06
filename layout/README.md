@@ -15,6 +15,7 @@ Bitcell layout for the SG13G2 6T SRAM (issue #27) and the macro layout generator
 | Regenerate the macro GDS, socket descriptor | `uv run --with klayout python3 layout/sram_256x32/generate.py` |
 | Re-mint the current macro record (`macro-record-supply-terminals.json`), socket, LEF, DRC and ERC (~10 min, runs `klt extract`, `klt drc` and `klt erc`) | `./layout/reports/generate-macro-supply-terminals.sh` |
 | Regenerate the macro supply spec (`macro.supply.json`, from the generator constants) | `uv run --with klayout python3 layout/sram_256x32/supply_spec.py` |
+| Check the macro supply spec is current (read-only; what `verify.sh` step 12 and the ERC mint run first) | `uv run --with klayout python3 layout/sram_256x32/supply_spec.py --check` |
 | Re-mint the as-built macro ERC report (`erc-macro.json`, pinned klt 0.9.2, ~20 s) | `./layout/reports/generate-erc-macro.sh` |
 
 `layout/reports/generate-macro.sh` minted the unrouted macro's `macro-record.json` (#28) and `macro-record-taps.json`, and was removed once it could only refuse to overwrite them. Both records still name it as `record_command`; recover the script with `git show cbf61db:layout/reports/generate-macro.sh`.
@@ -378,7 +379,9 @@ purpose) keeps every finding, verdict and the exit code identical while making t
 committable (1.3 MB). `klt erc --check layout/reports/erc-macro.json` reproduces it from
 the committed inputs (`./layout/verify.sh` step 12); `macro.supply.json` is generated
 from the layer/via/tap constants of both `generate.py` files, never hand-copied, and
-`test_erc_controls.py::test_supply_spec_is_current` fails if the two drift apart.
+`test_erc_controls.py::test_supply_spec_is_current` fails if the two drift apart. Every
+freshness check is read-only (`supply_spec.py --check`, compared byte for byte, issue
+#322): only the no-argument command above rewrites the spec.
 
 **What the spec declares.** Stackup GatPoly(gate, Activ as `active_layer`) → Metal1..Metal5
 with Cont/Via1..Via4 as the vias; Activ is deliberately no conductor role (a wire-model
