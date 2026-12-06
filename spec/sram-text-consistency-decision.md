@@ -11,9 +11,15 @@
 2. **F5b, Signoff definition.** States that read SNM, hold SNM and write
    margin also carry Monte Carlo evidence per "Statistical treatment",
    matching the Margins row. No numbers restated; no `target_yield`.
-3. **F5c, Open items.** Two rows added: confirmation of the 1 ns write pulse
-   (flip time and sensitivity sweep, unrun), and the choice of Monte Carlo
-   mismatch parameters.
+3. **F5c, Open items.** #69 tracks the standalone bitcell flip-time
+   measurement at `mos_ss` / 1.08 V / 125 °C and the 0.5 / 1 / 2 ns
+   sensitivity sweep on the three worst write-margin corners. At that same
+   slow corner, the [representative-column write bench](../sim/array/records/20261028T144609Z/write.json)
+   recorded 0.1890 ns for write-0 and 0.1574 ns for write-1 under its 1 ns
+   pulse. The [loaded macro access bench](../sim/array/records/20261028T144609Z/access.json)
+   recorded 0.8763 ns and 0.8940 ns, respectively, from the wordline edge.
+   The second open item tracks which SG13G2 mismatch parameters the Monte
+   Carlo margin campaign draws (#4, #5, #68).
 4. **F6, typical point.** The Temperature row marks 25 °C as the typical
    point, matching the shipped typ Liberty and the 45-corner grid.
 
@@ -21,11 +27,16 @@
 
 No row status, threshold, corner set or the 1 ns pulse. No `sim/` edit.
 
-## Known discrepancy
+## Typical-point evidence
 
-`sim/bitcell/README.md:54` and `sim/bitcell/bitcell_post.py:104` label the
-bitcell "typical" point 27 °C. `sim/` is append-only evidence, so it is left
-as is; the 27 °C label is a recorded discrepancy against the spec's 25 °C.
+Use the `mos_tt/1.200V/25C` entry in the [SNM grid](../sim/bitcell/records/20261028T143337Z/grid_snm.json)
+and [write-margin grid](../sim/bitcell/records/20261028T143337Z/grid_write.json)
+for the spec's typical point. The [bitcell request generator](../sim/bitcell/bitcell_post.py)
+sets 27 °C for the standalone typical SNM and write runs and their SNM
+negative control. These runs used a different temperature at the same
+process and voltage. For example, the grid records 213.793 mV read SNM at
+25 °C and the [standalone SNM run](../sim/bitcell/records/20261028T143337Z/typical_snm.json)
+records 213.170 mV at 27 °C.
 
 ## Effect on #37
 
