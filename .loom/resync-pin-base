@@ -1,0 +1,6 @@
+# .loom/resync-pin-base — upstream fork point of each .loom/resync-ignore pin.
+# Written by `loom-daemon resync-pin add`; read by `loom-daemon resync-pin status`.
+# Columns (tab-separated): pin label, upstream Loom commit, source path at that
+# commit, how the commit was chosen (explicit | install-metadata).
+# Commit this file alongside .loom/resync-ignore. Resync never rewrites it.
+hooks/tests/test-hook-wiring.sh	b3902adb2ee5315c1d81e5572de98cedc17e0047	defaults/hooks/tests/test-hook-wiring.sh	explicit
