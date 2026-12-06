@@ -107,15 +107,16 @@ def verdict_write(m: dict) -> dict:
         g = lambda k: m.get(f"{k}_{c}")
         try:
             tf = g("tf")
+            crossing_ns = None if tf is None else tf * 1e9
             row = {"stored_before": stored, "written": 1 - stored,
                    "q_minus_qb_at_pulse_end_v": g("fl"), "q_minus_qb_at_2p8ns_v": g("ff"),
-                   "flip_time_ns": None if tf is None else round(tf * 1e9 - T_WL_MID_NS, 4),
+                   "flip_time_ns": None if crossing_ns is None else round(crossing_ns - T_WL_MID_NS, 4),
                    "bl_split_during_write_v": g("blw"),
                    "half_selected_cell_after_v": g("hs"), "half_selected_bl_min_v": g("hsbl")}
-            flip = row["flip_time_ns"]
             row["checks"] = {
                 "flipped_within_1ns_pulse": w * row["q_minus_qb_at_pulse_end_v"] > RETAIN_V - 0.3
-                                             and flip is not None and flip < PULSE_NS,
+                                             and crossing_ns is not None
+                                             and T_WL_MID_NS <= crossing_ns < T_WL_MID_NS + PULSE_NS,
                 "written_value_holds": w * row["q_minus_qb_at_2p8ns_v"] > RETAIN_V,
                 "half_selected_cell_retained": (1 if stored == 0 else -1) * row["half_selected_cell_after_v"] > RETAIN_V,
                 "unselected_column_bit_lines_hold": row["half_selected_bl_min_v"] > HS_BL_MIN_V,
