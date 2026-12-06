@@ -55,6 +55,11 @@ def main() -> int:
     # a flip that happens after the pulse is not a pass
     bad = good_write(); bad["tf_d"] = 2.0e-9
     assert not cp.verdict_write(bad)["d"]["checks"]["flipped_within_1ns_pulse"]
+    for tf_ns, inside_pulse in ((0.46, False), (0.51, True), (1.50996, True), (1.51, False)):
+        v = cp.verdict_write({**good_write(), "tf_c": tf_ns * 1e-9, "tf_d": tf_ns * 1e-9})
+        for c in ("c", "d"):
+            assert v[c]["flip_time_ns"] == round(tf_ns - cp.T_WL_MID_NS, 4), (tf_ns, c, v[c])
+            assert v[c]["checks"]["flipped_within_1ns_pulse"] is inside_pulse and v[c]["pass"] is inside_pulse, (tf_ns, c, v[c])
 
     for kind in ("read", "write"):
         r = cp.make_request(kind)
