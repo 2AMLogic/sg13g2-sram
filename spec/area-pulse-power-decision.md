@@ -16,9 +16,15 @@ target / stretch, or is the quantity recorded with no pass threshold?
 
 ## Answer
 
-Same form as access time ("Recorded, no pass threshold"): all four are
-**recorded, no pass threshold** at the canary tier. No numeric target is set
-for any of them. The comp figures are the reference scale, not a target.
+Same form as access time ("Recorded, no pass threshold"): **area, external
+clock pulse and power** are **recorded, no pass threshold** at the canary
+tier. No numeric target is set for any of them. The comp figures are the
+reference scale, not a target.
+
+**Retention is not in that group.** It keeps its existing criterion: hold SNM
+strictly positive at every operating corner, with Monte Carlo evidence
+(`spec/sram.md`). A corner with zero hold SNM fails the spec. Data-retention
+voltage is a separate quantity, outside canary scope (see "Retention").
 
 | Quantity | Form | Measured where | Pass threshold |
 |---|---|---|---|
@@ -39,15 +45,18 @@ for any of them. The comp figures are the reference scale, not a target.
    Liberty `area : 49488.4992` (all three corner files) give 49,488.5 µm²,
    49,488.5 / 8,192 = 6.04 µm²/bit; `BITKIT_CELL_SUB` 1.76 × 1.99 = 3.50 µm²;
    array efficiency 3.50 / 6.04 = about 58%. The macro figure includes
-   periphery, bit mask and BIST, so per-bit area is like-for-like with this
-   macro's but the bitcell figure is a different denominator. (#76 closed;
+   periphery, bit mask and BIST, so the macro and per-bit figures are an
+   equal-capacity comparison (256 × 32), not a feature-matched one, and the
+   bitcell figure is a different denominator. (#76 closed;
    the earlier "unverified" caveat no longer applies.)
 3. This repo's drawn figures, measured on `main` at 2026-12-06:
    `layout/bitcell/sg13g2_sram_bitcell_6t.gds` pitch box 2.870 × 3.605 µm =
    10.346 µm² (2.96× the 3.50 µm² reference,
    `layout/reports/bitcell-record.json`); `layout/sram_256x32/macro.lef`
    `SIZE 417.8800 BY 616.3950` = 257,579 µm² (5.20× the comp macro) =
-   31.44 µm²/bit; array efficiency 8,192 × 10.346 / 257,579 = 0.329. These are
+   31.44 µm²/bit (an equal-capacity comparison: the LEFs give a footprint
+   ratio for the delivered macros and cannot quantify a feature-matched
+   ratio); array efficiency 8,192 × 10.346 / 257,579 = 0.329. These are
    recorded, not required. **Canonical area record**: the delivered
    `layout/sram_256x32/macro.lef` `SIZE`, cross-checked by
    `macro_area_um2` in `layout/reports/macro-record-blbm.json`
@@ -80,8 +89,8 @@ for any of them. The comp figures are the reference scale, not a target.
    the shortest `CLK` width at which the macro still completes a correct read
    or write (2AMLogic/gf180-sram#328). This repo defines it the same way once
    a bench exists: a width sweep judged by successful reads and writes, per
-   corner, stating whether it covers the high phase only or also the low
-   phase needed for precharge. Until then the Liberty `min_pulse_width`
+   corner, holding the opposite clock phase at a stated width. If only the high
+   time is swept, the low time is recorded as uncharacterized. Until then the Liberty `min_pulse_width`
    entry, if generated, is a characterization artifact and not evidence.
    **Stated plainly: until that bench exists the delivered Liberty ships
    without a validated `min_pulse_width` constraint**, and an integrator must
@@ -94,9 +103,12 @@ for any of them. The comp figures are the reference scale, not a target.
    wordline enable is gated by a delayed copy of the clock inside `XCTL`
    (`design/control/control.spice`), so external clock high time and internal
    wordline duration differ by path delays that vary with PVT and load.
-   The comp's 0.40 ns constraint is a weaker requirement than a 1 ns window
-   and neither corroborates nor contradicts it; what would bind a 1 ns window
-   is minimum cycle time, which no record ratifies. When the macro's own
+   The comp's 0.40 ns constraint is a different quantity (an external
+   clock-pin constraint) and neither corroborates nor contradicts the 1 ns
+   window. A period check does not fix the high phase: the same period admits
+   a short or a long high time, and the internal wordline enable is generated
+   from the overlap of the clock and its delayed copy, so no ranking between
+   the two numbers is inferred. When the macro's own
    minimum pulse is measured, it is recorded next to the write pulse; if the
    write needs more than the measured minimum allows, that is reported as a
    finding, not absorbed by editing either number.
@@ -151,7 +163,7 @@ to it and not compared across scopes.
 
 | Item | Status | Owner |
 |---|---|---|
-| Numeric area target | open; drawn figures recorded above, no bound proposed | none; a new decision record if proposed |
+| Numeric area target | open; drawn figures recorded above, no bound proposed | array layout issue (`spec/sram.md`); a new decision record if a bound is proposed |
 | Macro minimum clock pulse | open, uncharacterized; needs a width-sweep bench | Liberty generation and characterization issues |
 | Dynamic and leakage power | open, not measured | #329 |
 | Data-retention voltage | non-goal at the canary tier | none |

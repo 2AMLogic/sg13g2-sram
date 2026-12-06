@@ -9,7 +9,7 @@ until an operator approves the PR that landed it.
 | [`porting-plan.md`](porting-plan.md) | Every item inherited from `gf180-sram` (with its commit) or re-derived (with the reason) |
 | [`bitcell-decision.md`](bitcell-decision.md) | The first question: is the SG13G2 bitcell usable standalone? |
 | [`write-pulse-width-decision.md`](write-pulse-width-decision.md) | The fixed write-pulse width for write margin |
-| [`area-pulse-power-decision.md`](area-pulse-power-decision.md) | Area, minimum clock pulse, power and retention: recorded, no pass threshold, with the open items |
+| [`area-pulse-power-decision.md`](area-pulse-power-decision.md) | Area, external clock pulse and power: recorded, no pass threshold; retention keeps its positive hold-SNM criterion; open items |
 | [`wordline-rc-decision.md`](wordline-rc-decision.md) | Proposed physical row/column organization and the required wire-RC check |
 | [`access-time-target-decision.md`](access-time-target-decision.md) | Proposed access-time pass threshold: typical clock-to-Q no worse than the comp's 3.05 ns |
 | [`signoff-tooling-decision.md`](signoff-tooling-decision.md) | Sign-off envelope and table tooling from `gf180-sram` is not ported |
