@@ -219,7 +219,7 @@ protocol, described generically.
 | Rail sharing | open (target one rail) | bitcell characterization issue |
 | `SRAM.drawing` marker rules | open | bitcell layout issue |
 | Numeric area target | open, drawn figures recorded, no bound proposed (`spec/area-pulse-power-decision.md`) | array layout issue |
-| Macro minimum clock pulse, dynamic and leakage power | open, not measured (`spec/area-pulse-power-decision.md`) | Liberty generation and characterization issues |
+| Macro minimum clock pulse, dynamic and leakage power | open, not measured (`spec/area-pulse-power-decision.md`) | #329 (power); Liberty generation (min pulse) |
 | Physical row/column organization | open (candidate 128 × 64, `spec/wordline-rc-decision.md`) | array layout issue |
 | Wordline / bit-line wire-RC check | open (`spec/wordline-rc-decision.md`) | array layout issue |
 

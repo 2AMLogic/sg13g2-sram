@@ -24,7 +24,7 @@ for any of them. The comp figures are the reference scale, not a target.
 |---|---|---|---|
 | Area | recorded | drawn macro layout (GDS/LEF) | none; reference scale only |
 | Minimum clock pulse | recorded, characterization output | Liberty characterization; a width-sweep bench is not built | none |
-| Power | open item, not measured | characterization issue (not yet filed) | none |
+| Power | open item, not measured; comp figures quoted below as the scale | characterization issue (#329) | none |
 | Retention | covered by hold SNM; data-retention voltage is an open item | hold SNM bench | hold SNM > 0 (existing row) |
 
 ## Rationale
@@ -48,8 +48,11 @@ for any of them. The comp figures are the reference scale, not a target.
    `layout/reports/bitcell-record.json`); `layout/sram_256x32/macro.lef`
    `SIZE 417.8800 BY 616.3950` = 257,579 µm² (5.20× the comp macro) =
    31.44 µm²/bit; array efficiency 8,192 × 10.346 / 257,579 = 0.329. These are
-   recorded, not required. `layout/README.md` already records the same
-   figures as "recorded, no threshold".
+   recorded, not required. **Canonical area record**: the delivered
+   `layout/sram_256x32/macro.lef` `SIZE`, cross-checked by
+   `macro_area_um2` in `layout/reports/macro-record-blbm.json`
+   (257,579.1 µm²). `layout/README.md` records earlier stage figures (3.57×,
+   4.17×) that this one supersedes; it holds no per-bit figure.
 4. A numeric target is still not set. The drawn geometry now exists, but the
    spec has no basis for a bound: the cell is a custom 6T on `sg13_lv_*`
    devices and `spec/bitcell-decision.md` expects it larger than the foundry
@@ -57,6 +60,11 @@ for any of them. The comp figures are the reference scale, not a target.
    "at most comp 6.04 µm²/bit" would fail the current layout by 5×, so it is a
    product decision, not a fix. Rejected here; a numeric target may be
    proposed by a new decision record.
+   **Buyer-facing statement: density is not a claim for this block.** At 5.20×
+   the comp's area per bit (and wider like-for-like, since the comp carries
+   BIST and a bit mask), this macro is a verification vehicle, not an
+   area-competitive part. The shipped family reaches 3.59 µm²/bit at scale
+   (`RM_IHPSG13_1P_8192x32_c4`, LEF `SIZE 1520.16 BY 618.3`).
 5. Form follows the origin: `gf180-sram`
    `spec/area-clock-pulse-power-decision.md` also records and sets no
    threshold, and splits macro, per-bit and bitcell figures with distinct
@@ -75,6 +83,10 @@ for any of them. The comp figures are the reference scale, not a target.
    corner, stating whether it covers the high phase only or also the low
    phase needed for precharge. Until then the Liberty `min_pulse_width`
    entry, if generated, is a characterization artifact and not evidence.
+   **Stated plainly: until that bench exists the delivered Liberty ships
+   without a validated `min_pulse_width` constraint**, and an integrator must
+   not take any such entry as a signoff STA constraint. The comp publishes
+   0.12 / 0.21 / 0.40 ns; this macro publishes no value.
 3. Relation to the fixed 1 ns write pulse: the write pulse is the
    **testbench wordline window** used to measure write margin; the minimum
    clock pulse is a property of the finished macro's clock path. They are
@@ -108,9 +120,20 @@ the characterization issue that owns Liberty power tables:
   integration window; a column-only measurement omits macro loads and
   control energy.
 
-The comp's Liberty power tables have not been read into the Reference table,
-so no comparison figure is quoted here. Marked: **comp power not read; this
-repo's power not measured.**
+Comp figures, from the shipped macro's datasheet (`libs.ref/sg13g2_sram/doc/
+RM_IHPSG13_1P_256x32_c2_bm_bist.txt`, "Power Characteristics", the same file
+`spec/sram.md` reads for organization and area):
+
+| Quantity | wc (1.08 V, 125 °C) | bc (1.32 V, −55 °C) | tc (1.20 V, 25 °C) |
+|---|---|---|---|
+| Leakage power | 653.3 nW | 234.8 nW | 99.0 nW |
+| Total typical power | 30.36 µW/MHz | 46.53 µW/MHz | 37.73 µW/MHz |
+
+These are the reference scale for the two quantities defined above, not a
+target. Marked: **this repo's power not measured; no pass threshold.** The
+comp's total power figure is per toggle event on the whole macro; whatever
+scope this repo's energy figure uses (column, array or macro) is stated next
+to it and not compared across scopes.
 
 ### Retention
 
@@ -130,7 +153,7 @@ repo's power not measured.**
 |---|---|---|
 | Numeric area target | open; drawn figures recorded above, no bound proposed | none; a new decision record if proposed |
 | Macro minimum clock pulse | open, uncharacterized; needs a width-sweep bench | Liberty generation and characterization issues |
-| Dynamic and leakage power | open, not measured | characterization issue |
+| Dynamic and leakage power | open, not measured | #329 |
 | Data-retention voltage | non-goal at the canary tier | none |
 
 ## What this record changes
