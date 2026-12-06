@@ -139,14 +139,14 @@ Records are append-only: each run writes a new `records/<UTC>/` directory.
    itself is generated with
    `uv run --with klayout python3 layout/sram_256x32/generate.py`, and its
    current record, socket and LEF re-minted with
-   `./layout/reports/generate-macro-blbm.sh`. Entry points, DRC coverage
+   `./layout/reports/generate-macro-supply-terminals.sh`. Entry points, DRC coverage
    gaps and "What this macro is not" live in
    [`layout/README.md`](layout/README.md).
 6. **Signoff record** (`manifests/sg13g2-sram.signoff.json`), regenerated with
    the pinned klt (see `manifests/README.md`):
 
    ```bash
-   uvx --from "klayout-tools==0.8.0" klt signoff --manifest manifests/sg13g2-sram.json \
+   uvx --from "klayout-tools==0.9.2" klt signoff --manifest manifests/sg13g2-sram.json \
      --format json > manifests/sg13g2-sram.signoff.json
    ```
 
@@ -154,7 +154,7 @@ Records are append-only: each run writes a new `records/<UTC>/` directory.
    `npm test` runs the PDK-free checks; the envelope is re-checked with
 
    ```bash
-   uvx --from "klayout-tools==0.8.0" klt signoff --attest 10 \
+   uvx --from "klayout-tools==0.9.2" klt signoff --attest 10 \
      --inventory attest/item10.json --check attest/item10.envelope.json
    ```
 
@@ -165,6 +165,12 @@ Records are append-only: each run writes a new `records/<UTC>/` directory.
    ```bash
    ./attest/mint.sh 10
    ```
+
+   `README.md` itself is pinned out of the automated docs-maintenance lane
+   (`guide.docsMaintenance.pinnedPaths` in `.loom/config.json`): README changes
+   go through ordinary reviewed PRs, not the docs-only fast path, and the
+   author re-signs this envelope with the command above and commits the
+   refreshed envelope in the same PR.
 
    **Minting must use the pin**, which `attest/mint.sh` enforces by reading
    `KLT_VERSION` from `.github/workflows/ci.yml` and routing through `uvx`. The
