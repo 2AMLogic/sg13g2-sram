@@ -185,11 +185,13 @@ print(f"PASS: PDK-free extraction digest matches {recdir}/record.json "
 PEXEOF
 
 hr "12. macro: supply spec current, as-built klt erc report reproduces, negative controls bite (issue #229)"
-uv run --with klayout python3 $D/supply_spec.py
+# Read-only: a spec that is not byte-identical to supply_spec.py's output stops the step
+# as found (issue #322). The git guard then catches a spec regenerated but not committed.
+uv run --with klayout python3 $D/supply_spec.py --check
 if git diff --quiet -- $D/macro.supply.json; then
-  echo "PASS: macro.supply.json matches supply_spec.py output"
+  echo "PASS: macro.supply.json matches supply_spec.py output and the committed spec"
 else
-  echo "FAIL: macro.supply.json differs from supply_spec.py output"; exit 1
+  echo "FAIL: macro.supply.json differs from the committed spec; commit the regenerated spec"; exit 1
 fi
 # Always the signoff pin (the report's provenance), never whichever klt is on PATH.
 ERC_PIN="$(signoff_klt_pin)"

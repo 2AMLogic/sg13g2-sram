@@ -43,7 +43,15 @@ What the spec declares, and why:
 
 Run from the repo root (or anywhere; paths resolve next to this file)::
 
-    uv run --with klayout python3 layout/sram_256x32/supply_spec.py
+    uv run --with klayout python3 layout/sram_256x32/supply_spec.py           # regenerate
+    uv run --with klayout python3 layout/sram_256x32/supply_spec.py --check    # check, read-only
+
+With no argument the spec is (re)written. ``--check`` writes nothing: it compares
+the bytes on disk with what the no-argument run would emit and exits 1, naming the
+regeneration command, when they differ or the file is missing -- so a check never
+erases the edit or the drift it reports (issue #322). ``./layout/verify.sh`` step
+12, ``layout/reports/generate-erc-macro.sh`` and
+``test_erc_controls.py::test_supply_spec_is_current`` all run that check.
 """
 
 from __future__ import annotations
@@ -58,6 +66,7 @@ sys.path.insert(0, HERE)
 import generate as g  # noqa: E402  (rails_check.py uses the same import)
 
 SPEC_PATH = os.path.join(HERE, "macro.supply.json")
+REGENERATE = "uv run --with klayout python3 layout/sram_256x32/supply_spec.py"
 
 
 def _ld(lp: tuple[int, int]) -> str:
@@ -126,11 +135,45 @@ def spec() -> dict:
     }
 
 
+def serialized() -> bytes:
+    """The spec exactly as the no-argument run writes it (indent 2, one final newline)."""
+    return (json.dumps(spec(), indent=2) + "\n").encode("utf-8")
+
+
+def stale_reason(path: str | None = None) -> str | None:
+    """None when the bytes at ``path`` (default: the spec next to this file) are
+    exactly :func:`serialized`; otherwise a sentence naming the regeneration command."""
+    where = SPEC_PATH if path is None else path
+    try:
+        with open(where, "rb") as f:
+            on_disk = f.read()
+    except FileNotFoundError:
+        return f"{where} is missing; regenerate it with: {REGENERATE}"
+    except OSError as e:
+        return f"{where} cannot be read ({e.strerror}); regenerate it with: {REGENERATE}"
+    if on_disk == serialized():
+        return None
+    return (
+        f"{where} is not byte-identical to the supply_spec.py output (whitespace counts); "
+        f"regenerate it with: {REGENERATE} and commit the result"
+    )
+
+
 def main() -> None:
-    with open(SPEC_PATH, "w") as f:
-        json.dump(spec(), f, indent=2)
-        f.write("\n")
-    print(f"wrote {SPEC_PATH}")
+    args = sys.argv[1:]
+    if not args:
+        with open(SPEC_PATH, "wb") as f:
+            f.write(serialized())
+        print(f"wrote {SPEC_PATH}")
+    elif args == ["--check"]:
+        reason = stale_reason()
+        if reason is not None:
+            print(f"FAIL: {reason}", file=sys.stderr)
+            sys.exit(1)
+        print(f"PASS: {SPEC_PATH} is byte-identical to the supply_spec.py output")
+    else:
+        print("usage: supply_spec.py [--check]   (no argument regenerates the spec)", file=sys.stderr)
+        sys.exit(2)
 
 
 if __name__ == "__main__":

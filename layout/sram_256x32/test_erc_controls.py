@@ -40,6 +40,7 @@ sys.path.insert(0, HERE)
 
 import erc_controls  # noqa: E402
 import generate as g  # noqa: E402
+import supply_spec  # noqa: E402
 
 def _pinned_klt_version() -> str:
     """The klt version the committed report was minted with (its provenance)."""
@@ -154,16 +155,67 @@ def test_as_built_report_is_the_expected_honest_result(as_built):
 
 
 def test_supply_spec_is_current():
-    """macro.supply.json is the output of supply_spec.py (derived from the
-    generator constants), never hand-edited."""
-    import supply_spec
+    """macro.supply.json is byte-for-byte the output of supply_spec.py (derived
+    from the generator constants), never hand-edited: the same read-only check
+    verify.sh step 12 and generate-erc-macro.sh run."""
+    reason = supply_spec.stale_reason()
+    assert reason is None, reason
 
-    with open(SPEC) as f:
-        committed = json.load(f)
-    assert supply_spec.spec() == committed, (
-        "macro.supply.json differs from supply_spec.py output -- re-run "
-        "supply_spec.py and commit the result"
-    )
+
+def test_supply_spec_regeneration_emits_the_committed_bytes(tmp_path, monkeypatch):
+    """The no-argument command still emits exactly the committed bytes, final
+    newline included, and the read-only check accepts what it wrote."""
+    out = tmp_path / "macro.supply.json"
+    monkeypatch.setattr(supply_spec, "SPEC_PATH", str(out))
+    monkeypatch.setattr(sys, "argv", ["supply_spec.py"])
+    supply_spec.main()
+    with open(SPEC, "rb") as f:
+        assert out.read_bytes() == f.read()
+    assert supply_spec.stale_reason(str(out)) is None
+
+
+def _rename_a_net(path):
+    path.write_bytes(path.read_bytes().replace(b'"net": "VDD"', b'"net": "VDD_EDIT"'))
+
+
+def _append_a_newline(path):
+    path.write_bytes(path.read_bytes() + b"\n")
+
+
+def _remove(path):
+    path.unlink()
+
+
+@pytest.mark.parametrize(
+    "mutate", [_rename_a_net, _append_a_newline, _remove], ids=["net_name", "whitespace", "missing"]
+)
+def test_stale_spec_fails_the_check_and_is_left_as_found(tmp_path, monkeypatch, capsys, mutate):
+    """A changed net, an extra newline and a missing file each make ``--check``
+    exit 1 naming the regeneration command, and none is rewritten or recreated."""
+    stale = tmp_path / "macro.supply.json"
+    shutil.copyfile(SPEC, stale)
+    mutate(stale)
+    as_found = stale.read_bytes() if stale.exists() else None
+
+    monkeypatch.setattr(supply_spec, "SPEC_PATH", str(stale))
+    monkeypatch.setattr(sys, "argv", ["supply_spec.py", "--check"])
+    with pytest.raises(SystemExit) as e:
+        supply_spec.main()
+
+    assert e.value.code == 1
+    assert "uv run --with klayout python3 layout/sram_256x32/supply_spec.py" in capsys.readouterr().err
+    assert (stale.read_bytes() if stale.exists() else None) == as_found
+
+
+def test_supply_spec_rejects_an_unknown_argument_without_writing(tmp_path, monkeypatch):
+    """A mistyped flag must not fall through to the regenerate mode."""
+    out = tmp_path / "macro.supply.json"
+    monkeypatch.setattr(supply_spec, "SPEC_PATH", str(out))
+    monkeypatch.setattr(sys, "argv", ["supply_spec.py", "--chek"])
+    with pytest.raises(SystemExit) as e:
+        supply_spec.main()
+    assert e.value.code == 2
+    assert not out.exists()
 
 
 def test_severed_trunk_is_one_more_vss_island(variant_dir, as_built):
