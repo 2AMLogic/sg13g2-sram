@@ -5,6 +5,11 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-05
+
+- **PR #317**: chore(loom): resync installed Loom to v0.20.92
+- **PR #315**: chore(loom): resync installed Loom to v0.20.87
+
 ### 2026-12-04
 
 - **PR #314**: refactor: centralize klt signoff-pin reader in scripts/klt_pin.sh
