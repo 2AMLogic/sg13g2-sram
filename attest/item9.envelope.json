@@ -73,7 +73,7 @@
         "role": "testbench",
         "path": "sim/bitcell/README.md",
         "passed": true,
-        "content_hash": "sha256:087961cb1c79672459ab0d4950c538e68b38f6617e50d616ac645d5b0920a6c3"
+        "content_hash": "sha256:de80cddf31a370942aa5d57c56550a03e784079685d679b64d299e3b12533849"
       },
       {
         "check": "present",
@@ -87,14 +87,14 @@
         "role": "testbench",
         "path": "sim/bitcell/bench_write.cir",
         "passed": true,
-        "content_hash": "sha256:6533c4e9d6af3569638bd6ac2b92ac6323c9bd400ca3e49676fc886a742f03f9"
+        "content_hash": "sha256:37b6337d4207036d2b2b8a4016146d6c923c7fcaa9d5d0e2d49af5fb4241ab90"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/bitcell/bitcell_post.py",
         "passed": true,
-        "content_hash": "sha256:18ff3b839be792827a18d7e0b3badfb5a53e2029c0583a8323d86decbd991dc8"
+        "content_hash": "sha256:37066064cac54c9eecbca2263c00a6973c1717112073981b9304328690270c03"
       },
       {
         "check": "present",
@@ -108,21 +108,21 @@
         "role": "testbench",
         "path": "sim/bitcell/request_write.json",
         "passed": true,
-        "content_hash": "sha256:e6695f492a5a85a53b499f801d8d3e3ce72f992f337957a90b6046de3c872a83"
+        "content_hash": "sha256:a3a03f9640257d40dd232621f7e0c8490d047796686afb2ae599f8880e50b63a"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/bitcell/run_bitcell.sh",
         "passed": true,
-        "content_hash": "sha256:539e476f173560e3d86563c9cf11d0b285e3af6fcf587d1f6fb1d0a2877edf42"
+        "content_hash": "sha256:253d0cf8a9c9a14acc731dc4054feafcc7e099257502fa729fbb54122b4271eb"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/bitcell/test_bitcell_post.py",
         "passed": true,
-        "content_hash": "sha256:dbcf1aaac54b0fee62e7d85d30280fea4e9897fe1dde6ebff09e13784cf95553"
+        "content_hash": "sha256:cdfa3db37587cbb2dc6de082a89b0a91636405afc6f268f16936370f0da1fc41"
       },
       {
         "check": "present",
