@@ -7,6 +7,8 @@ triage agent. Newest first.
 
 ### 2026-12-06
 
+- **PR #84**: sim: record bitcell write flip time and 0.5/1/2 ns pulse sweep
+- **Issue #69** (closed): spec: confirm the 1 ns write-pulse window
 - **PR #64**: refactor: share SPICE post-processor helpers in sim/lib/common/post_common.py
 - **Issue #56** (closed): Consolidate duplicated helpers across sim/*_post.py into one shared module
 - **PR #209**: build: re-vendor build-osdi.sh and read OpenVAF tag via --print-pins
