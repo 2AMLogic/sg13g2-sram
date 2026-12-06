@@ -37,7 +37,10 @@ jobs:
       # klt pin matches layout/reports/erc-macro.json (the erc negative
       # controls, issue #229, run klt erc on defect variants of macro.gds).
       - name: Install pinned klayout-tools
-        run: pip install "klayout-tools==0.9.2"
+        run: |
+          source scripts/klt_pin.sh
+          PIN="$(signoff_klt_pin)"
+          pip install "klayout-tools==${PIN}"
 
       - name: Macro generator tests
         working-directory: layout/sram_256x32
