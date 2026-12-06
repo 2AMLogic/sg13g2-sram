@@ -13,9 +13,10 @@ write pass?
 
 ## Array write margin
 
-At each corner the array reports the smaller of the write-0 and write-1
-values of `L_trip − L_drv`, in volts. Each polarity uses the same standalone
-trip level (`L_trip`) and its own measured bit-line low level (`L_drv`).
+At each deterministic corner the array reports the smaller of the write-0
+and write-1 values of `L_trip − L_drv`, in volts. The two polarities share
+the standalone trip level (`L_trip`). Each has its own measured bit-line low
+level (`L_drv`).
 The [array reducer](../sim/array/array_post.py) records the two differences
 as `margin_v` and their minimum as `write_margin_v`.
 
@@ -28,15 +29,23 @@ gives zero margin and fails. This comparison of a transient sample with a
 fixed-level sweep is a figure of merit. The bench checks the actual write
 separately.
 
-Both polarities must pass all of the following checks for the corner to pass.
+The intended corner pass rule requires all four checks for both polarities.
 
 - The case margin is strictly positive.
-- The selected cell has a measured Q/QB crossing with a delay of less than
-  1 ns from the wordline’s 50% rising edge.
+- The selected cell’s Q/QB crossing occurs at `1.01 ns ≤ t < 2.01 ns`.
+  This window starts at the wordline’s 50% rising edge.
 - At **both** 1.95 ns (during the pulse) and 3.4 ns (after it), the selected
   cell has `Q − QB < −0.5 V` for write-0 or `Q − QB > 0.5 V` for write-1.
 - At 3.4 ns the half-selected cell retains its original polarity with more
   than 0.5 V differential.
+
+The current bench searches for the first crossing starting at 0.90 ns.
+The reducer subtracts 1.01 ns, rounds the delay to four decimal places in ns
+and tests only whether it is below 1 ns. With the other checks satisfied,
+a crossing at 0.95 ns therefore passes with a delay of −0.06 ns. A crossing
+at 2.00996 ns falls inside the intended window, but its 0.99996 ns delay
+rounds to 1.0000 ns and fails. Enforcing both bounds on the unrounded delay
+is tracked in [issue #325](https://github.com/2AMLogic/sg13g2-sram/issues/325).
 
 A failed driven write keeps its numeric margin when the measurements are
 available. In the [archived weak-driver control](../sim/array/records/20261028T144609Z/negctl_write.json)
@@ -44,6 +53,10 @@ at TT, 1.20 V and 25 °C, the trip level is 0.400 V. The write-0 driver
 delivers 0.464208 V and the write-1 driver 0.463697 V. Both writes fail,
 and the corner reports the smaller margin, **−0.064208 V**. Missing required
 data also fails the corner. An error entry can omit the margin field.
+
+The voltage margin characterizes this representative column. A macro-level
+comparison of write and retention behavior requires reading back the addressed
+word and verifying that neighboring data survive the write.
 
 ## Standalone trip sweep and bitcell companion
 
@@ -77,18 +90,26 @@ positivity.
 
 ## Monte Carlo
 
-For a monotonic, unsaturated sweep with a passing level, the last pass and
-next failure bracket the transition within 25 mV. Reporting the last pass
-rounds the trip level down. Only `L_trip` is quantised by this grid.
-`L_drv` is a sampled analog voltage, so the array difference can fall
-between grid points. Cpk, sigma-to-spec and yield statements for #68 must
-identify the search resolution and account for it when claiming finer
-precision.
+Use the array’s 33 separate reference cells for deterministic corners.
+Under local mismatch each voltage tests a different cell draw, so even a
+monotonic pass pattern cannot bracket an individual cell’s trip level.
+For Monte Carlo, hold one cell draw fixed across all voltage levels. The
+[bitcell Monte Carlo bench](../sim/bitcell/bench_write_mc.cir) resets the same
+cell before each write-0 attempt.
 
-The shared write-0 trip level assumes cell symmetry when applied to
-write-1. Device mismatch can break that symmetry. A mismatch study using
-this definition must identify the measured polarity and either measure the
-opposite trip level or state the symmetry assumption when reporting both.
+At a deterministic corner or for one fixed mismatch draw, the highest pass
+and the next failure bracket the transition within 25 mV if the sweep is
+monotonic, unsaturated and has at least one pass. Reporting the passing
+endpoint rounds `L_trip` down. Since `L_drv` is a sampled analog voltage,
+the array difference can fall between grid points. Cpk, sigma-to-spec and
+yield statements for #68 must state the trip search resolution and account
+for it when claiming finer precision.
+
+To report a measured worst-polarity margin for a draw, measure write-0
+and write-1 on that same draw, using each polarity’s own trip and driven
+low level, then take the smaller margin. Reusing a write-0 trip for write-1
+assumes cell symmetry, which local mismatch can break. Label any result
+derived this way as a symmetry-based estimate and identify the measured polarity.
 The [bitcell search pilot](../sim/bitcell/README.md#write-margin-cost-pilot)
 compares the grid with a 6.25 mV bracket tolerance for the cell-level
 measurement.
