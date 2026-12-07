@@ -29,7 +29,7 @@ voltage is a separate quantity, outside canary scope (see "Retention").
 | Quantity | Form | Measured where | Pass threshold |
 |---|---|---|---|
 | Area | recorded | drawn macro layout (GDS/LEF) | none; reference scale only |
-| Minimum clock pulse | recorded, characterization output | Liberty characterization; a width-sweep bench is not built | none |
+| Minimum clock pulse | uncharacterized, for publication in Liberty | per-corner macro clock-width sweep (bench pending) | none |
 | Power | open item, not measured; comp figures quoted below as the scale | characterization issue (#329) | none |
 | Retention | covered by hold SNM; data-retention voltage is an open item | hold SNM bench | hold SNM > 0 (existing row) |
 
@@ -59,8 +59,9 @@ voltage is a separate quantity, outside canary scope (see "Retention").
    ratio); array efficiency 8,192 × 10.346 / 257,579 = 0.329. These are
    recorded, not required. **Canonical area record**: the delivered
    `layout/sram_256x32/macro.lef` `SIZE`, cross-checked by
-   `macro_area_um2` in `layout/reports/macro-record-blbm.json`
-   (257,579.1 µm²). `layout/README.md` records earlier stage figures (3.57×,
+   `macro_area_um2` in [the supply-terminals report](../layout/reports/macro-record-supply-terminals.json)
+   (257,579.1 µm²), which records the hashes of the delivered GDS and LEF.
+   `layout/README.md` records earlier stage figures (3.57×,
    4.17×) that this one supersedes; it holds no per-bit figure.
 4. A numeric target is still not set. The drawn geometry now exists, but the
    spec has no basis for a bound: the cell is a custom 6T on `sg13_lv_*`
@@ -69,11 +70,13 @@ voltage is a separate quantity, outside canary scope (see "Retention").
    "at most comp 6.04 µm²/bit" would fail the current layout by 5×, so it is a
    product decision, not a fix. Rejected here; a numeric target may be
    proposed by a new decision record.
-   **Buyer-facing statement: density is not a claim for this block.** At 5.20×
-   the comp's area per bit (and wider like-for-like, since the comp carries
-   BIST and a bit mask), this macro is a verification vehicle, not an
-   area-competitive part. The shipped family reaches 3.59 µm²/bit at scale
-   (`RM_IHPSG13_1P_8192x32_c4`, LEF `SIZE 1520.16 BY 618.3`).
+   This macro is a verification vehicle with 5.20× the comp's area per bit
+   at equal capacity. The LEFs do not isolate the area cost of BIST or bit
+   masking. The shipped `RM_IHPSG13_1P_8192x32_c4` measures 3.59 µm²/bit
+   (LEF `SIZE 1520.16 BY 618.3` at 8192 × 32 bits). It uses a 4:1 column
+   mux (the 256 × 32 reference uses 2:1) and omits BIST and per-bit write
+   masking.
+   [IHP 8192 × 32 datasheet](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/5cccb161/ihp-sg13g2/libs.ref/sg13g2_sram/doc/RM_IHPSG13_1P_8192x32_c4.txt)
 5. Form follows the origin: `gf180-sram`
    `spec/area-clock-pulse-power-decision.md` also records and sets no
    threshold, and splits macro, per-bit and bitcell figures with distinct
@@ -84,34 +87,29 @@ voltage is a separate quantity, outside canary scope (see "Retention").
 1. Comp Liberty `A_CLK` minimum pulse width (`timing_type : "min_pulse_width"`,
    `rise_constraint`, re-derived from the three shipped `.lib` files):
    0.12 / 0.21 / 0.40 ns (fast / typ / slow).
-2. It is **recorded, with no pass threshold**. It is **uncharacterized** for
-   this macro: no bench exists. The origin defines it as a measured quantity,
-   the shortest `CLK` width at which the macro still completes a correct read
-   or write (2AMLogic/gf180-sram#328). This repo defines it the same way once
-   a bench exists: a width sweep judged by successful reads and writes, per
-   corner, holding the opposite clock phase at a stated width. If only the high
-   time is swept, the low time is recorded as uncharacterized. Until then the Liberty `min_pulse_width`
-   entry, if generated, is a characterization artifact and not evidence.
-   **Stated plainly: until that bench exists the delivered Liberty ships
-   without a validated `min_pulse_width` constraint**, and an integrator must
-   not take any such entry as a signoff STA constraint. The comp publishes
-   0.12 / 0.21 / 0.40 ns; this macro publishes no value.
-3. Relation to the fixed 1 ns write pulse: the write pulse is the
-   **testbench wordline window** used to measure write margin; the minimum
-   clock pulse is a property of the finished macro's clock path. They are
-   different quantities and neither bounds the other. The macro's internal
-   wordline enable is gated by a delayed copy of the clock inside `XCTL`
-   (`design/control/control.spice`), so external clock high time and internal
-   wordline duration differ by path delays that vary with PVT and load.
-   The comp's 0.40 ns constraint is a different quantity (an external
-   clock-pin constraint) and neither corroborates nor contradicts the 1 ns
-   window. A period check does not fix the high phase: the same period admits
-   a short or a long high time, and the internal wordline enable is generated
-   from the overlap of the clock and its delayed copy, so no ranking between
-   the two numbers is inferred. When the macro's own
-   minimum pulse is measured, it is recorded next to the write pulse; if the
-   write needs more than the measured minimum allows, that is reported as a
-   finding, not absorbed by editing either number.
+2. The minimum is **recorded, with no pass threshold**. It is
+   **uncharacterized** until a macro width-sweep bench exists. Following
+   2AMLogic/gf180-sram#328, sweep one `CLK` phase at a time at each PVT corner,
+   holding the other phase at a stated width. Record the shortest phase
+   that gives correct read data and successful writes verified by readback.
+   If only the high phase is swept, leave the low phase uncharacterized.
+   The measured widths feed the Liberty `min_pulse_width` constraints.
+   Until the sweep is run, there is no validated constraint for signoff STA.
+3. The write-margin bench drives a **1 ns wordline plateau** directly
+   ([`sim/array/bench_write.cir`](../sim/array/bench_write.cir)). In the
+   enabled macro, [the control netlist](../design/control/control.spice)
+   implements `ACT = CLK & !CENL` and `WLEN = ACT & delay4(ACT)`, where
+   `delay4` is a four-inverter chain. The high phase bounds the available
+   overlap in this logic model, and the chain delays the start of that
+   overlap. Ignoring rise/fall skew in the other gates, reproducing a 1 ns
+   window therefore requires `CLK` high for at least 1 ns plus the chain's
+   rising-edge propagation delay. This is a one-way bound in the model.
+   The sweep must observe the actual wordline, whose width also depends on
+   the gates, the wordline driver, PVT and load, and verify read and write
+   operation. A period alone leaves the high phase unspecified, and the
+   comp's 0.40 ns limit applies to its own clock pin. Record this macro's
+   measured clock and wordline widths alongside the fixed margin-bench
+   pulse so any shortfall is visible.
 
 ### Power
 
@@ -119,18 +117,23 @@ Not measured, and no value is invented. Power is **recorded, with no pass
 threshold**, and is an open item. A measurable definition, to be applied by
 the characterization issue that owns Liberty power tables:
 
-- Dynamic: energy per read and per write access, from the same column or
-  array testbench that produces access time.
-- Leakage: standby supply current with `CEN` deasserted, array holding a
-  stated data pattern. Standby current depends on stored state, temperature
-  and off-device bias, so each figure names its pattern.
+- Dynamic energy: use the access-time bench to integrate supply power
+  (`VDD × Isupply`, current drawn by the DUT) over one read or one write.
+  Subtract the settled standby power for the same DUT, PVT corner and
+  initial stored pattern multiplied by the duration of the access window.
+  For each result, state the DUT scope (column, array or macro), integration
+  window, address and data transitions, and output load. A column-only
+  measurement omits macro loads and control energy.
+- Standby leakage: initialize a stated stored pattern. With `CLK` low,
+  drive `CEN` high so the transparent enable latch takes the inactive
+  value. Raise `CLK` once to hold `CENL` high, then keep `CLK` high and
+  all inputs static. After the clock and latch transients settle, measure
+  the supply current `Istandby`. Report the current and the standby power
+  `VDD × Istandby` (in nW). Each result names the stored pattern.
 - Corners: the 45-corner set in `spec/sram.md`. `mos_ff`, 125 °C, 1.32 V is
   the candidate worst leakage corner and must be among those recorded; the
   reported maximum is the measured maximum across the grid, not an assumed
   corner.
-- Each energy figure names its DUT scope (column, array or macro) and its
-  integration window; a column-only measurement omits macro loads and
-  control energy.
 
 Comp figures, from the shipped macro's datasheet (`libs.ref/sg13g2_sram/doc/
 RM_IHPSG13_1P_256x32_c2_bm_bist.txt`, "Power Characteristics", the same file
@@ -141,11 +144,11 @@ RM_IHPSG13_1P_256x32_c2_bm_bist.txt`, "Power Characteristics", the same file
 | Leakage power | 653.3 nW | 234.8 nW | 99.0 nW |
 | Total typical power | 30.36 µW/MHz | 46.53 µW/MHz | 37.73 µW/MHz |
 
-These are the reference scale for the two quantities defined above, not a
-target. Marked: **this repo's power not measured; no pass threshold.** The
-comp's total power figure is per toggle event on the whole macro; whatever
-scope this repo's energy figure uses (column, array or macro) is stated next
-to it and not compared across scopes.
+These figures give the reference scale. **This repo's power is unmeasured
+and has no pass threshold.** The comp's total typical power is for a
+whole-macro toggle event. A numerical comparison with this macro's energy
+per read or write requires a common DUT scope, event definition (including
+transitions and load) and treatment of standby energy.
 
 ### Retention
 
