@@ -7,6 +7,11 @@ Subcommands (all inputs are `klt sim` report envelopes, plain or .json.gz):
       Derive the single-point request (mos_tt, 1.20 V, 27 C) from a grid request.
   negctl-bench <bench.cir> <out.cir> <cell.spice>
       Rewrite a bench's .include to point at a different cell netlist.
+  weaken <in.spice> <out.spice> snm|write|access [--width W]
+      Negative-control netlist (sim/lib/common/post_common.py, shared with the column and
+      array post-processors): snm = pull-downs halved and access devices doubled in the
+      bitcell (beta 0.25); write, access = write-driver stacks at W um, 0.15 by default.
+      Exit 3 when no device matched.
   snm <report> <unused> <curves-dir> <label>
       Hold/read SNM per corner from the returned DC waveforms, extracted with
       sim/lib/common/snm_extract.py (pair mode: two independent VTCs). Writes
@@ -39,7 +44,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "lib" / "common"))
 import snm_extract  # noqa: E402,F401  (re-exported for the tests)
 from post_common import (  # noqa: E402,F401
-    columns as _columns, load_report, signed_snm, square_snm, write_csv as _write_csv)
+    columns as _columns, cmd_weaken, load_report, signed_snm, square_snm, write_csv as _write_csv)
 
 BL_STEP_V = 0.025
 N_LEVELS = 33
@@ -230,6 +235,8 @@ def main() -> int:
         cmd_typical_request(a[1], a[2], a[4] if len(a) > 4 and a[3] == "--netlist" else None)
     elif a[0] == "negctl-bench":
         cmd_negctl_bench(a[1], a[2], a[3])
+    elif a[0] == "weaken" and len(a) >= 4:
+        return cmd_weaken(a)
     elif a[0] == "snm":
         print(json.dumps(cmd_snm(a[1], a[2], a[3], a[4]), indent=2))
     elif a[0] == "write":
