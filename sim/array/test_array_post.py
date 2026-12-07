@@ -42,10 +42,14 @@ def test_write_margin_positive_and_worst_case():
     assert abs(ap.verdict_write(m)["write_margin_v"] - 0.1) < 1e-9
 
 
-def test_write_margin_sign_uses_unrounded_difference():
-    # trip 0.400 V (top=16): +0.4 uV passes though margin_v rounds to 0; 0 and negative fail
-    v = ap.verdict_write(write_meas(16, ldrv=0.3999996))
-    assert v["pass"] and v["write_margin_v"] == 0.0, v
+def test_write_margin_resolution_floor_uses_unrounded_difference():
+    # trip 0.400 V (top=16): the floor is one 25 mV grid step, judged on the unrounded difference
+    v = ap.verdict_write(write_meas(16, ldrv=0.3999996))      # +0.4 uV: indeterminate, fails
+    assert not v["pass"] and v["write_margin_v"] == 0.0, v
+    assert "resolution floor" in v["cases"]["c"]["note"]
+    assert not ap.verdict_write(write_meas(16, ldrv=0.38))["pass"]          # +20 mV < floor
+    assert ap.verdict_write(write_meas(16, ldrv=0.375))["pass"]             # exactly one step
+    assert ap.verdict_write(write_meas(16, ldrv=0.3))["pass"]
     assert not ap.verdict_write(write_meas(16, ldrv=0.4))["pass"]
     assert not ap.verdict_write(write_meas(16, ldrv=0.4000004))["pass"]
 

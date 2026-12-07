@@ -96,7 +96,7 @@ impractical.
   `L_trip` is the highest standalone bit-line low level that flips and holds
   on the 25 mV grid. At deterministic corners the symmetric cell uses the
   write-0 trip for both polarities. `L_drv` is the loaded column’s driven low
-  level sampled during the pulse for each polarity. Under local mismatch,
+  level (pre-layout: no bit-line wire RC) sampled during the pulse for each polarity. Under local mismatch,
   measure each polarity’s trip and driven low level on the same draw before
   taking the smaller difference.
   `L_drv` is one sample at a fixed 1.95 ns, taken whether or not the cell
@@ -124,7 +124,7 @@ impractical.
 A corner passes when read SNM and hold SNM are strictly positive, access time
 is recorded, and both write polarities satisfy the
 [column write checks](write-margin-definition-decision.md#column-write-checks).
-Each write requires a strictly positive margin, a selected-cell flip within
+Each write requires a margin of at least the 25 mV resolution floor, a selected-cell flip within
 the pulse, the written value at both samples and half-select retention.
 If the [typical-corner access-time target](access-time-target-decision.md)
 is ratified, that corner must also meet its threshold.

@@ -5,7 +5,8 @@
 **Origin**: `gf180-sram` at `d0bacc0` requires a successful write with
 strictly positive margin. Its cell bench bisects the range from 0 V to VDD
 and reports the trip voltage, assuming a driver low of 0 V. SG13G2 subtracts
-the low voltage measured on its loaded column so that a weak driver reduces
+the low voltage measured on its loaded column (device loading only, pre-layout,
+no bit-line wire RC; see [pre-layout status](#pre-layout-status)) so that a weak driver reduces
 the margin. Its fixed 25 mV grid tests all reference levels in one transient
 and gives the bitcell and column benches a common voltage scale.
 [GF180 write bench](https://github.com/2AMLogic/gf180-sram/blob/d0bacc0fceb6e9400e54e3efe15ec1630711faa9/sim/write-margin/testbench/tb_write_margin.spice)
@@ -50,7 +51,7 @@ statement below about the crossing is an observation from the archived
 value is lower than the line voltage at the crossing, and the margin
 overstates the headroom available at that moment. The archive holds one driven
 low voltage per polarity, so it cannot bound that bias. The margin is therefore
-a figure of merit for the loaded driver at the sample time. It is not a
+a figure of merit for the pre-layout loaded driver (no bit-line wire RC) at the sample time. It is not a
 measured headroom at the crossing. A claim about headroom at the crossing needs
 a voltage measured there, or a bound over the switching interval.
 
@@ -92,7 +93,8 @@ is filed as [gf180-sram#588](https://github.com/2AMLogic/gf180-sram/issues/588).
 
 Both polarities must pass all four checks.
 
-- The unrounded case margin is strictly positive.
+- The unrounded case margin is at least one grid step (25 mV), the record's
+  resolution floor; see [resolution floor](#resolution-floor).
 - The selected cell’s Q/QB crossing occurs at `1.01 ns ≤ t < 2.01 ns`.
   This window starts at the wordline’s 50% rising edge.
 - At **both** 1.95 ns (during the pulse) and 3.4 ns (after it), the selected
@@ -121,9 +123,41 @@ window even though the reported delay rounds to 1.0000 ns.
 [Timing fix for #325](https://github.com/2AMLogic/sg13g2-sram/issues/325)
 
 The reducer rounds the voltage difference to six decimal places only for the
-recorded `margin_v`. It judges strict positivity on the unrounded difference, so
-0.4000000 V − 0.3999996 V (+0.4 µV) passes the margin test although `margin_v`
-records 0.0. A zero or negative unrounded difference fails.
+recorded `margin_v`; the pass test uses the unrounded difference.
+
+#### Resolution floor
+
+The reference-cell bias is bounded only by one 25 mV grid step and is not
+measured (above), so a margin smaller than that bound cannot be told from
+zero. A case therefore passes only when its unrounded margin is at least
+25 mV. A positive margin below 25 mV is indeterminate: the case fails and
+carries a note, and `margin_v` keeps the numeric value. A zero or negative
+margin fails as before. This is stricter than the inherited "strictly
+positive" threshold and changes the definition, not the archived numbers: the
+smallest case margin across the 45 deterministic corners is 0.249796 V
+(`mos_sf/1.080V/-40C`), so no archived verdict turns on it. The floor is a
+resolution rule, not a design-margin requirement.
+
+#### Pre-layout status
+
+`design/column/column.spice` has no resistor or capacitor elements, so the
+loaded column carries device loading only and no bit-line wire RC. The
+wire-RC row in [the SRAM spec](sram.md) is open. Extracted bit-line RC would
+raise `L_drv` and shrink the margin, the same optimistic direction as the
+reference-cell bias and the late sample above. Every `L_drv`, loaded-column
+and margin figure in this record, the spec, `bench_write.cir` and the
+`margin_definition` string of `array_post.py` is a pre-layout value, and the
+ideal ground noted below is a fourth, separate idealisation.
+
+#### Superseded archive wording
+
+The archived [write.json](../sim/array/records/20261028T144609Z/write.json) and
+[negctl_write.json](../sim/array/records/20261028T144609Z/negctl_write.json)
+embed an older `margin_definition` string saying `L_drv` is the level the
+driver holds "in situ at the end of the pulse". That wording is superseded:
+the sample is at 1.95 ns, inside the pulse and 80 ps before the wordline's
+falling 50% point at 2.03 ns. The archives are append-only and are not edited;
+the numbers they hold are unchanged, and this record's definition governs.
 
 A failed driven write keeps its numeric margin when the measurements are
 available. In the [archived weak-driver control](../sim/array/records/20261028T144609Z/negctl_write.json)
@@ -149,7 +183,7 @@ records SHA-256 digests for the simulated inputs under
 | Write simulation input | SHA-256 |
 |---|---|
 | `sim/array/bench_write.cir`, as simulated (`7437aed`) | `e9279682e6173f5dea1b90e7c7b8002d34e45ea2bf3047c46bd99e29b3370c66` |
-| `sim/array/bench_write.cir`, as edited by this PR | `35a897ccc6aa4b27990c8035b93726f797e0d8bb38c3c46f0c43377ff56d2195` |
+| `sim/array/bench_write.cir`, as edited by this PR | `35e70e21efcb6f65013570f3c179e684fc11fbfca9031089d15f8a7cd27ffb4c` |
 | `design/column/column.spice`, including the bitcell and driver | `9c791168bc1bfdd6d660d8a9ed02e048e4c91ad718aa8c31a14e1e07674d3f25` |
 
 The two `bench_write.cir` digests differ only in header comments: the edit
@@ -276,5 +310,6 @@ measurement.
 
 The proposed write-margin bullet in [the SRAM spec](sram.md) names the
 driver-inclusive quantity measured by the existing column bench. The fixed
-pulse, corner matrix and strictly positive pass threshold are inherited
-from the existing SG13G2 specification.
+pulse and corner matrix are inherited from the existing SG13G2 specification.
+The pass threshold is the 25 mV resolution floor above, stricter than the
+inherited strictly positive threshold.

@@ -341,9 +341,12 @@ def verdict_write(m: dict) -> dict:
             cs["half_selected_retained"] = (1 if written == 1 else -1) * cs["half_selected_cell_after_v"] > 0.5
             raw_margin = None if trip is None else trip - cs["driver_bit_line_low_v"]
             cs["margin_v"] = None if raw_margin is None else round(raw_margin, 6)   # record only
-            # strict positivity is judged on the unrounded difference: a +0.4 uV margin rounds to 0
+            # pass needs the unrounded difference to reach the resolution floor (one grid step, the bound on the
+            # reference-cell bias); a smaller positive margin is indeterminate and fails
             cs["pass"] = bool(cs["flipped_within_pulse"] and cs["value_holds"] and cs["half_selected_retained"]
-                              and raw_margin is not None and raw_margin > 0)
+                              and raw_margin is not None and raw_margin >= BL_STEP_V)
+            if raw_margin is not None and 0 < raw_margin < BL_STEP_V:
+                cs["note"] = "margin below the 25 mV resolution floor: indeterminate, fails"
         except (KeyError, TypeError):
             cs = {"written": written, "error": "missing or non-numeric measurement", "pass": False}
         cases[c] = cs
@@ -360,8 +363,8 @@ def cmd_write(report: str, label: str) -> dict:
     rep = load_report(report)
     out = {"label": label, "kind": "simulated", "bl_step_v": BL_STEP_V, "pulse_ns": PULSE_NS,
            "margin_definition": "write_margin_v = L_trip - L_drv: L_trip = highest constant bit-line low level (25 mV grid) "
-                                "at which a stand-alone cell flips within the pulse; L_drv = bit-line low level the real "
-                                "write driver holds in situ, sampled once per polarity at the fixed 1.95 ns (in the pulse, 80 ps before the "
+                                "at which a stand-alone cell flips within the pulse; L_drv = bit-line low level the write "
+                                "driver holds on the loaded column (device loading only: no bit-line wire RC, pre-layout), sampled once per polarity at the fixed 1.95 ns (in the pulse, 80 ps before the "
                                 "falling WL 50 % point at 2.03 ns) whether or not the cell crosses; worst of write-0 and write-1",
            "corners": []}
     for c in rep["corners"]:

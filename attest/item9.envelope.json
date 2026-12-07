@@ -31,7 +31,7 @@
         "role": "testbench",
         "path": "sim/array/array_post.py",
         "passed": true,
-        "content_hash": "sha256:754585c14042789889abea66f87d09b36943ee704fb8a0dcc103e787578a46b2"
+        "content_hash": "sha256:1b3f7aa451dcbed287517e40df37c3ca0790f41071999182773606a414a7515d"
       },
       {
         "check": "present",
@@ -52,7 +52,7 @@
         "role": "testbench",
         "path": "sim/array/bench_write.cir",
         "passed": true,
-        "content_hash": "sha256:35a897ccc6aa4b27990c8035b93726f797e0d8bb38c3c46f0c43377ff56d2195"
+        "content_hash": "sha256:35e70e21efcb6f65013570f3c179e684fc11fbfca9031089d15f8a7cd27ffb4c"
       },
       {
         "check": "present",
@@ -66,7 +66,7 @@
         "role": "testbench",
         "path": "sim/array/test_array_post.py",
         "passed": true,
-        "content_hash": "sha256:9e1a5e75c928f558f004f0717ca5ce47e2eaff7284b14fa519776ec4fe75e904"
+        "content_hash": "sha256:2a694ef1c5881f6922fafd0311463fcd0d8f21a3b58ca753403eb80a10cd6c54"
       },
       {
         "check": "present",
