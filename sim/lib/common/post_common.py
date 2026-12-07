@@ -1,7 +1,8 @@
 """Helpers shared by the SPICE post-processors (sim/bitcell, sim/column, sim/array).
 
 Report loading, `klt sim` request boilerplate, the negative-control bench and device-width
-rewrites, waveform column/CSV helpers and the SNM reduction. Pure Python, no simulator.
+rewrites, the write verdict's pulse-window rule, waveform column/CSV helpers and the SNM
+reduction. Pure Python, no simulator.
 """
 from __future__ import annotations
 
@@ -122,6 +123,23 @@ def cmd_weaken(a: list[str]) -> int:
         return 3
     Path(a[2]).write_text(text)
     return 0
+
+
+def flip_within(crossing_s, t_rise_ns: float, pulse_ns: float) -> tuple[bool, float | None]:
+    """The write verdict's "did the cell flip inside the wordline pulse" rule, stated once for
+    column_post.verdict_write and array_post.verdict_write (#325 and #327 fixed the same defect
+    in two copies of it); a bench keeps its own wordline constant, thresholds and record keys.
+
+    crossing_s is the measured Q = QB crossing in seconds (None: the cell never crossed). Returns
+    (inside, delay_ns). inside is decided on the unrounded crossing against the half-open window
+    [t_rise_ns, t_rise_ns + pulse_ns), which opens at the wordline's 50 % rise, so a crossing
+    before the wordline is asserted is not a write. delay_ns is the crossing after the rise,
+    rounded to four decimals for the record only. The window is compared on the absolute crossing,
+    never on crossing - t_rise_ns: at the exact far edge (2.01 - 1.01 ns) that is 0.9999999999999998.
+    """
+    crossing_ns = None if crossing_s is None else crossing_s * 1e9
+    delay = None if crossing_ns is None else round(crossing_ns - t_rise_ns, 4)
+    return crossing_ns is not None and t_rise_ns <= crossing_ns < t_rise_ns + pulse_ns, delay
 
 
 def columns(wave_json: str) -> dict[str, list[float]]:

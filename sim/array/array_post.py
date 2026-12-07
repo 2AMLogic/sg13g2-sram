@@ -39,7 +39,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "lib" / "common"))
 import post_common  # noqa: E402  (load_report / columns / write_csv / signed_snm / request + bench helpers)
-from post_common import base_request, cmd_weaken, load_report, meas as _meas, negctl_bench, parse_negctl_args  # noqa: E402
+from post_common import base_request, cmd_weaken, flip_within, load_report, meas as _meas, negctl_bench, parse_negctl_args  # noqa: E402
 
 PROCESS = ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"]
 SUPPLY_V = [1.08, 1.2, 1.32]
@@ -330,14 +330,12 @@ def verdict_write(m: dict) -> dict:
         g = lambda k: m.get(f"{k}_{c}")
         cs: dict = {"written": written}
         try:
-            tf = g("tf")
-            crossing_ns = None if tf is None else tf * 1e9
+            within, delay_ns = flip_within(g("tf"), T_WL_RISE_NS, PULSE_NS)
             cs.update(q_minus_qb_at_pulse_end_v=g("fl"), q_minus_qb_final_v=g("ff"),
                       driver_bit_line_low_v=g("ldrv"),
-                      flip_time_ns=None if crossing_ns is None else round(crossing_ns - T_WL_RISE_NS, 4),
+                      flip_time_ns=delay_ns,
                       half_selected_cell_after_v=g("hs"))
-            cs["flipped_within_pulse"] = w * cs["q_minus_qb_at_pulse_end_v"] > 0.5 and crossing_ns is not None \
-                and T_WL_RISE_NS <= crossing_ns < T_WL_RISE_NS + PULSE_NS
+            cs["flipped_within_pulse"] = w * cs["q_minus_qb_at_pulse_end_v"] > 0.5 and within
             cs["value_holds"] = w * cs["q_minus_qb_final_v"] > 0.5
             cs["half_selected_retained"] = (1 if written == 1 else -1) * cs["half_selected_cell_after_v"] > 0.5
             cs["margin_v"] = None if trip is None else round(trip - cs["driver_bit_line_low_v"], 6)
