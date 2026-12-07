@@ -49,7 +49,7 @@ BL_STEP_V = 0.025
 N_LEVELS = 33
 PULSE_NS = 1.0
 T_WL_RISE_NS = 1.01          # bench_write.cir: 50 % point of the WL rise
-T_END_NS = 1.95              # bench_write.cir: end of the pulse (before the WL fall at 2.03)
+T_END_NS = 1.95              # bench_write.cir: the fixed in-pulse sample, 0.94 ns after the WL rise midpoint (1.01) and 80 ps before the WL fall midpoint (2.03)
 T_FINAL_NS = 3.4
 
 # bench_access.cir: six cycles of 8 ns, CLK high 3 ns; the CLK rising edges (ns) of each cycle.
@@ -361,7 +361,8 @@ def cmd_write(report: str, label: str) -> dict:
     out = {"label": label, "kind": "simulated", "bl_step_v": BL_STEP_V, "pulse_ns": PULSE_NS,
            "margin_definition": "write_margin_v = L_trip - L_drv: L_trip = highest constant bit-line low level (25 mV grid) "
                                 "at which a stand-alone cell flips within the pulse; L_drv = bit-line low level the real "
-                                "write driver holds in situ at the end of the pulse; worst of write-0 and write-1",
+                                "write driver holds in situ, sampled once per polarity at the fixed 1.95 ns (in the pulse, 80 ps before the "
+                                "falling WL 50 % point at 2.03 ns) whether or not the cell crosses; worst of write-0 and write-1",
            "corners": []}
     for c in rep["corners"]:
         entry = {"corner_id": c["corner_id"], "klt_status": c["status"]}

@@ -8,11 +8,12 @@
 * constant low level L_k = 25 mV * k (k = 0..32) and BLB at VDD, same wordline pulse: the
 * highest L_k at which the cell flips within the pulse is the cell's trip level L_trip at this
 * corner (as sim/bitcell/bench_write.cir). Write margin through the real driver is
-*   L_trip - L_drv,   L_drv = bit-line low level the driver holds in situ at the end of the pulse,
+*   L_trip - L_drv,   L_drv = bit-line low level the driver holds in situ at the fixed 1.95 ns sample,
 * positive iff the driver pulls the bit line below the level the cell needs.
 * Timeline (ns), all levels scale with VDD: precharge on 0.1..0.72 (bit lines start at 0.3 V);
 * WE high 0.9..2.14; WL pulse 1.0..2.04 (1 ns plateau, 50 % at 1.01 and 2.03). Cell state is read at
-* 1.95 (end of the pulse) and 3.4.
+* 1.95 (in-pulse sample, 0.94 after the WL rise midpoint and 80 ps before the WL fall midpoint; L_drv is
+* taken here for each polarity whether or not the cell crosses) and 3.4.
 .include ../../design/column/column.spice
 
 Vdd vdd 0 DC 1.2

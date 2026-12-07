@@ -71,9 +71,16 @@ amp's latch, which can still droop once the access device conducts, whereas the
 reference cell's BLB is a stiff VDD source. For a write-0, a BLB at VDD helps
 pull QB high through its access device, so a reference cell is helped at least
 as much as the driven cell. The expected sign is that `L_trip` is optimistic,
-and so is the margin; the bias is zero only if the driven BLB does not droop
-despite that pull-up, and the pull-up reduces the droop rather than removing
-the bias by construction. The archive holds no BLB waveform around the
+and so is the margin. The continuous bias is zero only if the driven BLB does
+not droop despite that pull-up, and the pull-up reduces the droop rather than
+removing the bias by construction. The 25 mV grid can hide the shift: a stiff
+reference can favor writing even when the reported grid margin is unchanged.
+For example, continuous trip levels of 0.411 V (stiff reference) and 0.406 V
+(drooping BLB) both report a highest passing grid point of 0.400 V, so with the
+same 0.050 V driven low both reported margins are 0.350 V. A grid margin equal
+to a hypothetical droop-free value therefore does not show the bias is zero; it
+is only bounded by one grid step (see the quantisation rule below). The
+archive holds no BLB waveform around the
 crossing, so the size of this bias is not measured. Quantifying it needs the
 high-side line recorded around the crossing: `v(xc.blb0)` for write-0 and
 `v(xd.bl0)` for write-1. (`v(xd.blb0)` is the write-1 copy's driven low line,
