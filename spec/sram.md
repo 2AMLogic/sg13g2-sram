@@ -120,17 +120,16 @@ the corner matrix. Graded on Cpk, sigma-to-spec and the exact
 empirical-yield lower bound, each with a confidence interval. **No numeric
 `target_yield`.** Access time is not classified as statistical.
 
-Re-derive note: SG13G2's models carry their own mismatch parameters. Which
-ones the Monte Carlo draws is decided when the harness is run on the OSDI
-models (#4, #5), and is recorded as a divergence if it differs from the
-origin.
+Re-derive note: SG13G2's OSDI models carry their own mismatch parameters.
+The Monte Carlo margin campaign (#68) must verify and record which parameters
+are drawn, including any divergence from the origin (#4, #5).
 
 ### Corner set
 
 | Axis | Points |
 |---|---|
 | Process | `mos_tt`, `mos_ss`, `mos_ff`, `mos_sf`, `mos_fs` (the PDK's MOS corner set in `libs.tech/ngspice/models/cornerMOSlv.lib`) |
-| Temperature | −40 °C, 25 °C, 125 °C |
+| Temperature | −40 °C, 25 °C (the typical point), 125 °C |
 | Voltage | 1.08 V, 1.20 V, 1.32 V |
 
 **The full cross is run: 5 × 3 × 3 = 45 corners.** No pruning. The
@@ -140,7 +139,7 @@ three process corners (3 × 3 × 3 = 27); the two skew corners are the
 addition. All corners are reported under `sim/`'s append-only evidence
 convention.
 
-The three process-corner names above were confirmed present in
+The five process-corner names above were confirmed present in
 `cornerMOSlv.lib` (`.LIB mos_tt`, `mos_ss`, `mos_ff`, `mos_sf`, `mos_fs`)
 on 2026-10-17.
 
@@ -150,7 +149,9 @@ The macro is functional across PVT once DRC and LVS are clean on the full
 array and every one of the 45 corners has a strictly positive read SNM, hold
 SNM and write margin, plus a recorded access time (and, if
 `spec/access-time-target-decision.md` is ratified, the typical-corner access
-time within its threshold). A corner that cannot be
+time within its threshold). Signoff also requires Monte Carlo evidence for
+read SNM, hold SNM and write margin alongside the corner matrix, as defined
+in [Statistical treatment](#statistical-treatment). A corner that cannot be
 closed is recorded as an open result, not dropped.
 
 ## Reference row: shipped `RM_IHPSG13_1P_256x32_c2_bm_bist`
@@ -219,6 +220,8 @@ protocol, described generically.
 | `SRAM.drawing` marker rules | open | bitcell layout issue |
 | Physical row/column organization | open (candidate 128 × 64, `spec/wordline-rc-decision.md`) | array layout issue |
 | Wordline / bit-line wire-RC check | open (`spec/wordline-rc-decision.md`) | array layout issue |
+| Confirm the 1 ns bitcell write pulse (`spec/write-pulse-width-decision.md`) | open, measure flip time at `mos_ss` / 1.08 V / 125 °C and sweep 0.5 / 1 / 2 ns on the three worst write-margin corners | #69 |
+| Choice of SG13G2 Monte Carlo mismatch parameters | open, verify and record which parameters the OSDI models draw for the margin campaign | #4, #5, #68 |
 
 ## References
 

@@ -13,9 +13,11 @@ Subcommands (reports are `klt sim` envelopes, plain or .json.gz):
   negctl-bench <bench.cir> <out.cir> [--replace NAME.spice=PATH]
       Copy a bench so its .include lines resolve from <out.cir>'s directory, optionally
       pointing one block netlist at a different file.
-  weaken <in.spice> <out.spice> snm|write|access
-      Negative-control netlist: snm = pull-downs halved and access devices doubled in the
-      bitcell (beta 0.25); write, access = write-driver stacks at 0.15 um.
+  weaken <in.spice> <out.spice> snm|write|access [--width W]
+      Negative-control netlist (sim/lib/common/post_common.py, shared with the column and
+      bitcell post-processors): snm = pull-downs halved and access devices doubled in the
+      bitcell (beta 0.25); write, access = write-driver stacks at W um, 0.15 by default.
+      Exit 3 when no device matched.
   snm <report> <curves-dir> <label>
       In-situ read SNM per corner (inscribed square of the returned DC butterfly).
   write <report> <label>
@@ -31,14 +33,13 @@ Everything printed is labelled `simulated`.
 from __future__ import annotations
 
 import json
-import re
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "lib" / "common"))
 import post_common  # noqa: E402  (load_report / columns / write_csv / signed_snm / request + bench helpers)
-from post_common import base_request, load_report, meas as _meas, negctl_bench, parse_negctl_args  # noqa: E402
+from post_common import base_request, cmd_weaken, flip_within, load_report, meas as _meas, negctl_bench, parse_negctl_args  # noqa: E402
 
 PROCESS = ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"]
 SUPPLY_V = [1.08, 1.2, 1.32]
@@ -262,15 +263,6 @@ def gen_access(macro_spice: str) -> str:
     return "\n".join(L) + "\n"
 
 
-def weaken(text: str, what: str) -> str:
-    if what == "snm":
-        text = re.sub(r"(?m)^(XMN[01] .*?w=)0\.30u", r"\g<1>0.15u", text)
-        text = re.sub(r"(?m)^(XMN[23] .*?w=)0\.30u", r"\g<1>0.60u", text)
-    else:
-        text = re.sub(r"(?m)^(XMN[AB][01] .*?w=)3\.0u", r"\g<1>0.15u", text)
-    return text
-
-
 # --- verdicts -----------------------------------------------------------------------------
 
 def _meas_dict(corner: dict) -> dict:
@@ -338,13 +330,12 @@ def verdict_write(m: dict) -> dict:
         g = lambda k: m.get(f"{k}_{c}")
         cs: dict = {"written": written}
         try:
-            tf = g("tf")
+            within, delay_ns = flip_within(g("tf"), T_WL_RISE_NS, PULSE_NS)
             cs.update(q_minus_qb_at_pulse_end_v=g("fl"), q_minus_qb_final_v=g("ff"),
                       driver_bit_line_low_v=g("ldrv"),
-                      flip_time_ns=None if tf is None else round(tf * 1e9 - T_WL_RISE_NS, 4),
+                      flip_time_ns=delay_ns,
                       half_selected_cell_after_v=g("hs"))
-            cs["flipped_within_pulse"] = w * cs["q_minus_qb_at_pulse_end_v"] > 0.5 and cs["flip_time_ns"] is not None \
-                and cs["flip_time_ns"] < PULSE_NS
+            cs["flipped_within_pulse"] = w * cs["q_minus_qb_at_pulse_end_v"] > 0.5 and within
             cs["value_holds"] = w * cs["q_minus_qb_final_v"] > 0.5
             cs["half_selected_retained"] = (1 if written == 1 else -1) * cs["half_selected_cell_after_v"] > 0.5
             cs["margin_v"] = None if trip is None else round(trip - cs["driver_bit_line_low_v"], 6)
@@ -453,12 +444,8 @@ def main() -> int:
             Path(a[2]).write_text(text)
     elif a[0] == "negctl-bench" and len(a) >= 3:
         negctl_bench(a[1], a[2], parse_negctl_args(a, 3)[0])
-    elif a[0] == "weaken" and len(a) == 4:
-        text = weaken(Path(a[1]).read_text(), a[3])
-        if text == Path(a[1]).read_text():
-            print("array_post.py: weaken matched nothing", file=sys.stderr)
-            return 3
-        Path(a[2]).write_text(text)
+    elif a[0] == "weaken" and len(a) >= 4:
+        return cmd_weaken(a)
     elif a[0] == "snm" and len(a) == 4:
         print(json.dumps(cmd_snm(a[1], a[2], a[3]), indent=2))
     elif a[0] == "write" and len(a) == 3:

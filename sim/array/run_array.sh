@@ -40,13 +40,15 @@ new_record --scratch .req_snm.json --scratch .req_write.json --scratch .req_acce
 
 # --- negative controls (mos_tt, 1.20 V, 25 C, a grid corner) --------------------------------------------------------
 COL="${REPO}/design/column/column.spice"
-"${POST[@]}" weaken "${COL}" "${REC}/negctl/column_beta.spice" snm
-"${POST[@]}" weaken "${COL}" "${REC}/negctl/column_weakdrv.spice" write
+"${POST[@]}" weaken "${COL}" "${REC}/negctl/column_beta.spice" snm \
+  || { echo "run_array.sh: beta-cell weakening matched nothing" >&2; exit 7; }
+"${POST[@]}" weaken "${COL}" "${REC}/negctl/column_weakdrv.spice" write \
+  || { echo "run_array.sh: write-driver weakening matched nothing" >&2; exit 7; }
 "${POST[@]}" negctl-bench "${HERE}/bench_snm.cir" "${REC}/negctl/bench_snm.cir" --replace column.spice=./column_beta.spice
 "${POST[@]}" negctl-bench "${HERE}/bench_write.cir" "${REC}/negctl/bench_write.cir" --replace column.spice=./column_weakdrv.spice
 # the access bench takes the write driver from macro.spice
-sed -E '/^XMN[AB][01] /s/w=3\.0u/w=0.15u/' "${REPO}/design/macro/macro.spice" > "${REC}/negctl/macro_weakdrv.spice"
-grep -q 'w=0\.15u' "${REC}/negctl/macro_weakdrv.spice" || { echo "run_array.sh: write-driver weakening matched nothing" >&2; exit 7; }
+"${POST[@]}" weaken "${REPO}/design/macro/macro.spice" "${REC}/negctl/macro_weakdrv.spice" access \
+  || { echo "run_array.sh: write-driver weakening matched nothing" >&2; exit 7; }
 "${POST[@]}" negctl-bench "${HERE}/bench_access.cir" "${REC}/negctl/bench_access.cir" --replace macro.spice=./macro_weakdrv.spice
 for b in snm write access; do
   "${POST[@]}" request "${b}" "${REC}/negctl/request_${b}.json" --typical --netlist bench_${b}.cir

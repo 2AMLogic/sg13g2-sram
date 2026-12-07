@@ -5,6 +5,7 @@ Run: python3 -I sim/array/test_array_post.py
 """
 from __future__ import annotations
 
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -62,6 +63,29 @@ def test_write_missing_measurement_fails():
 def test_write_slower_than_pulse_fails():
     v = ap.verdict_write(write_meas(12, flip_abs_ns=2.2))
     assert not v["cases"]["c"]["flipped_within_pulse"] and not v["pass"]
+
+
+def test_write_flip_window_is_the_half_open_pulse():
+    for crossing_ns, delay_ns, inside in ((0.95, -0.06, False), (1.01, 0.0, True),
+                                          (2.00996, 1.0, True), (2.01, 1.0, False)):
+        v = ap.verdict_write(write_meas(12, flip_abs_ns=crossing_ns))
+        for c in ("c", "d"):
+            cs = v["cases"][c]
+            assert cs["flip_time_ns"] == delay_ns, (crossing_ns, c, cs["flip_time_ns"])
+            assert cs["flipped_within_pulse"] is inside and cs["pass"] is inside, (crossing_ns, c, cs)
+        assert v["pass"] is inside, (crossing_ns, v)
+
+
+def test_archived_write_record_keeps_its_verdicts():
+    rec = REPO / "sim/array/records/20261028T144609Z"
+    archived = json.loads((rec / "write.json").read_text())
+    replay = ap.cmd_write(str(rec / "reports/write.json.gz"), "grid")
+    assert replay["corner_count"] == 45
+    assert [c["pass"] for c in replay["corners"]] == [c["pass"] for c in archived["corners"]]
+    flips = lambda rows: [[cs["flipped_within_pulse"] for cs in c["cases"].values()] for c in rows]
+    assert flips(replay["corners"]) == flips(archived["corners"])
+    delays = [cs["flip_time_ns"] for c in replay["corners"] for cs in c["cases"].values()]
+    assert len(delays) == 90 and 0 < min(delays) and max(delays) < ap.PULSE_NS
 
 
 def access_meas(**over) -> dict:
@@ -122,14 +146,6 @@ def test_committed_benches_match_their_sources():
     for k in range(ap.N_LEVELS):
         assert f"Xt{k} bl{k} vdd wl vdd 0 q{k} qb{k} bitcell" in wb
         assert f"Vbl{k} bl{k} 0 DC {0.025 * k:.3f}" in wb
-
-
-def test_weaken():
-    col = (REPO / "design/column/column.spice").read_text()
-    snm = ap.weaken(col, "snm")
-    assert snm != col and snm.count("w=0.15u") >= 2 and "w=0.60u" in snm
-    wr = ap.weaken(col, "write")
-    assert wr != col and "w=0.15u" in wr and wr.count("w=3.0u") < col.count("w=3.0u")
 
 
 def test_negctl_bench_includes_resolve():

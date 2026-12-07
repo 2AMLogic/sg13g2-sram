@@ -9,6 +9,11 @@ Subcommands (reports are `klt sim` envelopes, plain or .json.gz):
       Copy a bench for a negative control: re-point its design includes so they
       resolve from <out.cir>'s directory, optionally swap one block netlist, and
       optionally move the SAE rise earlier.
+  weaken <in.spice> <out.spice> snm|write|access [--width W]
+      Negative-control netlist (sim/lib/common/post_common.py, shared with the array and
+      bitcell post-processors): snm = pull-downs halved and access devices doubled in the
+      bitcell (beta 0.25); write, access = write-driver stacks at W um, 0.15 by default
+      (the sizing sweep passes its own width). Exit 3 when no device matched.
   sizing <label> <width_um>=<report> ...
       Write-driver width sweep summary (flip time and verdict per width and case).
   read|write <report> <label>
@@ -23,7 +28,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib" / "common"))
-from post_common import base_request, load_report, meas as _meas, negctl_bench, parse_negctl_args  # noqa: E402
+from post_common import base_request, cmd_weaken, flip_within, load_report, meas as _meas, negctl_bench, parse_negctl_args  # noqa: E402
 
 VDD = 1.2
 T_WL_MID_NS = 0.51          # bench_write.cir: 50 % point of the WL rise
@@ -106,16 +111,14 @@ def verdict_write(m: dict) -> dict:
         w = -1 if stored else 1          # sign of Q-QB once the written value has taken
         g = lambda k: m.get(f"{k}_{c}")
         try:
-            tf = g("tf")
+            within, delay_ns = flip_within(g("tf"), T_WL_MID_NS, PULSE_NS)
             row = {"stored_before": stored, "written": 1 - stored,
                    "q_minus_qb_at_pulse_end_v": g("fl"), "q_minus_qb_at_2p8ns_v": g("ff"),
-                   "flip_time_ns": None if tf is None else round(tf * 1e9 - T_WL_MID_NS, 4),
+                   "flip_time_ns": delay_ns,
                    "bl_split_during_write_v": g("blw"),
                    "half_selected_cell_after_v": g("hs"), "half_selected_bl_min_v": g("hsbl")}
-            flip = row["flip_time_ns"]
             row["checks"] = {
-                "flipped_within_1ns_pulse": w * row["q_minus_qb_at_pulse_end_v"] > RETAIN_V - 0.3
-                                             and flip is not None and flip < PULSE_NS,
+                "flipped_within_1ns_pulse": w * row["q_minus_qb_at_pulse_end_v"] > RETAIN_V - 0.3 and within,
                 "written_value_holds": w * row["q_minus_qb_at_2p8ns_v"] > RETAIN_V,
                 "half_selected_cell_retained": (1 if stored == 0 else -1) * row["half_selected_cell_after_v"] > RETAIN_V,
                 "unselected_column_bit_lines_hold": row["half_selected_bl_min_v"] > HS_BL_MIN_V,
@@ -166,6 +169,8 @@ def main() -> int:
     elif a[0] == "negctl-bench" and len(a) >= 3:
         rep, other = parse_negctl_args(a, 3, ("--sae-delay-ns",))
         negctl_bench(a[1], a[2], rep, other.get("--sae-delay-ns"))
+    elif a[0] == "weaken" and len(a) >= 4:
+        return cmd_weaken(a)
     elif a[0] == "sizing" and len(a) >= 3:
         print(json.dumps(cmd_sizing(a[1], a[2:]), indent=2))
     elif a[0] in ("read", "write") and len(a) >= 3:

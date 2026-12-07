@@ -6,18 +6,20 @@ refreshes this file. Date the snapshot with `git log -1 -- WORK_PLAN.md`.
 Only the region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-06T18:03:31Z (snapshot; compare against live labels)_
+_Generated: 2026-12-07T07:02:25Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#319**: chore(loom): resync installed Loom to v0.20.95 *(held: champion merge-risk hold)*
+- **#80**: docs: add decision record for area, min-clock-pulse, power and retention spec rows *(held: champion ratification hold)*
+- **#81**: docs(spec): pin the write-margin definition in a decision record *(held: champion ratification hold)*
+- **#336**: chore(loom): resync installed Loom to v0.20.101 *(held: champion merge-risk hold)*
 
 ## Very Important
 
 `loom:very-important` (one counts per workspace); every stage takes these first.
 
-- **#107**: layout: route global control fan-out and per-slice DL/DOUT *(held)*
+- **#107**: layout: route global control fan-out and per-slice DL/DOUT
 
 ## Important
 
@@ -35,7 +37,9 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-_None._
+- **#107**: layout: route global control fan-out and per-slice DL/DOUT
+- **#330**: Drop duplicate KLT_VERSION in ci.yml and its mismatch check
+- **#332**: Drop the klt pin copy from the item-9 inventory: a seventh synced site the 0.9.2 bump missed
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -47,10 +51,7 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#37**: Post-hoc two-key ratification review of spec/sram.md as merged in #7
-- **#69**: spec: confirm the 1 ns write-pulse window
 - **#71**: spec: write-margin definition under-specified
-- **#72**: spec: internal inconsistencies in sram.md text
 - **#74**: spec: no area target, min-clock-pulse, power or retention rows
 - **#126**: netlist: scalar WEN vs the origin's per-bit WEN[31:0]; Views row ratified by #79 assumes the per-bit interface
 
@@ -58,32 +59,30 @@ Issues currently being built (`loom:building`).
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#77**: docs(spec): record two-key review outcome for sram.md *(held)*
-- **#78**: docs: make spec/sram.md internally consistent on corners, signoff, open items, typical point *(held)*
-- **#80**: docs: add decision record for area, min-clock-pulse, power and retention spec rows *(held)*
-- **#84**: sim: record bitcell write flip time and 0.5/1/2 ns pulse sweep
+_None._
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#319**: chore(loom): resync installed Loom to v0.20.95 *(held: champion merge-risk hold)*
+- **#80**: docs: add decision record for area, min-clock-pulse, power and retention spec rows — closes #74 *(held: champion ratification hold)*
+- **#81**: docs(spec): pin the write-margin definition in a decision record — closes #71 *(held: champion ratification hold)*
+- **#336**: chore(loom): resync installed Loom to v0.20.101 *(held: champion merge-risk hold)*
 
 ## Proposed
 
 Issues carrying `loom:curated`.
 
 - **#30**: T1 item 4 (LVS clean): klt lvs of the full macro vs the item-1 netlist *(curated)* *(held)*
-- **#37**: Post-hoc two-key ratification review of spec/sram.md as merged in #7 *(curated)*
 - **#68**: spec: margins row has no Monte Carlo evidence *(curated)* *(held)*
-- **#69**: spec: confirm the 1 ns write-pulse window *(curated)*
 - **#71**: spec: write-margin definition under-specified *(curated)*
-- **#72**: spec: internal inconsistencies in sram.md text *(curated)*
 - **#74**: spec: no area target, min-clock-pulse, power or retention rows *(curated)*
 - **#88**: Macro layout: route periphery, array-to-column-path and pins so the macro is extractable *(curated)*
-- **#107**: layout: route global control fan-out and per-slice DL/DOUT *(curated)* *(held)*
+- **#107**: layout: route global control fan-out and per-slice DL/DOUT *(curated)*
 - **#126**: netlist: scalar WEN vs the origin's per-bit WEN[31:0]; Views row ratified by #79 assumes the per-bit interface *(curated)*
 - **#230**: T1 item 6, pilot: size the write-margin Monte Carlo cost at small n and move the level search onto klt's built-in bisection (feeds the #68 budget decision) *(curated)* *(held)*
+- **#330**: Drop duplicate KLT_VERSION in ci.yml and its mismatch check *(curated)*
+- **#332**: Drop the klt pin copy from the item-9 inventory: a seventh synced site the 0.9.2 bump missed *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -97,15 +96,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 1 |
+| Operator merge-risk holds | 3 |
 | Very important | 1 |
 | Important | 7 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 6 |
-| Held, no other bucket | 4 |
-| PRs awaiting review | 4 |
-| Approved PRs awaiting merge | 1 |
-| Curated | 11 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 3 |
+| In Progress (`loom:building`) | 3 |
+| Held, no other bucket | 3 |
+| PRs awaiting review | 0 |
+| Approved PRs awaiting merge | 3 |
+| Curated | 10 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
