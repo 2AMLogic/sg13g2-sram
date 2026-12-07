@@ -6,6 +6,7 @@ ratify itself.
 **Resolves**: #2
 **Depends on**: `spec/bitcell-decision.md`, `spec/porting-plan.md`,
 `spec/write-pulse-width-decision.md`,
+`spec/area-pulse-power-decision.md`,
 `spec/views-and-liberty-corners-decision.md`
 **Origin**: `gf180-sram` `spec/sram.md` @ `d0bacc0`
 
@@ -110,6 +111,13 @@ impractical.
   corner (`mos_tt`, 25 °C, 1.20 V) is proposed to pass at clock-to-Q no worse
   than the comp's 3.05 ns (`spec/access-time-target-decision.md`, Proposed,
   not ratified; until it is, no pass threshold applies).
+- **Area, minimum clock pulse, power**: recorded, no pass threshold
+  (`spec/area-pulse-power-decision.md`). Area is the macro area in µm², with
+  area per bit and bitcell area alongside; the comp figures below are the
+  reference scale. Minimum clock pulse is uncharacterized for this macro.
+  Power (dynamic energy per access, standby leakage) is not measured yet.
+- **Retention**: hold SNM above is the retention row. Data-retention voltage
+  is a non-goal at the canary tier.
 
 ### Corner pass criteria
 
@@ -229,6 +237,8 @@ protocol, described generically.
 | Origin harness on OSDI-loaded models | open, verify at first run | #5, #4 |
 | Rail sharing | open (target one rail) | bitcell characterization issue |
 | `SRAM.drawing` marker rules | open | bitcell layout issue |
+| Numeric area target | open, drawn figures recorded, no bound proposed (`spec/area-pulse-power-decision.md`) | array layout issue |
+| Macro minimum clock pulse, dynamic and leakage power | open, not measured (`spec/area-pulse-power-decision.md`) | #329 (power); Liberty generation (min pulse) |
 | Physical row/column organization | open (candidate 128 × 64, `spec/wordline-rc-decision.md`) | array layout issue |
 | Wordline / bit-line wire-RC check | open (`spec/wordline-rc-decision.md`) | array layout issue |
 | Confirm the 1 ns bitcell write pulse (`spec/write-pulse-width-decision.md`) | open, measure flip time at `mos_ss` / 1.08 V / 125 °C and sweep 0.5 / 1 / 2 ns on the three worst write-margin corners | #69 |
@@ -237,6 +247,7 @@ protocol, described generically.
 ## References
 
 - `spec/bitcell-decision.md`, `spec/porting-plan.md`,
-  `spec/write-pulse-width-decision.md`, `spec/wordline-rc-decision.md`
+  `spec/write-pulse-width-decision.md`, `spec/wordline-rc-decision.md`,
+  `spec/area-pulse-power-decision.md`
 - `gf180-sram` `spec/sram.md` @ `d0bacc0`
 - `~/share/pdk/ihp-sg13g2/libs.ref/sg13g2_sram/` (reference macro views)
