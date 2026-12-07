@@ -313,7 +313,8 @@ def verdict_write(m: dict) -> dict:
     """Per-corner write result from a {measurement: value} dict; margin_v None when it cannot be formed."""
     flips = None
     try:
-        flips = [m[f"d_end_{k}"] < 0 and m[f"d_fin_{k}"] < 0 for k in range(N_LEVELS)]
+        # read both samples of every level before grading: `and` would skip a missing d_fin when d_end >= 0
+        flips = [(m[f"d_end_{k}"] < 0) & (m[f"d_fin_{k}"] < 0) for k in range(N_LEVELS)]
     except (KeyError, TypeError):
         pass
     row: dict = {}

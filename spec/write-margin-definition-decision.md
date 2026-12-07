@@ -33,15 +33,18 @@ as `margin_v` and their minimum as `write_margin_v`.
 
 In the [column bench](../sim/array/bench_write.cir), the driver pulls BL
 low for write-0 and BLB low for write-1. The bench samples that line at
-1.95 ns, while the wordline is high. Its 50% rising and falling edges are at
+1.95 ns, while the wordline is high. `L_drv` is defined by that fixed sample
+time, not by the cell crossing: if a driven write fails and never crosses, the
+sample is still taken at 1.95 ns. Its 50% rising and falling edges are at
 1.01 ns and 2.03 ns. A positive margin means the sampled line is below the
 constant low level at which the reference cell wrote successfully. Equality
 gives zero margin and fails. This comparison of a transient sample with a
 fixed-level sweep is a figure of merit. The bench checks the actual write
 separately.
 
-**Sampling limitation.** `L_drv` is one voltage, sampled at 1.95 ns. In the
-archived 45-corner run the selected cell's Q/QB crossing happens 0.0275 to
+**Sampling limitation.** `L_drv` is one voltage, sampled at 1.95 ns. The
+statement below about the crossing is an observation from the archived
+45-corner run, not part of the definition. In that run the selected cell's Q/QB crossing happens 0.0275 to
 0.1900 ns after the 1.01 ns wordline edge, so the sample is taken 0.7500 to
 0.9125 ns after every crossing. If the line is still discharging, the sampled
 value is lower than the line voltage at the crossing, and the margin
@@ -52,12 +55,20 @@ measured headroom at the crossing. A claim about headroom at the crossing needs
 a voltage measured there, or a bound over the switching interval.
 
 **Reference-cell bias.** The 33 reference cells hold BLB hard at VDD
-(`Xt<k> bl<k> vdd wl vdd 0 …` in the bench), whereas the driven column's BLB
-floats from its 0.3 V precharge (`.ic v(xc.blb0)=0.3`). For a write-0, a BLB
-at VDD helps pull QB high through its access device, so the reference cell
-flips more easily than the driven cell does. The expected sign is that `L_trip`
-is optimistic, and so is the margin. The archive does not measure the size of
-this bias.
+(`Xt<k> bl<k> vdd wl vdd 0 …` in the bench). The driven column's BLB is
+not held: `.ic v(xc.blb0)=0.3` is only the initial condition. Before the
+write, the active-low `PRE0_B` pulse (0.1 to 0.72 ns, the bench's `Bpre0`)
+turns on `XMP1` from VDD to BLB and `XMP2` equalizes the pair (`precharge`
+subcircuit in `design/column/column.spice`), so BLB is near VDD when the
+wordline rises at 1.0 ns. It is then a floating, loaded line that can droop
+once the access device conducts, whereas the reference cell's BLB is a stiff
+VDD source. For a write-0, a BLB at VDD helps pull QB high through its access
+device, so a reference cell is helped at least as much as the driven cell.
+The expected sign is that `L_trip` is optimistic, and so is the margin; the
+bias is zero only if the driven BLB does not droop. The archive holds no BLB
+waveform around the crossing, so the size of this bias is not measured.
+Quantifying it needs `v(xc.blb0)` (and `v(xd.blb0)` for write-1) recorded
+around the crossing.
 
 ### Column write checks
 
@@ -93,7 +104,11 @@ available. In the [archived weak-driver control](../sim/array/records/20261028T1
 at TT, 1.20 V and 25 °C, the trip level is 0.400 V. The write-0 driver
 delivers 0.464208 V and the write-1 driver 0.463697 V. Both writes fail,
 and the corner reports the smaller margin, **−0.064208 V**. Missing required
-data also fails the corner. An error entry can omit the margin field.
+data also fails the corner: the reducer reads both the 1.95 ns and the 3.4 ns
+trip-cell samples of every level before grading, so a missing hold sample is
+never immaterial, even at a level whose pulse-end sample shows no flip
+(`test_write_missing_measurement_fails`). An error entry can omit the margin
+field.
 
 The voltage margin characterizes this representative column. A macro-level
 comparison requires writing each of two complementary 32-bit patterns
@@ -123,7 +138,10 @@ worker's `ngspice --version` banner differs from the local binary's, so build
 options may differ). The `sim/pdk.json` pin (v0.3.0) was therefore not gated
 against what ran, and the netlist digests above do not cover the engine build.
 Every number this record quotes from that run, including the margins, the
-0.2% comparison and the 45/45 trip match, carries both caveats.
+0.2% comparison and the 45/45 trip match, carries both caveats. The grid must
+be reproduced with verified model and engine identities (a readable PDK stamp
+matching `sim/pdk.json`, and a matching `ngspice` build) before it is used for
+signoff.
 
 ## Standalone trip sweep and bitcell companion
 

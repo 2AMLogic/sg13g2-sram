@@ -63,6 +63,12 @@ def test_write_missing_measurement_fails():
     del m["d_end_3"]
     v = ap.verdict_write(m)
     assert not v["pass"] and "error" in v
+    # a missing hold sample is never immaterial: even where d_end >= 0 (cell did not flip) the corner errors
+    for name in ("d_fin_32", "d_fin_20", "d_end_32"):
+        m = write_meas(12)
+        del m[name]
+        v = ap.verdict_write(m)
+        assert not v["pass"] and "error" in v, name
     m = write_meas(12, tf_c=None)                             # driver never flips the cell
     v = ap.verdict_write(m)
     assert not v["pass"] and v["cases"]["c"]["flip_time_ns"] is None and not v["cases"]["c"]["flipped_within_pulse"]
