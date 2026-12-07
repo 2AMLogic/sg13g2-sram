@@ -60,15 +60,24 @@ not held: `.ic v(xc.blb0)=0.3` is only the initial condition. Before the
 write, the active-low `PRE0_B` pulse (0.1 to 0.72 ns, the bench's `Bpre0`)
 turns on `XMP1` from VDD to BLB and `XMP2` equalizes the pair (`precharge`
 subcircuit in `design/column/column.spice`), so BLB is near VDD when the
-wordline rises at 1.0 ns. It is then a floating, loaded line that can droop
-once the access device conducts, whereas the reference cell's BLB is a stiff
-VDD source. For a write-0, a BLB at VDD helps pull QB high through its access
-device, so a reference cell is helped at least as much as the driven cell.
-The expected sign is that `L_trip` is optimistic, and so is the margin; the
-bias is zero only if the driven BLB does not droop. The archive holds no BLB
-waveform around the crossing, so the size of this bias is not measured.
-Quantifying it needs `v(xc.blb0)` (and `v(xd.blb0)` for write-1) recorded
-around the crossing.
+wordline rises at 1.0 ns. After precharge it is not driven by a write
+driver, but it is not floating either: the bench ties `SAE` low and selects
+column 0, so the sense amp's isolation PMOS (`XMPI0`/`XMPI1`, gate `SAE`) are
+on and the column mux connects `BL0`/`BLB0` to `BLM`/`BLBM`
+(`design/column/column.spice`). As the driven line and `OUT` fall,
+`XMPL1` (gate `OUT`) turns on and sources current from VDD into
+`OUTB`, `BLBM` and `BLB0`. So BLB0 is a loaded line weakly held up by the sense
+amp's latch, which can still droop once the access device conducts, whereas the
+reference cell's BLB is a stiff VDD source. For a write-0, a BLB at VDD helps
+pull QB high through its access device, so a reference cell is helped at least
+as much as the driven cell. The expected sign is that `L_trip` is optimistic,
+and so is the margin; the bias is zero only if the driven BLB does not droop
+despite that pull-up, and the pull-up reduces the droop rather than removing
+the bias by construction. The archive holds no BLB waveform around the
+crossing, so the size of this bias is not measured. Quantifying it needs the
+high-side line recorded around the crossing: `v(xc.blb0)` for write-0 and
+`v(xd.bl0)` for write-1. (`v(xd.blb0)` is the write-1 copy's driven low line,
+already sampled as `L_drv`.)
 
 ### Column write checks
 

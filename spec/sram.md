@@ -98,8 +98,9 @@ impractical.
   level sampled during the pulse for each polarity. Under local mismatch,
   measure each polarity’s trip and driven low level on the same draw before
   taking the smaller difference.
-  `L_drv` is one sample taken after the cell crosses, so the margin is not a
-  measured headroom at the crossing (see the record's sampling limitation).
+  `L_drv` is one sample at a fixed 1.95 ns, taken whether or not the cell
+  crosses, so the margin is a figure of merit at that time, not a measured
+  headroom at the crossing (see the record's sampling limitation).
   A sweep with no flip gives a null margin and fails. A failed driven write
   keeps its measured margin. The [decision record](write-margin-definition-decision.md)
   gives the pass criteria and the cell-level companion measurement.
