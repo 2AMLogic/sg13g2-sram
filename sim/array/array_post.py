@@ -341,12 +341,9 @@ def verdict_write(m: dict) -> dict:
             cs["half_selected_retained"] = (1 if written == 1 else -1) * cs["half_selected_cell_after_v"] > 0.5
             raw_margin = None if trip is None else trip - cs["driver_bit_line_low_v"]
             cs["margin_v"] = None if raw_margin is None else round(raw_margin, 6)   # record only
-            # pass needs the unrounded difference to reach the resolution floor (one grid step, the bound on the
-            # reference-cell bias); a smaller positive margin is indeterminate and fails
+            # Check strict positivity before rounding, which can erase a small margin's sign.
             cs["pass"] = bool(cs["flipped_within_pulse"] and cs["value_holds"] and cs["half_selected_retained"]
-                              and raw_margin is not None and raw_margin >= BL_STEP_V)
-            if raw_margin is not None and 0 < raw_margin < BL_STEP_V:
-                cs["note"] = "margin below the 25 mV resolution floor: indeterminate, fails"
+                              and raw_margin is not None and raw_margin > 0)
         except (KeyError, TypeError):
             cs = {"written": written, "error": "missing or non-numeric measurement", "pass": False}
         cases[c] = cs

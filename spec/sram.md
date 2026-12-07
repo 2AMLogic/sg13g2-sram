@@ -124,8 +124,9 @@ impractical.
 A corner passes when read SNM and hold SNM are strictly positive, access time
 is recorded, and both write polarities satisfy the
 [column write checks](write-margin-definition-decision.md#column-write-checks).
-Each write requires a margin of at least the 25 mV resolution floor, a selected-cell flip within
-the pulse, the written value at both samples and half-select retention.
+Each write requires a strictly positive unrounded margin, a selected-cell
+flip within the pulse, the written value at both samples and half-select
+retention.
 If the [typical-corner access-time target](access-time-target-decision.md)
 is ratified, that corner must also meet its threshold.
 

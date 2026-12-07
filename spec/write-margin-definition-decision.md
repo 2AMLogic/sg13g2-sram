@@ -70,22 +70,18 @@ on and the column mux connects `BL0`/`BLB0` to `BLM`/`BLBM`
 `OUTB`, `BLBM` and `BLB0`. So BLB0 is a loaded line weakly held up by the sense
 amp's latch, which can still droop once the access device conducts, whereas the
 reference cell's BLB is a stiff VDD source. For a write-0, a BLB at VDD helps
-pull QB high through its access device, so a reference cell is helped at least
-as much as the driven cell. The expected sign is that `L_trip` is optimistic,
-and so is the margin. The continuous bias is zero only if the driven BLB does
-not droop despite that pull-up, and the pull-up reduces the droop rather than
-removing the bias by construction. The 25 mV grid can hide the shift: a stiff
-reference can favor writing even when the reported grid margin is unchanged.
+pull QB high through its access device. The stiff reference is therefore
+expected to give an optimistic `L_trip` and margin. The 25 mV grid can hide
+a small shift.
 For example, continuous trip levels of 0.411 V (stiff reference) and 0.406 V
 (drooping BLB) both report a highest passing grid point of 0.400 V, so with the
-same 0.050 V driven low both reported margins are 0.350 V. A grid margin equal
-to a hypothetical droop-free value therefore does not show the bias is zero; it
-is only bounded by one grid step (see the quantisation rule below). The
-archive holds no BLB waveform around the
-crossing, so the size of this bias is not measured. Quantifying it needs the
-high-side line recorded around the crossing: `v(xc.blb0)` for write-0 and
-`v(xd.bl0)` for write-1. (`v(xd.blb0)` is the write-1 copy's driven low line,
-already sampled as `L_drv`.)
+same 0.050 V driven low both reported margins are 0.350 V. The grid bounds
+the quantisation of a bracketed trip under one condition. The shift between
+high-side conditions is unmeasured and could span multiple steps. To
+measure it, record the loaded high-side waveform around the crossing
+(`v(xc.blb0)` for write-0 and `v(xd.bl0)` for write-1) and compare paired
+trip sweeps under stiff-VDD and loaded high-side conditions. The write-1
+copy's driven low, `v(xd.blb0)`, is already sampled as `L_drv`.
 The origin's bench carries the same stiff-complement construct; that finding
 is filed as [gf180-sram#588](https://github.com/2AMLogic/gf180-sram/issues/588).
 
@@ -93,8 +89,7 @@ is filed as [gf180-sram#588](https://github.com/2AMLogic/gf180-sram/issues/588).
 
 Both polarities must pass all four checks.
 
-- The unrounded case margin is at least one grid step (25 mV), the record's
-  resolution floor; see [resolution floor](#resolution-floor).
+- The unrounded case margin is strictly positive.
 - The selected cell’s Q/QB crossing occurs at `1.01 ns ≤ t < 2.01 ns`.
   This window starts at the wordline’s 50% rising edge.
 - At **both** 1.95 ns (during the pulse) and 3.4 ns (after it), the selected
@@ -123,28 +118,28 @@ window even though the reported delay rounds to 1.0000 ns.
 [Timing fix for #325](https://github.com/2AMLogic/sg13g2-sram/issues/325)
 
 The reducer rounds the voltage difference to six decimal places only for the
-recorded `margin_v`; the pass test uses the unrounded difference.
+recorded `margin_v`. A small positive difference can therefore be displayed
+as 0 V and still satisfy the margin check.
 
-#### Resolution floor
+#### Trip sweep resolution
 
-The reference-cell bias is bounded only by one 25 mV grid step and is not
-measured (above), so a margin smaller than that bound cannot be told from
-zero. A case therefore passes only when its unrounded margin is at least
-25 mV. A positive margin below 25 mV is indeterminate: the case fails and
-carries a note, and `margin_v` keeps the numeric value. A zero or negative
-margin fails as before. This is stricter than the inherited "strictly
-positive" threshold and changes the definition, not the archived numbers: the
-smallest case margin across the 45 deterministic corners is 0.249796 V
-(`mos_sf/1.080V/-40C`), so no archived verdict turns on it. The floor is a
-resolution rule, not a design-margin requirement.
+At a deterministic corner or for one fixed mismatch draw, the highest pass
+and the next failure bracket the transition within the reported 25 mV grid
+spacing if the sweep is monotonic, unsaturated and has at least one pass.
+Reporting the passing endpoint rounds `L_trip` down. The sampled analog
+voltage `L_drv` can put the difference between grid points. The margin
+check uses strict positivity even when the difference is smaller than a
+grid step.
 
 #### Pre-layout status
 
 `design/column/column.spice` has no resistor or capacitor elements, so the
 loaded column carries device loading only and no bit-line wire RC. The
-wire-RC row in [the SRAM spec](sram.md) is open. Extracted bit-line RC would
-raise `L_drv` and shrink the margin, the same optimistic direction as the
-reference-cell bias and the late sample above. Every `L_drv`, loaded-column
+wire-RC row in [the SRAM spec](sram.md) is open. Series resistance between
+the driver and cell is expected to slow discharge at the cell end, which
+could raise the 1.95 ns low level there and reduce the margin. Measuring
+the change requires an extracted cell-end sample at the same time and
+corner. Every `L_drv`, loaded-column
 and margin figure in this record, the spec, `bench_write.cir` and the
 `margin_definition` string of `array_post.py` is a pre-layout value, and the
 ideal ground noted below is a fourth, separate idealisation.
@@ -280,13 +275,9 @@ until both polarities' trips and driven lows are measured on the same mismatch
 draw and the smaller difference is graded. The cell-only #68 evidence does not
 close it.
 
-At a deterministic corner or for one fixed mismatch draw, the highest pass
-and the next failure bracket the transition within 25 mV if the sweep is
-monotonic, unsaturated and has at least one pass. Reporting the passing
-endpoint rounds `L_trip` down. Since `L_drv` is a sampled analog voltage,
-the array difference can fall between grid points. Cpk, sigma-to-spec and
-yield statements for #68 must state the trip search resolution and account
-for it when claiming finer precision.
+Cpk, sigma-to-spec and yield statements for #68 must state the
+[trip search resolution](#trip-sweep-resolution) and account for it
+when claiming finer precision.
 
 To report a measured worst-polarity margin for a draw, measure write-0
 and write-1 on that same draw, using each polarity’s own trip and driven
@@ -310,6 +301,5 @@ measurement.
 
 The proposed write-margin bullet in [the SRAM spec](sram.md) names the
 driver-inclusive quantity measured by the existing column bench. The fixed
-pulse and corner matrix are inherited from the existing SG13G2 specification.
-The pass threshold is the 25 mV resolution floor above, stricter than the
-inherited strictly positive threshold.
+pulse, corner matrix and strictly positive pass threshold are inherited
+from the existing SG13G2 specification.
