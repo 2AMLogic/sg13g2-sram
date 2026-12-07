@@ -50,7 +50,8 @@ run_klt "${HERE}/.typ_snm.json" typical_snm
 run_klt "${HERE}/.typ_write.json" typical_write
 
 # --- negative control: pull-downs halved and access devices doubled (beta 0.25) ---------------------------
-sed -e '/^XMN[01] /s/w=0.30u/w=0.15u/' -e '/^XMN[23] /s/w=0.30u/w=0.60u/' "${REPO}/design/bitcell/bitcell.spice" > "${REC}/negctl/bitcell_negctl.spice"
+"${POST[@]}" weaken "${REPO}/design/bitcell/bitcell.spice" "${REC}/negctl/bitcell_negctl.spice" snm \
+  || { echo "run_bitcell.sh: beta-cell weakening matched nothing" >&2; exit 7; }
 "${POST[@]}" negctl-bench "${HERE}/bench_snm.cir" "${REC}/negctl/bench_snm.cir" ./bitcell_negctl.spice
 "${POST[@]}" typical-request "${HERE}/request_snm.json" "${REC}/negctl/request_snm.json" --netlist bench_snm.cir
 run_klt "${REC}/negctl/request_snm.json" negctl_snm

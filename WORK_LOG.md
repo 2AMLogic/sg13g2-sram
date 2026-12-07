@@ -5,8 +5,25 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-07
+
+- **PR #338**: refactor: route both write verdicts through one flip_within pulse-window rule
+- **PR #335**: fix: route the negative-control netlist rewrites through one weaken helper
+- **Issue #337** (closed): Share the write-verdict pulse-window rule: #325 and #327 fixed the same defect in two copies
+- **Issue #72** (closed): spec: internal inconsistencies in sram.md text
+- **Issue #37** (closed): Post-hoc two-key ratification review of spec/sram.md as merged in #7
+- **Issue #334** (closed): Route the four inline negative-control netlist rewrites through `weaken`: the shell copies' matched-nothing guards cannot fire
+- **Issue #327** (closed): Column write check decides `flipped_within_1ns_pulse` from a rounded delay with no lower bound
+- **Issue #325** (closed): Array write verdict accepts a crossing before wordline assertion
+- **Issue #322** (closed): Consolidate macro supply-spec freshness checks and preserve local edits
+- **Issue #320** (closed): Read the macro CI klayout-tools install version from the signoff helper
+
 ### 2026-12-06
 
+- **PR #77**: docs(spec): record two-key review outcome for sram.md
+- **PR #331**: fix: gate column write flips on the unrounded half-open pulse window
+- **PR #328**: fix: gate array write flips on the unrounded half-open pulse window
+- **PR #78**: docs: make spec/sram.md internally consistent on corners, signoff, open items, typical point
 - **PR #84**: sim: record bitcell write flip time and 0.5/1/2 ns pulse sweep
 - **Issue #69** (closed): spec: confirm the 1 ns write-pulse window
 - **PR #64**: refactor: share SPICE post-processor helpers in sim/lib/common/post_common.py
