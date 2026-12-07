@@ -36,10 +36,9 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${HERE}/../harness/common/setup.sh"
 sim_setup
 
-# The signoff klt pin (KLT_VERSION in .github/workflows/signoff.yml, verified
-# against ci.yml): the committed digests and envelope must be reproducible at
-# it, so never the host `klt` (same rule as attest/mint.sh; the host tool is a
-# dev build).
+# The signoff klt pin (KLT_VERSION in .github/workflows/signoff.yml): the
+# committed digests and envelope must be reproducible at it, so never the host
+# `klt` (same rule as attest/mint.sh; the host tool is a dev build).
 # shellcheck source=/dev/null
 source "${REPO}/scripts/klt_pin.sh"
 PIN="$(signoff_klt_pin)"

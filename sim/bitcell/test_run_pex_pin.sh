@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Change both workflows between PEX stages. Replay a checked-in extraction so
+# Change the workflow pin between PEX stages. Replay a checked-in extraction so
 # the real run script writes its record without a PDK or a fleet submission.
 set -euo pipefail
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -12,7 +12,6 @@ cp "$SRC/sim/bitcell/run_pex.sh" sim/bitcell/
 cp "$SRC/sim/harness/common/"{setup,env,run_klt}.sh sim/harness/common/
 cp "$SRC/sim/pdk.json" sim/
 printf '  KLT_VERSION: "1.2.3"\n' > .github/workflows/signoff.yml
-cp .github/workflows/{signoff,ci}.yml
 
 export WORKFLOWS="$ROOT/.github/workflows" CALLS="$ROOT/calls"
 export FIXTURE="$SRC/sim/bitcell/records/20261120T230551Z"
@@ -34,7 +33,6 @@ if "$extract_only"; then
   cp "$FIXTURE/extract-pdk-free.spice" "$netlist"
   echo '{"status":"not_checked","measurement":{"mode":"extract-only"}}' > "$envelope"
   printf '  KLT_VERSION: "1.2.4"\n' > "$WORKFLOWS/signoff.yml"
-  cp "$WORKFLOWS/"{signoff,ci}.yml
   exit 4
 fi
 

@@ -11,7 +11,7 @@
 # WHY THIS ALWAYS ROUTES THROUGH uvx AT THE CI PIN, NEVER THE HOST `klt`
 # ---------------------------------------------------------------------
 # CI grades these envelopes with a pinned klayout-tools (`KLT_VERSION` in
-# .github/workflows/ci.yml), so the committed artifact has to be reproducible
+# .github/workflows/signoff.yml), so the committed artifact has to be reproducible
 # by anyone at that pin. Measured 2026-11-14 against origin/main @ eed93e9, on
 # item 10:
 #
@@ -44,7 +44,7 @@ cd "$ROOT"
 # shellcheck source=/dev/null
 source "$ROOT/scripts/klt_pin.sh"
 
-# Only ever read the pin; a seventh hardcoded copy is exactly the bug.
+# Only ever read the pin; a sixth hardcoded copy is exactly the bug.
 # ATTEST_MINT_CI_WORKFLOW is a test hook (point it at a copy of a workflow to
 # exercise the unparseable-pin branch) -- not for normal use.
 PIN_SOURCE="${ATTEST_MINT_CI_WORKFLOW:-.github/workflows/signoff.yml}"
@@ -54,16 +54,15 @@ die() { printf '%s\n' "$@" >&2; exit 1; }
 pin_sync_set() {
   cat >&2 <<'EOS'
 
-The klt pin is recorded at 6 sites, which must be kept in sync:
+The klt pin is recorded at 5 sites, which must be kept in sync:
   .github/workflows/signoff.yml   KLT_VERSION (read by scripts/klt_pin.sh)
-  .github/workflows/ci.yml        KLT_VERSION (verified to match signoff.yml)
   README.md                       signoff-record mint invocation
   README.md                       item 10 --check invocation
   manifests/README.md             grading invocation
   manifests/README.md             the "Bump both together" prose
 Find the current locations with:
   git grep -nE '^[[:space:]]*KLT_VERSION:|klayout-tools==[0-9]|^Graded with klayout-tools release' \
-    -- .github/workflows/ci.yml .github/workflows/signoff.yml README.md manifests/README.md
+    -- .github/workflows/signoff.yml README.md manifests/README.md
 EOS
 }
 
