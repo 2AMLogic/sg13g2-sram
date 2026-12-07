@@ -2,8 +2,17 @@
 
 **Status**: Proposed, 2026-10-29 (not self-ratified)
 **Resolves**: #71, EE-key finding F4 on #37 (write margin under-determined in `spec/sram.md`)
-**Origin**: `gf180-sram` at `d0bacc0` supplies the strictly positive margin
-rule. The SG13G2 benches define the voltage measurement described here.
+**Origin**: `gf180-sram` at `d0bacc0` requires a successful write with
+strictly positive margin. Its cell bench bisects the range from 0 V to VDD
+and reports the trip voltage, assuming a driver low of 0 V. SG13G2 subtracts
+the low voltage measured on its loaded column so that a weak driver reduces
+the margin. Its fixed 25 mV grid tests all reference levels in one transient
+and gives the bitcell and column benches a common voltage scale.
+[GF180 write bench](https://github.com/2AMLogic/gf180-sram/blob/d0bacc0fceb6e9400e54e3efe15ec1630711faa9/sim/write-margin/testbench/tb_write_margin.spice)
+
+The SKY130 compiler also measures the cell trip directly. Its write bench
+uses 33 supply-scaled levels (`VDD × k/32`), so its voltage resolution
+varies with supply. [SKY130 write bench](https://github.com/2AMLogic/sky130-sram-compiler/blob/a5687737931b992be79cc433322d6c3f3810e130/sim/bitcell/tb/write_trip.sp)
 
 ## Question
 
@@ -14,9 +23,11 @@ write pass?
 ## Array write margin
 
 At each deterministic corner the array reports the smaller of the write-0
-and write-1 values of `L_trip − L_drv`, in volts. The two polarities share
-the standalone trip level (`L_trip`). Each has its own measured bit-line low
-level (`L_drv`).
+and write-1 values of `L_trip − L_drv`, in volts. The two halves of the
+schematic 6T cell have identical pull-up, pull-down and access device sizes.
+Exchanging Q with QB and BL with BLB therefore gives the same standalone
+trip in the deterministic model. The bench uses one write-0 measurement for
+`L_trip` and measures the driven low level (`L_drv`) separately on each line.
 The [array reducer](../sim/array/array_post.py) records the two differences
 as `margin_v` and their minimum as `write_margin_v`.
 
@@ -29,9 +40,11 @@ gives zero margin and fails. This comparison of a transient sample with a
 fixed-level sweep is a figure of merit. The bench checks the actual write
 separately.
 
-The intended corner pass rule requires all four checks for both polarities.
+### Column write checks
 
-- The case margin is strictly positive.
+Both polarities must pass all four checks.
+
+- The unrounded case margin is strictly positive.
 - The selected cell’s Q/QB crossing occurs at `1.01 ns ≤ t < 2.01 ns`.
   This window starts at the wordline’s 50% rising edge.
 - At **both** 1.95 ns (during the pulse) and 3.4 ns (after it), the selected
@@ -39,13 +52,22 @@ The intended corner pass rule requires all four checks for both polarities.
 - At 3.4 ns the half-selected cell retains its original polarity with more
   than 0.5 V differential.
 
-The current bench searches for the first crossing starting at 0.90 ns.
-The reducer subtracts 1.01 ns, rounds the delay to four decimal places in ns
-and tests only whether it is below 1 ns. With the other checks satisfied,
-a crossing at 0.95 ns therefore passes with a delay of −0.06 ns. A crossing
-at 2.00996 ns falls inside the intended window, but its 0.99996 ns delay
-rounds to 1.0000 ns and fails. Enforcing both bounds on the unrounded delay
-is tracked in [issue #325](https://github.com/2AMLogic/sg13g2-sram/issues/325).
+GF180 treats a half-selected cell on an asserted row with precharged lines
+as a read disturb covered by read SNM. SG13G2 also checks the unselected
+mux column during each driven write. Its wordline is asserted while the
+other column is written, so a half-selected flip fails the write even when
+the selected cell flips with positive margin. [GF180 periphery architecture, rows 8–9](https://github.com/2AMLogic/gf180-sram/blob/19ba6c5f44795c245ccdb4d2644d21d03c2115d3/spec/periphery-architecture.md#L77-L78)
+
+The bench searches for the first crossing starting at 0.90 ns. The reducer
+now checks the unrounded crossing against both time bounds. It rejects a
+crossing at 0.95 ns. For the timing check alone, 2.00996 ns is inside the
+window even though the reported delay rounds to 1.0000 ns.
+[Timing fix for #325](https://github.com/2AMLogic/sg13g2-sram/issues/325)
+
+The reducer still rounds the voltage difference to six decimal places before
+testing its sign. For example, 0.4000000 V − 0.3999996 V gives +0.4 µV,
+which it reports as zero and fails. Use the unrounded difference to judge
+strict positivity at this boundary.
 
 A failed driven write keeps its numeric margin when the measurements are
 available. In the [archived weak-driver control](../sim/array/records/20261028T144609Z/negctl_write.json)
@@ -55,8 +77,24 @@ and the corner reports the smaller margin, **−0.064208 V**. Missing required
 data also fails the corner. An error entry can omit the margin field.
 
 The voltage margin characterizes this representative column. A macro-level
-comparison of write and retention behavior requires reading back the addressed
-word and verifying that neighboring data survive the write.
+comparison requires writing each of two complementary 32-bit patterns
+through the port. After each write, read back the addressed word and
+preloaded neighboring words at the claimed corners.
+
+The [archived grid report](../sim/array/records/20261028T144609Z/reports/write.json.gz)
+records SHA-256 digests for the simulated inputs under
+`environment.netlist_closure`. Both match the files in commit
+`7437aed057fcc851b5c773d8f53b50d995b4e66e`, which added the archive.
+
+| Write simulation input | SHA-256 |
+|---|---|
+| `sim/array/bench_write.cir` | `e9279682e6173f5dea1b90e7c7b8002d34e45ea2bf3047c46bd99e29b3370c66` |
+| `design/column/column.spice`, including the bitcell and driver | `9c791168bc1bfdd6d660d8a9ed02e048e4c91ad718aa8c31a14e1e07674d3f25` |
+
+Compare these with `sha256sum sim/array/bench_write.cir design/column/column.spice`
+before citing the grid for a changed design. The
+[weak-driver report](../sim/array/records/20261028T144609Z/reports/negctl_write.json.gz)
+records the corresponding hashes for its modified inputs.
 
 ## Standalone trip sweep and bitcell companion
 
@@ -72,8 +110,10 @@ bench samples at 1.3 ns and 2.5 ns, the array reference cells at 1.95 ns and
 3.4 ns. The first sample is during the pulse and the second is after release.
 
 The 33 BL levels run from 0 to 0.8 V inclusive in 25 mV steps, in absolute
-volts at every supply corner. Both reducers select the **highest passing
-level**, even if a lower level failed. The [bitcell reducer](../sim/bitcell/bitcell_post.py)
+volts at every supply corner. The 0.8 V ceiling covers the archived grid’s
+highest trip of 0.575 V (`mos_fs`, 1.32 V, 125 °C) with nine further steps.
+Both reducers select the **highest passing level**, even if a lower level
+failed. The [bitcell reducer](../sim/bitcell/bitcell_post.py)
 flags a gap below that level with `monotonic: false`. The array records the
 full pattern in `trip_flips`. Three boundary cases matter.
 
@@ -96,6 +136,17 @@ monotonic pass pattern cannot bracket an individual cell’s trip level.
 For Monte Carlo, hold one cell draw fixed across all voltage levels. The
 [bitcell Monte Carlo bench](../sim/bitcell/bench_write_mc.cir) resets the same
 cell before each write-0 attempt.
+
+Across the [45 deterministic corners](../sim/array/records/20261028T144609Z/write.json),
+the largest driven low on either line is 0.559375 mV. The difference between
+the trip and the reported array margin is less than 0.2% of that margin at
+every corner.
+All 45 standalone trips match the [bitcell grid](../sim/bitcell/records/20261029T225412Z/grid_write.json)
+corner for corner. The cell trip thus dominates the nominal array result.
+The cell-only Monte Carlo bench for #68 measures write-0 trip variation.
+Its Cpk, sigma-to-spec and yield describe that cell quantity. Measuring
+driver variation and its correlation with the cell requires a driven-column
+Monte Carlo bench.
 
 At a deterministic corner or for one fixed mismatch draw, the highest pass
 and the next failure bracket the transition within 25 mV if the sweep is

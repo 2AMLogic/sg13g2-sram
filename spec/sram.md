@@ -83,19 +83,21 @@ periphery is a separate declaration).
 
 ### What must be measured
 
-All inherited, at every corner, on the 256 × 32 array or a representative
-column where a full-array simulation is impractical. Each is a recorded
-margin, not a pass/fail:
+Record the three inherited margins and access time at every corner on the
+256 × 32 array or a representative column where a full-array simulation is
+impractical.
 
 - **Read SNM**: minimum butterfly-curve square side, bit lines precharged,
   wordline asserted, cell holding both values. Strictly positive.
 - **Hold SNM**: same measurement in standby. Strictly positive.
 - **Write margin** is the smaller of the write-0 and write-1 values of
   `L_trip − L_drv`, in volts, for the fixed [1 ns write pulse](write-pulse-width-decision.md).
-  `L_trip` is the highest standalone write-0 bit-line low level that flips
-  and holds on the 25 mV grid. `L_drv` is the loaded column’s driven low
-  level sampled during the pulse for each polarity. The array requires
-  strictly positive margin, successful writes and half-select retention.
+  `L_trip` is the highest standalone bit-line low level that flips and holds
+  on the 25 mV grid. At deterministic corners the symmetric cell uses the
+  write-0 trip for both polarities. `L_drv` is the loaded column’s driven low
+  level sampled during the pulse for each polarity. Under local mismatch,
+  measure each polarity’s trip and driven low level on the same draw before
+  taking the smaller difference.
   A sweep with no flip gives a null margin and fails. A failed driven write
   keeps its measured margin. The [decision record](write-margin-definition-decision.md)
   gives the pass criteria and the cell-level companion measurement.
@@ -106,10 +108,15 @@ margin, not a pass/fail:
   than the comp's 3.05 ns (`spec/access-time-target-decision.md`, Proposed,
   not ratified; until it is, no pass threshold applies).
 
-A corner passes only when read SNM, hold SNM and write margin are strictly
-positive and access time is recorded. The proposed typical-corner access-time
-threshold (`spec/access-time-target-decision.md`, Proposed) is not in force
-until ratified.
+### Corner pass criteria
+
+A corner passes when read SNM and hold SNM are strictly positive, access time
+is recorded, and both write polarities satisfy the
+[column write checks](write-margin-definition-decision.md#column-write-checks).
+Each write requires a strictly positive margin, a selected-cell flip within
+the pulse, the written value at both samples and half-select retention.
+If the [typical-corner access-time target](access-time-target-decision.md)
+is ratified, that corner must also meet its threshold.
 
 ### Statistical treatment
 
@@ -146,10 +153,8 @@ on 2026-10-17.
 ### Signoff definition
 
 The macro is functional across PVT once DRC and LVS are clean on the full
-array and every one of the 45 corners has a strictly positive read SNM, hold
-SNM and write margin, plus a recorded access time (and, if
-`spec/access-time-target-decision.md` is ratified, the typical-corner access
-time within its threshold). Signoff also requires Monte Carlo evidence for
+array and all 45 corners meet the [corner pass criteria](#corner-pass-criteria).
+Signoff also requires Monte Carlo evidence for
 read SNM, hold SNM and write margin alongside the corner matrix, as defined
 in [Statistical treatment](#statistical-treatment). A corner that cannot be
 closed is recorded as an open result, not dropped.
