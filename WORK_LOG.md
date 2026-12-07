@@ -7,6 +7,10 @@ triage agent. Newest first.
 
 ### 2026-12-06
 
+- **PR #77**: docs(spec): record two-key review outcome for sram.md
+- **PR #331**: fix: gate column write flips on the unrounded half-open pulse window
+- **PR #328**: fix: gate array write flips on the unrounded half-open pulse window
+- **PR #78**: docs: make spec/sram.md internally consistent on corners, signoff, open items, typical point
 - **PR #84**: sim: record bitcell write flip time and 0.5/1/2 ns pulse sweep
 - **Issue #69** (closed): spec: confirm the 1 ns write-pulse window
 - **PR #64**: refactor: share SPICE post-processor helpers in sim/lib/common/post_common.py
