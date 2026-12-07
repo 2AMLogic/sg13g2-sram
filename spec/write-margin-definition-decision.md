@@ -85,6 +85,8 @@ crossing, so the size of this bias is not measured. Quantifying it needs the
 high-side line recorded around the crossing: `v(xc.blb0)` for write-0 and
 `v(xd.bl0)` for write-1. (`v(xd.blb0)` is the write-1 copy's driven low line,
 already sampled as `L_drv`.)
+The origin's bench carries the same stiff-complement construct; that finding
+is filed as [gf180-sram#588](https://github.com/2AMLogic/gf180-sram/issues/588).
 
 ### Column write checks
 
@@ -103,6 +105,14 @@ as a read disturb covered by read SNM. SG13G2 also checks the unselected
 mux column during each driven write. Its wordline is asserted while the
 other column is written, so a half-selected flip fails the write even when
 the selected cell flips with positive margin. [GF180 periphery architecture, rows 8–9](https://github.com/2AMLogic/gf180-sram/blob/19ba6c5f44795c245ccdb4d2644d21d03c2115d3/spec/periphery-architecture.md#L77-L78)
+
+**Half-select bench condition.** The bench holds the half-selected
+column's precharge input at `Vpre1 pre1b 0 DC 0`, so that pair is clamped at
+VDD for the whole run. The macro drives both columns' precharges from one
+`PRE_B` (`design/macro/bit_slice.spice`, `XPC0`/`XPC1`). Clamping the
+half-selected pair at VDD is the pessimistic disturb case, per the EE
+review. The shared-`PRE_B` condition is not benched; re-benching on it is
+open.
 
 The bench searches for the first crossing starting at 0.90 ns. The reducer
 now checks the unrounded crossing against both time bounds. It rejects a
@@ -138,10 +148,14 @@ records SHA-256 digests for the simulated inputs under
 
 | Write simulation input | SHA-256 |
 |---|---|
-| `sim/array/bench_write.cir` | `e9279682e6173f5dea1b90e7c7b8002d34e45ea2bf3047c46bd99e29b3370c66` |
+| `sim/array/bench_write.cir`, as simulated (`7437aed`) | `e9279682e6173f5dea1b90e7c7b8002d34e45ea2bf3047c46bd99e29b3370c66` |
+| `sim/array/bench_write.cir`, as edited by this PR | `35a897ccc6aa4b27990c8035b93726f797e0d8bb38c3c46f0c43377ff56d2195` |
 | `design/column/column.spice`, including the bitcell and driver | `9c791168bc1bfdd6d660d8a9ed02e048e4c91ad718aa8c31a14e1e07674d3f25` |
 
-Compare these with `sha256sum sim/array/bench_write.cir design/column/column.spice`
+The two `bench_write.cir` digests differ only in header comments: the edit
+in `1018cc9` changes no non-comment line, so the simulated netlist is the
+same. The tree digest is the one `sha256sum` reports now; the archive's is
+the one the grid ran. Compare the tree with `sha256sum sim/array/bench_write.cir design/column/column.spice`
 before citing the grid for a changed design. The
 [weak-driver report](../sim/array/records/20261028T144609Z/reports/negctl_write.json.gz)
 records the corresponding hashes for its modified inputs.
