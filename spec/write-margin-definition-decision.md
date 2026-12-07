@@ -40,6 +40,17 @@ gives zero margin and fails. This comparison of a transient sample with a
 fixed-level sweep is a figure of merit. The bench checks the actual write
 separately.
 
+**Sampling limitation.** `L_drv` is one voltage, sampled at 1.95 ns. In the
+archived 45-corner run the selected cell's Q/QB crossing happens 0.0275 to
+0.1900 ns after the 1.01 ns wordline edge, so the sample is taken 0.7500 to
+0.9125 ns after every crossing. If the line is still discharging, the sampled
+value is lower than the line voltage at the crossing, and the margin
+overstates the headroom available at that moment. The archive holds one driven
+low voltage per polarity, so it cannot bound that bias. The margin is therefore
+a figure of merit for the loaded driver at the sample time. It is not a
+measured headroom at the crossing. A claim about headroom at the crossing needs
+a voltage measured there, or a bound over the switching interval.
+
 ### Column write checks
 
 Both polarities must pass all four checks.
@@ -142,11 +153,19 @@ the largest driven low on either line is 0.559375 mV. The difference between
 the trip and the reported array margin is less than 0.2% of that margin at
 every corner.
 All 45 standalone trips match the [bitcell grid](../sim/bitcell/records/20261029T225412Z/grid_write.json)
-corner for corner. The cell trip thus dominates the nominal array result.
+corner for corner. The cell trip thus dominates the nominal array result. This is a statement
+about the single-column bench with an ideal ground, and it inherits the
+sampling limitation above: the 0.2% figure is measured against a late sample
+and is not a bound on the driven low at the crossing.
 The cell-only Monte Carlo bench for #68 measures write-0 trip variation.
 Its Cpk, sigma-to-spec and yield describe that cell quantity. Measuring
 driver variation and its correlation with the cell requires a driven-column
 Monte Carlo bench.
+
+**Signoff closure.** The write-margin Monte Carlo row of signoff stays open
+until both polarities' trips and driven lows are measured on the same mismatch
+draw and the smaller difference is graded. The cell-only #68 evidence does not
+close it.
 
 At a deterministic corner or for one fixed mismatch draw, the highest pass
 and the next failure bracket the transition within 25 mV if the sweep is

@@ -98,6 +98,8 @@ impractical.
   level sampled during the pulse for each polarity. Under local mismatch,
   measure each polarity’s trip and driven low level on the same draw before
   taking the smaller difference.
+  `L_drv` is one sample taken after the cell crosses, so the margin is not a
+  measured headroom at the crossing (see the record's sampling limitation).
   A sweep with no flip gives a null margin and fails. A failed driven write
   keeps its measured margin. The [decision record](write-margin-definition-decision.md)
   gives the pass criteria and the cell-level companion measurement.
@@ -128,7 +130,7 @@ empirical-yield lower bound, each with a confidence interval. **No numeric
 `target_yield`.** Access time is not classified as statistical.
 
 Re-derive note: SG13G2's OSDI models carry their own mismatch parameters.
-The Monte Carlo margin campaign (#68) must verify and record which parameters
+The cell-only Monte Carlo margin campaign (#68) must verify and record which parameters
 are drawn, including any divergence from the origin (#4, #5).
 
 ### Corner set
@@ -156,7 +158,10 @@ The macro is functional across PVT once DRC and LVS are clean on the full
 array and all 45 corners meet the [corner pass criteria](#corner-pass-criteria).
 Signoff also requires Monte Carlo evidence for
 read SNM, hold SNM and write margin alongside the corner matrix, as defined
-in [Statistical treatment](#statistical-treatment). A corner that cannot be
+in [Statistical treatment](#statistical-treatment). The write-margin row stays
+open until both polarities' trips and driven lows are measured on the same
+mismatch draw and the smaller difference is graded; cell-only evidence (#68)
+does not close it. A corner that cannot be
 closed is recorded as an open result, not dropped.
 
 ## Reference row: shipped `RM_IHPSG13_1P_256x32_c2_bm_bist`
