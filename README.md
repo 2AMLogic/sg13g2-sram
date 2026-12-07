@@ -173,7 +173,7 @@ Records are append-only: each run writes a new `records/<UTC>/` directory.
    refreshed envelope in the same PR.
 
    **Minting must use the pin**, which `attest/mint.sh` enforces by reading
-   `KLT_VERSION` from `.github/workflows/ci.yml` and routing through `uvx`. The
+   `KLT_VERSION` from `.github/workflows/signoff.yml` and routing through `uvx`. The
    host `klt` is a newer, unreleased build: minting with it stamps an
    unreproducible `provenance.klt_version` into the committed envelope, and its
    `--format json > …` form also emits a `manifest_entry` block the pinned
