@@ -6,10 +6,6 @@ on:
   push:
     branches: [main]
 
-env:
-  # Keep in sync with manifests/README.md and signoff.yml.
-  KLT_VERSION: "0.9.2"
-
 jobs:
   layout-tests:
     name: layout generator tests (bitcell)
@@ -46,7 +42,10 @@ jobs:
         run: npm test
 
       - name: Install pinned klayout-tools
-        run: pip install "klayout-tools==${KLT_VERSION}"
+        run: |
+          source scripts/klt_pin.sh
+          PIN="$(signoff_klt_pin)"
+          pip install "klayout-tools==${PIN}"
 
       - name: Item 1 attestation has not drifted
         run: klt signoff --attest 1 --inventory attest/item1.json --check attest/item1.envelope.json

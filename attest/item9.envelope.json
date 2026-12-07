@@ -254,7 +254,7 @@
         "role": "tools",
         "passed": true,
         "value": {
-          "klayout-tools": "0.8.0 (batch runner klt sim; CI pin)",
+          "klayout-tools": "0.8.0 (batch runner klt sim at the cold start; CI pin: provenance.klt_version in this envelope)",
           "ngspice": "46 (batch runner; local ngspice must be >= 43 for OSDI v0.4)",
           "openvaf-reloaded": "v24.0.1mob (sim/harness/common/tools/build-osdi.sh)"
         }
@@ -271,7 +271,7 @@
         "path": "attest/item9.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:8de80d5fa674948c400bfe3b0d639d19598faa9d6e92ef944fe3acaeceba5427"
+      "content_hash": "sha256:b87650de9ead71ccbc3a86826babe27fbb8ea2d7140989bd1c7e1258c2d24d37"
     }
   }
 }

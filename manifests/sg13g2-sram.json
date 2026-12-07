@@ -5,7 +5,7 @@
     "1": {"file": "attest/item1.envelope.json", "content_hash": "sha256:abf3a3d9aa236e75fef1fb21857141403560ac4efea47e4adad1a63c5a101b5f"},
     "2": {"file": "attest/item2.envelope.json", "content_hash": "sha256:abf46bc3386b691810b88bfad498738dc9c260b2fec498512bdaf52f97bbcf00"},
     "3": {"file": "layout/reports/drc-macro.json", "content_hash": "sha256:abf46bc3386b691810b88bfad498738dc9c260b2fec498512bdaf52f97bbcf00"},
-    "9": {"file": "attest/item9.envelope.json", "content_hash": "sha256:8de80d5fa674948c400bfe3b0d639d19598faa9d6e92ef944fe3acaeceba5427"},
+    "9": {"file": "attest/item9.envelope.json", "content_hash": "sha256:b87650de9ead71ccbc3a86826babe27fbb8ea2d7140989bd1c7e1258c2d24d37"},
     "10": {"file": "attest/item10.envelope.json", "content_hash": "sha256:c832c41b5efc0695a644af8245a849fc590fbe41cdc7e0c4d7b057825cb8aa09"}
   }
 }
