@@ -3,7 +3,9 @@
 
 `weaken` is the one copy of the device-width rewrite behind every negative control and the
 write-driver sizing sweep (issue #334); its count is what the run scripts' "matched nothing"
-guard is made of, so these tests pin the count, not just the text.
+guard is made of, so these tests pin the count, not just the text. `flip_within` is likewise
+the one copy of the write verdict's pulse-window rule (issue #337) behind the column and array
+reducers: its table pins the helper's own edges, the two benches' tables cover their callers.
 
 Run: python3 -I sim/lib/common/test_post_common.py
 """
@@ -116,6 +118,20 @@ def test_every_post_processor_exposes_weaken():
             r = subprocess.run([sys.executable, "-I", str(REPO / "sim" / post), "weaken", str(BITCELL), str(out), "write"],
                                capture_output=True, text=True)
             assert r.returncode == 3 and "matched nothing" in r.stderr, (post, r.stderr)
+
+
+def test_flip_within_is_the_half_open_pulse_from_the_wordline_rise():
+    rise, pulse = 1.01, 1.0
+    before_rise, at_rise, just_inside, far_edge = 0.95e-9, 1.01e-9, 2.00996e-9, 2.01e-9
+    for crossing_s, delay_ns, inside in ((before_rise, -0.06, False), (at_rise, 0.0, True),
+                                          (just_inside, 1.0, True), (far_edge, 1.0, False),
+                                          (None, None, False)):
+        within, delay = post_common.flip_within(crossing_s, rise, pulse)
+        assert within is inside and delay == delay_ns, (crossing_s, within, delay)
+    edge = far_edge * 1e9
+    assert round(just_inside * 1e9 - rise, 4) == round(edge - rise, 4) == pulse, \
+        "the record cannot tell the two edges apart: only the unrounded crossing can"
+    assert edge - rise < pulse, "the far edge undercuts the pulse: a window checked on the difference would pass it"
 
 
 if __name__ == "__main__":

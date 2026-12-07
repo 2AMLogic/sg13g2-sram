@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib" / "common"))
-from post_common import base_request, cmd_weaken, load_report, meas as _meas, negctl_bench, parse_negctl_args  # noqa: E402
+from post_common import base_request, cmd_weaken, flip_within, load_report, meas as _meas, negctl_bench, parse_negctl_args  # noqa: E402
 
 VDD = 1.2
 T_WL_MID_NS = 0.51          # bench_write.cir: 50 % point of the WL rise
@@ -111,17 +111,14 @@ def verdict_write(m: dict) -> dict:
         w = -1 if stored else 1          # sign of Q-QB once the written value has taken
         g = lambda k: m.get(f"{k}_{c}")
         try:
-            tf = g("tf")
-            crossing_ns = None if tf is None else tf * 1e9
+            within, delay_ns = flip_within(g("tf"), T_WL_MID_NS, PULSE_NS)
             row = {"stored_before": stored, "written": 1 - stored,
                    "q_minus_qb_at_pulse_end_v": g("fl"), "q_minus_qb_at_2p8ns_v": g("ff"),
-                   "flip_time_ns": None if crossing_ns is None else round(crossing_ns - T_WL_MID_NS, 4),
+                   "flip_time_ns": delay_ns,
                    "bl_split_during_write_v": g("blw"),
                    "half_selected_cell_after_v": g("hs"), "half_selected_bl_min_v": g("hsbl")}
             row["checks"] = {
-                "flipped_within_1ns_pulse": w * row["q_minus_qb_at_pulse_end_v"] > RETAIN_V - 0.3
-                                             and crossing_ns is not None
-                                             and T_WL_MID_NS <= crossing_ns < T_WL_MID_NS + PULSE_NS,
+                "flipped_within_1ns_pulse": w * row["q_minus_qb_at_pulse_end_v"] > RETAIN_V - 0.3 and within,
                 "written_value_holds": w * row["q_minus_qb_at_2p8ns_v"] > RETAIN_V,
                 "half_selected_cell_retained": (1 if stored == 0 else -1) * row["half_selected_cell_after_v"] > RETAIN_V,
                 "unselected_column_bit_lines_hold": row["half_selected_bl_min_v"] > HS_BL_MIN_V,
