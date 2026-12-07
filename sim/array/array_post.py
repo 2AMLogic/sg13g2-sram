@@ -338,9 +338,11 @@ def verdict_write(m: dict) -> dict:
             cs["flipped_within_pulse"] = w * cs["q_minus_qb_at_pulse_end_v"] > 0.5 and within
             cs["value_holds"] = w * cs["q_minus_qb_final_v"] > 0.5
             cs["half_selected_retained"] = (1 if written == 1 else -1) * cs["half_selected_cell_after_v"] > 0.5
-            cs["margin_v"] = None if trip is None else round(trip - cs["driver_bit_line_low_v"], 6)
+            raw_margin = None if trip is None else trip - cs["driver_bit_line_low_v"]
+            cs["margin_v"] = None if raw_margin is None else round(raw_margin, 6)   # record only
+            # strict positivity is judged on the unrounded difference: a +0.4 uV margin rounds to 0
             cs["pass"] = bool(cs["flipped_within_pulse"] and cs["value_holds"] and cs["half_selected_retained"]
-                              and cs["margin_v"] is not None and cs["margin_v"] > 0)
+                              and raw_margin is not None and raw_margin > 0)
         except (KeyError, TypeError):
             cs = {"written": written, "error": "missing or non-numeric measurement", "pass": False}
         cases[c] = cs

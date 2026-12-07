@@ -64,10 +64,10 @@ crossing at 0.95 ns. For the timing check alone, 2.00996 ns is inside the
 window even though the reported delay rounds to 1.0000 ns.
 [Timing fix for #325](https://github.com/2AMLogic/sg13g2-sram/issues/325)
 
-The reducer still rounds the voltage difference to six decimal places before
-testing its sign. For example, 0.4000000 V − 0.3999996 V gives +0.4 µV,
-which it reports as zero and fails. Use the unrounded difference to judge
-strict positivity at this boundary.
+The reducer rounds the voltage difference to six decimal places only for the
+recorded `margin_v`. It judges strict positivity on the unrounded difference, so
+0.4000000 V − 0.3999996 V (+0.4 µV) passes the margin test although `margin_v`
+records 0.0. A zero or negative unrounded difference fails.
 
 A failed driven write keeps its numeric margin when the measurements are
 available. In the [archived weak-driver control](../sim/array/records/20261028T144609Z/negctl_write.json)

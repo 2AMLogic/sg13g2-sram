@@ -42,6 +42,14 @@ def test_write_margin_positive_and_worst_case():
     assert abs(ap.verdict_write(m)["write_margin_v"] - 0.1) < 1e-9
 
 
+def test_write_margin_sign_uses_unrounded_difference():
+    # trip 0.400 V (top=16): +0.4 uV passes though margin_v rounds to 0; 0 and negative fail
+    v = ap.verdict_write(write_meas(16, ldrv=0.3999996))
+    assert v["pass"] and v["write_margin_v"] == 0.0, v
+    assert not ap.verdict_write(write_meas(16, ldrv=0.4))["pass"]
+    assert not ap.verdict_write(write_meas(16, ldrv=0.4000004))["pass"]
+
+
 def test_write_margin_not_positive_is_counted():
     v = ap.verdict_write(write_meas(trip_top=12, ldrv=0.32))   # driver does not reach the trip level
     assert not v["pass"] and v["write_margin_v"] < 0
