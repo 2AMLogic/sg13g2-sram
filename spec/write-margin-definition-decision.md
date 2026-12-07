@@ -51,6 +51,14 @@ a figure of merit for the loaded driver at the sample time. It is not a
 measured headroom at the crossing. A claim about headroom at the crossing needs
 a voltage measured there, or a bound over the switching interval.
 
+**Reference-cell bias.** The 33 reference cells hold BLB hard at VDD
+(`Xt<k> bl<k> vdd wl vdd 0 …` in the bench), whereas the driven column's BLB
+floats from its 0.3 V precharge (`.ic v(xc.blb0)=0.3`). For a write-0, a BLB
+at VDD helps pull QB high through its access device, so the reference cell
+flips more easily than the driven cell does. The expected sign is that `L_trip`
+is optimistic, and so is the margin. The archive does not measure the size of
+this bias.
+
 ### Column write checks
 
 Both polarities must pass all four checks.
@@ -107,6 +115,16 @@ before citing the grid for a changed design. The
 [weak-driver report](../sim/array/records/20261028T144609Z/reports/negctl_write.json.gz)
 records the corresponding hashes for its modified inputs.
 
+**Provenance caveat.** The same report records, under
+`environment.remote.worker_environment`, that the PDK stamp comparison was
+`not_comparable` (`worker_stamp_unavailable`; diagnostic `pdk stamp unreadable:
+FileNotFoundError`) and that the engine build comparison was `mismatch` (the
+worker's `ngspice --version` banner differs from the local binary's, so build
+options may differ). The `sim/pdk.json` pin (v0.3.0) was therefore not gated
+against what ran, and the netlist digests above do not cover the engine build.
+Every number this record quotes from that run, including the margins, the
+0.2% comparison and the 45/45 trip match, carries both caveats.
+
 ## Standalone trip sweep and bitcell companion
 
 The array obtains `L_trip` from 33 standalone cells at the same corner.
@@ -119,6 +137,19 @@ cell within the [fixed 1 ns pulse](write-pulse-width-decision.md).
 A reference cell flips and holds if **Q < QB at both samples**. The bitcell
 bench samples at 1.3 ns and 2.5 ns, the array reference cells at 1.95 ns and
 3.4 ns. The first sample is during the pulse and the second is after release.
+
+This is a looser bar than the driven cell's, which must clear ±0.5 V at the
+same two sample times (see Column write checks). The two bars are kept
+different on purpose: the sweep locates the level at which the cell regenerates
+in the right direction, and the driven-cell check separately requires that the
+write has completed. The bars differ in the archive at one corner. At
+`mos_fs/1.080V/-40C` level k=15 (0.375 V) passes the reference bar (`Q − QB`
+is −0.261649 V at 1.95 ns and −1.08 V at 3.4 ns) but would fail a −0.5 V bar at
+1.95 ns. The recorded trip there is 0.375 V and the margin 0.374885 V. Under
+the −0.5 V bar they would be 0.350 V and 0.349885 V, one grid step lower. The
+other 44 corners give the same trip under either bar, and no corner's
+pass/fail changes. A claim that needs the trip under the driven cell's bar
+must re-reduce the archived differentials with it.
 
 The 33 BL levels run from 0 to 0.8 V inclusive in 25 mV steps, in absolute
 volts at every supply corner. The 0.8 V ceiling covers the archived grid’s
@@ -180,6 +211,15 @@ and write-1 on that same draw, using each polarity’s own trip and driven
 low level, then take the smaller margin. Reusing a write-0 trip for write-1
 assumes cell symmetry, which local mismatch can break. Label any result
 derived this way as a symmetry-based estimate and identify the measured polarity.
+**Resolution against the origin.** `gf180-sram` replaced a linear scan with
+bisection because a scan resolves the trip point only to VDD/40 and weakens
+the claim. The 25 mV grid here is 4–10% of the measured trips (0.25–0.575 V),
+so the same concern applies to any Cpk or sigma claim built on `L_trip`.
+This record keeps the grid for the deterministic corners, where the bracket
+is stated above. For #68, a sigma or yield claim must either use a finer search
+or treat the 25 mV result as interval-censored, as already required above. This is not filed on `gf180-sram`,
+because the origin already made that change.
+
 The [bitcell search pilot](../sim/bitcell/README.md#write-margin-cost-pilot)
 compares the grid with a 6.25 mV bracket tolerance for the cell-level
 measurement.
