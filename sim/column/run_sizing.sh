@@ -22,8 +22,8 @@ new_record "${HERE}/sizing" reports
 REQS=()
 for W in "${WIDTHS[@]}"; do
   D="${REC}/w${W}"; mkdir -p "${D}"
-  sed -E "/^XMN[AB][01] /s/w=3\.0u/w=${W}u/" "${REPO}/design/column/column.spice" > "${D}/column_w.spice"
-  grep -q "w=${W}u" "${D}/column_w.spice" || { echo "run_sizing.sh: width ${W} matched nothing" >&2; exit 7; }
+  "${POST[@]}" weaken "${REPO}/design/column/column.spice" "${D}/column_w.spice" write --width "${W}" \
+    || { echo "run_sizing.sh: width ${W} matched nothing" >&2; exit 7; }
   "${POST[@]}" negctl-bench "${HERE}/bench_write.cir" "${D}/bench_write.cir" --replace column.spice=./column_w.spice
   "${POST[@]}" request write "${D}/request.json" --netlist bench_write.cir
   REQS+=("${D}/request.json")

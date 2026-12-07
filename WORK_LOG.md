@@ -3,8 +3,148 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage agent. Newest first.
 
+## Entries
+
+### 2026-12-07
+
+- **PR #338**: refactor: route both write verdicts through one flip_within pulse-window rule
+- **PR #335**: fix: route the negative-control netlist rewrites through one weaken helper
+- **Issue #337** (closed): Share the write-verdict pulse-window rule: #325 and #327 fixed the same defect in two copies
+- **Issue #72** (closed): spec: internal inconsistencies in sram.md text
+- **Issue #37** (closed): Post-hoc two-key ratification review of spec/sram.md as merged in #7
+- **Issue #334** (closed): Route the four inline negative-control netlist rewrites through `weaken`: the shell copies' matched-nothing guards cannot fire
+- **Issue #327** (closed): Column write check decides `flipped_within_1ns_pulse` from a rounded delay with no lower bound
+- **Issue #325** (closed): Array write verdict accepts a crossing before wordline assertion
+- **Issue #322** (closed): Consolidate macro supply-spec freshness checks and preserve local edits
+- **Issue #320** (closed): Read the macro CI klayout-tools install version from the signoff helper
+
+### 2026-12-06
+
+- **PR #77**: docs(spec): record two-key review outcome for sram.md
+- **PR #331**: fix: gate column write flips on the unrounded half-open pulse window
+- **PR #328**: fix: gate array write flips on the unrounded half-open pulse window
+- **PR #78**: docs: make spec/sram.md internally consistent on corners, signoff, open items, typical point
+- **PR #84**: sim: record bitcell write flip time and 0.5/1/2 ns pulse sweep
+- **Issue #69** (closed): spec: confirm the 1 ns write-pulse window
+- **PR #64**: refactor: share SPICE post-processor helpers in sim/lib/common/post_common.py
+- **Issue #56** (closed): Consolidate duplicated helpers across sim/*_post.py into one shared module
+- **PR #209**: build: re-vendor build-osdi.sh and read OpenVAF tag via --print-pins
+- **Issue #208** (closed): Re-vendor build-osdi.sh at the new owner hash and read pins from --print-pins
+- **PR #323**: fix: make supply-spec freshness checks read-only and byte-exact
+- **PR #321**: fix: read the macro CI klayout-tools pin from the signoff helper
+
+### 2026-12-05
+
+- **PR #317**: chore(loom): resync installed Loom to v0.20.92
+- **PR #315**: chore(loom): resync installed Loom to v0.20.87
+
+### 2026-12-04
+
+- **PR #314**: refactor: centralize klt signoff-pin reader in scripts/klt_pin.sh
+- **Issue #313** (closed): Single helper for the klt signoff-pin read copied in six scripts
+- **PR #308**: chore(loom): resync installed Loom to v0.20.84
+
+### 2026-12-03
+
+- **PR #307**: fix: build each array-check word list once and render the record from it
+- **Issue #306** (closed): Build the array-check command once so the recorded tolerance matches the run
+
+### 2026-12-02
+
+- **Issue #296** (closed): Remove dangling worktree:return npm script from package.json
+- **PR #298**: fix: remove dangling worktree:return script from package.json
+- **Issue #256** (closed): chore: resync Loom installed surfaces — pick up deterministic *(held)* WORK_PLAN suffix (follow-up from #245)
+- **Issue #242** (closed): Judge docs-only fast path is unreachable: its WORK_LOG check reads a nonexistent `gh pr view --json baseRepository` field
+- **PR #292**: fix: remove the no-op npm lint script
+- **Issue #290** (closed): Remove the npm lint placeholder that always reports success
+- **PR #288**: fix: replace placeholder check:all script with npm test
+- **Issue #287** (closed): Run the repository test suite from npm run check:all
+
+### 2026-12-01
+
+- **PR #281**: refactor: collapse test_macro.py netlist-extraction wrappers into one _probe_nets helper
+- **Issue #276** (closed): Remove duplicated helpers and unreachable routing scaffolding in layout/sram_256x32
+- **PR #280**: fix: report a drifted derived-clip label as FAIL in generate-array-check --check
+- **Issue #279** (closed): generate-array-check.sh --check: report a drifted derived-clip provenance label as FAIL, not a traceback
+- **PR #278**: refactor: unify the two embedded Python blocks in generate-array-check.sh
+- **Issue #274** (closed): Unify the two embedded Python blocks in layout/reports/generate-array-check.sh
+
+### 2026-11-30
+
+- **PR #272**: chore(loom): resync installed Loom to v0.20.59
+
+### 2026-11-29
+
+- **PR #270**: chore: resync installed Loom surfaces
+
+### 2026-11-24
+
+- **PR #265**: docs: sync ROADMAP item 3 DRC rule count to 43
+- **Issue #262** (closed): ROADMAP.md item-3 rule count will go stale again when PR #259 merges (48 -> 43), and nothing owns the re-sync
+- **PR #259**: layout: mint drc-macro.json at the released 0.9.2 pin via a generator
+- **Issue #251** (closed): Macro DRC evidence of record is minted against an unreleased deck, and four pSD rules moved into the coverage-gap list
+- **PR #261**: docs: correct DRC rules-checked count in ROADMAP item 3 to 48
+- **Issue #260** (closed): ROADMAP.md item-3 rule count is stale against drc-macro.json (says 42, record says 43)
+- **PR #258**: layout: remove superseded generate-macro-blbm.sh report script
+- **Issue #255** (closed): Remove generate-macro-blbm.sh: superseded record script that would overwrite its own evidence
+- **Issue #245** (closed): WORK_PLAN.md *(held)* markers are not reproducible from the checked-in Guide generator
+- **PR #254**: fix: skip # comment lines in both python TABLE parsers like the bash arm
+- **Issue #253** (closed): generate-array-check.sh: the TABLE python parsers crash on a comment line the bash parser tolerates
+- **PR #252**: fix: verify recorded array-check commands and by_layer residuals in --check
+- **Issue #249** (closed): generate-array-check.sh --check does not verify the record's documented invocation args or summary against the live run
+- **PR #248**: fold verify.sh array-check re-runs into generate-array-check.sh --check
+- **Issue #247** (closed): Consolidate duplicated klt array-check runs between layout/verify.sh and generate-array-check.sh
+- **PR #246**: feat: route periphery supply D/S pads to their assigned supply rails
+- **Issue #231** (closed): Route isolated periphery source and drain pads to their supply rails
+
+### 2026-11-23
+
+- **PR #236**: layout: add macro supply spec, as-built klt erc report and negative controls
+- **Issue #229** (closed): T1 item 11, pre-work: commit the klt erc supply spec, as-built ERC report and negative controls for the macro (split from #31)
+- **PR #240**: fix: grade nonpositive write margins fail and pin verify.sh step 11 to the record's klt pin
+- **Issue #234** (closed): measure_pex.py grades a zero write margin as pass; verify.sh step 11 hardcodes the klt pin
+
+### 2026-11-22
+
+- **PR #232**: feat: measure bitcell post-layout margins with klt pex (T1 item 7, bitcell half)
+- **Issue #228** (closed): T1 item 7, first increment: klt pex on the LVS-matched 6T bitcell (schematic-vs-extracted read SNM, hold SNM and write margin)
+
+### 2026-11-21
+
+- **PR #235**: feat(sim): add a batch pilot for write-margin search costs
+
+### 2026-11-20
+
+- **PR #226**: layout: skip the discarded maze setup in route_leaf's pad-only pass
+- **PR #225**: test: share the reference macro build across GDS checks
+- **Issue #224** (closed): Skip discarded maze setup in the column-path pad pass
+- **Issue #223** (closed): Reuse the session macro build in the GDS byte checks
+
+### 2026-11-19
+
+- **PR #220**: docs: record the item 9 roadmap block as discharged at the 0.9.2 pin
+- **PR #218**: docs: align three live signoff-pin cross-references with committed provenance
+- **PR #216**: docs: align layout/ signoff-pin prose with the 0.9.2 pin; drop mint.sh pin-sync line numbers for a grep
+- **PR #215**: docs: pin README.md out of Guide docs maintenance; document item-10 re-sign policy
+- **PR #214**: fix: decide mint --skip-local-only from inventory content, not text
+- **Issue #219** (closed): Reassess the roadmap’s item 9 blocker against the 0.9.2 refresh and the three held PRs
+- **Issue #217** (closed): Three live 0.8.0 signoff-pin cross-references remain outside #212's three-file scope
+- **Issue #212** (closed): Pin bump to 0.9.2 left stale 0.8.0 signoff-pin prose in layout/ and stale line numbers in mint.sh's pin_sync_set()
+- **Issue #211** (closed): attest/mint.sh gates --skip-local-only on a textual grep of inventory JSON formatting
+- **Issue #152** (closed): Pin README.md in Guide docs maintenance and document the item-10 re-sign procedure
+- **PR #178**: chore: bump the signoff klayout-tools pin to 0.9.2 and refresh the attestation evidence
+- **Issue #172** (closed): Bump CI's KLT_VERSION pin from 0.8.0 to 0.9.2 so attestation envelopes can be regenerated without a fleet submit
+
+### 2026-11-18
+
+- **PR #204**: ci: add merge_group trigger to the required-check workflows
+- **Issue #203** (closed): Merge queue: add the merge_group trigger to the required-check workflow(s)
+
 ### 2026-11-17
 
+- **PR #200**: chore: remove superseded generate-macro-decoder.sh, repoint README at the blbm script
+- **Issue #199** (closed): Remove generate-macro-decoder.sh: superseded by generate-macro-blbm.sh, and README points at it
+- **PR #197**: chore(loom): resync installed Loom to v0.19.1306
 - **PR #196**: docs: explain klayout_version_mismatch on drc-macro.json in layout README
 - **Issue #195** (closed): drc-macro.json is the first record minted with klayout_version_mismatch: true (host klayout 0.30.13 vs klt expecting 0.30.12)
 - **PR #194**: layout: join the column_mux BLBM net, the last undrawn leaf-cell net

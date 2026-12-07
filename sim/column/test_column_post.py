@@ -55,6 +55,18 @@ def main() -> int:
     # a flip that happens after the pulse is not a pass
     bad = good_write(); bad["tf_d"] = 2.0e-9
     assert not cp.verdict_write(bad)["d"]["checks"]["flipped_within_1ns_pulse"]
+    # Literal seconds put the last crossing exactly at 1.51 ns after conversion.
+    for crossing_s, delay_ns, inside_pulse in (
+        (0.46e-9, -0.05, False),
+        (0.51e-9, 0.0, True),
+        (1.50996e-9, 1.0, True),
+        (1.51e-9, 1.0, False),
+    ):
+        v = cp.verdict_write({**good_write(), "tf_c": crossing_s, "tf_d": crossing_s})
+        for c in ("c", "d"):
+            assert v[c]["flip_time_ns"] == delay_ns, (crossing_s, c, v[c])
+            assert v[c]["checks"]["flipped_within_1ns_pulse"] is inside_pulse, (crossing_s, c, v[c])
+            assert v[c]["pass"] is inside_pulse, (crossing_s, c, v[c])
 
     for kind in ("read", "write"):
         r = cp.make_request(kind)
@@ -64,7 +76,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as d:
         out = Path(d) / "neg" / "bench_read.cir"
         out.parent.mkdir()
-        cp.cmd_negctl_bench(str(HERE / "bench_read.cir"), str(out),
+        cp.negctl_bench(str(HERE / "bench_read.cir"), str(out),
                             {"column.spice": "./col_weak.spice"}, "0.8")
         t = out.read_text()
         assert ".include ./col_weak.spice" in t and "PULSE(0 1.2 0.8n" in t.split("Vsae")[1]

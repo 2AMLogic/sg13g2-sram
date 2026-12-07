@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 33/33 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 34/34 attestation checks passed (klt signoff --attest)",
   "source": "attest/item9.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 33,
-    "passed_count": 33,
+    "check_count": 34,
+    "passed_count": 34,
     "checks": [
       {
         "check": "present",
@@ -31,7 +31,7 @@
         "role": "testbench",
         "path": "sim/array/array_post.py",
         "passed": true,
-        "content_hash": "sha256:b1febab77ce7fb9a0e83335b958b07f26ef0ccec482930f18f60ae35d178e990"
+        "content_hash": "sha256:5f603929412b49dd1546ba0431da9cb16eb66e6b3e61d49001ff1ce6d5e7ba25"
       },
       {
         "check": "present",
@@ -59,21 +59,21 @@
         "role": "testbench",
         "path": "sim/array/run_array.sh",
         "passed": true,
-        "content_hash": "sha256:1fa58b1d856aefa5565ee5e1c396847570d45bfbcaadbbe8c79271292b32896a"
+        "content_hash": "sha256:4878785652f64879804be9885650e3e1c90016ba2c38582282d7992a30a9f952"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/array/test_array_post.py",
         "passed": true,
-        "content_hash": "sha256:d876ea4f9ac225974f5563b36d35470305261d48d188043c25783585f352d47e"
+        "content_hash": "sha256:bd72ddd9bed4354e16eba2cb636a2e534021e07d2015ceb1be1094b4ed9f9f9d"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/bitcell/README.md",
         "passed": true,
-        "content_hash": "sha256:a47f102697ee244529082e55dd390ac894c2dea1703f05771bf6cdcdfb12416c"
+        "content_hash": "sha256:de80cddf31a370942aa5d57c56550a03e784079685d679b64d299e3b12533849"
       },
       {
         "check": "present",
@@ -87,14 +87,14 @@
         "role": "testbench",
         "path": "sim/bitcell/bench_write.cir",
         "passed": true,
-        "content_hash": "sha256:6533c4e9d6af3569638bd6ac2b92ac6323c9bd400ca3e49676fc886a742f03f9"
+        "content_hash": "sha256:37b6337d4207036d2b2b8a4016146d6c923c7fcaa9d5d0e2d49af5fb4241ab90"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/bitcell/bitcell_post.py",
         "passed": true,
-        "content_hash": "sha256:61480c2de926de82b94a31e0b8bc679ede7edea5ae7b4ad152538831fa8b3954"
+        "content_hash": "sha256:a4d9520f7f9b7e1d979465814546927a86244f04f690e54ee2a650fc808aa65f"
       },
       {
         "check": "present",
@@ -108,21 +108,21 @@
         "role": "testbench",
         "path": "sim/bitcell/request_write.json",
         "passed": true,
-        "content_hash": "sha256:e6695f492a5a85a53b499f801d8d3e3ce72f992f337957a90b6046de3c872a83"
+        "content_hash": "sha256:a3a03f9640257d40dd232621f7e0c8490d047796686afb2ae599f8880e50b63a"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/bitcell/run_bitcell.sh",
         "passed": true,
-        "content_hash": "sha256:539e476f173560e3d86563c9cf11d0b285e3af6fcf587d1f6fb1d0a2877edf42"
+        "content_hash": "sha256:6472c034f4bd0aea9d35ff5bbca29cd9d0586bdc0587cb6a72e188e2260c07a7"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/bitcell/test_bitcell_post.py",
         "passed": true,
-        "content_hash": "sha256:93120ae749a4b0dfa8f91fa432cdb91d916269eca3ffd5c9b56cfe976f24939b"
+        "content_hash": "sha256:cdfa3db37587cbb2dc6de082a89b0a91636405afc6f268f16936370f0da1fc41"
       },
       {
         "check": "present",
@@ -150,21 +150,21 @@
         "role": "testbench",
         "path": "sim/column/column_post.py",
         "passed": true,
-        "content_hash": "sha256:c8da82ebb6e7e8f618dd67d6cbce5f1229f295f5b8f227eeb3a7274f9847a06f"
+        "content_hash": "sha256:2217419d60f51d073f12d7af85eeb74616bcfa00575730d14deaea52316dc7b7"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/column/run_column.sh",
         "passed": true,
-        "content_hash": "sha256:588a9c9288e70a4a6ca2cb96591e51685ad6f2ad3b39f74e21cccbfe0e4a0a6e"
+        "content_hash": "sha256:97618db87c414b90f52e87f7eb548c5cabb0d67748627d61303ce484932e4b4d"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/column/test_column_post.py",
         "passed": true,
-        "content_hash": "sha256:d255122af919706467a5c040757e4d28a1e2f4b235c57f3cd89c39acf93d36dc"
+        "content_hash": "sha256:16b042dc6cae4d0595623fb65d28bee5986d300bb8cf8e9f4aacb4f8fc11a375"
       },
       {
         "check": "present",
@@ -192,14 +192,21 @@
         "role": "testbench",
         "path": "sim/harness/common/test_setup.sh",
         "passed": true,
-        "content_hash": "sha256:1754b44364aa27a2ea9956aa3611dcc94364841bdaeb11a1f6ad51ac25c69367"
+        "content_hash": "sha256:e564c105b3e844e60e70dbc139ea0ece17c94dee59bcdfecebb993174d3839c1"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/harness/common/tools/build-osdi.sh",
         "passed": true,
-        "content_hash": "sha256:d022ddc32a02280081d32bb7186ba1920b0b3399b00b0a5ad5eeda717d1396bd"
+        "content_hash": "sha256:5f9e30473de9b017596da4ed89420a409838d59a9941abc9942a2e60b177bad3"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/lib/common/post_common.py",
+        "passed": true,
+        "content_hash": "sha256:e1f272151cbc2dadb0998accd40f874d5eaa25a2bdd81c012ba6fd1801090c44"
       },
       {
         "check": "present",
@@ -264,7 +271,7 @@
         "path": "attest/item9.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:83ac2940522682494f63635bb49ebb5d921c53df87c87e93d77c50210cc02d9f"
+      "content_hash": "sha256:8de80d5fa674948c400bfe3b0d639d19598faa9d6e92ef944fe3acaeceba5427"
     }
   }
 }

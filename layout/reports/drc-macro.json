@@ -312,10 +312,10 @@
     "nothing_checked_reasons": []
   },
   "provenance": {
-    "klt_version": "0.9.2.dev1029+g76f47afa48f1",
-    "klt_git_commit": "76f47afa48f144640d67a7337e5c01b95bc88c7b",
-    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@76f47afa48f144640d67a7337e5c01b95bc88c7b",
-    "klayout_version": "0.30.13",
+    "klt_version": "0.9.2",
+    "klt_git_commit": "046ba74652fc096bd97071fc3237f7159dd40183",
+    "klt_reinstall_spec": "klayout-tools==0.9.2",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": {
       "name": "sg13g2",
@@ -323,7 +323,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:5967dfc36b96232af32437e3c90761aa00fe822047efe22efc9daf1e2297f95c",
+      "content_hash": "sha256:abf46bc3386b691810b88bfad498738dc9c260b2fec498512bdaf52f97bbcf00",
       "role": "layout"
     },
     "klayout_version_mismatch": true

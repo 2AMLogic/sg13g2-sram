@@ -12,5 +12,5 @@ until an operator approves the PR that landed it.
 | [`wordline-rc-decision.md`](wordline-rc-decision.md) | Proposed physical row/column organization and the required wire-RC check |
 | [`access-time-target-decision.md`](access-time-target-decision.md) | Proposed access-time pass threshold: typical clock-to-Q no worse than the comp's 3.05 ns |
 | [`signoff-tooling-decision.md`](signoff-tooling-decision.md) | Sign-off envelope and table tooling from `gf180-sram` is not ported |
-| [`ratification-review-decision.md`](ratification-review-decision.md) | Post-hoc two-key review of `sram.md` as merged in #7: keys installed under `ratification/`, review not yet run |
+| [`ratification-review-decision.md`](ratification-review-decision.md) | Post-hoc two-key review of `sram.md` as merged in #7: keys run 2026-10-29 on #37: EE request-changes, market uncompetitive; spec stays Proposed |
 | [`views-and-liberty-corners-decision.md`](views-and-liberty-corners-decision.md) | Verilog and CDL become target views; Liberty is delivered at all 45 corners |
