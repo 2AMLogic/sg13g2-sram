@@ -148,14 +148,6 @@ def test_committed_benches_match_their_sources():
         assert f"Vbl{k} bl{k} 0 DC {0.025 * k:.3f}" in wb
 
 
-def test_weaken():
-    col = (REPO / "design/column/column.spice").read_text()
-    snm = ap.weaken(col, "snm")
-    assert snm != col and snm.count("w=0.15u") >= 2 and "w=0.60u" in snm
-    wr = ap.weaken(col, "write")
-    assert wr != col and "w=0.15u" in wr and wr.count("w=3.0u") < col.count("w=3.0u")
-
-
 def test_negctl_bench_includes_resolve():
     with tempfile.TemporaryDirectory() as d:
         dst = Path(d) / "sub" / "b.cir"

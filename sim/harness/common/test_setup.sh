@@ -358,6 +358,52 @@ else
   pass "sim/column/run_sizing.sh: klt sim exit 4 with an envelope is a result (submitted, exit ${got}, not 6)"
 fi
 
+# A negative control whose device widths moved must stop the script at the rewrite: exit 7,
+# "matched nothing" and no control submit -- not an un-weakened netlist sent to the fleet and
+# reported as an undetected control afterwards (issue #334). The sandbox copies design/, so
+# the as-drawn width is edited there. The guards this replaced looked for the rewritten
+# width, which the bitcell pull-ups already carry, so they could not fire; run_bitcell.sh
+# had none. run_array.sh is checked on both of its inputs: the driver is the only guard on
+# the access control if macro.spice and column.spice ever disagree.
+# stale_control <script> <sim-subdir> <design-file> <sed -E expr> [args...]
+stale_control() {
+  local script="$1" dir="$2" victim="$3" expr="$4"; shift 4
+  local sb got submits
+  sb="$(new_sandbox "stale")"
+  sed -i -E "${expr}" "${sb}/${victim}"
+  got="$(run_script "${sb}" "sim/${script}" "$@")"
+  submits="$(find "${sb}/sim/${dir}" -path '*/reports/*' -name '*.stderr' 2>/dev/null | grep -cE '/(negctl_[a-z]+|set)\.stderr$' || true)"
+  if [[ "${got}" != 7 ]]; then
+    fail "sim/${script}: a stale negative-control width is exit 7 (got ${got})"
+  elif ! grep -q 'matched nothing' "${TMP}/run.err"; then
+    fail "sim/${script}: a stale negative-control width says 'matched nothing'"
+  elif [[ "${submits}" != 0 ]]; then
+    fail "sim/${script}: a stale negative-control width submitted ${submits} control(s) to the fleet"
+  else
+    pass "sim/${script}: a stale negative-control width is exit 7, 'matched nothing', no control submit"
+  fi
+}
+stale_control bitcell/run_bitcell.sh bitcell design/bitcell/bitcell.spice '/^XMN[01] /s/w=0\.30u/w=0.35u/'
+stale_control column/run_column.sh  column design/column/column.spice  '/^XMN[AB][01] /s/w=3\.0u/w=2.0u/'
+stale_control array/run_array.sh    array   design/column/column.spice  '/^XMN[AB][01] /s/w=3\.0u/w=2.0u/'
+stale_control array/run_array.sh    array   design/macro/macro.spice    '/^XMN[AB][01] /s/w=3\.0u/w=2.0u/'
+stale_control column/run_sizing.sh  column design/column/column.spice  '/^XMN[AB][01] /s/w=3\.0u/w=2.0u/' 0.15
+
+# The sizing sweep at the as-drawn width rewrites the driver to itself: that is a result to
+# submit, not a stale pattern, so the guard counts rewritten devices, never changed text.
+sb="$(new_sandbox "as-drawn")"
+got="$(STUB_KLT_SIM_RC=0 STUB_KLT_REPORT=1 STUB_KLT_SIM_STDOUT='{"requests": []}' \
+        run_script "${sb}" "sim/column/run_sizing.sh" 3.0)"
+if [[ "${got}" == 6 ]]; then
+  fail "sim/column/run_sizing.sh 3.0: the as-drawn width is a result (got fleet error 6)"
+elif grep -q 'matched nothing' "${TMP}/run.err"; then
+  fail "sim/column/run_sizing.sh 3.0: the as-drawn width tripped the matched-nothing guard"
+elif ! submit_ran "${sb}" column; then
+  fail "sim/column/run_sizing.sh 3.0: no --batch-set submit reached run_klt_set"
+else
+  pass "sim/column/run_sizing.sh 3.0: the as-drawn width still submits (exit ${got}, not 6)"
+fi
+
 echo "4. new_record's trap leaves no scratch request in the checkout"
 
 # Kill each script between two scratch-request writes. The first write has

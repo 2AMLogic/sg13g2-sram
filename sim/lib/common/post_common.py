@@ -1,7 +1,7 @@
 """Helpers shared by the SPICE post-processors (sim/bitcell, sim/column, sim/array).
 
-Report loading, `klt sim` request boilerplate, the negative-control bench rewrite, waveform
-column/CSV helpers and the SNM reduction. Pure Python, no simulator.
+Report loading, `klt sim` request boilerplate, the negative-control bench and device-width
+rewrites, waveform column/CSV helpers and the SNM reduction. Pure Python, no simulator.
 """
 from __future__ import annotations
 
@@ -63,6 +63,33 @@ def negctl_bench(bench: str, dst: str, replace: dict[str, str], sae_delay: str |
     Path(dst).write_text("\n".join(out) + "\n")
 
 
+def weaken(text: str, what: str, width_um: str = "0.15") -> tuple[str, int]:
+    """Negative-control device-width rewrite of a design netlist: (new text, devices rewritten).
+
+    what = "snm": the bitcell's pull-downs XMN0/1 halved (0.30 -> 0.15 um) and its access
+    devices XMN2/3 doubled (0.30 -> 0.60 um), the beta 0.25 cell. what = "write" or "access":
+    the four write-driver stack devices XMNA0/1, XMNB0/1, drawn at 3.0 um, at width_um um --
+    0.15 for the weak-driver control, the sizing sweep's own width otherwise (used verbatim).
+    The device names and as-drawn widths are the design-coupled constants of every
+    negative control, stated here once. The count is what a caller's guard must be made of:
+    fail iff it is zero, never on "text unchanged" -- the sizing sweep at the as-drawn width
+    rewrites four devices to themselves. It is zero unless every rewrite the control is made
+    of matched: a cell whose access devices were doubled but whose pull-downs are no longer
+    drawn at 0.30 um is not the beta 0.25 cell the record would claim.
+    """
+    if what == "snm":
+        rules = [(r"(?m)^(XMN[01] .*?w=)0\.30u", "0.15u"), (r"(?m)^(XMN[23] .*?w=)0\.30u", "0.60u")]
+    elif what in ("write", "access"):
+        rules = [(r"(?m)^(XMN[AB][01] .*?w=)3\.0u", f"{width_um}u")]
+    else:
+        raise ValueError(f"weaken: unknown kind {what!r} (snm, write or access)")
+    counts = []
+    for pattern, width in rules:
+        text, n = re.subn(pattern, lambda m, width=width: m.group(1) + width, text)
+        counts.append(n)
+    return text, sum(counts) if all(counts) else 0
+
+
 def parse_negctl_args(a: list[str], start: int, flags: tuple[str, ...] = ("--replace",)) -> tuple[dict, dict]:
     """Parse `--replace NAME=PATH` (repeatable) and other value flags from a[start:];
     returns (replace, {flag: value})."""
@@ -77,6 +104,24 @@ def parse_negctl_args(a: list[str], start: int, flags: tuple[str, ...] = ("--rep
             other[a[i]] = a[i + 1]
         i += 2
     return replace, other
+
+
+def cmd_weaken(a: list[str]) -> int:
+    """`weaken <in.spice> <out.spice> snm|write|access [--width W]`, the subcommand every
+    post-processor's main() hands its argv to: weaken() applied to <in.spice>, written to
+    <out.spice>. Exit 3 when no device matched (the caller's negative control would be the
+    nominal netlist), 2 on an unknown kind; nothing is written in either case."""
+    width = parse_negctl_args(a, 4, ("--width",))[1].get("--width", "0.15")
+    try:
+        text, n = weaken(Path(a[1]).read_text(), a[3], width)
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        return 2
+    if n == 0:
+        print(f"weaken: {a[3]} matched nothing in {a[1]}", file=sys.stderr)
+        return 3
+    Path(a[2]).write_text(text)
+    return 0
 
 
 def columns(wave_json: str) -> dict[str, list[float]]:
