@@ -28,6 +28,9 @@ Spec values (bitcell device, supply, swing, corners) live in `spec/`, not here.
 - `column/`: nominal read/write bench of the I/O column (`column/README.md`).
 - `array/`: in-situ read SNM, write margin through the real write driver, access time and
   write completion over the 45 corners (`array/README.md`).
+- `macro/`: the three figures `spec/area-pulse-power-decision.md` records with no pass threshold, over the 45 corners on the
+  access bench's representative macro: minimum clock pulse (CLK high and CLK low width sweeps), read and write energy per
+  access, and standby leakage per stored pattern (`macro/README.md`).
 - `array/write_mc.py`, `array/run_write_mc.sh`: driven-column write-margin Monte Carlo, both polarities on the
   same draw (`array/README.md`). Status: typical-point pilot (n = 10) with negative control and seed
   reproduction; not yet a yield-grade sample count, PVT corners under mismatch, or a numeric `target_yield`.

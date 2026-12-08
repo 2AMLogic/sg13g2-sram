@@ -232,6 +232,23 @@ def gen_access(macro_spice: str) -> str:
     for k in range(8):
         a(f"Ba{k} A[{k}] 0 V = {'v(vdd)' if _bit(ACCESS_ADDRESS, k) else '0'}")
     a("")
+    L.extend(dut_lines(top))
+    return "\n".join(L) + "\n"
+
+
+def dut_lines(top: dict[str, str], cell_state=None, pattern_note: str | None = None) -> list[str]:
+    """The representative macro every macro-level bench drives, from `* the macro, minus slices
+    1..31` to the start-state `.ic` cards: the macro's own top-level instances, the dummy wordline
+    load, the dummy slices, the monitors and the stored pattern. Shared by bench_access.cir and
+    the benches of sim/macro, so they all measure the same DUT (stated scope, same loads).
+
+    cell_state(pair, index) returns the value (0 or 1) that cell starts holding; the default is 0
+    for every cell, the access bench's start state (0.3 / 0.9 V on Q / QB, rail-independent levels
+    as sim/bitcell, so no cell starts metastable). A cell holding 1 swaps the two levels.
+    pattern_note names a non-default pattern in the comment above the `.ic` cards (one line)."""
+    state = cell_state or (lambda pair, index: 0)
+    L: list[str] = []
+    a = L.append
     a("* the macro, minus slices 1..31 (replaced by load below)")
     for name in ("XAL", "XCTL", "XDEC", "XDL", "XS[0]", "XQL"):
         a(_wrap(top[name]))
@@ -253,14 +270,23 @@ def gen_access(macro_spice: str) -> str:
     a(f"Ewl wl45m 0 WL[{ACCESS_ROW}] 0 1")
     a(f"Ecq cq 0 xs[0].xa0.q[{ACCESS_ROW}] 0 1")
     a(f"Ecqb cqb 0 xs[0].xa0.qb[{ACCESS_ROW}] 0 1")
-    a("* every cell starts holding 0 (rail-independent levels, as sim/bitcell): no metastable start for the")
-    a("* operating point. The selected cell is one of them; the first write puts a 1 into it.")
+    if cell_state is None:
+        a("* every cell starts holding 0 (rail-independent levels, as sim/bitcell): no metastable start for the")
+        a("* operating point. The selected cell is one of them; the first write puts a 1 into it.")
+    else:
+        a(f"* stored pattern: {pattern_note} (rail-independent levels, as sim/bitcell: a cell holding 0 starts")
+        a("* at Q = 0.3 V, QB = 0.9 V, a cell holding 1 at the swapped levels), so no cell starts metastable.")
     for pair in ("xa0", "xa1"):
         for r in range(128):
-            a(f".ic v(xs[0].{pair}.q[{r}])=0.3 v(xs[0].{pair}.qb[{r}])=0.9")
+            a(_ic_cell(f"xs[0].{pair}.q[{r}]", f"xs[0].{pair}.qb[{r}]", state(pair, r)))
     for k in range(N_DUMMY_WL_CELLS):
-        a(f".ic v(dq{k})=0.3 v(dqb{k})=0.9")
-    return "\n".join(L) + "\n"
+        a(_ic_cell(f"dq{k}", f"dqb{k}", state("wl", k)))
+    return L
+
+
+def _ic_cell(q: str, qb: str, value: int) -> str:
+    lo, hi = (0.9, 0.3) if value else (0.3, 0.9)
+    return f".ic v({q})={lo} v({qb})={hi}"
 
 
 # --- verdicts -----------------------------------------------------------------------------
