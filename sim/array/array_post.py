@@ -25,15 +25,16 @@ Subcommands (reports are `klt sim` envelopes, plain or .json.gz):
   access <report> <label>
       Access time and write completion per corner.
 
-Margins are recorded, not graded against a spec number (spec/sram.md): a corner "passes" when
-its margin is strictly positive (SNM, write margin) or when the access cycle completed with the
-right data (access). A corner with a missing or non-numeric measurement counts as failing.
+Margins are recorded, not graded against a spec number (spec/sram.md), except the write margin:
+a corner "passes" when its SNM is strictly positive, its write margin is at least 25 mV (one grid
+step, the guard band), or when the access cycle completed with the right data (access). A corner with a missing or non-numeric measurement counts as failing.
 Everything printed is labelled `simulated`.
 """
 from __future__ import annotations
 
 import json
 import sys
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -46,10 +47,12 @@ SUPPLY_V = [1.08, 1.2, 1.32]
 TEMP_C = [-40, 25, 125]
 
 BL_STEP_V = 0.025
+# Chosen guard band on the write margin: one trip-grid step. Not a bound on any bias (see the write-margin decision record).
+WRITE_GUARD_V = BL_STEP_V
 N_LEVELS = 33
 PULSE_NS = 1.0
 T_WL_RISE_NS = 1.01          # bench_write.cir: 50 % point of the WL rise
-T_END_NS = 1.95              # bench_write.cir: end of the pulse (before the WL fall at 2.03)
+T_END_NS = 1.95              # bench_write.cir: the fixed in-pulse sample, 0.94 ns after the WL rise midpoint (1.01) and 80 ps before the WL fall midpoint (2.03)
 T_FINAL_NS = 3.4
 
 # bench_access.cir: six cycles of 8 ns, CLK high 3 ns; the CLK rising edges (ns) of each cycle.
@@ -313,7 +316,11 @@ def verdict_write(m: dict) -> dict:
     """Per-corner write result from a {measurement: value} dict; margin_v None when it cannot be formed."""
     flips = None
     try:
-        flips = [m[f"d_end_{k}"] < 0 and m[f"d_fin_{k}"] < 0 for k in range(N_LEVELS)]
+        # read both samples of every level before grading: `and` would skip a missing d_fin when d_end >= 0.
+        # A NaN/inf sample is unusable, not "did not flip": reject it before any comparison.
+        samples = [(m[f"d_end_{k}"], m[f"d_fin_{k}"]) for k in range(N_LEVELS)]
+        if all(_num(a) and _num(b) for a, b in samples):
+            flips = [(a < 0) & (b < 0) for a, b in samples]
     except (KeyError, TypeError):
         pass
     row: dict = {}
@@ -324,12 +331,21 @@ def verdict_write(m: dict) -> dict:
     row["trip_flips"] = "".join("1" if f else "0" for f in flips)
     row["trip_level_v"] = trip
     row["trip_saturated"] = top == N_LEVELS - 1
+    # A trip is resolved only when the sweep is monotonic (passes form one block from level 0 upward) and a failing
+    # level sits above the highest pass: then the pass/fail pair brackets the transition within one grid step.
+    # A gapped sweep or a saturated one (every level flips) gives no bracket, so no margin can be graded from it.
+    row["trip_monotonic"] = top is None or all(flips[: top + 1])
+    row["trip_resolved"] = top is not None and row["trip_monotonic"] and not row["trip_saturated"]
+    trip_uv = None if top is None else top * round(BL_STEP_V * 1e6)
     cases = {}
     for c, written in (("c", 0), ("d", 1)):
         w = -1 if written == 0 else 1          # sign of Q-QB once the written value has taken
         g = lambda k: m.get(f"{k}_{c}")
         cs: dict = {"written": written}
         try:
+            # every voltage must be finite before any comparison; tf may be None (the cell never crossed)
+            if not all(_num(g(k)) for k in ("fl", "ff", "ldrv", "hs")) or not (g("tf") is None or _num(g("tf"))):
+                raise ValueError("non-finite or missing measurement")
             within, delay_ns = flip_within(g("tf"), T_WL_RISE_NS, PULSE_NS)
             cs.update(q_minus_qb_at_pulse_end_v=g("fl"), q_minus_qb_final_v=g("ff"),
                       driver_bit_line_low_v=g("ldrv"),
@@ -338,10 +354,18 @@ def verdict_write(m: dict) -> dict:
             cs["flipped_within_pulse"] = w * cs["q_minus_qb_at_pulse_end_v"] > 0.5 and within
             cs["value_holds"] = w * cs["q_minus_qb_final_v"] > 0.5
             cs["half_selected_retained"] = (1 if written == 1 else -1) * cs["half_selected_cell_after_v"] > 0.5
-            cs["margin_v"] = None if trip is None else round(trip - cs["driver_bit_line_low_v"], 6)
+            # One rounding rule on the decimal inputs: the driven low is read as its shortest decimal repr, the trip is
+            # an exact integer of microvolts, and the difference is rounded half-up to integer microvolts. The reported
+            # margin and the guard-band decision both come from that integer, so equal margins always agree.
+            margin_uv = None
+            if row["trip_resolved"]:
+                diff = Decimal(trip_uv) - Decimal(repr(float(cs["driver_bit_line_low_v"]))) * 1000000
+                margin_uv = int(diff.quantize(Decimal(1), rounding=ROUND_HALF_UP))
+            cs["margin_v"] = None if margin_uv is None else margin_uv / 1e6
             cs["pass"] = bool(cs["flipped_within_pulse"] and cs["value_holds"] and cs["half_selected_retained"]
-                              and cs["margin_v"] is not None and cs["margin_v"] > 0)
-        except (KeyError, TypeError):
+                              and margin_uv is not None and margin_uv >= round(WRITE_GUARD_V * 1e6))
+        except (KeyError, TypeError, ValueError, ArithmeticError):
+            # ValueError/ArithmeticError (incl. decimal.InvalidOperation): a NaN or overflowing voltage cannot be scaled to integer microvolts
             cs = {"written": written, "error": "missing or non-numeric measurement", "pass": False}
         cases[c] = cs
     row["cases"] = cases
@@ -349,6 +373,10 @@ def verdict_write(m: dict) -> dict:
         if all("margin_v" in cs for cs in cases.values()) else None
     if trip is None:
         row["note"] = "no trip cell flipped even with BL at 0 V: margin not positive"
+    elif not row["trip_resolved"]:
+        row["note"] = ("trip unresolved, no margin graded: sweep is gapped (a level flips above one that does not)"
+                       if not row["trip_monotonic"] else
+                       "trip unresolved, no margin graded: every level flips, so the trip is only a lower bound")
     row["pass"] = all(cs["pass"] for cs in cases.values())
     return row
 
@@ -357,8 +385,10 @@ def cmd_write(report: str, label: str) -> dict:
     rep = load_report(report)
     out = {"label": label, "kind": "simulated", "bl_step_v": BL_STEP_V, "pulse_ns": PULSE_NS,
            "margin_definition": "write_margin_v = L_trip - L_drv: L_trip = highest constant bit-line low level (25 mV grid) "
-                                "at which a stand-alone cell flips within the pulse; L_drv = bit-line low level the real "
-                                "write driver holds in situ at the end of the pulse; worst of write-0 and write-1",
+                                "at which a stand-alone cell flips within the pulse; L_drv = bit-line low level the write "
+                                "driver holds on the loaded column (device loading only: no bit-line wire RC, pre-layout), sampled once per polarity at the fixed 1.95 ns (in the pulse, 80 ps before the "
+                                "falling WL 50 % point at 2.03 ns) whether or not the cell crosses; worst of write-0 and write-1; a case passes only with margin >= one 25 mV grid step (guard band), "
+                                "graded in integer microvolts, half-up, from the decimal inputs; a gapped or saturated sweep leaves the trip unresolved and fails",
            "corners": []}
     for c in rep["corners"]:
         entry = {"corner_id": c["corner_id"], "klt_status": c["status"]}

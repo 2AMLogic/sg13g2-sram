@@ -33,7 +33,7 @@ Failing corners are recorded, not hidden; the script exits 0 when the run comple
 negative controls were detected.
 
 Not established here: Monte Carlo, parasitic-extracted timing, wordline and bit-line wire RC.
-Margins are recorded, not graded against a spec number.
+Margins are recorded, not graded against a spec number, except the write margin, which must be at least 25 mV (one grid step).
 
 ## Status
 

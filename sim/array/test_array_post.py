@@ -42,6 +42,57 @@ def test_write_margin_positive_and_worst_case():
     assert abs(ap.verdict_write(m)["write_margin_v"] - 0.1) < 1e-9
 
 
+def test_write_margin_guard_band():
+    # Trip at 0.400 V. A margin must reach one grid step (0.025 V); a positive sub-step margin fails.
+    for driven_low, expected_pass in ((0.375, True), (0.3750004, True), (0.3751, False), (0.3999996, False),
+                                      (0.4, False), (0.4000004, False)):
+        v = ap.verdict_write(write_meas(16, ldrv_d=driven_low))
+        assert v["pass"] is expected_pass, (driven_low, v)
+        assert v["cases"]["c"]["pass"] and v["cases"]["d"]["pass"] is expected_pass, v
+    # A passing corner never records a zero margin.
+    v = ap.verdict_write(write_meas(16, ldrv=0.38))
+    assert v["write_margin_v"] == 0.02 and not v["pass"], v
+    v = ap.verdict_write(write_meas(16, ldrv=0.3))
+    assert v["write_margin_v"] == 0.1 and v["pass"], v
+
+    # Every exact one-step pair passes, including the 0.350 V trip and 0.325 V driven low.
+    for top in range(1, ap.N_LEVELS - 1):
+        driven_low = round((top - 1) * ap.BL_STEP_V, 6)
+        v = ap.verdict_write(write_meas(top, ldrv=driven_low))
+        assert v["write_margin_v"] == ap.BL_STEP_V and v["pass"], v
+
+
+def test_write_margin_tie_is_one_rule_on_every_grid_level():
+    # Equal 24.9995 mV margins at different grid levels: half-up on the decimal inputs, same verdict and same record.
+    for top, trip, low in ((2, 0.05, 0.0250005), (3, 0.075, 0.0500005), (16, 0.4, 0.3750005)):
+        v = ap.verdict_write(write_meas(top, ldrv=low))
+        assert v["trip_level_v"] == trip
+        assert v["write_margin_v"] == 0.025 and v["pass"], (top, v)
+    for top, low in ((2, 0.0250006), (3, 0.0500006), (16, 0.3750006)):
+        v = ap.verdict_write(write_meas(top, ldrv=low))
+        assert v["write_margin_v"] == 0.024999 and not v["pass"], (top, v)
+
+
+def test_write_unresolved_trip_never_passes():
+    gapped = write_meas(12)
+    gapped["d_end_5"] = gapped["d_fin_5"] = 1.1            # a hole below higher passing levels
+    v = ap.verdict_write(gapped)
+    assert v["trip_monotonic"] is False and v["trip_resolved"] is False
+    assert v["write_margin_v"] is None and v["pass"] is False and "gapped" in v["note"], v
+    sat = ap.verdict_write(write_meas(ap.N_LEVELS - 1))     # every level flips: lower bound only
+    assert sat["trip_saturated"] and sat["trip_resolved"] is False
+    assert sat["write_margin_v"] is None and sat["pass"] is False and "lower bound" in sat["note"], sat
+    ok = ap.verdict_write(write_meas(12))
+    assert ok["trip_monotonic"] and ok["trip_resolved"] and ok["pass"], ok
+    rep_ = {"corners": [{"corner_id": cid, "status": "ok", "measurements": [{"name": k, "value": x} for k, x in m.items()]}
+                        for cid, m in (("gap", gapped), ("sat", write_meas(ap.N_LEVELS - 1)), ("ok", write_meas(12)))]}
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "w.json"
+        path.write_text(json.dumps(rep_))
+        out = ap.cmd_write(str(path), "t")
+    assert out["failing_corners"] == ["gap", "sat"] and not out["all_pass"], out
+
+
 def test_write_margin_not_positive_is_counted():
     v = ap.verdict_write(write_meas(trip_top=12, ldrv=0.32))   # driver does not reach the trip level
     assert not v["pass"] and v["write_margin_v"] < 0
@@ -55,6 +106,12 @@ def test_write_missing_measurement_fails():
     del m["d_end_3"]
     v = ap.verdict_write(m)
     assert not v["pass"] and "error" in v
+    # a missing hold sample is never immaterial: even where d_end >= 0 (cell did not flip) the corner errors
+    for name in ("d_fin_32", "d_fin_20", "d_end_32"):
+        m = write_meas(12)
+        del m[name]
+        v = ap.verdict_write(m)
+        assert not v["pass"] and "error" in v, name
     m = write_meas(12, tf_c=None)                             # driver never flips the cell
     v = ap.verdict_write(m)
     assert not v["pass"] and v["cases"]["c"]["flip_time_ns"] is None and not v["cases"]["c"]["flipped_within_pulse"]
@@ -74,6 +131,46 @@ def test_write_flip_window_is_the_half_open_pulse():
             assert cs["flip_time_ns"] == delay_ns, (crossing_ns, c, cs["flip_time_ns"])
             assert cs["flipped_within_pulse"] is inside and cs["pass"] is inside, (crossing_ns, c, cs)
         assert v["pass"] is inside, (crossing_ns, v)
+
+
+def test_write_unusable_voltage_fails_only_its_corner():
+    """NaN / overflowing driven-low voltage must fail that corner, not abort the grid (both polarities)."""
+    bad = {"ldrv_c": float("nan"), "ldrv_d": float("nan")}
+    for over in ({"ldrv_c": float("nan")}, {"ldrv_d": float("nan")}, {"ldrv_d": 1e303}, {"ldrv_c": 1e303}, bad):
+        rep = {"corners": [
+            {"corner_id": "bad", "status": "ok",
+             "measurements": [{"name": k, "value": v} for k, v in write_meas(12, **over).items()]},
+            {"corner_id": "good", "status": "ok",
+             "measurements": [{"name": k, "value": v} for k, v in write_meas(12).items()]}]}
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "w.json"
+            path.write_text(json.dumps(rep))        # json.dumps writes NaN as a bare NaN token; json.load reads it back
+            out = ap.cmd_write(str(path), "t")
+        assert [c["corner_id"] for c in out["corners"]] == ["bad", "good"], over
+        assert [c["pass"] for c in out["corners"]] == [False, True], (over, out)
+        assert out["failing_corners"] == ["bad"], over
+
+
+def test_write_non_finite_samples_never_pass_or_report_a_margin():
+    """NaN/inf in any required sample fails the corner and withholds the aggregate margin; other corners still grade."""
+    nan, inf = float("nan"), float("inf")
+    probes = [{"d_end_32": nan}, {"d_fin_32": nan}, {"d_end_0": inf}, {"fl_c": -inf}, {"ff_d": inf}, {"hs_d": inf},
+              {"hs_c": nan}, {"ldrv_d": nan, "fl_d": 0.0}, {"ldrv_c": nan, "fl_c": 0.0}, {"tf_c": nan}]
+    for over in probes:
+        rep = {"corners": [
+            {"corner_id": "bad", "status": "ok",
+             "measurements": [{"name": k, "value": v} for k, v in write_meas(12, **over).items()]},
+            {"corner_id": "good", "status": "ok",
+             "measurements": [{"name": k, "value": v} for k, v in write_meas(12).items()]}]}
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "w.json"
+            path.write_text(json.dumps(rep))
+            out = ap.cmd_write(str(path), "t")
+        bad, good = out["corners"]
+        assert bad["pass"] is False and bad.get("write_margin_v") is None, (over, bad)
+        assert good["pass"] is True and good["write_margin_v"] is not None, over
+        assert out["failing_corners"] == ["bad"], over
+        json.dumps(out, allow_nan=False)            # no NaN token anywhere in the emitted record
 
 
 def test_archived_write_record_keeps_its_verdicts():
