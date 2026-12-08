@@ -102,6 +102,24 @@ def test_write_flip_window_is_the_half_open_pulse():
         assert v["pass"] is inside, (crossing_ns, v)
 
 
+def test_write_unusable_voltage_fails_only_its_corner():
+    """NaN / overflowing driven-low voltage must fail that corner, not abort the grid (both polarities)."""
+    bad = {"ldrv_c": float("nan"), "ldrv_d": float("nan")}
+    for over in ({"ldrv_c": float("nan")}, {"ldrv_d": float("nan")}, {"ldrv_d": 1e303}, {"ldrv_c": 1e303}, bad):
+        rep = {"corners": [
+            {"corner_id": "bad", "status": "ok",
+             "measurements": [{"name": k, "value": v} for k, v in write_meas(12, **over).items()]},
+            {"corner_id": "good", "status": "ok",
+             "measurements": [{"name": k, "value": v} for k, v in write_meas(12).items()]}]}
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "w.json"
+            path.write_text(json.dumps(rep))        # json.dumps writes NaN as a bare NaN token; json.load reads it back
+            out = ap.cmd_write(str(path), "t")
+        assert [c["corner_id"] for c in out["corners"]] == ["bad", "good"], over
+        assert [c["pass"] for c in out["corners"]] == [False, True], (over, out)
+        assert out["failing_corners"] == ["bad"], over
+
+
 def test_archived_write_record_keeps_its_verdicts():
     rec = REPO / "sim/array/records/20261028T144609Z"
     archived = json.loads((rec / "write.json").read_text())

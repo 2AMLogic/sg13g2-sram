@@ -25,9 +25,9 @@ Subcommands (reports are `klt sim` envelopes, plain or .json.gz):
   access <report> <label>
       Access time and write completion per corner.
 
-Margins are recorded, not graded against a spec number (spec/sram.md): a corner "passes" when
-its margin is strictly positive (SNM, write margin) or when the access cycle completed with the
-right data (access). A corner with a missing or non-numeric measurement counts as failing.
+Margins are recorded, not graded against a spec number (spec/sram.md), except the write margin:
+a corner "passes" when its SNM is strictly positive, its write margin is at least 25 mV (one grid
+step, the guard band), or when the access cycle completed with the right data (access). A corner with a missing or non-numeric measurement counts as failing.
 Everything printed is labelled `simulated`.
 """
 from __future__ import annotations
@@ -347,7 +347,8 @@ def verdict_write(m: dict) -> dict:
             cs["pass"] = bool(cs["flipped_within_pulse"] and cs["value_holds"] and cs["half_selected_retained"]
                               and raw_margin is not None
                               and round(raw_margin * 1e6) >= round(WRITE_GUARD_V * 1e6))
-        except (KeyError, TypeError):
+        except (KeyError, TypeError, ValueError, OverflowError):
+            # ValueError/OverflowError: a NaN or overflowing voltage cannot be scaled to integer microvolts
             cs = {"written": written, "error": "missing or non-numeric measurement", "pass": False}
         cases[c] = cs
     row["cases"] = cases
