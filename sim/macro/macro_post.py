@@ -19,6 +19,9 @@ Subcommands (reports are `klt sim` envelopes, plain or .json.gz):
       Energy per access per corner, standby-subtracted with the same corner and stored pattern.
   leak <report> <label>
       Standby current and power per corner.
+  table <record-dir>
+      The per-corner table spec/area-pulse-power-decision.md carries (between its macro-figures
+      markers); test_macro_post.py checks the spec still matches the latest record.
 
 How the three figures are measured (each record repeats it):
 
@@ -56,6 +59,7 @@ dropped. Everything printed is labelled `simulated`. No pass threshold is applie
 from __future__ import annotations
 
 import json
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -247,8 +251,10 @@ def gen_bench(kind: str, macro_spice: str) -> str:
         out = [f"Bd{k} D[{k}] 0 V = 0" for k in range(32)]
         out += [f"Ba{k} A[{k}] 0 V = {'v(vdd)' if ap._bit(a0, k) else '0'}" for k in range(8)]
         L += out
-        a("")
         L += ap.dut_lines(top, _state_fn(kind), PATTERNS[kind])
+        a("* monitors (VCVS, no load) for the standby state: the latched enable and the control's ACT")
+        a("Ecenl cenlm 0 CENL 0 1")
+        a("Eact actm 0 xctl.act 0 1")
         return "\n".join(L) + "\n"
     sweep = "high" if kind == "pulse_high" else "low"
     cycles = sweep_schedule(sweep)
@@ -324,8 +330,8 @@ def leak_measurements() -> list[dict]:
     a, b = LEAK_WINDOW_NS
     return [{"name": "vdd_check", "unit": "V", "spice": ".meas tran vdd_check FIND par('v(vdd)') AT=1n"},
             _meas("clkm_end", "v(clkm)", LEAK_T_END_NS - 1.0),
-            _meas("cenl_end", "v(xal.cenl)", LEAK_T_END_NS - 1.0),
-            _meas("act_end", "v(xctl.act)", LEAK_T_END_NS - 1.0),
+            _meas("cenl_end", "v(cenlm)", LEAK_T_END_NS - 1.0),
+            _meas("act_end", "v(actm)", LEAK_T_END_NS - 1.0),
             {"name": "e_sb", "unit": "J",
              "energy": {"source": "vdd", "voltage": "v(vdd)", "from": _t(a), "to": _t(b)}}]
 
@@ -346,20 +352,30 @@ def _measurements(kind: str) -> list[dict]:
     return leak_measurements()
 
 
+def _retime(measurements: list[dict]) -> list[dict]:
+    """The real measurement list retimed into the 3 ns probe transient: every AT and TD at 1.5 ns
+    (after the first CLK edge at 2 ns less the card's lead), every energy window 0.5 to 2.5 ns. The
+    cards keep their nodes, sources and forms, so a node a card cannot read fails the probe too."""
+    out = []
+    for m in measurements:
+        m = json.loads(json.dumps(m))
+        if "spice" in m:
+            m["spice"] = re.sub(r"\b(AT|TD)=\S+", r"\1=1.5n", m["spice"])
+        if "energy" in m:
+            m["energy"]["from"], m["energy"]["to"] = "0.5n", "2.5n"
+        out.append(m)
+    return out
+
+
 def make_request(kind: str, typical: bool = False, probe: bool = False) -> dict:
     # 3400 s: the sweep unit is the longest (about 115 ns of transient); the fleet's whole-job ceiling is
     # 3600 s and a single unit's serial bound (timeout + 120 s) must fit under it.
     timeout = 3400 if kind in ("pulse_high", "pulse_low") else 1800 if kind == "energy" else 600
     units = 15   # 45 corners as 3 jobs: every unit of a job runs at once on a 16-or-more-worker instance
     if probe:
-        meas: list[dict] = [{"name": "vdd_check", "unit": "V", "spice": ".meas tran vdd_check FIND par('v(vdd)') AT=1n"},
-                            _when("wr0", "wl45m", "thr5", "RISE", 1.5),
-                            _when("never", "q0m", "thr9", "RISE", 1.5),
-                            {"name": "e_probe", "unit": "J",
-                             "energy": {"source": "vdd", "voltage": "v(vdd)", "from": "0.5n", "to": "2.5n"}}]
         req = base_request({"process": ["mos_tt"], "supply_v": {"vdd": [1.2]}, "temperature_c": [25]},
-                          f"bench_{kind}.cir", {"kind": "tran", "args": "50p 3n 0 50p"}, meas, timeout_s=300)
-        req["backend"] = "batch"
+                          f"bench_{kind}.cir", {"kind": "tran", "args": "50p 3n 0 50p"},
+                          _retime(_measurements(kind)), timeout_s=300)
         return req
     req = base_request(_corners(typical), f"bench_{kind}.cir", _analysis(kind), _measurements(kind), timeout_s=timeout)
     # batch.capacity_wait_s is the in-request form of `--wait-for-capacity` (run_macro.sh passes both);
@@ -398,9 +414,19 @@ def _level(v, vdd: float) -> int:
     return 1 if v > 0.9 * vdd else -1 if v < 0.1 * vdd else 0
 
 
+def _edge_in_cycle(t_s, edge_ns: float, sample_ns: float):
+    """A WHEN crossing (s) counts only inside its own cycle, from 0.5 ns before the CLK edge to the
+    Q/cell sample; a cycle whose wordline never reached 50 % reports the next cycle's crossing
+    instead (the card has no upper bound), which is None here."""
+    if not _num(t_s):
+        return None
+    return t_s if edge_ns - 0.5 <= t_s * 1e9 <= sample_ns else None
+
+
 def verdict_pulse(m: dict, sweep: str) -> dict:
     """Per-corner minimum clock pulse from a {measurement: value} dict of one sweep."""
     cycles = sweep_schedule(sweep)
+    samples = grid_times(cycles)[2]
     error = {"error": "missing or non-numeric measurement", "min_pulse_ns": None, "pass_at_reference": False}
     try:
         vdd = m["vdd_check"]
@@ -413,17 +439,23 @@ def verdict_pulse(m: dict, sweep: str) -> dict:
             s = 1 if p == 1 else -1
             before = m[f"c{wk - 1}"]
             write_ok = _level(before, vdd) == -s and _level(m[f"c{wk}"], vdd) == s
-            read_ok = _level(m[f"q{wk}"], vdd) == -s and _level(m[f"q{rk}"], vdd) == s
+            q_before, q_after = _level(m[f"q{wk}"], vdd), _level(m[f"q{rk}"], vdd)
+            # the read is verified only when Q took the value it did not hold before; Q already on the
+            # expected value (after an earlier failed read left it there) cannot be told from a stuck output
+            read = "verified" if q_before == -s and q_after == s else "unverified" if q_after == s else "fail"
+            read_ok = read == "verified"
             row = {"clk_ns": w, "polarity": p, "cell_before_v": before, "cell_after_write_v": m[f"c{wk}"],
-                   "q_before_read_v": m[f"q{wk}"], "q_after_read_v": m[f"q{rk}"],
+                   "q_before_read_v": m[f"q{wk}"], "q_after_read_v": m[f"q{rk}"], "read": read,
                    "write_ok": bool(write_ok), "read_ok": bool(read_ok), "pass": bool(write_ok and read_ok)}
-            wr, wf = m.get(f"wr{wk}"), m.get(f"wf{wk}")
+            wr = _edge_in_cycle(m.get(f"wr{wk}"), cycles[wk].edge, samples[wk])
+            wf = _edge_in_cycle(m.get(f"wf{wk}"), cycles[wk].edge, samples[wk])
             row["wl_rise_after_clk_ns"] = round((wr - cycles[wk].edge * 1e-9) * 1e9, 4) if _num(wr) else None
-            row["wl_width_ns"] = round((wf - wr) * 1e9, 4) if _num(wr) and _num(wf) else None
+            row["wl_width_ns"] = round((wf - wr) * 1e9, 4) if _num(wr) and _num(wf) and wf > wr else None
             per_width.append(row)
     except (KeyError, TypeError):
         return error
-    wr0, wf0 = m.get("wr0"), m.get("wf0")
+    wr0 = _edge_in_cycle(m.get("wr0"), E_FIRST_NS, samples[0])
+    wf0 = _edge_in_cycle(m.get("wf0"), E_FIRST_NS, samples[0])
     ref = {"clk_high_ns": W_REF_NS, "clk_low_ns": L_REF_NS,
            "read_ok": _level(m["q0"], vdd) == -1 and _level(m["c0"], vdd) == -1,
            "wl_rise_after_clk_ns": round((wr0 - E_FIRST_NS * 1e-9) * 1e9, 4) if _num(wr0) else None,
@@ -453,7 +485,18 @@ def verdict_pulse(m: dict, sweep: str) -> dict:
                    wl_width_at_min_ns=per_width[k]["wl_width_ns"],
                    wl_rise_after_clk_at_min_ns=per_width[k]["wl_rise_after_clk_ns"])
     else:
-        out.update(min_pulse_ns=None, note="no grid width passes for both polarities at this corner")
+        why = []
+        for p, name in ((1, "write-1"), (0, "write-0")):
+            if mins[p] is not None:
+                continue
+            rows = [r for r in per_width if r["polarity"] == p]
+            if any(r["write_ok"] and r["read"] == "unverified" for r in rows):
+                why.append(f"{name} with readback is not verified at any grid width: its readback cannot be told "
+                           "from a stuck output because Q already held the read value after the earlier failed reads "
+                           f"(the write itself passes from {min(r['clk_ns'] for r in rows if r['write_ok'])} ns)")
+            else:
+                why.append(f"{name} does not complete at any grid width")
+        out.update(min_pulse_ns=None, note="no grid width verifies both polarities at this corner: " + "; ".join(why))
     return out
 
 
@@ -556,6 +599,45 @@ def verdict_energy(m: dict, access: dict, standby_w: dict) -> dict:
     return row
 
 
+# --- the spec's per-corner table ------------------------------------------------------------------------
+
+TABLE_BEGIN = "<!-- macro-figures:begin (sim/macro/macro_post.py table sim/macro/records/<UTC>) -->"
+TABLE_END = "<!-- macro-figures:end -->"
+CANDIDATE_LEAK_CORNER = "mos_ff/1.320V/125C"
+
+
+def _f(v, scale: float = 1.0, nd: int = 3) -> str:
+    return "—" if not _num(v) else f"{v * scale:.{nd}f}"
+
+
+def table(record_dir: str) -> str:
+    """The per-corner table spec/area-pulse-power-decision.md carries, from one record directory; the
+    same text test_macro_post.py checks the spec still matches (the latest record wins)."""
+    L = lambda n: json.load(open(f"{record_dir}/{n}.json"))
+    hi, lo, en = L("pulse_high"), L("pulse_low"), L("energy")
+    lk = {p: L(f"leak_{p}") for p in ("zeros", "one1", "ones")}
+    by = lambda d: {c["corner_id"]: c for c in d["corners"]}
+    blo, ben, blk = by(lo), by(en), {p: by(d) for p, d in lk.items()}
+    out = ["| Corner (process / VDD / temperature) | CLK high minimum | CLK low minimum | Wordline width at the minimum, high / low sweep | Read energy | Write energy | Standby power, zeros / one1 / ones |",
+           "|---|---|---|---|---|---|---|"]
+    for c in hi["corners"]:
+        cid = c["corner_id"]
+        a, b, e = c, blo.get(cid, {}), ben.get(cid, {})
+        sb = " / ".join(_f((blk[p].get(cid) or {}).get("standby_power_nw"), 1.0, 2) for p in ("zeros", "one1", "ones"))
+        out.append(f"| `{cid}` | {_f(a.get('min_pulse_ns'))} | {_f(b.get('min_pulse_ns'))} | "
+                   f"{_f(a.get('wl_width_at_min_ns'))} / {_f(b.get('wl_width_at_min_ns'))} | "
+                   f"{_f(e.get('read_energy_j'), 1e15, 1)} | {_f(e.get('write_energy_j'), 1e15, 1)} | {sb} |")
+    missing = []
+    for name, d, key in (("CLK high minimum", hi, "min_pulse_ns"), ("CLK low minimum", lo, "min_pulse_ns"),
+                         ("read/write energy", en, "read_energy_j"), *((f"standby power, {p} pattern", d, "standby_power_nw") for p, d in lk.items())):
+        for c in d["corners"]:
+            if not _num(c.get(key)):
+                missing.append(f"{name} at `{c['corner_id']}` ({c.get('error') or c.get('note') or 'not measured'})")
+    if missing:
+        out += ["", "Corners without a figure, with the reason:", *[f"- {m}" for m in missing]]
+    return "\n".join(out)
+
+
 def _finish(out: dict) -> dict:
     cs = out["corners"]
     out["corner_count"] = len(cs)
@@ -580,9 +662,11 @@ def main() -> int:
         Path(a[2]).write_text(json.dumps(make_request(a[1], "--typical" in a[3:], "--probe" in a[3:]), indent=2) + "\n")
     elif a[0] == "pulse" and len(a) == 4:
         print(json.dumps(cmd_pulse(a[1], a[2], a[3]), indent=1))
-    elif a[0] == "leak" and len(a) == 4:
+    elif a[0] == "leak" and len(a) == 3:
         print(json.dumps(cmd_leak(a[1], a[2]), indent=1))
-    elif a[0] == "energy" and len(a) == 6:
+    elif a[0] == "table" and len(a) == 2:
+        print(table(a[1]))
+    elif a[0] == "energy" and len(a) == 5:
         print(json.dumps(cmd_energy(a[1], a[2], a[3], a[4]), indent=1))
     else:
         print(__doc__, file=sys.stderr)

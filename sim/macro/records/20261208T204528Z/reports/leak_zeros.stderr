@@ -1,0 +1,25 @@
+klt sim: notice: splitting 45 units into 3 batch jobs of at most 15 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt: batch job klt-sim-33241ada074d submitting to s3://<bucket>/jobs/klt-sim-33241ada074d
+klt: batch job klt-sim-6d17b5c0ba70 submitting to s3://<bucket>/jobs/klt-sim-6d17b5c0ba70
+klt: batch job klt-sim-6cc388d5a87e submitting to s3://<bucket>/jobs/klt-sim-6cc388d5a87e
+klt sim: batch job klt-sim-6d17b5c0ba70: submitted
+klt sim: shards 0/3 launched, 1 launching, 2 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-6cc388d5a87e: submitted
+klt sim: batch job klt-sim-33241ada074d: submitted
+klt sim: batch job klt-sim-33241ada074d launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-33241ada074d`
+klt sim: batch job klt-sim-6d17b5c0ba70 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-6d17b5c0ba70`
+klt sim: shards 3/3 launched, 0 launching, 0 pending, 0 collected; launch rate 169.5/min, ETA 0m
+klt sim: batch job klt-sim-6cc388d5a87e launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-6cc388d5a87e`
+klt sim: batch job klt-sim-33241ada074d state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-6d17b5c0ba70 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-6cc388d5a87e state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-33241ada074d: running
+klt sim: batch job klt-sim-33241ada074d state=running elapsed=32s
+klt sim: batch job klt-sim-6d17b5c0ba70: running
+klt sim: batch job klt-sim-6d17b5c0ba70 state=running elapsed=32s
+klt sim: batch job klt-sim-6cc388d5a87e: running
+klt sim: batch job klt-sim-6cc388d5a87e state=running elapsed=32s
+klt sim: batch job klt-sim-33241ada074d: failed
+klt sim: batch job klt-sim-6cc388d5a87e: failed
+klt sim: batch job klt-sim-6d17b5c0ba70: failed
+klt sim: warning: request.batch.max_units_per_job 15 leaves jobs of 15 units, over the 5-unit serial upper bound for the fleet's 3600s whole-job ceiling (bound = options.timeout_s x units, not a runtime estimate; lower options.timeout_s to tighten it); a job still running at the ceiling is killed and every unit is reported batch_job_timeout (shown once per run)

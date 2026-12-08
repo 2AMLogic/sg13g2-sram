@@ -71,7 +71,6 @@ Ba4 A[4] 0 V = v(vdd)
 Ba5 A[5] 0 V = 0
 Ba6 A[6] 0 V = v(vdd)
 Ba7 A[7] 0 V = 0
-
 * the macro, minus slices 1..31 (replaced by load below)
 XAL CLK A[7] A[6] A[5] A[4] A[3] A[2] A[1] A[0] CEN GWEN WEN AL[7] AL[6] AL[5] AL[4] AL[3] AL[2] AL[1] AL[0] CENL GWENL WENL VDD
 + VSS addr_latch
@@ -647,3 +646,6 @@ Ecqb cqb 0 xs[0].xa0.qb[45] 0 1
 .ic v(dq59)=0.9 v(dqb59)=0.3
 .ic v(dq60)=0.9 v(dqb60)=0.3
 .ic v(dq61)=0.9 v(dqb61)=0.3
+* monitors (VCVS, no load) for the standby state: the latched enable and the control's ACT
+Ecenl cenlm 0 CENL 0 1
+Eact actm 0 xctl.act 0 1

@@ -1,0 +1,584 @@
+{
+  "stamp": "20261208T204528Z",
+  "kind": "simulated",
+  "pdk_release_tag": "v0.3.0",
+  "scope": "45 corners: 5 process x 3 supply x 3 temperature (spec/sram.md)",
+  "dut_scope": "the representative macro of sim/array/bench_access.cir: real address latch, control, row decoder, data latch and out latch (32-bit banks), bit slice 0 (2 bit-line pairs x 128 cells, precharge, mux, sense amp, write driver), the other 31 I/O as load only (31 dummy slices on private bit lines, 62 bitcells on the selected wordline); one rail; schematic level, no wire parasitics. Not the whole 256 x 32 array: the cells of the other 31 bit slices are not in it.",
+  "commands": {
+    "pulse_high": "sim/macro/run_macro.sh: klt sim sim/macro/.req_pulse_high.json --backend batch --wait-for-capacity 600 (request: python3 -I sim/macro/macro_post.py request pulse_high <out.json>; bench sim/macro/bench_pulse_high.cir; report reports/pulse_high.json.gz)",
+    "pulse_low": "sim/macro/run_macro.sh: klt sim sim/macro/.req_pulse_low.json --backend batch --wait-for-capacity 600 (request: python3 -I sim/macro/macro_post.py request pulse_low <out.json>; bench sim/macro/bench_pulse_low.cir; report reports/pulse_low.json.gz)",
+    "energy": "sim/macro/run_macro.sh: klt sim sim/macro/.req_energy.json --backend batch --wait-for-capacity 600 (request: python3 -I sim/macro/macro_post.py request energy <out.json>; bench sim/macro/bench_energy.cir; report reports/energy.json.gz)",
+    "leak_zeros": "sim/macro/run_macro.sh: klt sim sim/macro/.req_leak_zeros.json --backend batch --wait-for-capacity 600 (request: python3 -I sim/macro/macro_post.py request leak_zeros <out.json>; bench sim/macro/bench_leak_zeros.cir; report reports/leak_zeros.json.gz)",
+    "leak_one1": "sim/macro/run_macro.sh: klt sim sim/macro/.req_leak_one1.json --backend batch --wait-for-capacity 600 (request: python3 -I sim/macro/macro_post.py request leak_one1 <out.json>; bench sim/macro/bench_leak_one1.cir; report reports/leak_one1.json.gz)",
+    "leak_ones": "sim/macro/run_macro.sh: klt sim sim/macro/.req_leak_ones.json --backend batch --wait-for-capacity 600 (request: python3 -I sim/macro/macro_post.py request leak_ones <out.json>; bench sim/macro/bench_leak_ones.cir; report reports/leak_ones.json.gz)"
+  },
+  "engine": {
+    "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+    "runner_klt_version": "0.10.0",
+    "client_klt_version": "0.10.1.dev1313+g7e51a61dd714",
+    "instance_types": [
+      "c7i.4xlarge",
+      "c7i.8xlarge",
+      "m7i.4xlarge"
+    ],
+    "batch_job_ids": {
+      "pulse_high": [
+        "klt-sim-e8bbf80b0232",
+        "klt-sim-e31af52bcffa",
+        "klt-sim-c28658a46087"
+      ],
+      "pulse_low": [
+        "klt-sim-9f3babdfe787",
+        "klt-sim-625913467f9c",
+        "klt-sim-605ad90b4698"
+      ],
+      "energy": [
+        "klt-sim-efb61a05eeeb",
+        "klt-sim-29e6fad94701",
+        "klt-sim-12923664d528"
+      ],
+      "leak_zeros": [
+        "klt-sim-33241ada074d",
+        "klt-sim-6d17b5c0ba70",
+        "klt-sim-6cc388d5a87e"
+      ],
+      "leak_one1": [
+        "klt-sim-84ec596fbac8",
+        "klt-sim-f634ce512e11",
+        "klt-sim-b59c6468eee7"
+      ],
+      "leak_ones": [
+        "klt-sim-7be6c46b42d1",
+        "klt-sim-25c056430b10",
+        "klt-sim-c6f46df3957e"
+      ]
+    },
+    "corner_runtime": {
+      "pulse_high": {
+        "min_s": 347.826,
+        "max_s": 566.534
+      },
+      "pulse_low": {
+        "min_s": 356.398,
+        "max_s": 585.59
+      },
+      "energy": {
+        "min_s": 162.488,
+        "max_s": 323.865
+      },
+      "leak_zeros": {
+        "min_s": 33.971,
+        "max_s": 35.991
+      },
+      "leak_one1": {
+        "min_s": 33.909,
+        "max_s": 35.819
+      },
+      "leak_ones": {
+        "min_s": 34.458,
+        "max_s": 38.365
+      }
+    }
+  },
+  "minimum_clock_pulse": {
+    "definition": "smallest grid CLK width at which a write at the addressed cell and its readback in the next cycle (same widths) both pass, for both write polarities; a width passes when the cell flips to the written value and Q[0] takes it (90 % / 10 % of VDD, state must change)",
+    "grid_ns": [
+      0.3,
+      0.36,
+      0.432,
+      0.518,
+      0.622,
+      0.746,
+      0.896,
+      1.075,
+      1.29,
+      1.548,
+      1.858,
+      2.229,
+      2.675,
+      3.21
+    ],
+    "margin_bench_write_pulse_ns": 1.0,
+    "clk_high": {
+      "min": [
+        1.075,
+        "mos_ff/1.200V/-40C"
+      ],
+      "max": [
+        3.21,
+        "mos_ss/1.080V/25C"
+      ],
+      "measured_corners": 45,
+      "unmeasured_corners": [],
+      "other_phase_ns": 2.5,
+      "per_polarity": {
+        "write1_read1": {
+          "min": [
+            0.896,
+            "mos_ff/1.200V/-40C"
+          ],
+          "max": [
+            2.675,
+            "mos_ss/1.080V/25C"
+          ],
+          "measured_corners": 45,
+          "unmeasured_corners": []
+        },
+        "write0_read0": {
+          "min": [
+            1.075,
+            "mos_ff/1.200V/-40C"
+          ],
+          "max": [
+            3.21,
+            "mos_ss/1.080V/25C"
+          ],
+          "measured_corners": 45,
+          "unmeasured_corners": []
+        }
+      },
+      "non_monotonic_corners": [],
+      "corners_without_a_passing_width": [],
+      "reference_read_failed_corners": [],
+      "wordline_width_at_min_ns": {
+        "min": [
+          1.0774,
+          "mos_ff/1.200V/-40C"
+        ],
+        "max": [
+          3.253,
+          "mos_ss/1.080V/125C"
+        ],
+        "measured_corners": 45,
+        "unmeasured_corners": []
+      },
+      "wordline_width_at_reference_ns": {
+        "min": 2.8625,
+        "max": 3.1203
+      }
+    },
+    "clk_low": {
+      "min": [
+        0.622,
+        "mos_ff/1.080V/25C"
+      ],
+      "max": [
+        2.675,
+        "mos_tt/1.080V/25C"
+      ],
+      "measured_corners": 42,
+      "unmeasured_corners": [],
+      "other_phase_ns": 3.0,
+      "per_polarity": {
+        "write1_read1": {
+          "min": [
+            0.622,
+            "mos_ff/1.080V/125C"
+          ],
+          "max": [
+            2.675,
+            "mos_tt/1.080V/25C"
+          ],
+          "measured_corners": 42,
+          "unmeasured_corners": []
+        },
+        "write0_read0": {
+          "min": [
+            0.518,
+            "mos_ff/1.080V/25C"
+          ],
+          "max": [
+            3.21,
+            "mos_ss/1.080V/25C"
+          ],
+          "measured_corners": 45,
+          "unmeasured_corners": []
+        }
+      },
+      "non_monotonic_corners": [
+        "mos_tt/1.080V/125C",
+        "mos_sf/1.200V/25C"
+      ],
+      "corners_without_a_passing_width": [
+        "mos_ss/1.080V/-40C",
+        "mos_ss/1.080V/25C",
+        "mos_ss/1.080V/125C"
+      ],
+      "reference_read_failed_corners": [],
+      "wordline_width_at_min_ns": {
+        "min": [
+          2.92,
+          "mos_fs/1.080V/-40C"
+        ],
+        "max": [
+          3.092,
+          "mos_sf/1.080V/25C"
+        ],
+        "measured_corners": 19,
+        "unmeasured_corners": []
+      },
+      "wordline_width_at_reference_ns": {
+        "min": 2.8625,
+        "max": 3.1203
+      }
+    }
+  },
+  "energy_per_access": {
+    "definition": "E = integral of VDD x Isupply over one clock period opening 3.5 ns before the access's CLK edge (input transitions, access, precharge recovery) minus the settled standby power of the same corner and stored pattern x 8 ns; read = mean of read0 and read1b, write = mean of write0 and write1b",
+    "window_ns": 8.0,
+    "lead_ns": 3.5,
+    "read_energy_j": {
+      "min": null,
+      "max": null,
+      "measured_corners": 0,
+      "unmeasured_corners": []
+    },
+    "write_energy_j": {
+      "min": null,
+      "max": null,
+      "measured_corners": 0,
+      "unmeasured_corners": []
+    },
+    "output_load": "none: Q[0..31] carry no load beyond the out latch (the monitors are voltage sources)",
+    "access_checks_failed_corners": []
+  },
+  "standby_leakage": {
+    "definition": "Istandby = charge through the VDD source over the settled window / window; Pstandby = VDD x Istandby (net energy / window)",
+    "window_ns": [
+      6.0,
+      14.0
+    ],
+    "per_pattern": {
+      "zeros": {
+        "max_nw": null,
+        "min_nw": null,
+        "corners_measured": 0,
+        "candidate_worst_corner_nw": null,
+        "unmeasured_corners": [
+          "mos_ff/1.080V/-40C",
+          "mos_ff/1.080V/125C",
+          "mos_ff/1.080V/25C",
+          "mos_ff/1.200V/-40C",
+          "mos_ff/1.200V/125C",
+          "mos_ff/1.200V/25C",
+          "mos_ff/1.320V/-40C",
+          "mos_ff/1.320V/125C",
+          "mos_ff/1.320V/25C",
+          "mos_fs/1.080V/-40C",
+          "mos_fs/1.080V/125C",
+          "mos_fs/1.080V/25C",
+          "mos_fs/1.200V/-40C",
+          "mos_fs/1.200V/125C",
+          "mos_fs/1.200V/25C",
+          "mos_fs/1.320V/-40C",
+          "mos_fs/1.320V/125C",
+          "mos_fs/1.320V/25C",
+          "mos_sf/1.080V/-40C",
+          "mos_sf/1.080V/125C",
+          "mos_sf/1.080V/25C",
+          "mos_sf/1.200V/-40C",
+          "mos_sf/1.200V/125C",
+          "mos_sf/1.200V/25C",
+          "mos_sf/1.320V/-40C",
+          "mos_sf/1.320V/125C",
+          "mos_sf/1.320V/25C",
+          "mos_ss/1.080V/-40C",
+          "mos_ss/1.080V/125C",
+          "mos_ss/1.080V/25C",
+          "mos_ss/1.200V/-40C",
+          "mos_ss/1.200V/125C",
+          "mos_ss/1.200V/25C",
+          "mos_ss/1.320V/-40C",
+          "mos_ss/1.320V/125C",
+          "mos_ss/1.320V/25C",
+          "mos_tt/1.080V/-40C",
+          "mos_tt/1.080V/125C",
+          "mos_tt/1.080V/25C",
+          "mos_tt/1.200V/-40C",
+          "mos_tt/1.200V/125C",
+          "mos_tt/1.200V/25C",
+          "mos_tt/1.320V/-40C",
+          "mos_tt/1.320V/125C",
+          "mos_tt/1.320V/25C"
+        ],
+        "standby_current_a": {
+          "min": null,
+          "max": null,
+          "measured_corners": 0,
+          "unmeasured_corners": [
+            "mos_ff/1.080V/-40C",
+            "mos_ff/1.080V/125C",
+            "mos_ff/1.080V/25C",
+            "mos_ff/1.200V/-40C",
+            "mos_ff/1.200V/125C",
+            "mos_ff/1.200V/25C",
+            "mos_ff/1.320V/-40C",
+            "mos_ff/1.320V/125C",
+            "mos_ff/1.320V/25C",
+            "mos_fs/1.080V/-40C",
+            "mos_fs/1.080V/125C",
+            "mos_fs/1.080V/25C",
+            "mos_fs/1.200V/-40C",
+            "mos_fs/1.200V/125C",
+            "mos_fs/1.200V/25C",
+            "mos_fs/1.320V/-40C",
+            "mos_fs/1.320V/125C",
+            "mos_fs/1.320V/25C",
+            "mos_sf/1.080V/-40C",
+            "mos_sf/1.080V/125C",
+            "mos_sf/1.080V/25C",
+            "mos_sf/1.200V/-40C",
+            "mos_sf/1.200V/125C",
+            "mos_sf/1.200V/25C",
+            "mos_sf/1.320V/-40C",
+            "mos_sf/1.320V/125C",
+            "mos_sf/1.320V/25C",
+            "mos_ss/1.080V/-40C",
+            "mos_ss/1.080V/125C",
+            "mos_ss/1.080V/25C",
+            "mos_ss/1.200V/-40C",
+            "mos_ss/1.200V/125C",
+            "mos_ss/1.200V/25C",
+            "mos_ss/1.320V/-40C",
+            "mos_ss/1.320V/125C",
+            "mos_ss/1.320V/25C",
+            "mos_tt/1.080V/-40C",
+            "mos_tt/1.080V/125C",
+            "mos_tt/1.080V/25C",
+            "mos_tt/1.200V/-40C",
+            "mos_tt/1.200V/125C",
+            "mos_tt/1.200V/25C",
+            "mos_tt/1.320V/-40C",
+            "mos_tt/1.320V/125C",
+            "mos_tt/1.320V/25C"
+          ]
+        }
+      },
+      "one1": {
+        "max_nw": null,
+        "min_nw": null,
+        "corners_measured": 0,
+        "candidate_worst_corner_nw": null,
+        "unmeasured_corners": [
+          "mos_ff/1.080V/-40C",
+          "mos_ff/1.080V/125C",
+          "mos_ff/1.080V/25C",
+          "mos_ff/1.200V/-40C",
+          "mos_ff/1.200V/125C",
+          "mos_ff/1.200V/25C",
+          "mos_ff/1.320V/-40C",
+          "mos_ff/1.320V/125C",
+          "mos_ff/1.320V/25C",
+          "mos_fs/1.080V/-40C",
+          "mos_fs/1.080V/125C",
+          "mos_fs/1.080V/25C",
+          "mos_fs/1.200V/-40C",
+          "mos_fs/1.200V/125C",
+          "mos_fs/1.200V/25C",
+          "mos_fs/1.320V/-40C",
+          "mos_fs/1.320V/125C",
+          "mos_fs/1.320V/25C",
+          "mos_sf/1.080V/-40C",
+          "mos_sf/1.080V/125C",
+          "mos_sf/1.080V/25C",
+          "mos_sf/1.200V/-40C",
+          "mos_sf/1.200V/125C",
+          "mos_sf/1.200V/25C",
+          "mos_sf/1.320V/-40C",
+          "mos_sf/1.320V/125C",
+          "mos_sf/1.320V/25C",
+          "mos_ss/1.080V/-40C",
+          "mos_ss/1.080V/125C",
+          "mos_ss/1.080V/25C",
+          "mos_ss/1.200V/-40C",
+          "mos_ss/1.200V/125C",
+          "mos_ss/1.200V/25C",
+          "mos_ss/1.320V/-40C",
+          "mos_ss/1.320V/125C",
+          "mos_ss/1.320V/25C",
+          "mos_tt/1.080V/-40C",
+          "mos_tt/1.080V/125C",
+          "mos_tt/1.080V/25C",
+          "mos_tt/1.200V/-40C",
+          "mos_tt/1.200V/125C",
+          "mos_tt/1.200V/25C",
+          "mos_tt/1.320V/-40C",
+          "mos_tt/1.320V/125C",
+          "mos_tt/1.320V/25C"
+        ],
+        "standby_current_a": {
+          "min": null,
+          "max": null,
+          "measured_corners": 0,
+          "unmeasured_corners": [
+            "mos_ff/1.080V/-40C",
+            "mos_ff/1.080V/125C",
+            "mos_ff/1.080V/25C",
+            "mos_ff/1.200V/-40C",
+            "mos_ff/1.200V/125C",
+            "mos_ff/1.200V/25C",
+            "mos_ff/1.320V/-40C",
+            "mos_ff/1.320V/125C",
+            "mos_ff/1.320V/25C",
+            "mos_fs/1.080V/-40C",
+            "mos_fs/1.080V/125C",
+            "mos_fs/1.080V/25C",
+            "mos_fs/1.200V/-40C",
+            "mos_fs/1.200V/125C",
+            "mos_fs/1.200V/25C",
+            "mos_fs/1.320V/-40C",
+            "mos_fs/1.320V/125C",
+            "mos_fs/1.320V/25C",
+            "mos_sf/1.080V/-40C",
+            "mos_sf/1.080V/125C",
+            "mos_sf/1.080V/25C",
+            "mos_sf/1.200V/-40C",
+            "mos_sf/1.200V/125C",
+            "mos_sf/1.200V/25C",
+            "mos_sf/1.320V/-40C",
+            "mos_sf/1.320V/125C",
+            "mos_sf/1.320V/25C",
+            "mos_ss/1.080V/-40C",
+            "mos_ss/1.080V/125C",
+            "mos_ss/1.080V/25C",
+            "mos_ss/1.200V/-40C",
+            "mos_ss/1.200V/125C",
+            "mos_ss/1.200V/25C",
+            "mos_ss/1.320V/-40C",
+            "mos_ss/1.320V/125C",
+            "mos_ss/1.320V/25C",
+            "mos_tt/1.080V/-40C",
+            "mos_tt/1.080V/125C",
+            "mos_tt/1.080V/25C",
+            "mos_tt/1.200V/-40C",
+            "mos_tt/1.200V/125C",
+            "mos_tt/1.200V/25C",
+            "mos_tt/1.320V/-40C",
+            "mos_tt/1.320V/125C",
+            "mos_tt/1.320V/25C"
+          ]
+        }
+      },
+      "ones": {
+        "max_nw": null,
+        "min_nw": null,
+        "corners_measured": 0,
+        "candidate_worst_corner_nw": null,
+        "unmeasured_corners": [
+          "mos_ff/1.080V/-40C",
+          "mos_ff/1.080V/125C",
+          "mos_ff/1.080V/25C",
+          "mos_ff/1.200V/-40C",
+          "mos_ff/1.200V/125C",
+          "mos_ff/1.200V/25C",
+          "mos_ff/1.320V/-40C",
+          "mos_ff/1.320V/125C",
+          "mos_ff/1.320V/25C",
+          "mos_fs/1.080V/-40C",
+          "mos_fs/1.080V/125C",
+          "mos_fs/1.080V/25C",
+          "mos_fs/1.200V/-40C",
+          "mos_fs/1.200V/125C",
+          "mos_fs/1.200V/25C",
+          "mos_fs/1.320V/-40C",
+          "mos_fs/1.320V/125C",
+          "mos_fs/1.320V/25C",
+          "mos_sf/1.080V/-40C",
+          "mos_sf/1.080V/125C",
+          "mos_sf/1.080V/25C",
+          "mos_sf/1.200V/-40C",
+          "mos_sf/1.200V/125C",
+          "mos_sf/1.200V/25C",
+          "mos_sf/1.320V/-40C",
+          "mos_sf/1.320V/125C",
+          "mos_sf/1.320V/25C",
+          "mos_ss/1.080V/-40C",
+          "mos_ss/1.080V/125C",
+          "mos_ss/1.080V/25C",
+          "mos_ss/1.200V/-40C",
+          "mos_ss/1.200V/125C",
+          "mos_ss/1.200V/25C",
+          "mos_ss/1.320V/-40C",
+          "mos_ss/1.320V/125C",
+          "mos_ss/1.320V/25C",
+          "mos_tt/1.080V/-40C",
+          "mos_tt/1.080V/125C",
+          "mos_tt/1.080V/25C",
+          "mos_tt/1.200V/-40C",
+          "mos_tt/1.200V/125C",
+          "mos_tt/1.200V/25C",
+          "mos_tt/1.320V/-40C",
+          "mos_tt/1.320V/125C",
+          "mos_tt/1.320V/25C"
+        ],
+        "standby_current_a": {
+          "min": null,
+          "max": null,
+          "measured_corners": 0,
+          "unmeasured_corners": [
+            "mos_ff/1.080V/-40C",
+            "mos_ff/1.080V/125C",
+            "mos_ff/1.080V/25C",
+            "mos_ff/1.200V/-40C",
+            "mos_ff/1.200V/125C",
+            "mos_ff/1.200V/25C",
+            "mos_ff/1.320V/-40C",
+            "mos_ff/1.320V/125C",
+            "mos_ff/1.320V/25C",
+            "mos_fs/1.080V/-40C",
+            "mos_fs/1.080V/125C",
+            "mos_fs/1.080V/25C",
+            "mos_fs/1.200V/-40C",
+            "mos_fs/1.200V/125C",
+            "mos_fs/1.200V/25C",
+            "mos_fs/1.320V/-40C",
+            "mos_fs/1.320V/125C",
+            "mos_fs/1.320V/25C",
+            "mos_sf/1.080V/-40C",
+            "mos_sf/1.080V/125C",
+            "mos_sf/1.080V/25C",
+            "mos_sf/1.200V/-40C",
+            "mos_sf/1.200V/125C",
+            "mos_sf/1.200V/25C",
+            "mos_sf/1.320V/-40C",
+            "mos_sf/1.320V/125C",
+            "mos_sf/1.320V/25C",
+            "mos_ss/1.080V/-40C",
+            "mos_ss/1.080V/125C",
+            "mos_ss/1.080V/25C",
+            "mos_ss/1.200V/-40C",
+            "mos_ss/1.200V/125C",
+            "mos_ss/1.200V/25C",
+            "mos_ss/1.320V/-40C",
+            "mos_ss/1.320V/125C",
+            "mos_ss/1.320V/25C",
+            "mos_tt/1.080V/-40C",
+            "mos_tt/1.080V/125C",
+            "mos_tt/1.080V/25C",
+            "mos_tt/1.200V/-40C",
+            "mos_tt/1.200V/125C",
+            "mos_tt/1.200V/25C",
+            "mos_tt/1.320V/-40C",
+            "mos_tt/1.320V/125C",
+            "mos_tt/1.320V/25C"
+          ]
+        }
+      }
+    },
+    "measured_maximum": null,
+    "candidate_worst_corner": "mos_ff/1.320V/125C"
+  },
+  "controls": {
+    "smallest_grid_width_fails_at_every_corner": true,
+    "energy_accesses_completed": true,
+    "leakage_corners_in_standby_state": false
+  },
+  "not_established": [
+    "whole-macro (32 bit slice) energy and leakage",
+    "Monte Carlo",
+    "parasitic-extracted timing and power",
+    "wire RC on wordline and bit lines",
+    "a pulse grid finer than ratio 1.2 (each polarity every second point)",
+    "output-load dependence"
+  ]
+}

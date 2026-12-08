@@ -6,6 +6,7 @@ Run: python3 -I sim/macro/test_macro_post.py
 from __future__ import annotations
 
 import json
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -98,8 +99,19 @@ def test_requests():
     en = mp.make_request("energy")
     assert [m["name"] for m in en["measurements"] if "energy" in m] == [f"e_{c}" for c in mp.ENERGY_PATTERN]
     assert en["measurements"][0]["name"] == "vdd_check" and len(en["measurements"]) == 24
-    p = mp.make_request("leak_ones", probe=True)
-    assert p["analysis"]["args"].endswith(" 3n 0 50p") and len(p["corners"]["process"]) == 1
+    for kind in mp.KINDS:
+        p = mp.make_request(kind, probe=True)          # the probe runs the real cards, retimed
+        assert p["analysis"]["args"].endswith(" 3n 0 50p") and len(p["corners"]["process"]) == 1
+        assert [m["name"] for m in p["measurements"]] == [m["name"] for m in mp.make_request(kind)["measurements"]]
+        for m in p["measurements"]:
+            if "spice" in m:
+                assert all(float(x.rstrip("n")) < 3 for x in re.findall(r"(?:AT|TD)=(\S+)", m["spice"]))
+            if "energy" in m:
+                assert (m["energy"]["from"], m["energy"]["to"]) == ("0.5n", "2.5n")
+    leak = mp.gen_bench("leak_one1", MACRO)
+    assert "Ecenl cenlm 0 CENL 0 1" in leak and "Eact actm 0 xctl.act 0 1" in leak
+    cards = {m["name"]: m["spice"] for m in mp.leak_measurements() if "spice" in m}
+    assert "v(cenlm)" in cards["cenl_end"] and "v(actm)" in cards["act_end"]
 
 
 def _pulse_meas(first_pass: dict, sweep: str = "high", stuck_q: bool = False, ref_ok: bool = True) -> dict:
@@ -146,8 +158,9 @@ def test_pulse_minimum_is_the_smallest_width_both_polarities_pass():
 def test_pulse_stuck_output_and_unflipped_cell_cannot_pass():
     for m in (_pulse_meas({1: 0, 0: 1}, stuck_q=True), _pulse_meas({1: 99, 0: 99})):
         v = mp.verdict_pulse(m, "high")
-        assert v["min_pulse_ns"] is None and "no grid width passes" in v["note"]
+        assert v["min_pulse_ns"] is None and "no grid width verifies both polarities" in v["note"]
         assert not any(r["pass"] for r in v["per_width"])
+    assert "does not complete at any grid width" in mp.verdict_pulse(_pulse_meas({1: 99, 0: 99}), "high")["note"]
     # the write works but the read never changes Q: the read must fail even though Q ends on the right level
     m = _pulse_meas({1: 2, 0: 3})
     for k in range(2, 29, 2):
@@ -174,6 +187,15 @@ def test_pulse_missing_or_unreached_measurements_are_data():
         m[name] = None
     v = mp.verdict_pulse(m, "high")
     assert v["per_width"][2]["wl_width_ns"] is None and v["per_width"][2]["wl_rise_after_clk_ns"] is None
+    # an unreached card reports the next cycle's crossing: outside its own cycle it is no edge of this cycle
+    m = _pulse_meas({1: 3, 0: 4})
+    nxt = mp.sweep_schedule("high")
+    for k in (1, 3):                                # the failing widths 0 and 1: the next write cycle's edges
+        later = 1 + 2 * 4
+        m[f"wr{k}"], m[f"wf{k}"] = (nxt[later].edge + 0.9) * 1e-9, (nxt[later].edge + 1.6) * 1e-9
+    v = mp.verdict_pulse(m, "high")
+    assert [r["wl_width_ns"] for r in v["per_width"][:3]] == [None, None, None]
+    assert v["per_width"][4]["wl_width_ns"] == 0.622 and v["min_pulse_ns"] == mp.PULSE_GRID_NS[5]
     bad = dict(m, vdd_check=None)
     v = mp.verdict_pulse(bad, "high")
     assert v["error"] and v["min_pulse_ns"] is None and not v["pass_at_reference"]
@@ -260,6 +282,44 @@ def test_pulse_report_path_keeps_every_corner():
     assert out["corner_count"] == 3 and out["unmeasured_corners"] == ["b", "c"]
     assert out["corners"][0]["min_pulse_ns"] == mp.PULSE_GRID_NS[5] and out["corners"][1]["min_pulse_ns"] is None
     assert out["grid_ns"] == mp.PULSE_GRID_NS and out["other_phase_ns"] == mp.HIGH_SWEEP_LOW_NS
+
+
+def test_spec_table_matches_the_latest_record():
+    spec = REPO / "spec/area-pulse-power-decision.md"
+    text = spec.read_text()
+    if mp.TABLE_BEGIN not in text:
+        return                                    # the spec carries no table yet: nothing to drift
+    records = sorted(d for d in (HERE / "records").iterdir() if (d / "record.json").is_file())
+    latest = records[-1]
+    block = text.split(mp.TABLE_BEGIN, 1)[1].split(mp.TABLE_END, 1)[0].strip("\n")
+    assert block.startswith("\n") is False and block == mp.table(str(latest)), \
+        f"spec/area-pulse-power-decision.md's table is stale against {latest.name} (regenerate: macro_post.py table {latest})"
+
+
+def test_table_lists_every_corner_and_its_gaps():
+    with tempfile.TemporaryDirectory() as d:
+        m = _pulse_meas({1: 3, 0: 4})
+        def w(name, obj):
+            Path(d, name).write_text(json.dumps(obj))
+        v = dict(mp.verdict_pulse(m, "high"), corner_id="mos_tt/1.200V/25C")
+        v2 = dict(mp.verdict_pulse({k: x for k, x in m.items() if k != "q7"}, "low"), corner_id="mos_ff/1.320V/125C")
+        w("pulse_high.json", {"corners": [v, v2]})
+        w("pulse_low.json", {"corners": [dict(v, min_pulse_ns=mp.PULSE_GRID_NS[6]), v2]})
+        w("energy.json", {"corners": [{"corner_id": "mos_tt/1.200V/25C", "read_energy_j": 1e-13, "write_energy_j": 2e-13},
+                                      {"corner_id": "mos_ff/1.320V/125C", "read_energy_j": None, "write_energy_j": None, "error": "missing or non-numeric measurement"}]})
+        for pt in ("zeros", "one1", "ones"):
+            w(f"leak_{pt}.json", {"corners": [{"corner_id": "mos_tt/1.200V/25C", "standby_power_nw": 50.0},
+                                              {"corner_id": "mos_ff/1.320V/125C", "standby_power_nw": None, "error": "missing or non-numeric measurement"}]})
+        out = mp.table(d)
+    lines = out.splitlines()
+    assert lines[0].startswith("| Corner") and len(lines) == 12            # header, rule, two corners, blank, title, six gaps
+    assert lines[2] == ("| `mos_tt/1.200V/25C` | 0.746 | 0.896 | 0.746 / 0.746 | 100.0 | 200.0 | 50.00 / 50.00 / 50.00 |"), lines[2]
+    assert lines[3] == "| `mos_ff/1.320V/125C` | — | — | — / — | — | — | — / — / — |", lines[3]
+    assert lines[5] == "Corners without a figure, with the reason:"
+    assert lines[6] == "- CLK high minimum at `mos_ff/1.320V/125C` (missing or non-numeric measurement)"
+    assert "- read/write energy at `mos_ff/1.320V/125C` (missing or non-numeric measurement)" in lines
+    assert "- standby power, ones pattern at `mos_ff/1.320V/125C` (missing or non-numeric measurement)" in lines
+    assert not any("mos_tt/1.200V/25C" in l for l in lines[6:])
 
 
 if __name__ == "__main__":
