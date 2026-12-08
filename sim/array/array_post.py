@@ -46,6 +46,8 @@ SUPPLY_V = [1.08, 1.2, 1.32]
 TEMP_C = [-40, 25, 125]
 
 BL_STEP_V = 0.025
+# Chosen guard band on the write margin: one trip-grid step. Not a bound on any bias (see the write-margin decision record).
+WRITE_GUARD_V = BL_STEP_V
 N_LEVELS = 33
 PULSE_NS = 1.0
 T_WL_RISE_NS = 1.01          # bench_write.cir: 50 % point of the WL rise
@@ -341,9 +343,10 @@ def verdict_write(m: dict) -> dict:
             cs["half_selected_retained"] = (1 if written == 1 else -1) * cs["half_selected_cell_after_v"] > 0.5
             raw_margin = None if trip is None else trip - cs["driver_bit_line_low_v"]
             cs["margin_v"] = None if raw_margin is None else round(raw_margin, 6)   # record only
-            # Check strict positivity before rounding, which can erase a small margin's sign.
+            # Guard band compared in integer microvolts, so binary float cannot reject an exact one-step margin.
             cs["pass"] = bool(cs["flipped_within_pulse"] and cs["value_holds"] and cs["half_selected_retained"]
-                              and raw_margin is not None and raw_margin > 0)
+                              and raw_margin is not None
+                              and round(raw_margin * 1e6) >= round(WRITE_GUARD_V * 1e6))
         except (KeyError, TypeError):
             cs = {"written": written, "error": "missing or non-numeric measurement", "pass": False}
         cases[c] = cs
@@ -362,7 +365,7 @@ def cmd_write(report: str, label: str) -> dict:
            "margin_definition": "write_margin_v = L_trip - L_drv: L_trip = highest constant bit-line low level (25 mV grid) "
                                 "at which a stand-alone cell flips within the pulse; L_drv = bit-line low level the write "
                                 "driver holds on the loaded column (device loading only: no bit-line wire RC, pre-layout), sampled once per polarity at the fixed 1.95 ns (in the pulse, 80 ps before the "
-                                "falling WL 50 % point at 2.03 ns) whether or not the cell crosses; worst of write-0 and write-1",
+                                "falling WL 50 % point at 2.03 ns) whether or not the cell crosses; worst of write-0 and write-1; a case passes only with margin >= one 25 mV grid step (guard band)",
            "corners": []}
     for c in rep["corners"]:
         entry = {"corner_id": c["corner_id"], "klt_status": c["status"]}

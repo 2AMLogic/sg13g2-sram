@@ -42,17 +42,20 @@ def test_write_margin_positive_and_worst_case():
     assert abs(ap.verdict_write(m)["write_margin_v"] - 0.1) < 1e-9
 
 
-def test_write_margin_pass_uses_unrounded_sign():
-    # Trip at 0.400 V. At report precision both sub-microvolt margins round to zero.
-    for driven_low, expected_pass in ((0.3999996, True), (0.4, False), (0.4000004, False)):
+def test_write_margin_guard_band():
+    # Trip at 0.400 V. A margin must reach one grid step (0.025 V); a positive sub-step margin fails.
+    for driven_low, expected_pass in ((0.375, True), (0.3750004, True), (0.3751, False), (0.3999996, False),
+                                      (0.4, False), (0.4000004, False)):
         v = ap.verdict_write(write_meas(16, ldrv_d=driven_low))
-        assert v["write_margin_v"] == 0.0 and v["pass"] is expected_pass, v
+        assert v["pass"] is expected_pass, (driven_low, v)
         assert v["cases"]["c"]["pass"] and v["cases"]["d"]["pass"] is expected_pass, v
-
+    # A passing corner never records a zero margin.
     v = ap.verdict_write(write_meas(16, ldrv=0.38))
-    assert v["write_margin_v"] == 0.02 and v["pass"], v
+    assert v["write_margin_v"] == 0.02 and not v["pass"], v
+    v = ap.verdict_write(write_meas(16, ldrv=0.3))
+    assert v["write_margin_v"] == 0.1 and v["pass"], v
 
-    # All one-step pairs pass, including the review's 0.350 V trip and 0.325 V driven low.
+    # Every exact one-step pair passes, including the 0.350 V trip and 0.325 V driven low.
     for top in range(1, ap.N_LEVELS):
         driven_low = round((top - 1) * ap.BL_STEP_V, 6)
         v = ap.verdict_write(write_meas(top, ldrv=driven_low))

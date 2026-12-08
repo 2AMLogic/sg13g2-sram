@@ -89,7 +89,7 @@ is filed as [gf180-sram#588](https://github.com/2AMLogic/gf180-sram/issues/588).
 
 Both polarities must pass all four checks.
 
-- The unrounded case margin is strictly positive.
+- The case margin is at least one 25 mV grid step (the guard band below).
 - The selected cell’s Q/QB crossing occurs at `1.01 ns ≤ t < 2.01 ns`.
   This window starts at the wordline’s 50% rising edge.
 - At **both** 1.95 ns (during the pulse) and 3.4 ns (after it), the selected
@@ -117,9 +117,10 @@ crossing at 0.95 ns. For the timing check alone, 2.00996 ns is inside the
 window even though the reported delay rounds to 1.0000 ns.
 [Timing fix for #325](https://github.com/2AMLogic/sg13g2-sram/issues/325)
 
-The reducer rounds the voltage difference to six decimal places only for the
-recorded `margin_v`. A small positive difference can therefore be displayed
-as 0 V and still satisfy the margin check.
+The reducer rounds the voltage difference to six decimal places for the
+recorded `margin_v`. The pass check compares the margin with the guard band
+in integer microvolts, so an exact one-step margin is not rejected by binary
+float. A passing corner records at least 0.025 V and never a displayed 0 V.
 
 #### Trip sweep resolution
 
@@ -127,9 +128,28 @@ At a deterministic corner or for one fixed mismatch draw, the highest pass
 and the next failure bracket the transition within the reported 25 mV grid
 spacing if the sweep is monotonic, unsaturated and has at least one pass.
 Reporting the passing endpoint rounds `L_trip` down. The sampled analog
-voltage `L_drv` can put the difference between grid points. The margin
-check uses strict positivity even when the difference is smaller than a
-grid step.
+voltage `L_drv` can put the difference between grid points.
+
+#### Guard band and net bias
+
+Four idealisations act on `L_trip - L_drv`, with these signs:
+
+| Bias | Effect on the margin |
+|---|---|
+| `L_drv` sampled 0.750-0.9125 ns after the Q/QB crossing, line still discharging | overstates |
+| `L_trip` floored to the 25 mV grid | understates |
+| Stiff-VDD reference complement vs the latch-held `BLB0` | overstates |
+| No bit-line wire RC (pre-layout) | understates |
+
+None is bounded by this record, and the net sign near zero is unknown, so
+a strict sign test cannot discriminate pass from fail there. The pass rule
+is therefore a **chosen guard band** of one grid step (0.025 V) on the
+margin. It is not a bound on any bias and does not claim that one step covers
+them. This departs from the origin's strictly positive rule (tightening
+only); the origin finding is to be filed on `gf180-sram`. The 45-corner
+archive minimum, 0.249796 V, clears it by a factor of ten. Measuring `L_trip`
+against the bit line at the crossing would remove the late-sample bias and
+is the open alternative.
 
 #### Pre-layout status
 
@@ -181,8 +201,8 @@ records SHA-256 digests for the simulated inputs under
 | `sim/array/bench_write.cir`, as edited by this PR | `35e70e21efcb6f65013570f3c179e684fc11fbfca9031089d15f8a7cd27ffb4c` |
 | `design/column/column.spice`, including the bitcell and driver | `9c791168bc1bfdd6d660d8a9ed02e048e4c91ad718aa8c31a14e1e07674d3f25` |
 
-The two `bench_write.cir` digests differ only in header comments: the edit
-in `1018cc9` changes no non-comment line, so the simulated netlist is the
+The two `bench_write.cir` digests differ only in header comments: the edits
+in `1018cc9` and `a856732` change no non-comment line, so the simulated netlist is the
 same. The tree digest is the one `sha256sum` reports now; the archive's is
 the one the grid ran. Compare the tree with `sha256sum sim/array/bench_write.cir design/column/column.spice`
 before citing the grid for a changed design. The
@@ -301,5 +321,10 @@ measurement.
 
 The proposed write-margin bullet in [the SRAM spec](sram.md) names the
 driver-inclusive quantity measured by the existing column bench. The fixed
-pulse, corner matrix and strictly positive pass threshold are inherited
-from the existing SG13G2 specification.
+pulse and corner matrix are inherited from the existing SG13G2
+specification. The array pass threshold is no longer the inherited strict
+sign test: it is the one-step guard band in
+[Guard band and net bias](#guard-band-and-net-bias). The companion bitcell
+run summary keeps its strict-positivity check, which is not a signoff gate.
+The spec also folds the three non-margin column write checks into the stated
+corner pass rule, as the reducer already did.
