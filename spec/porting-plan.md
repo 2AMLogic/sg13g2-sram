@@ -18,7 +18,7 @@ records in this directory.
 | Ports: 1RW target, 1RW1R stretch | `spec/sram.md` § Ports | `spec/sram.md` |
 | Block kind: `analog` (scoped to custom bitcell/array and PVT characterization) | `spec/block-kind-decision.md` | `spec/sram.md` |
 | Margin definitions: read SNM, hold SNM, write margin; access time recorded per corner | `spec/sram.md` § Characterization | `spec/sram.md` |
-| Pass rule: SNMs strictly positive; write margin at least one 25 mV grid step at every corner (departure, `spec/write-margin-definition-decision.md#guard-band-and-net-bias`) | `spec/sram.md` § Signoff definition | `spec/sram.md` |
+| Pass rule: SNMs strictly positive; write margin ≥ 25 mV (one grid step; SG13G2-specific guard band, provisional) at every corner, SNMs > 0 V (departure, `spec/write-margin-definition-decision.md#guard-band-and-net-bias`) | `spec/sram.md` § Signoff definition | `spec/sram.md` |
 | Statistical treatment: the three margins are Monte Carlo rows, combined with (never replacing) the corner matrix; seed, sample count, deterministic negative control, `klt yield` report | `spec/statistical-treatment-decision.md` | `spec/sram.md` |
 | Grading: Cpk, sigma-to-spec and the exact empirical-yield lower bound; no numeric `target_yield` | `spec/target-yield-decision.md` | `spec/sram.md` |
 | Write margin measured against a fixed, stated pulse width; no independent macro timing target | `spec/write-pulse-width-decision.md` (rule only; the value is re-derived) | `spec/write-pulse-width-decision.md` |

@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import json
 import sys
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -330,6 +331,12 @@ def verdict_write(m: dict) -> dict:
     row["trip_flips"] = "".join("1" if f else "0" for f in flips)
     row["trip_level_v"] = trip
     row["trip_saturated"] = top == N_LEVELS - 1
+    # A trip is resolved only when the sweep is monotonic (passes form one block from level 0 upward) and a failing
+    # level sits above the highest pass: then the pass/fail pair brackets the transition within one grid step.
+    # A gapped sweep or a saturated one (every level flips) gives no bracket, so no margin can be graded from it.
+    row["trip_monotonic"] = top is None or all(flips[: top + 1])
+    row["trip_resolved"] = top is not None and row["trip_monotonic"] and not row["trip_saturated"]
+    trip_uv = None if top is None else top * round(BL_STEP_V * 1e6)
     cases = {}
     for c, written in (("c", 0), ("d", 1)):
         w = -1 if written == 0 else 1          # sign of Q-QB once the written value has taken
@@ -347,14 +354,18 @@ def verdict_write(m: dict) -> dict:
             cs["flipped_within_pulse"] = w * cs["q_minus_qb_at_pulse_end_v"] > 0.5 and within
             cs["value_holds"] = w * cs["q_minus_qb_final_v"] > 0.5
             cs["half_selected_retained"] = (1 if written == 1 else -1) * cs["half_selected_cell_after_v"] > 0.5
-            raw_margin = None if trip is None else trip - cs["driver_bit_line_low_v"]
-            cs["margin_v"] = None if raw_margin is None else round(raw_margin, 6)   # record only
-            # Guard band compared in integer microvolts, so binary float cannot reject an exact one-step margin.
+            # One rounding rule on the decimal inputs: the driven low is read as its shortest decimal repr, the trip is
+            # an exact integer of microvolts, and the difference is rounded half-up to integer microvolts. The reported
+            # margin and the guard-band decision both come from that integer, so equal margins always agree.
+            margin_uv = None
+            if row["trip_resolved"]:
+                diff = Decimal(trip_uv) - Decimal(repr(float(cs["driver_bit_line_low_v"]))) * 1000000
+                margin_uv = int(diff.quantize(Decimal(1), rounding=ROUND_HALF_UP))
+            cs["margin_v"] = None if margin_uv is None else margin_uv / 1e6
             cs["pass"] = bool(cs["flipped_within_pulse"] and cs["value_holds"] and cs["half_selected_retained"]
-                              and raw_margin is not None
-                              and round(raw_margin * 1e6) >= round(WRITE_GUARD_V * 1e6))
-        except (KeyError, TypeError, ValueError, OverflowError):
-            # ValueError/OverflowError: a NaN or overflowing voltage cannot be scaled to integer microvolts
+                              and margin_uv is not None and margin_uv >= round(WRITE_GUARD_V * 1e6))
+        except (KeyError, TypeError, ValueError, ArithmeticError):
+            # ValueError/ArithmeticError (incl. decimal.InvalidOperation): a NaN or overflowing voltage cannot be scaled to integer microvolts
             cs = {"written": written, "error": "missing or non-numeric measurement", "pass": False}
         cases[c] = cs
     row["cases"] = cases
@@ -362,6 +373,10 @@ def verdict_write(m: dict) -> dict:
         if all("margin_v" in cs for cs in cases.values()) else None
     if trip is None:
         row["note"] = "no trip cell flipped even with BL at 0 V: margin not positive"
+    elif not row["trip_resolved"]:
+        row["note"] = ("trip unresolved, no margin graded: sweep is gapped (a level flips above one that does not)"
+                       if not row["trip_monotonic"] else
+                       "trip unresolved, no margin graded: every level flips, so the trip is only a lower bound")
     row["pass"] = all(cs["pass"] for cs in cases.values())
     return row
 
@@ -372,7 +387,8 @@ def cmd_write(report: str, label: str) -> dict:
            "margin_definition": "write_margin_v = L_trip - L_drv: L_trip = highest constant bit-line low level (25 mV grid) "
                                 "at which a stand-alone cell flips within the pulse; L_drv = bit-line low level the write "
                                 "driver holds on the loaded column (device loading only: no bit-line wire RC, pre-layout), sampled once per polarity at the fixed 1.95 ns (in the pulse, 80 ps before the "
-                                "falling WL 50 % point at 2.03 ns) whether or not the cell crosses; worst of write-0 and write-1; a case passes only with margin >= one 25 mV grid step (guard band)",
+                                "falling WL 50 % point at 2.03 ns) whether or not the cell crosses; worst of write-0 and write-1; a case passes only with margin >= one 25 mV grid step (guard band), "
+                                "graded in integer microvolts, half-up, from the decimal inputs; a gapped or saturated sweep leaves the trip unresolved and fails",
            "corners": []}
     for c in rep["corners"]:
         entry = {"corner_id": c["corner_id"], "klt_status": c["status"]}

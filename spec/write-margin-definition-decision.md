@@ -117,12 +117,21 @@ crossing at 0.95 ns. For the timing check alone, 2.00996 ns is inside the
 window even though the reported delay rounds to 1.0000 ns.
 [Timing fix for #325](https://github.com/2AMLogic/sg13g2-sram/issues/325)
 
-The reducer rounds the voltage difference to six decimal places for the
-recorded `margin_v`. The pass check compares the margin with the guard band
-in integer microvolts, so an exact one-step margin is not rejected by binary
-float. A passing corner records at least 0.025 V and never a displayed 0 V.
+The reducer applies one rounding rule: the trip is an exact integer of
+microvolts, the driven low is taken as its decimal value, and the difference is
+rounded half-up to integer microvolts. The recorded `margin_v` and the
+guard-band decision both come from that integer, so equal margins at different
+grid levels get the same verdict (a 24.9995 mV margin records 0.025 V and
+passes at every level) and binary float cannot reject an exact one-step margin. A passing corner records at least 0.025 V and never a displayed 0 V.
 
 #### Trip sweep resolution
+
+A trip is *resolved* only when the sweep is monotonic (passing levels form one
+block from the 0 V level up), at least one level passes, and a failing level
+sits above the highest pass. The reducer records `trip_monotonic` and
+`trip_resolved` per corner. A gapped sweep or a saturated one (all 33 levels
+pass, so the trip is only a lower bound) is unresolved: no margin is recorded
+and the corner fails.
 
 At a deterministic corner or for one fixed mismatch draw, the highest pass
 and the next failure bracket the transition within the reported 25 mV grid
@@ -149,7 +158,12 @@ conservative, and a strict sign test cannot discriminate pass from fail
 there. The pass rule is a **chosen guard band** of one grid step (0.025 V) on
 the margin. It is not a bound on any bias and does not claim that one step
 covers them. This departs from the origin's strictly positive rule (tightening
-only); the origin finding is gf180-sram#600.
+only). The guard band is SG13G2-specific: it exists because this bench infers the
+trip from a reference sweep and samples the driven low once, whereas GF180
+measures the cell trip directly and closed gf180-sram#600 as not planned. It is
+**provisional**: the signoff rerun must also measure or bound the driven low over
+the switching interval for each polarity and re-evaluate the reference-bar shift
+before the 25 mV choice is accepted.
 The 45-corner
 archive minimum, 0.249796 V, is reproducible, but every driven-low sample was
 taken 0.750-0.9125 ns after its crossing, so the archive does not show the

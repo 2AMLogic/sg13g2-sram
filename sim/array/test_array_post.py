@@ -56,10 +56,41 @@ def test_write_margin_guard_band():
     assert v["write_margin_v"] == 0.1 and v["pass"], v
 
     # Every exact one-step pair passes, including the 0.350 V trip and 0.325 V driven low.
-    for top in range(1, ap.N_LEVELS):
+    for top in range(1, ap.N_LEVELS - 1):
         driven_low = round((top - 1) * ap.BL_STEP_V, 6)
         v = ap.verdict_write(write_meas(top, ldrv=driven_low))
         assert v["write_margin_v"] == ap.BL_STEP_V and v["pass"], v
+
+
+def test_write_margin_tie_is_one_rule_on_every_grid_level():
+    # Equal 24.9995 mV margins at different grid levels: half-up on the decimal inputs, same verdict and same record.
+    for top, trip, low in ((2, 0.05, 0.0250005), (3, 0.075, 0.0500005), (16, 0.4, 0.3750005)):
+        v = ap.verdict_write(write_meas(top, ldrv=low))
+        assert v["trip_level_v"] == trip
+        assert v["write_margin_v"] == 0.025 and v["pass"], (top, v)
+    for top, low in ((2, 0.0250006), (3, 0.0500006), (16, 0.3750006)):
+        v = ap.verdict_write(write_meas(top, ldrv=low))
+        assert v["write_margin_v"] == 0.024999 and not v["pass"], (top, v)
+
+
+def test_write_unresolved_trip_never_passes():
+    gapped = write_meas(12)
+    gapped["d_end_5"] = gapped["d_fin_5"] = 1.1            # a hole below higher passing levels
+    v = ap.verdict_write(gapped)
+    assert v["trip_monotonic"] is False and v["trip_resolved"] is False
+    assert v["write_margin_v"] is None and v["pass"] is False and "gapped" in v["note"], v
+    sat = ap.verdict_write(write_meas(ap.N_LEVELS - 1))     # every level flips: lower bound only
+    assert sat["trip_saturated"] and sat["trip_resolved"] is False
+    assert sat["write_margin_v"] is None and sat["pass"] is False and "lower bound" in sat["note"], sat
+    ok = ap.verdict_write(write_meas(12))
+    assert ok["trip_monotonic"] and ok["trip_resolved"] and ok["pass"], ok
+    rep_ = {"corners": [{"corner_id": cid, "status": "ok", "measurements": [{"name": k, "value": x} for k, x in m.items()]}
+                        for cid, m in (("gap", gapped), ("sat", write_meas(ap.N_LEVELS - 1)), ("ok", write_meas(12)))]}
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "w.json"
+        path.write_text(json.dumps(rep_))
+        out = ap.cmd_write(str(path), "t")
+    assert out["failing_corners"] == ["gap", "sat"] and not out["all_pass"], out
 
 
 def test_write_margin_not_positive_is_counted():
