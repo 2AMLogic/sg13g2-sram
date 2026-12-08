@@ -1,0 +1,43 @@
+{
+  "measurements": [
+    {
+      "name": "write_margin_v",
+      "unit": "V",
+      "samples": [
+        0.374812,
+        0.424813
+      ],
+      "failed_unmeasurable": 0,
+      "limits": {
+        "min": 0.0,
+        "exclusive_min": true
+      }
+    },
+    {
+      "name": "write0_margin_v",
+      "unit": "V",
+      "samples": [
+        0.374812,
+        0.424813
+      ],
+      "failed_unmeasurable": 0,
+      "limits": {
+        "min": 0.0,
+        "exclusive_min": true
+      }
+    },
+    {
+      "name": "write1_margin_v",
+      "unit": "V",
+      "samples": [
+        0.399823,
+        0.424827
+      ],
+      "failed_unmeasurable": 0,
+      "limits": {
+        "min": 0.0,
+        "exclusive_min": true
+      }
+    }
+  ]
+}
