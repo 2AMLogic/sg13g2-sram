@@ -139,14 +139,17 @@ Four idealisations act on `L_trip - L_drv`, with these signs:
 | `L_drv` sampled 0.750-0.9125 ns after the Q/QB crossing, line still discharging | overstates |
 | `L_trip` floored to the 25 mV grid | understates |
 | Stiff-VDD reference complement vs the latch-held `BLB0` | overstates |
-| No bit-line wire RC (pre-layout) | understates |
+| No bit-line wire RC (pre-layout) | overstates |
 
-None is bounded by this record, and the net sign near zero is unknown, so
-a strict sign test cannot discriminate pass from fail there. The pass rule
-is therefore a **chosen guard band** of one grid step (0.025 V) on the
-margin. It is not a bound on any bias and does not claim that one step covers
-them. This departs from the origin's strictly positive rule (tightening
-only); the origin finding is to be filed on `gf180-sram`. The 45-corner
+Three of the four overstate the margin and none of the three is bounded by
+this record; only the grid flooring understates, and it is bounded below one
+grid step (0.025 V). The net sign near zero is therefore not known to be
+conservative, and a strict sign test cannot discriminate pass from fail
+there. The pass rule is a **chosen guard band** of one grid step (0.025 V) on
+the margin. It is not a bound on any bias and does not claim that one step
+covers them. This departs from the origin's strictly positive rule (tightening
+only); the origin finding is gf180-sram#600.
+The 45-corner
 archive minimum, 0.249796 V, clears it by a factor of ten. Measuring `L_trip`
 against the bit line at the crossing would remove the late-sample bias and
 is the open alternative.
@@ -213,8 +216,9 @@ records the corresponding hashes for its modified inputs.
 `environment.remote.worker_environment`, that the PDK stamp comparison was
 `not_comparable` (`worker_stamp_unavailable`; diagnostic `pdk stamp unreadable:
 FileNotFoundError`) and that the engine build comparison was `mismatch` (the
-worker's `ngspice --version` banner differs from the local binary's, so build
-options may differ). The `sim/pdk.json` pin (v0.3.0) was therefore not gated
+local binary reports `ngspice-42` and the worker `ngspice-46`, a difference of
+four major versions, and the worker's models are unidentified, its PDK stamp
+being `null`). The `sim/pdk.json` pin (v0.3.0) was therefore not gated
 against what ran, and the netlist digests above do not cover the engine build.
 Every number this record quotes from that run, including the margins, the
 0.2% comparison and the 45/45 trip match, carries both caveats. The grid must
