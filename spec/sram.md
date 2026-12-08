@@ -106,6 +106,18 @@ impractical.
   keeps its measured margin. The [decision record](write-margin-definition-decision.md)
   gives the pass criteria and the cell-level companion measurement.
   No independent macro timing target is ratified.
+  Archived pre-layout result (45 corners, `sim/array/records/20261028T144609Z/`,
+  joined by `corner_id`; 45/45 trips match the standalone grid): the smallest
+  driver-inclusive margin is 0.249796 V at a 0.250 V trip, so the cell trip
+  dominates the nominal grid, ten times the proposed 25 mV floor (the floor is
+  a quantisation guard, not the measured margin). The weak-driver control
+  gives −0.064208 V at a 0.400 V trip and fails, which is why `L_drv` is
+  subtracted. These are single 1.95 ns samples, provisional, and from a run
+  that does not qualify for signoff (see
+  [Signoff definition](#signoff-definition)).
+  Margin here is driver-inclusive (`L_trip − L_drv`), so it is not comparable
+  to a bit-line write margin quoted without the driver; any outward figure
+  names this definition and carries `L_trip` with it.
 - **Access time**: clock edge to valid output, and write completion, per
   corner. Feeds the Liberty tables. Recorded at every corner; the typical
   corner (`mos_tt`, 25 °C, 1.20 V) is proposed to pass at clock-to-Q no worse
@@ -131,9 +143,10 @@ bound; provisional pending the signoff rerun below), graded from a
 at least one pass and a failing level above the highest pass. A gapped sweep
 (a level flips above one that does not) or a saturated one (every level
 flips) leaves the trip unresolved: the reducer flags it, records no margin and
-fails the corner. A selected-cell
-flip within the pulse, the written value at both samples and half-select
-retention.
+fails the corner. For each write
+polarity, the selected cell must also cross within the pulse and hold the
+written value at both sample times, and the half-selected cell must retain
+its original value.
 If the [typical-corner access-time target](access-time-target-decision.md)
 is ratified, that corner must also meet its threshold.
 
@@ -179,7 +192,8 @@ in [Statistical treatment](#statistical-treatment). The write-margin row stays
 open until both polarities' trips and driven lows are measured on the same
 mismatch draw and the smaller difference is graded, recording seeds, sample
 count, negative control and trip-resolution uncertainty; cell-only evidence
-(#68) does not close it. Half-select retention and unselected
+(#68) does not close it; the driven-column campaign is tracked in
+[#349](https://github.com/2AMLogic/sg13g2-sram/issues/349). Half-select retention and unselected
 bit-line hold are measured on the macro's shared `PRE_B` (the condition
 `sim/array/bench_access.cir` already runs at 45 corners, without those
 measurements) before macro coverage is claimed. A corner that cannot be
