@@ -1,0 +1,300 @@
+{
+  "samples": "/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/records/20261208T102955Z/yield/negctl_samples.json",
+  "limits": null,
+  "source": {
+    "kind": "sample-set",
+    "netlist": null,
+    "monte_carlo": null,
+    "provenance": null,
+    "sample_count": 12,
+    "native": {
+      "module": "klt_yield_native",
+      "version": "0.1.0"
+    }
+  },
+  "schema_version": 1,
+  "confidence": 0.95,
+  "target_ci_halfwidth": 0.01,
+  "min_samples": 2,
+  "status": "reported",
+  "measurement_count": 3,
+  "measurements": [
+    {
+      "name": "write_margin_v",
+      "unit": "V",
+      "n": 4,
+      "errored": 0,
+      "failed_unmeasurable": 0,
+      "censored": 0,
+      "inconclusive": 0,
+      "limits": {
+        "min": 0.0,
+        "exclusive_min": true
+      },
+      "source_corners": [],
+      "distribution": {
+        "model": "normal",
+        "mean": -0.08751500000000001,
+        "stddev": 0.02720729358094995,
+        "min": -0.115889,
+        "max": -0.053765,
+        "median": -0.090203,
+        "skewness": 0.2569980780912045,
+        "excess_kurtosis": -1.3847344589064285,
+        "normality": {
+          "test": "anderson-darling",
+          "statistic": 0.24638553183675263,
+          "critical_value": 0.787,
+          "significance": 0.05,
+          "verdict": "insufficient_samples"
+        }
+      },
+      "yield": {
+        "empirical": {
+          "method": "clopper-pearson",
+          "estimate": 0.0,
+          "confidence": 0.95,
+          "confidence_interval": {
+            "low": 0.0,
+            "high": 0.6023646356164742
+          },
+          "n": 4
+        },
+        "normal": {
+          "method": "normal-delta",
+          "estimate": 0.0006485949704118088,
+          "confidence": 0.95,
+          "confidence_interval": {
+            "low": 0.0,
+            "high": 0.00615245196836589
+          },
+          "n": 4
+        },
+        "variance_reduced": null
+      },
+      "capability": {
+        "cp": null,
+        "cpk": -1.0722002385085498,
+        "cpk_confidence_interval": {
+          "low": -1.9902085433119088,
+          "high": -0.15419193370519102
+        },
+        "sigma_to_spec": -3.2166007155256495,
+        "sigma_to_spec_confidence_interval": {
+          "low": -5.970625629935727,
+          "high": -0.46257580111557306
+        },
+        "limiting_side": "lower"
+      },
+      "sample_size": {
+        "n": 4,
+        "observed_ci_halfwidth": 0.3011823178082371,
+        "target_ci_halfwidth": 0.01,
+        "required_n": 183,
+        "required_n_for_target": null,
+        "verdict": "insufficient",
+        "method": "clopper-pearson-zero-failures",
+        "variance_reduced": null
+      },
+      "negative_control": null,
+      "analytic_cross_check": null,
+      "sampling": {
+        "strategy": "plain_random",
+        "replicates": null,
+        "effective_sample_size": null
+      },
+      "status": "reported",
+      "warnings": [
+        "measurement 'write_margin_v': N = 4 is below the 8 samples the Anderson-Darling critical values assume, so normality was not tested",
+        "measurement 'write_margin_v': N = 4 resolves the yield only to +/-0.3012 at 95% confidence; 183 samples are needed for the requested +/-0.01"
+      ],
+      "spec_row": null
+    },
+    {
+      "name": "write0_margin_v",
+      "unit": "V",
+      "n": 4,
+      "errored": 0,
+      "failed_unmeasurable": 0,
+      "censored": 0,
+      "inconclusive": 0,
+      "limits": {
+        "min": 0.0,
+        "exclusive_min": true
+      },
+      "source_corners": [],
+      "distribution": {
+        "model": "normal",
+        "mean": -0.06705375000000001,
+        "stddev": 0.014926084893568036,
+        "min": -0.081144,
+        "max": -0.053765,
+        "median": -0.066653,
+        "skewness": -0.011395293295953408,
+        "excess_kurtosis": -1.9811479011136561,
+        "normality": {
+          "test": "anderson-darling",
+          "statistic": 0.6481778245593641,
+          "critical_value": 0.787,
+          "significance": 0.05,
+          "verdict": "insufficient_samples"
+        }
+      },
+      "yield": {
+        "empirical": {
+          "method": "clopper-pearson",
+          "estimate": 0.0,
+          "confidence": 0.95,
+          "confidence_interval": {
+            "low": 0.0,
+            "high": 0.6023646356164742
+          },
+          "n": 4
+        },
+        "normal": {
+          "method": "normal-delta",
+          "estimate": 3.5214642151171205e-06,
+          "confidence": 0.95,
+          "confidence_interval": {
+            "low": 0.0,
+            "high": 5.7502728275977216e-05
+          },
+          "n": 4
+        },
+        "variance_reduced": null
+      },
+      "capability": {
+        "cp": null,
+        "cpk": -1.497462339212048,
+        "cpk_confidence_interval": {
+          "low": -2.7393899580784247,
+          "high": -0.2555347203456715
+        },
+        "sigma_to_spec": -4.492387017636144,
+        "sigma_to_spec_confidence_interval": {
+          "low": -8.218169874235274,
+          "high": -0.7666041610370145
+        },
+        "limiting_side": "lower"
+      },
+      "sample_size": {
+        "n": 4,
+        "observed_ci_halfwidth": 0.3011823178082371,
+        "target_ci_halfwidth": 0.01,
+        "required_n": 183,
+        "required_n_for_target": null,
+        "verdict": "insufficient",
+        "method": "clopper-pearson-zero-failures",
+        "variance_reduced": null
+      },
+      "negative_control": null,
+      "analytic_cross_check": null,
+      "sampling": {
+        "strategy": "plain_random",
+        "replicates": null,
+        "effective_sample_size": null
+      },
+      "status": "reported",
+      "warnings": [
+        "measurement 'write0_margin_v': N = 4 is below the 8 samples the Anderson-Darling critical values assume, so normality was not tested",
+        "measurement 'write0_margin_v': N = 4 resolves the yield only to +/-0.3012 at 95% confidence; 183 samples are needed for the requested +/-0.01"
+      ],
+      "spec_row": null
+    },
+    {
+      "name": "write1_margin_v",
+      "unit": "V",
+      "n": 4,
+      "errored": 0,
+      "failed_unmeasurable": 0,
+      "censored": 0,
+      "inconclusive": 0,
+      "limits": {
+        "min": 0.0,
+        "exclusive_min": true
+      },
+      "source_corners": [],
+      "distribution": {
+        "model": "normal",
+        "mean": -0.070924,
+        "stddev": 0.04651266145900491,
+        "min": -0.115889,
+        "max": -0.014917,
+        "median": -0.076445,
+        "skewness": 0.24245469010199908,
+        "excess_kurtosis": -1.5785823732506408,
+        "normality": {
+          "test": "anderson-darling",
+          "statistic": 0.32553889552292903,
+          "critical_value": 0.787,
+          "significance": 0.05,
+          "verdict": "insufficient_samples"
+        }
+      },
+      "yield": {
+        "empirical": {
+          "method": "clopper-pearson",
+          "estimate": 0.0,
+          "confidence": 0.95,
+          "confidence_interval": {
+            "low": 0.0,
+            "high": 0.6023646356164742
+          },
+          "n": 4
+        },
+        "normal": {
+          "method": "normal-delta",
+          "estimate": 0.06365048858154176,
+          "confidence": 0.95,
+          "confidence_interval": {
+            "low": 0.0,
+            "high": 0.24342164937454533
+          },
+          "n": 4
+        },
+        "variance_reduced": null
+      },
+      "capability": {
+        "cp": null,
+        "cpk": -0.5082773720478285,
+        "cpk_confidence_interval": {
+          "low": -1.0299203251204752,
+          "high": 0.013365581024818218
+        },
+        "sigma_to_spec": -1.5248321161434855,
+        "sigma_to_spec_confidence_interval": {
+          "low": -3.0897609753614255,
+          "high": 0.040096743074454655
+        },
+        "limiting_side": "lower"
+      },
+      "sample_size": {
+        "n": 4,
+        "observed_ci_halfwidth": 0.3011823178082371,
+        "target_ci_halfwidth": 0.01,
+        "required_n": 183,
+        "required_n_for_target": null,
+        "verdict": "insufficient",
+        "method": "clopper-pearson-zero-failures",
+        "variance_reduced": null
+      },
+      "negative_control": null,
+      "analytic_cross_check": null,
+      "sampling": {
+        "strategy": "plain_random",
+        "replicates": null,
+        "effective_sample_size": null
+      },
+      "status": "reported",
+      "warnings": [
+        "measurement 'write1_margin_v': N = 4 is below the 8 samples the Anderson-Darling critical values assume, so normality was not tested",
+        "measurement 'write1_margin_v': N = 4 resolves the yield only to +/-0.3012 at 95% confidence; 183 samples are needed for the requested +/-0.01"
+      ],
+      "spec_row": null
+    }
+  ],
+  "warnings": [
+    "no measurement declared a target_yield, so no yield claim was checked -- the estimates below are reported, never failed",
+    "no measurement declared a negative_control -- this campaign has no seeded, known-bad variant demonstrating that the statistics above can actually detect a degraded design; see docs/cli/yield.md#negative-control"
+  ]
+}

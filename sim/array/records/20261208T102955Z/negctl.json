@@ -1,0 +1,265 @@
+{
+  "label": "negctl",
+  "kind": "simulated",
+  "margin_definition": "per polarity L_trip - L_drv; graded value = min over write-0 and write-1 on the same sample (spec/write-margin-definition-decision.md, PR #81)",
+  "trip_resolution_v": 0.025,
+  "resolution_treatment": "graded on the lower end of the trip bracket (margin_lo_v); `ambiguous` counts samples that fail on the lower end and would pass on the upper end (margin_hi_v > 0)",
+  "monte_carlo": {
+    "n": 4,
+    "seed": 20261029,
+    "vary": "mismatch",
+    "process": "mos_tt_mismatch",
+    "supply_v": 1.2,
+    "temperature_c": 27
+  },
+  "sample_count": 4,
+  "indices_complete": true,
+  "pass_count": 0,
+  "fail_count": 4,
+  "ambiguous_count": 0,
+  "pass_if_upper_end": 0,
+  "margin_lo_v": {
+    "n": 4,
+    "mean": -0.087515,
+    "sd": 0.027207,
+    "min": -0.115889,
+    "max": -0.053765
+  },
+  "margin_write0_lo_v": {
+    "n": 4,
+    "mean": -0.067054,
+    "sd": 0.014926,
+    "min": -0.081144,
+    "max": -0.053765
+  },
+  "margin_write1_lo_v": {
+    "n": 4,
+    "mean": -0.070924,
+    "sd": 0.046513,
+    "min": -0.115889,
+    "max": -0.014917
+  },
+  "l_drv_write0_v": {
+    "n": 4,
+    "mean": 0.467054,
+    "sd": 0.024488,
+    "min": 0.453765,
+    "max": 0.503755
+  },
+  "l_drv_write1_v": {
+    "n": 4,
+    "mean": 0.489674,
+    "sd": 0.023267,
+    "min": 0.464917,
+    "max": 0.515889
+  },
+  "l_trip_write0_lo_v": {
+    "n": 4,
+    "mean": 0.4,
+    "sd": 0.020412,
+    "min": 0.375,
+    "max": 0.425
+  },
+  "l_trip_write1_lo_v": {
+    "n": 4,
+    "mean": 0.41875,
+    "sd": 0.023936,
+    "min": 0.4,
+    "max": 0.45
+  },
+  "correlation": {
+    "l_drv_write0_vs_l_trip_write0": 0.7938,
+    "l_drv_write1_vs_l_trip_write1": -0.9419,
+    "l_trip_write0_vs_l_trip_write1": 0.4264,
+    "l_drv_write0_vs_l_drv_write1": -0.3509,
+    "margin_write0_vs_margin_write1": 0.3665
+  },
+  "non_monotonic_trip_samples": 0,
+  "saturated_trip_samples": 0,
+  "samples": [
+    {
+      "sample_index": 0,
+      "corner_id": "mos_tt_mismatch/1.200V/27C/mc0",
+      "klt_status": "pass",
+      "polarity": {
+        "a": {
+          "written": 0,
+          "flips": "111111111111111100000000000000000",
+          "monotonic": true,
+          "saturated": false,
+          "trip_lo_v": 0.375,
+          "trip_hi_v": 0.4,
+          "flip_time_ns": null,
+          "l_drv_v": 0.456144,
+          "checks": {
+            "flipped_within_pulse": false,
+            "value_holds": false,
+            "half_selected_retained": true
+          },
+          "margin_lo_v": -0.081144,
+          "margin_hi_v": -0.056144
+        },
+        "b": {
+          "written": 1,
+          "flips": "111111111111111110000000000000000",
+          "monotonic": true,
+          "saturated": false,
+          "trip_lo_v": 0.4,
+          "trip_hi_v": 0.425,
+          "flip_time_ns": null,
+          "l_drv_v": 0.515889,
+          "checks": {
+            "flipped_within_pulse": false,
+            "value_holds": false,
+            "half_selected_retained": true
+          },
+          "margin_lo_v": -0.115889,
+          "margin_hi_v": -0.090889
+        }
+      },
+      "margin_lo_v": -0.115889,
+      "margin_hi_v": -0.090889,
+      "completes": false,
+      "pass": false,
+      "ambiguous": false
+    },
+    {
+      "sample_index": 1,
+      "corner_id": "mos_tt_mismatch/1.200V/27C/mc1",
+      "klt_status": "pass",
+      "polarity": {
+        "a": {
+          "written": 0,
+          "flips": "111111111111111111000000000000000",
+          "monotonic": true,
+          "saturated": false,
+          "trip_lo_v": 0.425,
+          "trip_hi_v": 0.45,
+          "flip_time_ns": null,
+          "l_drv_v": 0.503755,
+          "checks": {
+            "flipped_within_pulse": false,
+            "value_holds": false,
+            "half_selected_retained": true
+          },
+          "margin_lo_v": -0.078755,
+          "margin_hi_v": -0.053755
+        },
+        "b": {
+          "written": 1,
+          "flips": "111111111111111111000000000000000",
+          "monotonic": true,
+          "saturated": false,
+          "trip_lo_v": 0.425,
+          "trip_hi_v": 0.45,
+          "flip_time_ns": null,
+          "l_drv_v": 0.476239,
+          "checks": {
+            "flipped_within_pulse": false,
+            "value_holds": false,
+            "half_selected_retained": true
+          },
+          "margin_lo_v": -0.051239,
+          "margin_hi_v": -0.026239
+        }
+      },
+      "margin_lo_v": -0.078755,
+      "margin_hi_v": -0.053755,
+      "completes": false,
+      "pass": false,
+      "ambiguous": false
+    },
+    {
+      "sample_index": 2,
+      "corner_id": "mos_tt_mismatch/1.200V/27C/mc2",
+      "klt_status": "pass",
+      "polarity": {
+        "a": {
+          "written": 0,
+          "flips": "111111111111111110000000000000000",
+          "monotonic": true,
+          "saturated": false,
+          "trip_lo_v": 0.4,
+          "trip_hi_v": 0.425,
+          "flip_time_ns": null,
+          "l_drv_v": 0.454551,
+          "checks": {
+            "flipped_within_pulse": false,
+            "value_holds": false,
+            "half_selected_retained": true
+          },
+          "margin_lo_v": -0.054551,
+          "margin_hi_v": -0.029551
+        },
+        "b": {
+          "written": 1,
+          "flips": "111111111111111110000000000000000",
+          "monotonic": true,
+          "saturated": false,
+          "trip_lo_v": 0.4,
+          "trip_hi_v": 0.425,
+          "flip_time_ns": null,
+          "l_drv_v": 0.501651,
+          "checks": {
+            "flipped_within_pulse": false,
+            "value_holds": false,
+            "half_selected_retained": true
+          },
+          "margin_lo_v": -0.101651,
+          "margin_hi_v": -0.076651
+        }
+      },
+      "margin_lo_v": -0.101651,
+      "margin_hi_v": -0.076651,
+      "completes": false,
+      "pass": false,
+      "ambiguous": false
+    },
+    {
+      "sample_index": 3,
+      "corner_id": "mos_tt_mismatch/1.200V/27C/mc3",
+      "klt_status": "pass",
+      "polarity": {
+        "a": {
+          "written": 0,
+          "flips": "111111111111111110000000000000000",
+          "monotonic": true,
+          "saturated": false,
+          "trip_lo_v": 0.4,
+          "trip_hi_v": 0.425,
+          "flip_time_ns": null,
+          "l_drv_v": 0.453765,
+          "checks": {
+            "flipped_within_pulse": false,
+            "value_holds": false,
+            "half_selected_retained": true
+          },
+          "margin_lo_v": -0.053765,
+          "margin_hi_v": -0.028765
+        },
+        "b": {
+          "written": 1,
+          "flips": "111111111111111111100000000000000",
+          "monotonic": true,
+          "saturated": false,
+          "trip_lo_v": 0.45,
+          "trip_hi_v": 0.475,
+          "flip_time_ns": null,
+          "l_drv_v": 0.464917,
+          "checks": {
+            "flipped_within_pulse": false,
+            "value_holds": false,
+            "half_selected_retained": true
+          },
+          "margin_lo_v": -0.014917,
+          "margin_hi_v": 0.010083
+        }
+      },
+      "margin_lo_v": -0.053765,
+      "margin_hi_v": -0.028765,
+      "completes": false,
+      "pass": false,
+      "ambiguous": false
+    }
+  ]
+}

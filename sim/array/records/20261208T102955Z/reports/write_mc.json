@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "request_count": 3,
+  "max_in_flight": 2,
+  "submitted": 3,
+  "refused": 0,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-af9300ecfa37",
+        "klt-sim-35b5484f62bf",
+        "klt-sim-1ba7ed541169",
+        "klt-sim-af38afd934ed",
+        "klt-sim-0552112496b0",
+        "klt-sim-286a4184da37",
+        "klt-sim-68eeadbb53ef",
+        "klt-sim-798537648116",
+        "klt-sim-7678e5808deb",
+        "klt-sim-bda40bec7e6d"
+      ],
+      "report": "/tmp/tmp.AjmWJE1xYS/write_mc/.req_wmc_main/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-af9300ecfa37",
+          "last_state": "done",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-35b5484f62bf",
+          "last_state": "done",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-1ba7ed541169",
+          "last_state": "done",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-af38afd934ed",
+          "last_state": "done",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-0552112496b0",
+          "last_state": "done",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-286a4184da37",
+          "last_state": "done",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-68eeadbb53ef",
+          "last_state": "done",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-798537648116",
+          "last_state": "done",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-7678e5808deb",
+          "last_state": "done",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-bda40bec7e6d",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "request": "/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/records/20261208T102955Z/negctl/request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-a151152bad3c",
+        "klt-sim-86d24fe00e64",
+        "klt-sim-6888b25aefe7",
+        "klt-sim-6c3b70c7f6a3"
+      ],
+      "report": "/tmp/tmp.AjmWJE1xYS/write_mc/request/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-86d24fe00e64",
+          "last_state": "done",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-a151152bad3c",
+          "last_state": "done",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-6888b25aefe7",
+          "last_state": "done",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-6c3b70c7f6a3",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "request": "/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_repeat.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-2efc5c809d96",
+        "klt-sim-c7125b3261d7"
+      ],
+      "report": "/tmp/tmp.AjmWJE1xYS/write_mc/.req_wmc_repeat/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-c7125b3261d7",
+          "last_state": "done",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-2efc5c809d96",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}

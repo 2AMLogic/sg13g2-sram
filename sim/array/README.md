@@ -20,6 +20,39 @@ Everything is **simulated** (schematic netlists, no parasitics).
   (beta 0.25 cell must read a lower SNM; a 0.15 um write driver must fail the write bench and
   the access bench), the three grids, then `records/<UTC>/` (append-only).
 
+## Write-margin Monte Carlo (driven column, both polarities)
+
+`bench_write_mc.cir` (generated from `bench_write.cir` by `write_mc.py gen-bench`; `test_write_mc.py` checks it
+is current) keeps the loaded column of `bench_write.cir` (copies `xc` write-0 over 1, `xd` write-1 over 0, 128
+cells per bit line) and replaces its 66 stand-alone trip cells with **one** bitcell that runs the 33 bit-line
+levels back to back, write-0 then write-1. One Monte Carlo sample is one trip cell and one driven column, so
+`L_trip` and `L_drv` of both polarities come from the same mismatch draw, and `min(write-0, write-1)` of
+`L_trip - L_drv` is graded per sample (the definition on PR #81, `f045ea7`; pass iff > 0).
+
+- `write_mc.py`: `gen-bench`, `request` (mos_tt_mismatch, 1.20 V, 27 C, `batch.capacity_wait_s` 600),
+  `reduce` (per-sample trip bracket, `L_drv`, margins, driver/cell correlation; `--samples-out` writes the
+  `klt yield` sample set). `test_write_mc.py` tests it without a simulator.
+- `run_write_mc.sh [--n N] [--negctl-n M] [--skip-netlist-check]`: one `klt sim --batch-set` of the run, a
+  negative control (write-driver stacks at 0.15 um, same bench, request, seed and reducer) and a 2-sample repeat
+  at the same seed (must reproduce samples 0 and 1 bit for bit), then `klt yield`, into `records/<UTC>/`.
+- Trip resolution: the trip level is read off the 25 mV grid, so the true level lies in
+  `[top, top + 25 mV)`. The yield grade uses the lower end; `ambiguous_count` / `pass_if_upper_end` in the record
+  show how many samples the resolution could change.
+- The trip cell and the column's selected cells are separate instances, so their draws are independent; the
+  record reports the correlation of `L_drv` with `L_trip` instead of assuming one. Mismatch is on for every
+  device of both column copies and the trip cell.
+- `tf_*` flip-time probes carry `on_unreached: "null"`: a driver too weak to flip the cell is a graded failure,
+  not an errored run. Measurements read `FIND v(node)` from difference nodes: ngspice allows 99 `par()` calls
+  per input file.
+
+Pilot record `records/20261208T102955Z/` (n = 10, seed 20261029, typical point only): 10/10 samples pass, no
+ambiguous sample; mean combined margin 397 mV (min 375 mV); `klt yield` 95 % Clopper-Pearson lower bound 0.69, so
+this is a cost and plumbing pilot, not a yield claim. The driven low level barely moves with mismatch
+(mean 0.19 / 0.17 mV, sd 3 uV), so the margin spread is the trip cell's. Correlations at n = 10 are noise
+(`L_drv`-`L_trip`: 0.06 write-0, -0.72 write-1). The negative control (weak driver) fails all 4 samples (mean margin
+-88 mV) through the same code path; the repeat reproduced the samples. Wall time of the pilot: about 37 min
+for 16 samples on the fleet, roughly 6 min of engine time per sample.
+
 ## Backend
 
 Batch only (`klt sim --backend batch`). A failed submit exits 6 and does not fall back to a
@@ -32,7 +65,7 @@ corners, the batch job ids, the negative-control detections and what is not esta
 Failing corners are recorded, not hidden; the script exits 0 when the run completed and all
 negative controls were detected.
 
-Not established here: Monte Carlo, parasitic-extracted timing, wordline and bit-line wire RC.
+Not established here: Monte Carlo over the 45 corners and at a yield-grade sample count (typical-point pilot above), parasitic-extracted timing, wordline and bit-line wire RC.
 Margins are recorded, not graded against a spec number.
 
 ## Status

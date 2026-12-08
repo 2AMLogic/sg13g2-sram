@@ -1,0 +1,173 @@
+{
+  "label": "repeat",
+  "kind": "simulated",
+  "margin_definition": "per polarity L_trip - L_drv; graded value = min over write-0 and write-1 on the same sample (spec/write-margin-definition-decision.md, PR #81)",
+  "trip_resolution_v": 0.025,
+  "resolution_treatment": "graded on the lower end of the trip bracket (margin_lo_v); `ambiguous` counts samples that fail on the lower end and would pass on the upper end (margin_hi_v > 0)",
+  "monte_carlo": {
+    "n": 2,
+    "seed": 20261029,
+    "vary": "mismatch",
+    "process": "mos_tt_mismatch",
+    "supply_v": 1.2,
+    "temperature_c": 27
+  },
+  "sample_count": 2,
+  "indices_complete": true,
+  "pass_count": 2,
+  "fail_count": 0,
+  "ambiguous_count": 0,
+  "pass_if_upper_end": 2,
+  "margin_lo_v": {
+    "n": 2,
+    "mean": 0.399813,
+    "sd": 0.035356,
+    "min": 0.374812,
+    "max": 0.424813
+  },
+  "margin_write0_lo_v": {
+    "n": 2,
+    "mean": 0.399813,
+    "sd": 0.035356,
+    "min": 0.374812,
+    "max": 0.424813
+  },
+  "margin_write1_lo_v": {
+    "n": 2,
+    "mean": 0.412325,
+    "sd": 0.01768,
+    "min": 0.399823,
+    "max": 0.424827
+  },
+  "l_drv_write0_v": {
+    "n": 2,
+    "mean": 0.000187,
+    "sd": 0.0,
+    "min": 0.000187164,
+    "max": 0.000187607
+  },
+  "l_drv_write1_v": {
+    "n": 2,
+    "mean": 0.000175,
+    "sd": 3e-06,
+    "min": 0.000172692,
+    "max": 0.000177005
+  },
+  "l_trip_write0_lo_v": {
+    "n": 2,
+    "mean": 0.4,
+    "sd": 0.035355,
+    "min": 0.375,
+    "max": 0.425
+  },
+  "l_trip_write1_lo_v": {
+    "n": 2,
+    "mean": 0.4125,
+    "sd": 0.017678,
+    "min": 0.4,
+    "max": 0.425
+  },
+  "correlation": {
+    "l_drv_write0_vs_l_trip_write0": null,
+    "l_drv_write1_vs_l_trip_write1": null,
+    "l_trip_write0_vs_l_trip_write1": null,
+    "l_drv_write0_vs_l_drv_write1": null,
+    "margin_write0_vs_margin_write1": null
+  },
+  "non_monotonic_trip_samples": 0,
+  "saturated_trip_samples": 0,
+  "samples": [
+    {
+      "sample_index": 0,
+      "corner_id": "mos_tt_mismatch/1.200V/27C/mc0",
+      "klt_status": "pass",
+      "polarity": {
+        "a": {
+          "written": 0,
+          "flips": "111111111111111100000000000000000",
+          "monotonic": true,
+          "saturated": false,
+          "trip_lo_v": 0.375,
+          "trip_hi_v": 0.4,
+          "flip_time_ns": 0.0851,
+          "l_drv_v": 0.000187607,
+          "checks": {
+            "flipped_within_pulse": true,
+            "value_holds": true,
+            "half_selected_retained": true
+          },
+          "margin_lo_v": 0.374812,
+          "margin_hi_v": 0.399812
+        },
+        "b": {
+          "written": 1,
+          "flips": "111111111111111110000000000000000",
+          "monotonic": true,
+          "saturated": false,
+          "trip_lo_v": 0.4,
+          "trip_hi_v": 0.425,
+          "flip_time_ns": 0.0676,
+          "l_drv_v": 0.000177005,
+          "checks": {
+            "flipped_within_pulse": true,
+            "value_holds": true,
+            "half_selected_retained": true
+          },
+          "margin_lo_v": 0.399823,
+          "margin_hi_v": 0.424823
+        }
+      },
+      "margin_lo_v": 0.374812,
+      "margin_hi_v": 0.399812,
+      "completes": true,
+      "pass": true,
+      "ambiguous": false
+    },
+    {
+      "sample_index": 1,
+      "corner_id": "mos_tt_mismatch/1.200V/27C/mc1",
+      "klt_status": "pass",
+      "polarity": {
+        "a": {
+          "written": 0,
+          "flips": "111111111111111111000000000000000",
+          "monotonic": true,
+          "saturated": false,
+          "trip_lo_v": 0.425,
+          "trip_hi_v": 0.45,
+          "flip_time_ns": 0.0852,
+          "l_drv_v": 0.000187164,
+          "checks": {
+            "flipped_within_pulse": true,
+            "value_holds": true,
+            "half_selected_retained": true
+          },
+          "margin_lo_v": 0.424813,
+          "margin_hi_v": 0.449813
+        },
+        "b": {
+          "written": 1,
+          "flips": "111111111111111111000000000000000",
+          "monotonic": true,
+          "saturated": false,
+          "trip_lo_v": 0.425,
+          "trip_hi_v": 0.45,
+          "flip_time_ns": 0.0639,
+          "l_drv_v": 0.000172692,
+          "checks": {
+            "flipped_within_pulse": true,
+            "value_holds": true,
+            "half_selected_retained": true
+          },
+          "margin_lo_v": 0.424827,
+          "margin_hi_v": 0.449827
+        }
+      },
+      "margin_lo_v": 0.424813,
+      "margin_hi_v": 0.449813,
+      "completes": true,
+      "pass": true,
+      "ambiguous": false
+    }
+  ]
+}

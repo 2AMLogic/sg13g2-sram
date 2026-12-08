@@ -1,0 +1,107 @@
+{
+  "stamp": "20261208T102955Z",
+  "kind": "simulated",
+  "pdk_release_tag": "v0.3.0",
+  "klt_yield_client": "klt 0.10.0",
+  "scope": "driven-column write margin, both polarities on the same Monte Carlo sample, mos_tt_mismatch / 1.20 V / 27 C only",
+  "bench": "sim/array/bench_write_mc.cir (loaded column of bench_write.cir + one trip cell run write-0 then write-1)",
+  "definition_graded_against": "spec/write-margin-definition-decision.md on PR #81, f045ea7928f6fe4c985cc00c65cb832e42a7fa85: min over write-0 and write-1 of L_trip - L_drv, pass iff > 0",
+  "column_netlist_freshness_checked": false,
+  "monte_carlo": {
+    "n": 10,
+    "seed": 20261029,
+    "vary": "mismatch",
+    "process": "mos_tt_mismatch",
+    "supply_v": 1.2,
+    "temperature_c": 27
+  },
+  "engine": {
+    "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+    "runner_klt_version": null
+  },
+  "trip_resolution_v": 0.025,
+  "resolution_treatment": "graded on the lower end of the trip bracket (margin_lo_v); `ambiguous` counts samples that fail on the lower end and would pass on the upper end (margin_hi_v > 0)",
+  "main": {
+    "sample_count": 10,
+    "indices_complete": true,
+    "pass_count": 10,
+    "fail_count": 0,
+    "ambiguous_count": 0,
+    "pass_if_upper_end": 10,
+    "margin_lo_v": {
+      "n": 10,
+      "mean": 0.397313,
+      "sd": 0.014191,
+      "min": 0.374812,
+      "max": 0.424813
+    },
+    "margin_write0_lo_v": {
+      "n": 10,
+      "mean": 0.399812,
+      "sd": 0.016667,
+      "min": 0.374812,
+      "max": 0.424814
+    },
+    "margin_write1_lo_v": {
+      "n": 10,
+      "mean": 0.407326,
+      "sd": 0.020584,
+      "min": 0.374823,
+      "max": 0.449829
+    },
+    "l_drv_write0_v": {
+      "n": 10,
+      "mean": 0.000188,
+      "sd": 3e-06,
+      "min": 0.000183326,
+      "max": 0.000195663
+    },
+    "l_drv_write1_v": {
+      "n": 10,
+      "mean": 0.000173,
+      "sd": 3e-06,
+      "min": 0.000168543,
+      "max": 0.000177005
+    },
+    "l_trip_write0_lo_v": {
+      "n": 10,
+      "mean": 0.4,
+      "sd": 0.016667,
+      "min": 0.375,
+      "max": 0.425
+    },
+    "l_trip_write1_lo_v": {
+      "n": 10,
+      "mean": 0.4075,
+      "sd": 0.020582,
+      "min": 0.375,
+      "max": 0.45
+    },
+    "correlation": {
+      "l_drv_write0_vs_l_trip_write0": 0.055,
+      "l_drv_write1_vs_l_trip_write1": -0.7159,
+      "l_trip_write0_vs_l_trip_write1": 0.4049,
+      "l_drv_write0_vs_l_drv_write1": -0.357,
+      "margin_write0_vs_margin_write1": 0.4049
+    },
+    "non_monotonic_trip_samples": 0,
+    "saturated_trip_samples": 0
+  },
+  "yield_report": "yield/main_yield.json",
+  "negative_control": {
+    "what": "write-driver stacks at 0.15 um, same bench, same request, same seed, same reducer",
+    "sample_count": 4,
+    "pass_count": 0,
+    "errored_samples": 0,
+    "mean_margin_lo_v": -0.087515,
+    "detected": true
+  },
+  "same_seed_reproduces_samples": true,
+  "not_established": [
+    "PVT corners under mismatch (typical point only)",
+    "sample count for a yield claim (this is a pilot unless n says otherwise)",
+    "cell/driver mismatch correlation beyond what the independent instances give",
+    "numeric target_yield (none in the spec)",
+    "parasitic wire RC"
+  ]
+}
