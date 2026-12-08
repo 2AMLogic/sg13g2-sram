@@ -403,8 +403,12 @@ def cmd_write(report: str, label: str) -> dict:
 
 def verdict_access(m: dict) -> dict:
     row: dict = {}
+    error = {"error": "missing or non-numeric measurement", "checks": {}, "pass": False}
     try:
         vdd = m["vdd_check"]
+        voltages = ("vdd_check", "qend_read1", "qend_read0", "qend_read1b", "cell_after_write1", "cell_after_write0")
+        if not all(_num(m[k]) for k in voltages):
+            return error
         for cyc, edge_name in (("read1", "tq_read1b"), ("read0", "tq_read0")):
             t, tc = m[edge_name], m["tclk_read1b" if cyc == "read1" else "tclk_read0"]
             row[f"{cyc}_access_ns"] = round((t - tc) * 1e9, 4) if _num(t) and _num(tc) else None
@@ -423,7 +427,7 @@ def verdict_access(m: dict) -> dict:
             "write0_completed": row["write0_flip_after_clk_ns"] is not None and row["cell_after_write0_v"] < -0.9 * vdd,
         }
     except (KeyError, TypeError):
-        return {"error": "missing or non-numeric measurement", "checks": {}, "pass": False}
+        return error
     row["pass"] = all(row["checks"].values())
     return row
 

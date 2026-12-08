@@ -177,8 +177,10 @@ Signoff also requires Monte Carlo evidence for
 read SNM, hold SNM and write margin alongside the corner matrix, as defined
 in [Statistical treatment](#statistical-treatment). The write-margin row stays
 open until both polarities' trips and driven lows are measured on the same
-mismatch draw and the smaller difference is graded; cell-only evidence (#68)
-does not close it. A corner that cannot be
+mismatch draw and the smaller difference is graded, recording seeds, sample
+count, negative control and trip-resolution uncertainty; cell-only evidence
+(#68) does not close it. Half-select retention is benched on the macro's shared
+`PRE_B` across PVT before macro coverage is claimed. A corner that cannot be
 closed is recorded as an open result, not dropped.
 
 The 25 mV guard band is provisional until the rerun also measures or bounds
@@ -186,12 +188,15 @@ the driven low over the switching interval for each polarity (the present
 request samples it once, at 1.95 ns, 0.75-0.9125 ns after the crossings in the
 archive, with no saved waveforms) and re-evaluates the reference-bar shift
 (0.025 V at `mos_fs/1.080V/-40C`, equal to the band) before the band is
-accepted for signoff. Guard-band adequacy stays open until then.
+accepted for signoff. The rerun also measures both bit lines through
+switching and compares stiff-complement and loaded trips, including cell-end
+wire RC. Guard-band adequacy stays open until then.
 
 The archived 45-corner write grid does not qualify for signoff as it stands:
 its report has a null PDK stamp, unstaged models and an engine-build mismatch
 (ngspice-42 local, ngspice-46 worker). Signoff needs a rerun with verified model
-and engine identities; see the
+and engine identities, and must reproduce the 45 corners and the weak-driver
+negative control at those identities; see the
 [provenance caveat](write-margin-definition-decision.md) ("Provenance caveat" paragraph).
 
 ## Reference row: shipped `RM_IHPSG13_1P_256x32_c2_bm_bist`

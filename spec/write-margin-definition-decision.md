@@ -109,7 +109,14 @@ VDD for the whole run. The macro drives both columns' precharges from one
 `PRE_B` (`design/macro/bit_slice.spice`, `XPC0`/`XPC1`). Clamping the
 half-selected pair at VDD is the pessimistic disturb case, per the EE
 review. The shared-`PRE_B` condition is not benched; re-benching on it is
-open.
+open. The EE re-derived one nominal point (TT, 1.20 V, 27 °C) from the shared
+precharge write evidence: the half-selected cell retained its data in both
+write cases, while the unselected bit lines fell to 71.2 mV and failed the
+separate line-hold check. That is one nominal point, not PVT coverage, and
+this record does not claim macro coverage for half-select retention. Macro
+coverage needs the macro's shared `PRE_B` benched across PVT (the line-hold
+check included); the row stays insufficient-evidence until then. The 71.2 mV
+figure is the EE's, not re-derived here.
 
 The bench searches for the first crossing starting at 0.90 ns. The reducer
 now checks the unrounded crossing against both time bounds. It rejects a
@@ -163,7 +170,9 @@ trip from a reference sweep and samples the driven low once, whereas GF180
 measures the cell trip directly and closed gf180-sram#600 as not planned. It is
 **provisional**: the signoff rerun must also measure or bound the driven low over
 the switching interval for each polarity and re-evaluate the reference-bar shift
-before the 25 mV choice is accepted.
+before the 25 mV choice is accepted. The rerun must also measure both bit
+lines through switching and compare the stiff-complement trip against the
+loaded trip, including cell-end bit-line wire RC.
 The 45-corner
 archive minimum, 0.249796 V, is reproducible, but every driven-low sample was
 taken 0.750-0.9125 ns after its crossing, so the archive does not show the
@@ -315,7 +324,10 @@ Monte Carlo bench.
 **Signoff closure.** The write-margin Monte Carlo row of signoff stays open
 until both polarities' trips and driven lows are measured on the same mismatch
 draw and the smaller difference is graded. The cell-only #68 evidence does not
-close it.
+close it. That measurement must record the seeds, the sample count, a
+negative control and the trip-resolution uncertainty; the margin statistic
+depends on the driver and on which polarity is weaker in each draw, which the
+cell-only write-0 bench does not observe.
 
 Cpk, sigma-to-spec and yield statements for #68 must state the
 [trip search resolution](#trip-sweep-resolution) and account for it
