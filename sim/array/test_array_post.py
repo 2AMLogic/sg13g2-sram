@@ -116,6 +116,30 @@ def test_access_failing_cases_are_counted():
     assert not ap.verdict_access({"vdd_check": 1.2})["pass"]              # missing measurements
 
 
+def test_access_non_finite_voltage_fails_the_corner_and_is_never_recorded():
+    """+inf or -inf in any voltage the checks compare satisfies a `>` or `<` bar, so the corner would
+    pass on a value that is not a voltage; every non-finite one fails the corner with the error shape
+    and nothing non-finite reaches the record (strict JSON)."""
+    error = {"error": "missing or non-numeric measurement", "checks": {}, "pass": False}
+    for name in ("vdd_check", "qend_read1", "qend_read0", "qend_read1b", "cell_after_write1", "cell_after_write0"):
+        for v in (float("inf"), float("-inf"), float("nan")):
+            rep = {"corners": [
+                {"corner_id": "bad", "status": "pass",
+                 "measurements": [{"name": k, "value": x} for k, x in access_meas(**{name: v}).items()]},
+                {"corner_id": "good", "status": "pass",
+                 "measurements": [{"name": k, "value": x} for k, x in access_meas().items()]}]}
+            with tempfile.TemporaryDirectory() as d:
+                path = Path(d) / "a.json"
+                path.write_text(json.dumps(rep))
+                out = ap.cmd_access(str(path), "grid")
+            bad, good = out["corners"]
+            assert bad == {"corner_id": "bad", "klt_status": "pass", **error}, (name, v, bad)
+            assert good["pass"] is True, (name, v, good)
+            assert out["failing_corners"] == ["bad"] and out["all_pass"] is False, (name, v, out)
+            text = json.dumps(out, allow_nan=False)
+            assert "Infinity" not in text and "NaN" not in text, (name, v, text)
+
+
 def test_access_timeline_is_consistent():
     # every measurement window opens before the edge it measures and the run ends after the last cycle
     assert list(ap.ACCESS_EDGES_NS) == ap.ACCESS_CYCLES
