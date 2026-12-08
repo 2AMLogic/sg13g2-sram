@@ -4,9 +4,14 @@
 # CLK-low width sweep), read and write energy per access, and standby leakage per stored pattern.
 #
 # Usage:  sim/macro/run_macro.sh [--typical] [--probe]
+#         sim/macro/run_macro.sh --only KIND [KIND ...] --carry <record-dir>
 #   --typical   one corner (mos_tt, 1.20 V, 25 C) instead of the 45-corner grid (debug probe).
 #   --probe     deck validation only: every bench at that one corner for 3 ns, one request per
 #               bench, exercising each measurement form the real requests use; writes no record.
+#   --only K ...  run only these kinds (pulse_high pulse_low energy leak_zeros leak_one1 leak_ones)
+#               and take every other kind's report unchanged from --carry <record-dir>, a record
+#               of this script: for re-running the grids a bench fix invalidated without
+#               repeating the valid ones. record.json lists the carried reports.
 #
 # Steps:
 #   1. design/netlist.sh --check for bitcell and column; bench_access.cir and the six generated
@@ -34,9 +39,32 @@ source "${HERE}/../harness/common/setup.sh"
 sim_setup --post macro_post.py
 TYPICAL=()
 PROBE=0
-[[ "${1:-}" == "--typical" ]] && TYPICAL=(--typical)
-[[ "${1:-}" == "--probe" ]] && PROBE=1
+ONLY=()
+CARRY=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --typical) TYPICAL=(--typical); shift ;;
+    --probe) PROBE=1; shift ;;
+    --only)
+      shift
+      while [[ $# -gt 0 && "$1" != --* ]]; do ONLY+=("$1"); shift; done
+      [[ ${#ONLY[@]} -gt 0 ]] || { echo "run_macro.sh: --only needs at least one kind" >&2; exit 2; }
+      ;;
+    --carry) CARRY="${2:-}"; shift 2 ;;
+    *) echo "run_macro.sh: unknown argument '$1'" >&2; exit 2 ;;
+  esac
+done
 KINDS=(pulse_high pulse_low energy leak_zeros leak_one1 leak_ones)
+for k in ${ONLY[@]+"${ONLY[@]}"}; do
+  [[ " ${KINDS[*]} " == *" ${k} "* ]] || { echo "run_macro.sh: --only: unknown kind '${k}'" >&2; exit 2; }
+done
+if [[ ${#ONLY[@]} -gt 0 ]]; then
+  [[ -n "${CARRY}" ]] || { echo "run_macro.sh: --only needs --carry <record-dir> for the other kinds' reports" >&2; exit 2; }
+elif [[ -n "${CARRY}" ]]; then
+  echo "run_macro.sh: --carry is only used with --only" >&2; exit 2
+fi
+RUN=(${ONLY[@]+"${ONLY[@]}"})
+[[ ${#ONLY[@]} -eq 0 ]] && RUN=("${KINDS[@]}")
 # fleet capacity policy: every submit waits out a capacity refusal (2am#6872) instead of failing
 KLT_CAPACITY_WAIT_S=600
 
@@ -59,6 +87,8 @@ run_klt_wait() {
     --report-out "${REC}/reports/${name}.json.gz" --format json \
     > "${WORK}/${name}.out" 2> "${WORK}/${name}.stderr" || rc=$?
   _klt_finish "${name}" "${REC}/reports/${name}.json.gz" "${rc}" "${tolerate4}" "klt sim ${name}"
+  # klt's completion record is a second copy of the report (about 650 kB per request); the report is the evidence
+  rm -f "${REC}/artifacts/${name}/batch-complete.json"
 }
 
 # run_group <kind> ...: the kinds' requests on the fleet at the same time, one process each.
@@ -105,15 +135,26 @@ fi
 new_record --scratch .req_pulse_high.json --scratch .req_pulse_low.json --scratch .req_energy.json \
   --scratch .req_leak_zeros.json --scratch .req_leak_one1.json --scratch .req_leak_ones.json \
   "${HERE}/records" reports artifacts
-for k in "${KINDS[@]}"; do
+for k in "${RUN[@]}"; do
   "${POST[@]}" request "${k}" "${HERE}/.req_${k}.json" "${TYPICAL[@]}"
   REQ[$k]="${HERE}/.req_${k}.json"
 done
+CARRIED=()
+if [[ ${#ONLY[@]} -gt 0 ]]; then
+  for k in "${KINDS[@]}"; do
+    [[ " ${ONLY[*]} " == *" ${k} "* ]] && continue
+    [[ -s "${CARRY}/reports/${k}.json.gz" ]] || { echo "run_macro.sh: --carry ${CARRY} has no report for ${k}" >&2; exit 2; }
+    cp "${CARRY}/reports/${k}.json.gz" "${REC}/reports/"
+    [[ -f "${CARRY}/reports/${k}.stderr" ]] && cp "${CARRY}/reports/${k}.stderr" "${REC}/reports/"
+    CARRIED+=("${k}")
+  done
+fi
 
 # --- the grids: one group at a time (see the header) ----------------------------------------------
-run_group pulse_high
-run_group pulse_low
-run_group energy leak_zeros leak_one1 leak_ones
+group() { local k; for k in "$@"; do [[ " ${RUN[*]} " == *" ${k} "* ]] && printf '%s\n' "${k}"; done; }
+G=(); for k in $(group pulse_high); do G+=("$k"); done; [[ ${#G[@]} -gt 0 ]] && run_group "${G[@]}"
+G=(); for k in $(group pulse_low); do G+=("$k"); done; [[ ${#G[@]} -gt 0 ]] && run_group "${G[@]}"
+G=(); for k in $(group energy leak_zeros leak_one1 leak_ones); do G+=("$k"); done; [[ ${#G[@]} -gt 0 ]] && run_group "${G[@]}"
 
 # --- post-process and record --------------------------------------------------------------------
 "${POST[@]}" pulse "${REC}/reports/pulse_high.json.gz" high grid > "${REC}/pulse_high.json"
@@ -125,10 +166,11 @@ done
   > "${REC}/energy.json"
 
 PDKTAG="$(pdk_release_tag)"
-python3 -I - "${REC}" "${STAMP}" "${PDKTAG}" "${TYPICAL[*]:-}" "${KINDS[@]}" <<'PY'
+python3 -I - "${REC}" "${STAMP}" "${PDKTAG}" "${TYPICAL[*]:-}" "${CARRY}" "${CARRIED[*]:-}" "${KINDS[@]}" <<'PY'
 import gzip, json, sys
 rec, stamp, pdktag, typical = sys.argv[1:5]
-kinds = sys.argv[5:]
+carry, carried = sys.argv[5], sys.argv[6].split()
+kinds = sys.argv[7:]
 L = lambda n: json.load(open(f"{rec}/{n}.json"))
 R = lambda k: json.load(gzip.open(f"{rec}/reports/{k}.json.gz", "rt"))
 hi, lo, en = L("pulse_high"), L("pulse_low"), L("energy")
@@ -206,6 +248,7 @@ out = {
     "measured_maximum": {"power_nw": max(all_max)[0], "corner": max(all_max)[1], "pattern": max(all_max)[2]} if all_max else None,
     "candidate_worst_corner": CAND,
   },
+  "carried_reports": {k: f"{carry}/reports/{k}.json.gz, copied unchanged by run_macro.sh --carry" for k in carried},
   "controls": {"smallest_grid_width_fails_at_every_corner": small_fail,
                "energy_accesses_completed": acc_ok, "leakage_corners_in_standby_state": sb_ok},
   "not_established": ["whole-macro (32 bit slice) energy and leakage", "Monte Carlo", "parasitic-extracted timing and power",

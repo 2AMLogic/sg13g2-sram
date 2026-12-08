@@ -102,8 +102,11 @@ margin, not a pass/fail:
 - **Area, minimum clock pulse, power**: recorded, no pass threshold
   (`spec/area-pulse-power-decision.md`). Area is the macro area in µm², with
   area per bit and bitcell area alongside; the comp figures below are the
-  reference scale. Minimum clock pulse is uncharacterized for this macro.
-  Power (dynamic energy per access, standby leakage) is not measured yet.
+  reference scale. Minimum clock pulse and power (dynamic energy per access,
+  standby leakage) are measured at every corner for the access bench's
+  representative macro (`sim/macro/records/20261208T220408Z/`: CLK high 1.075-3.210 ns, CLK low
+  0.622-2.675 ns; read 9097.5-29642.7 fJ, write 9088.5-31881.3 fJ per access;
+  standby up to 17539.99 nW), not for the whole 256 × 32 array.
 - **Retention**: hold SNM above is the retention row. Data-retention voltage
   is a non-goal at the canary tier.
 
@@ -220,7 +223,7 @@ protocol, described generically.
 | Rail sharing | open (target one rail) | bitcell characterization issue |
 | `SRAM.drawing` marker rules | open | bitcell layout issue |
 | Numeric area target | open, drawn figures recorded, no bound proposed (`spec/area-pulse-power-decision.md`) | array layout issue |
-| Macro minimum clock pulse, dynamic and leakage power | open, not measured (`spec/area-pulse-power-decision.md`) | #329 (power); Liberty generation (min pulse) |
+| Macro minimum clock pulse, dynamic and leakage power | measured at the 45 corners for the representative-macro DUT (`spec/area-pulse-power-decision.md`, `sim/macro/records/20261208T220408Z/`); the whole-macro scope and the Liberty constraints and power tables remain open | Liberty generation |
 | Physical row/column organization | open (candidate 128 × 64, `spec/wordline-rc-decision.md`) | array layout issue |
 | Wordline / bit-line wire-RC check | open (`spec/wordline-rc-decision.md`) | array layout issue |
 | Confirm the 1 ns bitcell write pulse (`spec/write-pulse-width-decision.md`) | open, measure flip time at `mos_ss` / 1.08 V / 125 °C and sweep 0.5 / 1 / 2 ns on the three worst write-margin corners | #69 |

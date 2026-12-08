@@ -17,7 +17,7 @@
         "role": "testbench",
         "path": "sim/README.md",
         "passed": true,
-        "content_hash": "sha256:e7bd9fc20f9b739fcdde821ba452507c70e30d99c18a42c648d48873df6171bd"
+        "content_hash": "sha256:570c19af1cbdc2c0da08423bd4825b710b553c180211f6f52b283958236333ef"
       },
       {
         "check": "present",
@@ -31,7 +31,7 @@
         "role": "testbench",
         "path": "sim/array/array_post.py",
         "passed": true,
-        "content_hash": "sha256:b919719ca289606ddd2f425ceb4daa55fd69e7c2a2ff149081c4fe08022df2dc"
+        "content_hash": "sha256:b389089f768539247373a3a75e4405069ce70a538ca4c082d3bf9bfa03b4668b"
       },
       {
         "check": "present",

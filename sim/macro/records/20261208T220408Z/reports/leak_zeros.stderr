@@ -1,0 +1,21 @@
+klt sim: notice: splitting 45 units into 2 batch jobs of at most 23 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt: batch job klt-sim-e820a056935e submitting to s3://<bucket>/jobs/klt-sim-e820a056935e
+klt: batch job klt-sim-e22e80e94275 submitting to s3://<bucket>/jobs/klt-sim-e22e80e94275
+klt sim: batch job klt-sim-e22e80e94275: submitted
+klt sim: shards 0/2 launched, 1 launching, 1 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-e820a056935e: submitted
+klt sim: batch job klt-sim-e22e80e94275 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-e22e80e94275`
+klt sim: shards 2/2 launched, 0 launching, 0 pending, 0 collected; launch rate 794.6/min, ETA 0m
+klt sim: batch job klt-sim-e820a056935e launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-e820a056935e`
+klt sim: batch job klt-sim-e22e80e94275 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-e820a056935e state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-e22e80e94275: running
+klt sim: batch job klt-sim-e22e80e94275 state=running elapsed=32s
+klt sim: batch job klt-sim-e820a056935e: running
+klt sim: batch job klt-sim-e820a056935e state=running elapsed=32s
+klt sim: batch job klt-sim-e820a056935e state=running elapsed=341s
+klt sim: batch job klt-sim-e22e80e94275 state=running elapsed=341s
+klt sim: batch job klt-sim-e22e80e94275: done
+klt sim: shards 2/2 launched, 0 launching, 0 pending, 1 collected; launch rate 0.1/min, ETA 0m
+klt sim: batch job klt-sim-e820a056935e: done
+klt sim: warning: request.batch.max_units_per_job 23 leaves jobs of 23 units, over the 5-unit serial upper bound for the fleet's 3600s whole-job ceiling (bound = options.timeout_s x units, not a runtime estimate; lower options.timeout_s to tighten it); a job still running at the ceiling is killed and every unit is reported batch_job_timeout (shown once per run)

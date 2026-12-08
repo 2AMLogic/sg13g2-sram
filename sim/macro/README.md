@@ -42,8 +42,10 @@ flips to the written value (cell Q - QB beyond 90 % of VDD) **and** Q[0] takes i
 required to change: a stuck output or an unflipped cell cannot pass. The corner's minimum is the
 smallest grid width at which both polarities are known to pass (the larger of the two per-polarity
 minima, monotone behaviour assumed and checked per polarity); the true minimum lies between it and
-the next smaller grid width. Each polarity is tested on every second grid point, so the per-polarity
-resolution is the squared grid ratio, 1.44.
+the widest failing width below it. Each polarity is tested on every second grid point, so the
+per-polarity resolution is the squared grid ratio, 1.44. A read is verified only when `Q[0]` takes a
+value it did not hold: once failed reads leave `Q[0]` on the value a later read expects, that readback
+cannot be told from a stuck output and the corner is recorded without a figure, with the reason.
 
 Inputs (D[0], GWEN = WEN) switch 0.3 ns after CLK has fully fallen, in the CLK-low phase, so a
 short CLK low phase is a short input-settling window; the address never moves. The record carries
@@ -77,9 +79,9 @@ Each corner records CLK high, CENL high and ACT low at the end (the standby stat
 
 Batch only (`klt sim --backend batch --wait-for-capacity 600`, and `batch.capacity_wait_s` 600 in
 each request). A failed submit exits 6 and does not fall back to a local grid. Each request is
-split into jobs of 15 corners (`batch.max_units_per_job`) so a job's corners all run at once and
-the job stays inside the fleet's whole-job ceiling; the artifacts directory of a record keeps the
-shard maps, so lost shards can be finished with `klt sim <request> --backend batch --resume`.
+split into jobs of 15 corners (`batch.max_units_per_job`), which run at once on a 16-worker instance
+and in two rounds on an 8-worker one, either way inside the fleet's 3600 s whole-job ceiling;
+the artifacts directory of a record keeps the shard maps, so lost shards can be finished with `klt sim <request> --backend batch --resume`.
 
 ## Records
 
@@ -97,4 +99,28 @@ RC, a pulse grid finer than ratio 1.2, output-load dependence.
 
 ## Status
 
-RECORD_STATUS_PLACEHOLDER
+Latest record `records/20261208T220408Z/` (45 corners, batch fleet; runner klt 0.10.0, ['c7i.4xlarge', 'c7i.8xlarge', 'm7i.4xlarge'],
+97-586 s per corner; all
+controls held, no errored corner):
+
+- Minimum clock pulse, CLK high (CLK low 2.5 ns): 1.075 ns (`mos_ff/1.200V/-40C`) to 3.210 ns (`mos_ss/1.080V/-40C`, `mos_ss/1.080V/25C`, `mos_ss/1.080V/125C`, the
+  grid's top point, where write-1 with its readback passes from 2.675 ns and write-0 failed at 2.229 ns).
+  The read limits it: at the largest failing width below a corner's minimum the write had succeeded
+  and the read had not at 30 of 45 corners. Wordline width at the minimum 1.08-3.25 ns; at the 3 ns reference 2.86-3.12 ns.
+- Minimum clock pulse, CLK low (CLK high 3 ns): 0.622 ns (`mos_ff/1.080V/25C`) to 2.675 ns
+  (9 corners); no figure at `mos_ss/1.080V/-40C`, `mos_ss/1.080V/25C`, `mos_ss/1.080V/125C`: write-0 with its readback fails up to 2.229 ns and passes at 3.210 ns there, and write-1 with its readback is not verified at any width (once the earlier failed reads left Q[0] on a 1, its readback cannot be told from a stuck output).
+- Energy per access: read 9098 fJ (`mos_ss/1.080V/-40C`) to 29643 fJ (`mos_ff/1.320V/-40C`); write 9089 fJ (`mos_ss/1.080V/-40C`) to
+  31881 fJ (`mos_ff/1.320V/-40C`), standby-subtracted (the standby term is under 1 fJ of 8 ns).
+- Standby power, zeros pattern: 6.88 nW (`mos_ss/1.080V/-40C`) to 17539.99 nW (`mos_ff/1.320V/125C`); one1 6.88-17539.99 nW; ones 6.88-17539.99 nW. Measured maximum across patterns and
+  corners 17539.99 nW at `mos_ff/1.320V/125C` (ones pattern); the candidate worst corner `mos_ff` / 1.32 V / 125 C reads 17539.99 nW (zeros), so it is the measured maximum.
+
+`records/20261208T220408Z/` re-runs only the three leakage grids; its CLK-sweep and energy reports are the first
+run's, copied unchanged (`record.json` `carried_reports`). `records/20261208T204528Z/` is that first run:
+its two sweeps and its energy grid are valid, its three leakage grids errored in every corner because a
+`.meas` card that read a subcircuit node by its dotted name (`v(xal.cenl)`) made ngspice's transient
+operating point singular at that node, while the 3 ns probe, which then used other cards, passed. The
+benches now read the standby state through two monitors, the probe runs the real cards retimed, and the
+leakage grids were re-run (their first re-run lost shards to Spot reclaims and a full fleet; the
+reports are the resubmits', `record.json` `note`). A second full run was started and abandoned when
+a Spot reclamation interrupted one of its CLK-low jobs; it is not recorded. klt's per-request completion record (a copy of
+the report) is not kept under `artifacts/`.

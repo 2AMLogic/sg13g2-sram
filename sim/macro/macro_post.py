@@ -34,8 +34,8 @@ How the three figures are measured (each record repeats it):
   or an unflipped cell cannot pass). The sweep opens with a reference read at CLK high 3 ns /
   low 2.5 ns that puts the start value on Q. A width passes when the cell flips and Q takes the
   written value; the corner's minimum is the smallest grid width at which both polarities are
-  known to pass (the larger of the two per-polarity minima), the true minimum lying between it
-  and the next smaller grid width. Monotone behaviour is assumed and checked per polarity.
+  known to pass (the larger of the two per-polarity minima); the true minimum lies between it and
+  the widest failing width below it. Monotone behaviour is assumed and checked per polarity.
 - Energy per access. bench_energy.cir is bench_access.cir itself: the same six accesses at 8 ns.
   For each cycle the supply energy (`VDD x Isupply`, the current through the VDD source) is
   integrated over one clock period that opens 3.5 ns before the cycle's CLK edge, so it holds
@@ -479,8 +479,9 @@ def verdict_pulse(m: dict, sweep: str) -> dict:
            "non_monotonic_polarities": nonmono}
     if len(both) == 2:
         k = max(mins[1], mins[0])
+        failing_below = [i for i in range(k) if not per_width[i]["pass"]]
         out.update(min_pulse_ns=PULSE_GRID_NS[k],
-                   largest_failing_below_min_ns=PULSE_GRID_NS[k - 1] if k else None,
+                   largest_failing_below_min_ns=PULSE_GRID_NS[max(failing_below)] if failing_below else None,
                    at_grid_lower_end=bool(mins[1] == 0 and mins[0] == 1),   # both polarities pass at their first tested width
                    wl_width_at_min_ns=per_width[k]["wl_width_ns"],
                    wl_rise_after_clk_at_min_ns=per_width[k]["wl_rise_after_clk_ns"])

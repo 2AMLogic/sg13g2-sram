@@ -145,13 +145,13 @@ def test_pulse_minimum_is_the_smallest_width_both_polarities_pass():
     # polarity 1 is tested at grid indices 0, 2, 4, ...: the first passing one is 4; polarity 0 at 1, 3, 5, ...: 5
     assert v["min_pulse_write1_read1_ns"] == mp.PULSE_GRID_NS[4]
     assert v["min_pulse_write0_read0_ns"] == mp.PULSE_GRID_NS[5]
-    assert v["min_pulse_ns"] == mp.PULSE_GRID_NS[5] and v["largest_failing_below_min_ns"] == mp.PULSE_GRID_NS[4]
+    assert v["min_pulse_ns"] == mp.PULSE_GRID_NS[5] and v["largest_failing_below_min_ns"] == mp.PULSE_GRID_NS[3]   # the widest failure
     assert v["pass_at_reference"] and v["non_monotonic_polarities"] == [] and v["at_grid_lower_end"] is False
     assert v["wl_width_at_min_ns"] == mp.PULSE_GRID_NS[5] and v["wl_rise_after_clk_at_min_ns"] == 0.4   # min(CLK, 1 ns)
     assert [r["pass"] for r in v["per_width"]] == [False] * 4 + [True] * 10
     assert all(not r["write_ok"] for r in v["per_width"][:4]) and all(not r["read_ok"] for r in v["per_width"][:4])
     lo = mp.verdict_pulse(_pulse_meas({1: 0, 0: 1}, "low"), "low")
-    assert lo["min_pulse_ns"] == mp.PULSE_GRID_NS[1] and lo["largest_failing_below_min_ns"] == mp.PULSE_GRID_NS[0]
+    assert lo["min_pulse_ns"] == mp.PULSE_GRID_NS[1] and lo["largest_failing_below_min_ns"] is None   # nothing fails below it
     assert lo["other_phase_ns"] == mp.LOW_SWEEP_HIGH_NS and lo["at_grid_lower_end"] is True
 
 
