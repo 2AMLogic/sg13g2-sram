@@ -108,15 +108,31 @@ column's precharge input at `Vpre1 pre1b 0 DC 0`, so that pair is clamped at
 VDD for the whole run. The macro drives both columns' precharges from one
 `PRE_B` (`design/macro/bit_slice.spice`, `XPC0`/`XPC1`). Clamping the
 half-selected pair at VDD is the pessimistic disturb case, per the EE
-review. The shared-`PRE_B` condition is not benched; re-benching on it is
-open. The EE re-derived one nominal point (TT, 1.20 V, 27 °C) from the shared
-precharge write evidence: the half-selected cell retained its data in both
-write cases, while the unselected bit lines fell to 71.2 mV and failed the
-separate line-hold check. That is one nominal point, not PVT coverage, and
-this record does not claim macro coverage for half-select retention. Macro
-coverage needs the macro's shared `PRE_B` benched across PVT (the line-hold
-check included); the row stays insufficient-evidence until then. The 71.2 mV
-figure is the EE's, not re-derived here.
+review. The macro's shared `PRE_B` condition is already benched:
+`sim/array/bench_access.cir` instantiates the real control block driving
+`bit_slice` (both precharges on one `PRE_B`), selects column 0 on address
+0x5A so column 1 is half-selected on the asserted `WL[45]`, and ran at all 45
+corners (`sim/array/records/20261028T135153Z/access.json`, `all_pass = true`).
+What is missing is the measurement: that bench has no `.meas` for the
+half-selected cell or the unselected pair, and the reducer's per-corner keys
+(`verdict_access`, `sim/array/array_post.py`) carry no half-select retention
+or bit-line hold. The open work is to add those two measurements to the
+existing bench and reduce them per corner, not to build a new bench.
+
+The EE's nominal point (TT, 1.20 V, 27 °C) is the first column record,
+`sim/column/records/20261027T211740Z/write.json`: in both write cases
+`half_selected_cell_retained` is true, `half_selected_bl_min_v` is 0.0711553 V
+and `unselected_column_bit_lines_hold` is false (71.2 mV; filed as #43). That
+record is superseded. The later column records (`20261027T220739Z`,
+`20261027T234939Z`, `20261028T144040Z`) read 1.11843 V with the line hold true,
+because #43's fix is the per-pair enable `Vpre1 pre1b 0 DC 0`
+(`sim/column/bench_write.cir:16`), the clamp described above. The clamp is not
+the macro's shared `PRE_B`, so the later passing records do not retire the
+concern; #43 closed on the clamped result and the shared-`PRE_B` condition
+stays unmeasured. This is one nominal point, not PVT coverage, and this
+record does not claim macro coverage for half-select retention. The row stays
+insufficient-evidence until the half-select retention and line-hold
+measurements are reduced across the 45 corners of the shared-`PRE_B` bench.
 
 The bench searches for the first crossing starting at 0.90 ns. The reducer
 now checks the unrounded crossing against both time bounds. It rejects a

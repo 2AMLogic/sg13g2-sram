@@ -179,8 +179,10 @@ in [Statistical treatment](#statistical-treatment). The write-margin row stays
 open until both polarities' trips and driven lows are measured on the same
 mismatch draw and the smaller difference is graded, recording seeds, sample
 count, negative control and trip-resolution uncertainty; cell-only evidence
-(#68) does not close it. Half-select retention is benched on the macro's shared
-`PRE_B` across PVT before macro coverage is claimed. A corner that cannot be
+(#68) does not close it. Half-select retention and unselected
+bit-line hold are measured on the macro's shared `PRE_B` (the condition
+`sim/array/bench_access.cir` already runs at 45 corners, without those
+measurements) before macro coverage is claimed. A corner that cannot be
 closed is recorded as an open result, not dropped.
 
 The 25 mV guard band is provisional until the rerun also measures or bounds
