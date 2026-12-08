@@ -315,8 +315,11 @@ def verdict_write(m: dict) -> dict:
     """Per-corner write result from a {measurement: value} dict; margin_v None when it cannot be formed."""
     flips = None
     try:
-        # read both samples of every level before grading: `and` would skip a missing d_fin when d_end >= 0
-        flips = [(m[f"d_end_{k}"] < 0) & (m[f"d_fin_{k}"] < 0) for k in range(N_LEVELS)]
+        # read both samples of every level before grading: `and` would skip a missing d_fin when d_end >= 0.
+        # A NaN/inf sample is unusable, not "did not flip": reject it before any comparison.
+        samples = [(m[f"d_end_{k}"], m[f"d_fin_{k}"]) for k in range(N_LEVELS)]
+        if all(_num(a) and _num(b) for a, b in samples):
+            flips = [(a < 0) & (b < 0) for a, b in samples]
     except (KeyError, TypeError):
         pass
     row: dict = {}
@@ -333,6 +336,9 @@ def verdict_write(m: dict) -> dict:
         g = lambda k: m.get(f"{k}_{c}")
         cs: dict = {"written": written}
         try:
+            # every voltage must be finite before any comparison; tf may be None (the cell never crossed)
+            if not all(_num(g(k)) for k in ("fl", "ff", "ldrv", "hs")) or not (g("tf") is None or _num(g("tf"))):
+                raise ValueError("non-finite or missing measurement")
             within, delay_ns = flip_within(g("tf"), T_WL_RISE_NS, PULSE_NS)
             cs.update(q_minus_qb_at_pulse_end_v=g("fl"), q_minus_qb_final_v=g("ff"),
                       driver_bit_line_low_v=g("ldrv"),

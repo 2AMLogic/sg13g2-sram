@@ -132,7 +132,7 @@ voltage `L_drv` can put the difference between grid points.
 
 #### Guard band and net bias
 
-Four idealisations act on `L_trip - L_drv`, with these signs:
+Five idealisations act on `L_trip - L_drv`, with these signs:
 
 | Bias | Effect on the margin |
 |---|---|
@@ -140,9 +140,10 @@ Four idealisations act on `L_trip - L_drv`, with these signs:
 | `L_trip` floored to the 25 mV grid | understates |
 | Stiff-VDD reference complement vs the latch-held `BLB0` | overstates |
 | No bit-line wire RC (pre-layout) | overstates |
+| Reference-cell pass bar (`Q < QB`) looser than the driven cell's (±0.5 V) | overstates: measured at 1 of 45 archived corners (`mos_fs/1.080V/-40C`), where the trip falls 0.375 V → 0.350 V, 0.025 V (one grid step), and the other 44 corners are unchanged; see Standalone trip sweep |
 
-Three of the four overstate the margin and none of the three is bounded by
-this record; only the grid flooring understates, and it is bounded below one
+Four of the five overstate the margin and only the last is measured here (the
+other three are not bounded by this record); only the grid flooring understates, and it is bounded below one
 grid step (0.025 V). The net sign near zero is therefore not known to be
 conservative, and a strict sign test cannot discriminate pass from fail
 there. The pass rule is a **chosen guard band** of one grid step (0.025 V) on
@@ -150,7 +151,10 @@ the margin. It is not a bound on any bias and does not claim that one step
 covers them. This departs from the origin's strictly positive rule (tightening
 only); the origin finding is gf180-sram#600.
 The 45-corner
-archive minimum, 0.249796 V, clears it by a factor of ten. Measuring `L_trip`
+archive minimum, 0.249796 V, is reproducible, but every driven-low sample was
+taken 0.750-0.9125 ns after its crossing, so the archive does not show the
+margin at the crossing and no multiple of the guard band is claimed from it.
+Measuring `L_trip`
 against the bit line at the crossing would remove the late-sample bias and
 is the open alternative.
 

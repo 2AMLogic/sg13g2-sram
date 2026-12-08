@@ -176,6 +176,12 @@ mismatch draw and the smaller difference is graded; cell-only evidence (#68)
 does not close it. A corner that cannot be
 closed is recorded as an open result, not dropped.
 
+The archived 45-corner write grid does not qualify for signoff as it stands:
+its report has a null PDK stamp, unstaged models and an engine-build mismatch
+(ngspice-42 local, ngspice-46 worker). Signoff needs a rerun with verified model
+and engine identities; see the
+[provenance caveat](write-margin-definition-decision.md) ("Provenance caveat" paragraph).
+
 ## Reference row: shipped `RM_IHPSG13_1P_256x32_c2_bm_bist`
 
 Comparison data, not a target. Read 2026-10-17 from the PDK's

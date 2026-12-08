@@ -120,6 +120,28 @@ def test_write_unusable_voltage_fails_only_its_corner():
         assert out["failing_corners"] == ["bad"], over
 
 
+def test_write_non_finite_samples_never_pass_or_report_a_margin():
+    """NaN/inf in any required sample fails the corner and withholds the aggregate margin; other corners still grade."""
+    nan, inf = float("nan"), float("inf")
+    probes = [{"d_end_32": nan}, {"d_fin_32": nan}, {"d_end_0": inf}, {"fl_c": -inf}, {"ff_d": inf}, {"hs_d": inf},
+              {"hs_c": nan}, {"ldrv_d": nan, "fl_d": 0.0}, {"ldrv_c": nan, "fl_c": 0.0}, {"tf_c": nan}]
+    for over in probes:
+        rep = {"corners": [
+            {"corner_id": "bad", "status": "ok",
+             "measurements": [{"name": k, "value": v} for k, v in write_meas(12, **over).items()]},
+            {"corner_id": "good", "status": "ok",
+             "measurements": [{"name": k, "value": v} for k, v in write_meas(12).items()]}]}
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "w.json"
+            path.write_text(json.dumps(rep))
+            out = ap.cmd_write(str(path), "t")
+        bad, good = out["corners"]
+        assert bad["pass"] is False and bad.get("write_margin_v") is None, (over, bad)
+        assert good["pass"] is True and good["write_margin_v"] is not None, over
+        assert out["failing_corners"] == ["bad"], over
+        json.dumps(out, allow_nan=False)            # no NaN token anywhere in the emitted record
+
+
 def test_archived_write_record_keeps_its_verdicts():
     rec = REPO / "sim/array/records/20261028T144609Z"
     archived = json.loads((rec / "write.json").read_text())
