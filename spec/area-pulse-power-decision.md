@@ -33,7 +33,7 @@ voltage is a separate quantity, outside canary scope (see "Retention").
 | Quantity | Form | Measured where | Pass threshold |
 |---|---|---|---|
 | Area | recorded | drawn macro layout (GDS/LEF) | none; reference scale only |
-| Minimum clock pulse | recorded, no pass threshold: measured at the 45 corners, CLK high 1.075-3.210 ns, CLK low 0.622-2.675 ns | per-corner macro clock-width sweep, `sim/macro/bench_pulse_high.cir`, `bench_pulse_low.cir` | none |
+| Minimum clock pulse | recorded, no pass threshold: measured at the 45 corners, CLK high 1.075-3.210 ns, CLK low 0.622-2.675 ns at 42 of 45 corners (22 not established as pulse widths, 3 open; see item 4) | per-corner macro clock-width sweep, `sim/macro/bench_pulse_high.cir`, `bench_pulse_low.cir` | none |
 | Power | recorded, no pass threshold: measured at the 45 corners for the representative-macro DUT, read 9097.5-29642.7 fJ and write 9088.5-31881.3 fJ per access, standby 6.88-17539.99 nW; comp figures quoted below as the scale | `sim/macro/bench_energy.cir`, `bench_leak_*.cir` | none |
 | Retention | covered by hold SNM; data-retention voltage is an open item | hold SNM bench | hold SNM > 0 (existing row) |
 
@@ -127,7 +127,7 @@ voltage is a separate quantity, outside canary scope (see "Retention").
    `Q[0]` must change for a pass. DUT scope as in the header: the
    representative macro, not the whole array.
    - CLK high minimum (CLK low held at 2.5 ns): 1.075 ns (6 corners) to 3.210 ns (3 corners). At `mos_ss/1.080V/-40C`, `mos_ss/1.080V/25C`, `mos_ss/1.080V/125C` the minimum is the grid's top point, 3.210 ns: write-1 with its readback passes from 2.675 ns, write-0 failed at 2.229 ns and is next tested at 3.210 ns, so the figure is an upper bound for write-0's true minimum, which lies in (2.229, 3.210] ns.
-   - CLK low minimum (CLK high held at 3 ns): 0.622 ns (2 corners) to 2.675 ns (9 corners). No CLK-low minimum is recorded at `mos_ss/1.080V/-40C`, `mos_ss/1.080V/25C`, `mos_ss/1.080V/125C`: write-0 with its readback fails up to 2.229 ns and passes at 3.210 ns, and write-1 with its readback is not verified at any grid width (the write itself passes from 0.300 ns, but once the earlier failed reads left `Q[0]` on a 1 its readback cannot be told from a stuck output); the figure there lies above 2.229 ns and is left open.
+   - CLK low minimum (CLK high held at 3 ns): 0.622 ns (2 corners) to 2.675 ns (9 corners). No CLK-low minimum is recorded at `mos_ss/1.080V/-40C`, `mos_ss/1.080V/25C`, `mos_ss/1.080V/125C`: write-0 with its readback fails up to 2.229 ns and passes at 3.210 ns, and write-1 with its readback is not verified at any grid width (the write itself passes from 0.300 ns, but once the earlier failed reads left `Q[0]` on a 1 its readback cannot be told from a stuck output); the figure there lies above 2.229 ns and is left open. **Not established as a pulse width at 22 of the 42 corners with a figure** (the 0.622 and 0.746 ns minima): the EE key's review of `683a5c0` finds the wordline already asserted when the write cycle opened there (it does not fall inside its own cycle, and the 0.682-1.628 ns CLK-to-wordline delay exceeds a 0.622 ns low phase), so those figures are not two precharged accesses; the bench does not yet require the wordline to fall inside its cycle, and the CLK-low row is left open for a bench change and re-run. The 3 corners without a figure are unbounded above 2.229 ns (3.210 ns passes there), so 2.675 ns is not the worst case.
    - The read limits the CLK high phase: at the largest failing width below a
      corner's CLK-high minimum the write had already succeeded and the read had
      not at 30 of 45 corners; at the other 15 both failed.
@@ -141,7 +141,7 @@ voltage is a separate quantity, outside canary scope (see "Retention").
      successor. The reference read passed at every corner
      (no exceptions).
    - Wordline width (`WL[45]`, 50 % to 50 %): 1.077-3.253 ns at a corner's CLK-high
-     minimum, 2.920-3.092 ns at its CLK-low minimum, and 2.862-3.120 ns
+     minimum, 2.920-3.092 ns at its CLK-low minimum (only the 19 corners where the wordline fall lands inside the measured cycle; `—` in the table elsewhere, see `record.json` `wordline_width_at_min_ns.measured_corners`), and 2.862-3.120 ns
      at the 3 ns reference, where the wordline rises 0.682-1.628 ns after the CLK edge.
      Through the macro's control and decoder the wordline window is the CLK
      high phase less the control and decoder delay; the write-margin bench's
@@ -155,7 +155,13 @@ voltage is a separate quantity, outside canary scope (see "Retention").
    Liberty characterization against this sweep's write-and-readback test with
    the other phase held at one stated width and the inputs switching 0.3 ns
    after the CLK fall) and the resolution differ. No better-or-worse claim is
-   made.
+   made on the pulse widths. The comp's tCKH is a pin constraint with clock-to-DOUT
+   (3.09 ns typ) separate, while this sweep needs the read to finish inside the
+   phase, so the 7.4-8x ratio is definitional. A minimum cycle is not recorded: the
+   phases were never minimised in one run. Both minima are for one nominal cell
+   (word 0x5A, bit 0) with no mismatch; an array minimum is set by the worst of
+   8,192 cells, a gap this record does not close. The only public comp stating a
+   minimum clock low time is GF180MCU (180 nm, 1.8-5.0 V, 512 x 8): direction only.
 
 ### Power
 
@@ -220,8 +226,14 @@ macro's (BIST and bit mask included, 8,192 cells) at three diagonal corners;
 the comp's total typical power is a whole-macro toggle event in uW/MHz. This
 repo's are 318 cells and periphery over 45 corners, and an energy per access
 under the window, transition and load definitions above. DUT scope and event
-definitions are not matched, so no better-or-worse claim is made; a
-comparison needs a whole-macro DUT and a matched event definition.
+definitions are not matched, so no like-for-like better-or-worse claim is made.
+A one-sided bound does follow: at each comp corner this 318-cell DUT reads
+0.59-0.80x the comp's whole-macro leakage (384.5 vs 653.3 nW at ss/1.08V/125C;
+162.9 vs 234.8 nW at ff/1.32V/-40C; 79.1 vs 99.0 nW at tt/1.20V/25C) and
+0.45-0.69x its energy per toggle (30.36/46.53/37.73 pJ), and the 31 absent bit
+slices can only add, so whole-macro leakage and energy per access will exceed
+the comp's. The measured maximum, 17.54 uW (ff/1.32V/125C), has no comp counterpart.
+A like-for-like comparison needs a whole-macro DUT and a matched event definition.
 
 ### Measured figures per corner
 

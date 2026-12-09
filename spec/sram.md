@@ -105,7 +105,7 @@ margin, not a pass/fail:
   reference scale. Minimum clock pulse and power (dynamic energy per access,
   standby leakage) are measured at every corner for the access bench's
   representative macro (`sim/macro/records/20261208T220408Z/`: CLK high 1.075-3.210 ns, CLK low
-  0.622-2.675 ns; read 9097.5-29642.7 fJ, write 9088.5-31881.3 fJ per access;
+  0.622-2.675 ns at 42 of 45 corners, open (above 2.229 ns, unbounded) at 3 `mos_ss/1.080V` corners, and not established as a pulse width at the 22 corners at 0.622/0.746 ns (wordline not deasserted in its cycle, see the decision record); 3.210 ns for CLK high at those 3 corners is an upper bound; read 9097.5-29642.7 fJ, write 9088.5-31881.3 fJ per access;
   standby up to 17539.99 nW), not for the whole 256 × 32 array.
 - **Retention**: hold SNM above is the retention row. Data-retention voltage
   is a non-goal at the canary tier.
