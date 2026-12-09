@@ -312,14 +312,16 @@ def test_table_lists_every_corner_and_its_gaps():
                                               {"corner_id": "mos_ff/1.320V/125C", "standby_power_nw": None, "error": "missing or non-numeric measurement"}]})
         out = mp.table(d)
     lines = out.splitlines()
-    assert lines[0].startswith("| Corner") and len(lines) == 12            # header, rule, two corners, blank, title, six gaps
+    assert lines[0].startswith("| Corner") and len(lines) == 14            # header, rule, two corners, blank, † footnote, blank, title, six gaps
     assert lines[2] == ("| `mos_tt/1.200V/25C` | 0.746 | 0.896 | 0.746 / 0.746 | 100.0 | 200.0 | 50.00 / 50.00 / 50.00 |"), lines[2]
     assert lines[3] == "| `mos_ff/1.320V/125C` | — | — | — / — | — | — | — / — / — |", lines[3]
-    assert lines[5] == "Corners without a figure, with the reason:"
-    assert lines[6] == "- CLK high minimum at `mos_ff/1.320V/125C` (missing or non-numeric measurement)"
+    assert lines[5].startswith(mp.NOT_ESTABLISHED_MARK + " CLK low minimum not established"), lines[5]
+    assert mp._low_cell(0.622) == "0.622 †" and mp._low_cell(0.746) == "0.746 †" and mp._low_cell(1.858) == "1.858"
+    assert lines[7] == "Corners without a figure, with the reason:"
+    assert lines[8] == "- CLK high minimum at `mos_ff/1.320V/125C` (missing or non-numeric measurement)"
     assert "- read/write energy at `mos_ff/1.320V/125C` (missing or non-numeric measurement)" in lines
     assert "- standby power, ones pattern at `mos_ff/1.320V/125C` (missing or non-numeric measurement)" in lines
-    assert not any("mos_tt/1.200V/25C" in l for l in lines[6:])
+    assert not any("mos_tt/1.200V/25C" in l for l in lines[8:])
 
 
 if __name__ == "__main__":

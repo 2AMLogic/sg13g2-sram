@@ -33,7 +33,7 @@ voltage is a separate quantity, outside canary scope (see "Retention").
 | Quantity | Form | Measured where | Pass threshold |
 |---|---|---|---|
 | Area | recorded | drawn macro layout (GDS/LEF) | none; reference scale only |
-| Minimum clock pulse | recorded, no pass threshold: measured at the 45 corners, CLK high 1.075-3.210 ns, CLK low 0.622-2.675 ns at 42 of 45 corners (22 not established as pulse widths, 3 open; see item 4) | per-corner macro clock-width sweep, `sim/macro/bench_pulse_high.cir`, `bench_pulse_low.cir` | none |
+| Minimum clock pulse | recorded, no pass threshold: measured at the 45 corners, CLK high 1.075-3.210 ns, CLK low 1.858-2.675 ns at the 20 corners where the wordline deasserts inside its cycle (22 corners at 0.622/0.746 ns not established as pulse widths, 3 open; see item 4) | per-corner macro clock-width sweep, `sim/macro/bench_pulse_high.cir`, `bench_pulse_low.cir` | none |
 | Power | recorded, no pass threshold: measured at the 45 corners for the representative-macro DUT, read 9097.5-29642.7 fJ and write 9088.5-31881.3 fJ per access, standby 6.88-17539.99 nW; comp figures quoted below as the scale | `sim/macro/bench_energy.cir`, `bench_leak_*.cir` | none |
 | Retention | covered by hold SNM; data-retention voltage is an open item | hold SNM bench | hold SNM > 0 (existing row) |
 
@@ -127,7 +127,7 @@ voltage is a separate quantity, outside canary scope (see "Retention").
    `Q[0]` must change for a pass. DUT scope as in the header: the
    representative macro, not the whole array.
    - CLK high minimum (CLK low held at 2.5 ns): 1.075 ns (6 corners) to 3.210 ns (3 corners). At `mos_ss/1.080V/-40C`, `mos_ss/1.080V/25C`, `mos_ss/1.080V/125C` the minimum is the grid's top point, 3.210 ns: write-1 with its readback passes from 2.675 ns, write-0 failed at 2.229 ns and is next tested at 3.210 ns, so the figure is an upper bound for write-0's true minimum, which lies in (2.229, 3.210] ns.
-   - CLK low minimum (CLK high held at 3 ns): 0.622 ns (2 corners) to 2.675 ns (9 corners). No CLK-low minimum is recorded at `mos_ss/1.080V/-40C`, `mos_ss/1.080V/25C`, `mos_ss/1.080V/125C`: write-0 with its readback fails up to 2.229 ns and passes at 3.210 ns, and write-1 with its readback is not verified at any grid width (the write itself passes from 0.300 ns, but once the earlier failed reads left `Q[0]` on a 1 its readback cannot be told from a stuck output); the figure there lies above 2.229 ns and is left open. **Not established as a pulse width at 22 of the 42 corners with a figure** (the 0.622 and 0.746 ns minima): the EE key's review of `683a5c0` finds the wordline already asserted when the write cycle opened there (it does not fall inside its own cycle, and the 0.682-1.628 ns CLK-to-wordline delay exceeds a 0.622 ns low phase), so those figures are not two precharged accesses; the bench does not yet require the wordline to fall inside its cycle, and the CLK-low row is left open for a bench change and re-run. The 3 corners without a figure are unbounded above 2.229 ns (3.210 ns passes there), so 2.675 ns is not the worst case.
+   - CLK low minimum (CLK high held at 3 ns): 0.622 ns (2 corners) to 2.675 ns (9 corners). No CLK-low minimum is recorded at `mos_ss/1.080V/-40C`, `mos_ss/1.080V/25C`, `mos_ss/1.080V/125C`: write-0 with its readback fails up to 2.229 ns and passes at 3.210 ns, and write-1 with its readback is not verified at any grid width (the write itself passes from 0.300 ns, but once the earlier failed reads left `Q[0]` on a 1 its readback cannot be told from a stuck output); the figure there lies above 2.229 ns and is left open. **Not established as a pulse width at 22 of the 42 corners with a figure** (the 0.622 and 0.746 ns minima): the wordline is already asserted when the write cycle opens there: approximating its fall delay by its rise delay plus the measured reference-width offset, the wordline-low window at each such corner's own CLK-low minimum is -0.563 to +0.089 ns (15 of the 22 at or below 0 ns, so the wordline never deasserts), against +0.644 to +1.541 ns, all positive, at the 20 corners at 1.858 ns and above; the minima are bimodal (nothing at 0.896-1.548 ns), and the 0.682-1.628 ns CLK-to-wordline delay exceeds a 0.622 ns low phase, so those figures are not two precharged accesses; the bench does not yet require the wordline to fall inside its cycle, and the established CLK-low figure is 1.858-2.675 ns over the 20 corners, and the row stays open below that pending a bench change and re-run; the table marks the 22 with †. The 3 corners without a figure are unbounded above 2.229 ns (3.210 ns passes there), so 2.675 ns is not the worst case.
    - The read limits the CLK high phase: at the largest failing width below a
      corner's CLK-high minimum the write had already succeeded and the read had
      not at 30 of 45 corners; at the other 15 both failed.
@@ -254,10 +254,10 @@ text drifts from the latest record.
 | `mos_tt/1.080V/125C` | 2.229 | 2.229 | 2.277 / 3.058 | 11317.0 | 11773.1 | 2410.11 / 2410.11 / 2410.11 |
 | `mos_tt/1.200V/-40C` | 1.548 | 1.858 | 1.538 / 3.005 | 17208.9 | 18130.1 | 27.00 / 26.90 / 27.00 |
 | `mos_tt/1.200V/25C` | 1.548 | 1.858 | 1.548 / 3.019 | 17061.7 | 18076.9 | 79.06 / 79.06 / 79.06 |
-| `mos_tt/1.200V/125C` | 1.548 | 0.746 | 1.590 / — | 16399.2 | 17633.2 | 2925.08 / 2925.08 / 2925.08 |
-| `mos_tt/1.320V/-40C` | 1.548 | 0.746 | 1.566 / — | 25101.2 | 26720.2 | 43.18 / 43.18 / 43.18 |
-| `mos_tt/1.320V/25C` | 1.548 | 0.746 | 1.579 / — | 24403.7 | 26202.3 | 115.05 / 115.05 / 118.25 |
-| `mos_tt/1.320V/125C` | 1.548 | 0.746 | 1.617 / — | 22811.6 | 24890.1 | 3520.81 / 3520.81 / 3520.81 |
+| `mos_tt/1.200V/125C` | 1.548 | 0.746 † | 1.590 / — | 16399.2 | 17633.2 | 2925.08 / 2925.08 / 2925.08 |
+| `mos_tt/1.320V/-40C` | 1.548 | 0.746 † | 1.566 / — | 25101.2 | 26720.2 | 43.18 / 43.18 / 43.18 |
+| `mos_tt/1.320V/25C` | 1.548 | 0.746 † | 1.579 / — | 24403.7 | 26202.3 | 115.05 / 115.05 / 118.25 |
+| `mos_tt/1.320V/125C` | 1.548 | 0.746 † | 1.617 / — | 22811.6 | 24890.1 | 3520.81 / 3520.81 / 3520.81 |
 | `mos_ss/1.080V/-40C` | 3.210 | — | 3.197 / — | 9097.5 | 9088.5 | 6.88 / 6.88 / 6.88 |
 | `mos_ss/1.080V/25C` | 3.210 | — | 3.194 / — | 9289.3 | 9261.0 | 11.24 / 11.24 / 11.24 |
 | `mos_ss/1.080V/125C` | 3.210 | — | 3.253 / — | 9454.5 | 9426.7 | 384.46 / 384.46 / 384.46 |
@@ -266,34 +266,36 @@ text drifts from the latest record.
 | `mos_ss/1.200V/125C` | 2.229 | 2.675 | 2.284 / 3.062 | 13905.4 | 14348.9 | 472.17 / 472.17 / 472.17 |
 | `mos_ss/1.320V/-40C` | 1.548 | 1.858 | 1.563 / 3.028 | 21258.1 | 22244.9 | 13.29 / 13.29 / 13.29 |
 | `mos_ss/1.320V/25C` | 1.548 | 1.858 | 1.565 / 3.039 | 20584.3 | 21683.3 | 23.68 / 23.68 / 23.68 |
-| `mos_ss/1.320V/125C` | 1.548 | 0.746 | 1.592 / — | 19397.0 | 20569.4 | 577.72 / 577.72 / 577.72 |
+| `mos_ss/1.320V/125C` | 1.548 | 0.746 † | 1.592 / — | 19397.0 | 20569.4 | 577.72 / 577.72 / 577.72 |
 | `mos_ff/1.080V/-40C` | 1.548 | 1.858 | 1.561 / 3.025 | 13699.6 | 14400.5 | 58.73 / 58.73 / 58.73 |
-| `mos_ff/1.080V/25C` | 1.548 | 0.622 | 1.575 / — | 13780.9 | 14637.6 | 371.50 / 371.50 / 371.50 |
-| `mos_ff/1.080V/125C` | 1.548 | 0.746 | 1.625 / — | 13475.8 | 14543.2 | 12141.94 / 12141.94 / 12142.00 |
-| `mos_ff/1.200V/-40C` | 1.075 | 0.746 | 1.077 / — | 20730.1 | 22098.1 | 96.89 / 96.89 / 96.89 |
-| `mos_ff/1.200V/25C` | 1.548 | 0.746 | 1.587 / — | 20353.8 | 21892.6 | 496.84 / 496.84 / 496.84 |
-| `mos_ff/1.200V/125C` | 1.548 | 0.746 | 1.630 / — | 19264.1 | 21055.5 | 14646.57 / 14646.57 / 14646.57 |
-| `mos_ff/1.320V/-40C` | 1.075 | 0.746 | 1.111 / — | 29642.7 | 31881.3 | 162.85 / 162.85 / 162.85 |
-| `mos_ff/1.320V/25C` | 1.075 | 0.746 | 1.120 / — | 28586.9 | 31047.3 | 675.72 / 675.72 / 675.72 |
-| `mos_ff/1.320V/125C` | 1.075 | 0.746 | 1.146 / — | 26406.8 | 29179.8 | 17539.99 / 17539.99 / 17539.99 |
+| `mos_ff/1.080V/25C` | 1.548 | 0.622 † | 1.575 / — | 13780.9 | 14637.6 | 371.50 / 371.50 / 371.50 |
+| `mos_ff/1.080V/125C` | 1.548 | 0.746 † | 1.625 / — | 13475.8 | 14543.2 | 12141.94 / 12141.94 / 12142.00 |
+| `mos_ff/1.200V/-40C` | 1.075 | 0.746 † | 1.077 / — | 20730.1 | 22098.1 | 96.89 / 96.89 / 96.89 |
+| `mos_ff/1.200V/25C` | 1.548 | 0.746 † | 1.587 / — | 20353.8 | 21892.6 | 496.84 / 496.84 / 496.84 |
+| `mos_ff/1.200V/125C` | 1.548 | 0.746 † | 1.630 / — | 19264.1 | 21055.5 | 14646.57 / 14646.57 / 14646.57 |
+| `mos_ff/1.320V/-40C` | 1.075 | 0.746 † | 1.111 / — | 29642.7 | 31881.3 | 162.85 / 162.85 / 162.85 |
+| `mos_ff/1.320V/25C` | 1.075 | 0.746 † | 1.120 / — | 28586.9 | 31047.3 | 675.72 / 675.72 / 675.72 |
+| `mos_ff/1.320V/125C` | 1.075 | 0.746 † | 1.146 / — | 26406.8 | 29179.8 | 17539.99 / 17539.99 / 17539.99 |
 | `mos_sf/1.080V/-40C` | 2.229 | 2.675 | 2.318 / 3.091 | 10378.3 | 10552.8 | 22.08 / 22.08 / 22.08 |
 | `mos_sf/1.080V/25C` | 2.229 | 2.675 | 2.318 / 3.092 | 10562.6 | 10805.9 | 102.07 / 102.07 / 102.07 |
-| `mos_sf/1.080V/125C` | 2.229 | 0.746 | 2.364 / — | 10604.3 | 10952.7 | 4049.95 / 4049.95 / 4049.95 |
+| `mos_sf/1.080V/125C` | 2.229 | 0.746 † | 2.364 / — | 10604.3 | 10952.7 | 4049.95 / 4049.95 / 4049.95 |
 | `mos_sf/1.200V/-40C` | 1.548 | 1.858 | 1.612 / 3.072 | 16095.8 | 16845.0 | 34.16 / 34.16 / 34.16 |
 | `mos_sf/1.200V/25C` | 1.548 | 2.229 | 1.621 / 3.084 | 15956.8 | 16842.7 | 138.51 / 138.51 / 138.51 |
-| `mos_sf/1.200V/125C` | 1.548 | 0.746 | 1.663 / — | 15412.9 | 16483.3 | 4924.29 / 4924.29 / 4924.29 |
-| `mos_sf/1.320V/-40C` | 1.075 | 0.746 | 1.129 / — | 23553.8 | 25001.6 | 50.18 / 50.18 / 50.18 |
-| `mos_sf/1.320V/25C` | 1.075 | 0.746 | 1.137 / — | 22892.9 | 24513.9 | 185.55 / 185.55 / 185.55 |
-| `mos_sf/1.320V/125C` | 1.548 | 0.746 | 1.677 / — | 21476.6 | 23387.4 | 5933.10 / 5933.10 / 5933.10 |
+| `mos_sf/1.200V/125C` | 1.548 | 0.746 † | 1.663 / — | 15412.9 | 16483.3 | 4924.29 / 4924.29 / 4924.29 |
+| `mos_sf/1.320V/-40C` | 1.075 | 0.746 † | 1.129 / — | 23553.8 | 25001.6 | 50.18 / 50.18 / 50.18 |
+| `mos_sf/1.320V/25C` | 1.075 | 0.746 † | 1.137 / — | 22892.9 | 24513.9 | 185.55 / 185.55 / 185.55 |
+| `mos_sf/1.320V/125C` | 1.548 | 0.746 † | 1.677 / — | 21476.6 | 23387.4 | 5933.10 / 5933.10 / 5933.10 |
 | `mos_fs/1.080V/-40C` | 2.229 | 2.675 | 2.143 / 2.920 | 12007.0 | 12360.3 | 17.11 / 17.10 / 17.10 |
 | `mos_fs/1.080V/25C` | 2.229 | 2.675 | 2.144 / 2.924 | 12121.8 | 12577.8 | 59.03 / 59.03 / 59.03 |
 | `mos_fs/1.080V/125C` | 2.229 | 1.858 | 2.204 / — | 12020.0 | 12607.9 | 2292.78 / 2292.78 / 2292.78 |
 | `mos_fs/1.200V/-40C` | 1.548 | 1.858 | 1.487 / 2.952 | 18478.5 | 19428.1 | 30.98 / 31.07 / 30.98 |
 | `mos_fs/1.200V/25C` | 1.548 | 1.858 | 1.488 / 2.968 | 18201.1 | 19318.5 | 87.86 / 87.86 / 87.86 |
-| `mos_fs/1.200V/125C` | 2.229 | 0.746 | 2.240 / — | 17324.4 | 18641.4 | 2764.70 / 2764.70 / 2764.70 |
-| `mos_fs/1.320V/-40C` | 1.548 | 0.622 | 1.523 / — | 26787.3 | 28502.6 | 55.93 / 55.93 / 55.93 |
-| `mos_fs/1.320V/25C` | 1.548 | 0.746 | 1.533 / — | 25852.2 | 27760.9 | 135.75 / 135.75 / 135.75 |
-| `mos_fs/1.320V/125C` | 1.548 | 0.746 | 1.566 / — | 23994.9 | 26145.8 | 3310.29 / 3310.29 / 3310.29 |
+| `mos_fs/1.200V/125C` | 2.229 | 0.746 † | 2.240 / — | 17324.4 | 18641.4 | 2764.70 / 2764.70 / 2764.70 |
+| `mos_fs/1.320V/-40C` | 1.548 | 0.622 † | 1.523 / — | 26787.3 | 28502.6 | 55.93 / 55.93 / 55.93 |
+| `mos_fs/1.320V/25C` | 1.548 | 0.746 † | 1.533 / — | 25852.2 | 27760.9 | 135.75 / 135.75 / 135.75 |
+| `mos_fs/1.320V/125C` | 1.548 | 0.746 † | 1.566 / — | 23994.9 | 26145.8 | 3310.29 / 3310.29 / 3310.29 |
+
+† CLK low minimum not established as a pulse width: the wordline is not deasserted inside its own cycle at this corner (see the decision record, item 4).
 
 Corners without a figure, with the reason:
 - CLK low minimum at `mos_ss/1.080V/-40C` (no grid width verifies both polarities at this corner: write-1 with readback is not verified at any grid width: its readback cannot be told from a stuck output because Q already held the read value after the earlier failed reads (the write itself passes from 0.3 ns))

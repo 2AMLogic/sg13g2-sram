@@ -611,6 +611,18 @@ def _f(v, scale: float = 1.0, nd: int = 3) -> str:
     return "—" if not _num(v) else f"{v * scale:.{nd}f}"
 
 
+# The CLK-low minima are bimodal: {0.622, 0.746} ns, then a gap to {1.858, 2.229, 2.675} ns (the four
+# ratio-1.2 grid points between are never a minimum). At the low population the wordline is not
+# deasserted inside its own cycle, so the figure is not a pulse width; the table marks it.
+LOW_NOT_ESTABLISHED_NS = 0.746
+NOT_ESTABLISHED_MARK = "†"
+
+
+def _low_cell(v) -> str:
+    t = _f(v)
+    return f"{t} {NOT_ESTABLISHED_MARK}" if _num(v) and v <= LOW_NOT_ESTABLISHED_NS else t
+
+
 def table(record_dir: str) -> str:
     """The per-corner table spec/area-pulse-power-decision.md carries, from one record directory; the
     same text test_macro_post.py checks the spec still matches (the latest record wins)."""
@@ -625,7 +637,7 @@ def table(record_dir: str) -> str:
         cid = c["corner_id"]
         a, b, e = c, blo.get(cid, {}), ben.get(cid, {})
         sb = " / ".join(_f((blk[p].get(cid) or {}).get("standby_power_nw"), 1.0, 2) for p in ("zeros", "one1", "ones"))
-        out.append(f"| `{cid}` | {_f(a.get('min_pulse_ns'))} | {_f(b.get('min_pulse_ns'))} | "
+        out.append(f"| `{cid}` | {_f(a.get('min_pulse_ns'))} | {_low_cell(b.get('min_pulse_ns'))} | "
                    f"{_f(a.get('wl_width_at_min_ns'))} / {_f(b.get('wl_width_at_min_ns'))} | "
                    f"{_f(e.get('read_energy_j'), 1e15, 1)} | {_f(e.get('write_energy_j'), 1e15, 1)} | {sb} |")
     missing = []
@@ -634,6 +646,7 @@ def table(record_dir: str) -> str:
         for c in d["corners"]:
             if not _num(c.get(key)):
                 missing.append(f"{name} at `{c['corner_id']}` ({c.get('error') or c.get('note') or 'not measured'})")
+    out += ["", f"{NOT_ESTABLISHED_MARK} CLK low minimum not established as a pulse width: the wordline is not deasserted inside its own cycle at this corner (see the decision record, item 4)."]
     if missing:
         out += ["", "Corners without a figure, with the reason:", *[f"- {m}" for m in missing]]
     return "\n".join(out)
