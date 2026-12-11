@@ -6,7 +6,7 @@ refreshes this file. Date the snapshot with `git log -1 -- WORK_PLAN.md`.
 Only the region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-08T00:55:09Z (snapshot; compare against live labels)_
+_Generated: 2026-12-11T18:12:21Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -35,7 +35,7 @@ _None._
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#107**: layout: route global control fan-out and per-slice DL/DOUT
+_None._
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -48,6 +48,7 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#71**: spec: write-margin definition under-specified
+- **#107**: layout: route global control fan-out and per-slice DL/DOUT
 - **#126**: netlist: scalar WEN vs the origin's per-bit WEN[31:0]; Views row ratified by #79 assumes the per-bit interface
 - **#345**: Measure min clock pulse, read/write energy and standby leakage for the ratified sram record
 
@@ -55,7 +56,7 @@ Issues currently being built (`loom:building`).
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#81**: docs(spec): pin the write-margin definition in a decision record
+- **#355**: feat(sim/macro): record minimum clock pulse, energy per access and standby leakage at 45 corners *(held)*
 
 ## Approved (Awaiting Merge)
 
@@ -91,9 +92,9 @@ _None._
 | Operator merge-risk holds | 0 |
 | Very important | 1 |
 | Important | 7 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
-| In Progress (`loom:building`) | 3 |
-| Held, no other bucket | 3 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| In Progress (`loom:building`) | 4 |
+| Held, no other bucket | 2 |
 | PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 0 |
 | Curated | 8 |
