@@ -1,0 +1,374 @@
+{
+ "label": "grid",
+ "kind": "simulated",
+ "window_ns": [
+  6.0,
+  14.0
+ ],
+ "definition": "Istandby = charge through the VDD source over the settled window / window; Pstandby = VDD x Istandby (net energy / window)",
+ "corners": [
+  {
+   "corner_id": "mos_tt/1.080V/-40C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_tt/1.080V/25C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_tt/1.080V/125C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_tt/1.200V/-40C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_tt/1.200V/25C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_tt/1.200V/125C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_tt/1.320V/-40C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_tt/1.320V/25C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_tt/1.320V/125C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_ss/1.080V/-40C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_ss/1.080V/25C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_ss/1.080V/125C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_ss/1.200V/-40C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_ss/1.200V/25C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_ss/1.200V/125C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_ss/1.320V/-40C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_ss/1.320V/25C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_ss/1.320V/125C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_ff/1.080V/-40C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_ff/1.080V/25C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_ff/1.080V/125C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_ff/1.200V/-40C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_ff/1.200V/25C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_ff/1.200V/125C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_ff/1.320V/-40C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_ff/1.320V/25C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_ff/1.320V/125C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_sf/1.080V/-40C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_sf/1.080V/25C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_sf/1.080V/125C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_sf/1.200V/-40C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_sf/1.200V/25C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_sf/1.200V/125C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_sf/1.320V/-40C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_sf/1.320V/25C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_sf/1.320V/125C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_fs/1.080V/-40C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_fs/1.080V/25C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_fs/1.080V/125C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_fs/1.200V/-40C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_fs/1.200V/25C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_fs/1.200V/125C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_fs/1.320V/-40C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_fs/1.320V/25C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  },
+  {
+   "corner_id": "mos_fs/1.320V/125C",
+   "klt_status": "error",
+   "error": "missing or non-numeric measurement",
+   "standby_power_nw": null,
+   "in_standby_state": false
+  }
+ ],
+ "corner_count": 45,
+ "unmeasured_corners": [
+  "mos_ff/1.080V/-40C",
+  "mos_ff/1.080V/125C",
+  "mos_ff/1.080V/25C",
+  "mos_ff/1.200V/-40C",
+  "mos_ff/1.200V/125C",
+  "mos_ff/1.200V/25C",
+  "mos_ff/1.320V/-40C",
+  "mos_ff/1.320V/125C",
+  "mos_ff/1.320V/25C",
+  "mos_fs/1.080V/-40C",
+  "mos_fs/1.080V/125C",
+  "mos_fs/1.080V/25C",
+  "mos_fs/1.200V/-40C",
+  "mos_fs/1.200V/125C",
+  "mos_fs/1.200V/25C",
+  "mos_fs/1.320V/-40C",
+  "mos_fs/1.320V/125C",
+  "mos_fs/1.320V/25C",
+  "mos_sf/1.080V/-40C",
+  "mos_sf/1.080V/125C",
+  "mos_sf/1.080V/25C",
+  "mos_sf/1.200V/-40C",
+  "mos_sf/1.200V/125C",
+  "mos_sf/1.200V/25C",
+  "mos_sf/1.320V/-40C",
+  "mos_sf/1.320V/125C",
+  "mos_sf/1.320V/25C",
+  "mos_ss/1.080V/-40C",
+  "mos_ss/1.080V/125C",
+  "mos_ss/1.080V/25C",
+  "mos_ss/1.200V/-40C",
+  "mos_ss/1.200V/125C",
+  "mos_ss/1.200V/25C",
+  "mos_ss/1.320V/-40C",
+  "mos_ss/1.320V/125C",
+  "mos_ss/1.320V/25C",
+  "mos_tt/1.080V/-40C",
+  "mos_tt/1.080V/125C",
+  "mos_tt/1.080V/25C",
+  "mos_tt/1.200V/-40C",
+  "mos_tt/1.200V/125C",
+  "mos_tt/1.200V/25C",
+  "mos_tt/1.320V/-40C",
+  "mos_tt/1.320V/125C",
+  "mos_tt/1.320V/25C"
+ ]
+}

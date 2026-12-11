@@ -1,0 +1,29 @@
+klt sim: notice: splitting 45 units into 3 batch jobs of at most 15 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt: batch job klt-sim-9f3babdfe787 submitting to s3://<bucket>/jobs/klt-sim-9f3babdfe787
+klt: batch job klt-sim-625913467f9c submitting to s3://<bucket>/jobs/klt-sim-625913467f9c
+klt: batch job klt-sim-605ad90b4698 submitting to s3://<bucket>/jobs/klt-sim-605ad90b4698
+klt sim: batch job klt-sim-9f3babdfe787: submitted
+klt sim: shards 0/3 launched, 1 launching, 2 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-625913467f9c: submitted
+klt sim: batch job klt-sim-605ad90b4698: submitted
+klt sim: batch job klt-sim-9f3babdfe787 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-9f3babdfe787`
+klt sim: batch job klt-sim-625913467f9c launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-625913467f9c`
+klt sim: shards 3/3 launched, 0 launching, 0 pending, 0 collected; launch rate 1778.5/min, ETA 0m
+klt sim: batch job klt-sim-605ad90b4698 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-605ad90b4698`
+klt sim: batch job klt-sim-9f3babdfe787 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-625913467f9c state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-605ad90b4698 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-9f3babdfe787: running
+klt sim: batch job klt-sim-9f3babdfe787 state=running elapsed=32s
+klt sim: batch job klt-sim-625913467f9c: running
+klt sim: batch job klt-sim-625913467f9c state=running elapsed=32s
+klt sim: batch job klt-sim-605ad90b4698: running
+klt sim: batch job klt-sim-605ad90b4698 state=running elapsed=32s
+klt sim: batch job klt-sim-9f3babdfe787 state=running elapsed=341s
+klt sim: batch job klt-sim-605ad90b4698 state=running elapsed=341s
+klt sim: batch job klt-sim-625913467f9c state=running elapsed=341s
+klt sim: batch job klt-sim-625913467f9c: done
+klt sim: batch job klt-sim-605ad90b4698: done
+klt sim: shards 3/3 launched, 0 launching, 0 pending, 1 collected; launch rate 0.2/min, ETA 0m
+klt sim: batch job klt-sim-9f3babdfe787: done
+klt sim: warning: request.batch.max_units_per_job 15 leaves jobs of 15 units, over the 1-unit serial upper bound for the fleet's 3600s whole-job ceiling (bound = options.timeout_s x units, not a runtime estimate; lower options.timeout_s to tighten it); a job still running at the ceiling is killed and every unit is reported batch_job_timeout (shown once per run)

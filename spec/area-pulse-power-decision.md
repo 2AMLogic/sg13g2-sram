@@ -6,6 +6,10 @@
 **Origin**: `gf180-sram` `spec/sram.md` @ `d0bacc0` has no area, minimum
 clock pulse or power row either (checked 2026-10-29); its hold SNM bullet is
 the only retention statement. Finding filed on the origin: 2AMLogic/gf180-sram#293.
+**Figures measured**: 2026-12-08 at the 45 corners of `spec/sram.md`, schematic level, on the
+representative-macro DUT of `sim/array/bench_access.cir` (#345): record
+`sim/macro/records/20261208T220408Z/` (`record.json`, `pulse_high.json`, `pulse_low.json`, `energy.json`,
+`leak_*.json`), benches and method in `sim/macro/README.md`. Recorded, no pass threshold.
 
 ## Question
 
@@ -29,8 +33,8 @@ voltage is a separate quantity, outside canary scope (see "Retention").
 | Quantity | Form | Measured where | Pass threshold |
 |---|---|---|---|
 | Area | recorded | drawn macro layout (GDS/LEF) | none; reference scale only |
-| Minimum clock pulse | uncharacterized, for publication in Liberty | per-corner macro clock-width sweep (bench pending) | none |
-| Power | open item, not measured; comp figures quoted below as the scale | characterization issue (#329) | none |
+| Minimum clock pulse | recorded, no pass threshold: measured at the 45 corners, CLK high 1.075-3.210 ns, CLK low 1.858-2.675 ns at the 20 corners where the wordline deasserts inside its cycle (22 corners at 0.622/0.746 ns not established as pulse widths, 3 open; see item 4) | per-corner macro clock-width sweep, `sim/macro/bench_pulse_high.cir`, `bench_pulse_low.cir` | none |
+| Power | recorded, no pass threshold: measured at the 45 corners for the representative-macro DUT, read 9097.5-29642.7 fJ and write 9088.5-31881.3 fJ per access, standby 6.88-17539.99 nW; comp figures quoted below as the scale | `sim/macro/bench_energy.cir`, `bench_leak_*.cir` | none |
 | Retention | covered by hold SNM; data-retention voltage is an open item | hold SNM bench | hold SNM > 0 (existing row) |
 
 ## Rationale
@@ -87,14 +91,16 @@ voltage is a separate quantity, outside canary scope (see "Retention").
 1. Comp Liberty `A_CLK` minimum pulse width (`timing_type : "min_pulse_width"`,
    `rise_constraint`, re-derived from the three shipped `.lib` files):
    0.12 / 0.21 / 0.40 ns (fast / typ / slow).
-2. The minimum is **recorded, with no pass threshold**. It is
-   **uncharacterized** until a macro width-sweep bench exists. Following
-   2AMLogic/gf180-sram#328, sweep one `CLK` phase at a time at each PVT corner,
+2. The minimum is **recorded, with no pass threshold**. It was
+   **uncharacterized** until the macro width-sweep bench existed; measured
+   2026-12-08 (item 4). Following 2AMLogic/gf180-sram#328, sweep one `CLK` phase at a time at each PVT corner,
    holding the other phase at a stated width. Record the shortest phase
    that gives correct read data and successful writes verified by readback.
    If only the high phase is swept, leave the low phase uncharacterized.
    The measured widths feed the Liberty `min_pulse_width` constraints.
-   Until the sweep is run, there is no validated constraint for signoff STA.
+   The sweep of item 4 is a first measurement on a ratio-1.2 grid for a
+   representative-macro DUT; a validated constraint for signoff STA still
+   needs the whole-macro DUT and a finer grid.
 3. The write-margin bench drives a **1 ns wordline plateau** directly
    ([`sim/array/bench_write.cir`](../sim/array/bench_write.cir)). In the
    enabled macro, [the control netlist](../design/control/control.spice)
@@ -110,12 +116,60 @@ voltage is a separate quantity, outside canary scope (see "Retention").
    comp's 0.40 ns limit applies to its own clock pin. Record this macro's
    measured clock and wordline widths alongside the fixed margin-bench
    pulse so any shortfall is visible.
+4. **Measured** (`sim/macro/records/20261208T220408Z/`, `pulse_high.json` and
+   `pulse_low.json`; every corner in the table under "Measured figures per
+   corner"). Method (`sim/macro/README.md`): one `CLK` phase is swept over the
+   fixed grid 0.300-3.210 ns in ratio-1.2 steps while the other is held (CLK low
+   2.5 ns for the high sweep, CLK high 3 ns for the low sweep, the access
+   bench's width); each grid width runs a write at word 0x5A, bit 0 and its
+   readback in the next cycle at the same width; the written value alternates
+   along the grid, so each width tests one polarity, and both the cell and
+   `Q[0]` must change for a pass. DUT scope as in the header: the
+   representative macro, not the whole array.
+   - CLK high minimum (CLK low held at 2.5 ns): 1.075 ns (6 corners) to 3.210 ns (3 corners). At `mos_ss/1.080V/-40C`, `mos_ss/1.080V/25C`, `mos_ss/1.080V/125C` the minimum is the grid's top point, 3.210 ns: write-1 with its readback passes from 2.675 ns, write-0 failed at 2.229 ns and is next tested at 3.210 ns, so the figure is an upper bound for write-0's true minimum, which lies in (2.229, 3.210] ns.
+   - CLK low minimum (CLK high held at 3 ns): 0.622 ns (2 corners) to 2.675 ns (9 corners). No CLK-low minimum is recorded at `mos_ss/1.080V/-40C`, `mos_ss/1.080V/25C`, `mos_ss/1.080V/125C`: write-0 with its readback fails up to 2.229 ns and passes at 3.210 ns, and write-1 with its readback is not verified at any grid width (the write itself passes from 0.300 ns, but once the earlier failed reads left `Q[0]` on a 1 its readback cannot be told from a stuck output); the figure there lies above 2.229 ns and is left open. **Not established as a pulse width at 22 of the 42 corners with a figure** (the 0.622 and 0.746 ns minima): the wordline is already asserted when the write cycle opens there: approximating its fall delay by its rise delay plus the measured reference-width offset, the wordline-low window at each such corner's own CLK-low minimum is -0.563 to +0.089 ns (15 of the 22 at or below 0 ns, so the wordline never deasserts), against +0.644 to +1.541 ns, all positive, at the 20 corners at 1.858 ns and above; the minima are bimodal (nothing at 0.896-1.548 ns), and the 0.682-1.628 ns CLK-to-wordline delay exceeds a 0.622 ns low phase, so those figures are not two precharged accesses; the bench does not yet require the wordline to fall inside its cycle, and the established CLK-low figure is 1.858-2.675 ns over the 20 corners, and the row stays open below that pending a bench change and re-run; the table marks the 22 with †. The 3 corners without a figure are unbounded above 2.229 ns (3.210 ns passes there), so 2.675 ns is not the worst case.
+   - The read limits the CLK high phase: at the largest failing width below a
+     corner's CLK-high minimum the write had already succeeded and the read had
+     not at 30 of 45 corners; at the other 15 both failed.
+   - Resolution: the true minimum lies between the recorded grid width and the
+     widest failing one below it (ratio 1.2); each polarity is tested on every
+     second grid point. In the CLK-high sweep each polarity behaved monotonically
+     at every corner (no exceptions); in the
+     CLK-low sweep 2 corners show a failure above a pass
+     (`mos_tt/1.080V/125C`, `mos_sf/1.200V/25C`: the alternation after a
+     failed read, item above), so their figure is the widest such failure's
+     successor. The reference read passed at every corner
+     (no exceptions).
+   - Wordline width (`WL[45]`, 50 % to 50 %): 1.077-3.253 ns at a corner's CLK-high
+     minimum, 2.920-3.092 ns at its CLK-low minimum (only the 19 corners where the wordline fall lands inside the measured cycle; `—` in the table elsewhere, see `record.json` `wordline_width_at_min_ns.measured_corners`), and 2.862-3.120 ns
+     at the 3 ns reference, where the wordline rises 0.682-1.628 ns after the CLK edge.
+     Through the macro's control and decoder the wordline window is the CLK
+     high phase less the control and decoder delay; the write-margin bench's
+     1 ns plateau is a wordline driven directly on a loaded column
+     (`sim/array/bench_write.cir`), a different quantity from the macro's
+     clock pin.
+5. Comparison with the comp's 0.12 / 0.21 / 0.40 ns: both are minimum pulse
+   widths at a clock pin between the 50 % points, but the DUT (the shipped
+   whole macro with BIST and bit mask, at three diagonal corners, against this
+   representative-macro DUT at 45 corners), the pass criterion (the comp's
+   Liberty characterization against this sweep's write-and-readback test with
+   the other phase held at one stated width and the inputs switching 0.3 ns
+   after the CLK fall) and the resolution differ. No better-or-worse claim is
+   made on the pulse widths. The comp's tCKH is a pin constraint with clock-to-DOUT
+   (3.09 ns typ) separate, while this sweep needs the read to finish inside the
+   phase, so the 7.4-8x ratio is definitional. A minimum cycle is not recorded: the
+   phases were never minimised in one run. Both minima are for one nominal cell
+   (word 0x5A, bit 0) with no mismatch; an array minimum is set by the worst of
+   8,192 cells, a gap this record does not close. The only public comp stating a
+   minimum clock low time is GF180MCU (180 nm, 1.8-5.0 V, 512 x 8): direction only.
 
 ### Power
 
-Not measured, and no value is invented. Power is **recorded, with no pass
-threshold**, and is an open item. A measurable definition, to be applied by
-the characterization issue that owns Liberty power tables:
+Measured 2026-12-08 for the representative-macro DUT (#345; figures below,
+every corner in the table under "Measured figures per corner", record
+`sim/macro/records/20261208T220408Z/`). Power is **recorded, with no pass threshold**;
+a whole-macro measurement remains an open item. The definition `sim/macro`
+applies:
 
 - Dynamic energy: use the access-time bench to integrate supply power
   (`VDD × Isupply`, current drawn by the DUT) over one read or one write.
@@ -144,11 +198,110 @@ RM_IHPSG13_1P_256x32_c2_bm_bist.txt`, "Power Characteristics", the same file
 | Leakage power | 653.3 nW | 234.8 nW | 99.0 nW |
 | Total typical power | 30.36 µW/MHz | 46.53 µW/MHz | 37.73 µW/MHz |
 
-These figures give the reference scale. **This repo's power is unmeasured
-and has no pass threshold.** The comp's total typical power is for a
-whole-macro toggle event. A numerical comparison with this macro's energy
-per read or write requires a common DUT scope, event definition (including
-transitions and load) and treatment of standby energy.
+Measured (`energy.json`, `leak_zeros.json`, `leak_one1.json`, `leak_ones.json`;
+windows and stimuli in `sim/macro/README.md`), no pass threshold:
+
+- Read energy per access (mean of the `read0` and `read1b` accesses):
+  9097.5 fJ (`mos_ss/1.080V/-40C`) to 29642.7 fJ (`mos_ff/1.320V/-40C`). Write energy per access
+  (mean of `write0` and `write1b`): 9088.5 fJ (`mos_ss/1.080V/-40C`) to 31881.3 fJ (`mos_ff/1.320V/-40C`).
+  DUT scope: the representative macro (bit slice 0 with its 256 cells, 62
+  bitcells of the selected wordline as load, the other 31 I/O as load: 318 of
+  the macro's 8,192 cells). Integration window: one 8 ns clock period opening
+  3.5 ns before the access's CLK edge, holding the cycle's input transitions,
+  the access and the precharge recovery after the CLK fall. Transitions:
+  address constant at 0x5A, `D[0]` toggling, `Q[0]` following the read data.
+  Output load: none beyond the out latch. Standby subtraction: the same corner
+  and stored pattern, 8 ns of it.
+- Standby leakage, per stored pattern: zeros 6.88 nW to 17539.99 nW (17.54 uW)
+  (`mos_ff/1.320V/125C` highest), one1 6.88 nW to 17539.99 nW (17.54 uW), ones
+  6.88 nW to 17539.99 nW (17.54 uW); the three patterns agree within 3.1956 nW at
+  every corner. The measured maximum across patterns and corners is 17539.99 nW (17.54 uW) at
+  `mos_ff/1.320V/125C` (ones pattern). The candidate worst corner `mos_ff`, 125 C, 1.32 V reads
+  17539.99 nW (17.54 uW) (zeros), so it is the
+  measured maximum. Standby current, zeros pattern: 6.37 nA to 13.29 uA.
+
+These figures give the reference scale. **This repo's figures are the DUT's,
+recorded with no pass threshold.** The comp's leakage is the whole shipped
+macro's (BIST and bit mask included, 8,192 cells) at three diagonal corners;
+the comp's total typical power is a whole-macro toggle event in uW/MHz. This
+repo's are 318 cells and periphery over 45 corners, and an energy per access
+under the window, transition and load definitions above. DUT scope and event
+definitions are not matched, so no like-for-like better-or-worse claim is made.
+A one-sided bound does follow: at each comp corner this 318-cell DUT reads
+0.59-0.80x the comp's whole-macro leakage (384.5 vs 653.3 nW at ss/1.08V/125C;
+162.9 vs 234.8 nW at ff/1.32V/-40C; 79.1 vs 99.0 nW at tt/1.20V/25C) and
+0.45-0.69x its energy per toggle (30.36/46.53/37.73 pJ), and the 31 absent bit
+slices can only add, so whole-macro leakage and energy per access will exceed
+the comp's. The measured maximum, 17.54 uW (ff/1.32V/125C), has no comp counterpart.
+A like-for-like comparison needs a whole-macro DUT and a matched event definition.
+
+### Measured figures per corner
+
+Record `sim/macro/records/20261208T220408Z/`, all 45 corners, schematic level, the
+representative-macro DUT. CLK and wordline widths in ns between the 50 %
+points; energies in fJ per access (read: mean of `read0` and `read1b`, write:
+mean of `write0` and `write1b`); standby power in nW. Each minimum is a grid
+point (ratio 1.2); the wordline width is `WL[45]` at that corner's minimum
+for each sweep. The table is `python3 -I sim/macro/macro_post.py table
+sim/macro/records/20261208T220408Z`, and `sim/macro/test_macro_post.py` fails if this
+text drifts from the latest record.
+
+<!-- macro-figures:begin (sim/macro/macro_post.py table sim/macro/records/<UTC>) -->
+| Corner (process / VDD / temperature) | CLK high minimum | CLK low minimum | Wordline width at the minimum, high / low sweep | Read energy | Write energy | Standby power, zeros / one1 / ones |
+|---|---|---|---|---|---|---|
+| `mos_tt/1.080V/-40C` | 2.229 | 2.675 | 2.226 / 3.000 | 11135.8 | 11387.9 | 16.14 / 16.14 / 16.14 |
+| `mos_tt/1.080V/25C` | 2.229 | 2.675 | 2.224 / 3.001 | 11317.1 | 11721.9 | 57.10 / 57.10 / 57.10 |
+| `mos_tt/1.080V/125C` | 2.229 | 2.229 | 2.277 / 3.058 | 11317.0 | 11773.1 | 2410.11 / 2410.11 / 2410.11 |
+| `mos_tt/1.200V/-40C` | 1.548 | 1.858 | 1.538 / 3.005 | 17208.9 | 18130.1 | 27.00 / 26.90 / 27.00 |
+| `mos_tt/1.200V/25C` | 1.548 | 1.858 | 1.548 / 3.019 | 17061.7 | 18076.9 | 79.06 / 79.06 / 79.06 |
+| `mos_tt/1.200V/125C` | 1.548 | 0.746 † | 1.590 / — | 16399.2 | 17633.2 | 2925.08 / 2925.08 / 2925.08 |
+| `mos_tt/1.320V/-40C` | 1.548 | 0.746 † | 1.566 / — | 25101.2 | 26720.2 | 43.18 / 43.18 / 43.18 |
+| `mos_tt/1.320V/25C` | 1.548 | 0.746 † | 1.579 / — | 24403.7 | 26202.3 | 115.05 / 115.05 / 118.25 |
+| `mos_tt/1.320V/125C` | 1.548 | 0.746 † | 1.617 / — | 22811.6 | 24890.1 | 3520.81 / 3520.81 / 3520.81 |
+| `mos_ss/1.080V/-40C` | 3.210 | — | 3.197 / — | 9097.5 | 9088.5 | 6.88 / 6.88 / 6.88 |
+| `mos_ss/1.080V/25C` | 3.210 | — | 3.194 / — | 9289.3 | 9261.0 | 11.24 / 11.24 / 11.24 |
+| `mos_ss/1.080V/125C` | 3.210 | — | 3.253 / — | 9454.5 | 9426.7 | 384.46 / 384.46 / 384.46 |
+| `mos_ss/1.200V/-40C` | 2.229 | 2.675 | 2.231 / 3.006 | 14406.8 | 14784.7 | 9.11 / 9.11 / 9.10 |
+| `mos_ss/1.200V/25C` | 2.229 | 2.675 | 2.238 / 3.014 | 14277.2 | 14676.3 | 15.31 / 15.31 / 15.31 |
+| `mos_ss/1.200V/125C` | 2.229 | 2.675 | 2.284 / 3.062 | 13905.4 | 14348.9 | 472.17 / 472.17 / 472.17 |
+| `mos_ss/1.320V/-40C` | 1.548 | 1.858 | 1.563 / 3.028 | 21258.1 | 22244.9 | 13.29 / 13.29 / 13.29 |
+| `mos_ss/1.320V/25C` | 1.548 | 1.858 | 1.565 / 3.039 | 20584.3 | 21683.3 | 23.68 / 23.68 / 23.68 |
+| `mos_ss/1.320V/125C` | 1.548 | 0.746 † | 1.592 / — | 19397.0 | 20569.4 | 577.72 / 577.72 / 577.72 |
+| `mos_ff/1.080V/-40C` | 1.548 | 1.858 | 1.561 / 3.025 | 13699.6 | 14400.5 | 58.73 / 58.73 / 58.73 |
+| `mos_ff/1.080V/25C` | 1.548 | 0.622 † | 1.575 / — | 13780.9 | 14637.6 | 371.50 / 371.50 / 371.50 |
+| `mos_ff/1.080V/125C` | 1.548 | 0.746 † | 1.625 / — | 13475.8 | 14543.2 | 12141.94 / 12141.94 / 12142.00 |
+| `mos_ff/1.200V/-40C` | 1.075 | 0.746 † | 1.077 / — | 20730.1 | 22098.1 | 96.89 / 96.89 / 96.89 |
+| `mos_ff/1.200V/25C` | 1.548 | 0.746 † | 1.587 / — | 20353.8 | 21892.6 | 496.84 / 496.84 / 496.84 |
+| `mos_ff/1.200V/125C` | 1.548 | 0.746 † | 1.630 / — | 19264.1 | 21055.5 | 14646.57 / 14646.57 / 14646.57 |
+| `mos_ff/1.320V/-40C` | 1.075 | 0.746 † | 1.111 / — | 29642.7 | 31881.3 | 162.85 / 162.85 / 162.85 |
+| `mos_ff/1.320V/25C` | 1.075 | 0.746 † | 1.120 / — | 28586.9 | 31047.3 | 675.72 / 675.72 / 675.72 |
+| `mos_ff/1.320V/125C` | 1.075 | 0.746 † | 1.146 / — | 26406.8 | 29179.8 | 17539.99 / 17539.99 / 17539.99 |
+| `mos_sf/1.080V/-40C` | 2.229 | 2.675 | 2.318 / 3.091 | 10378.3 | 10552.8 | 22.08 / 22.08 / 22.08 |
+| `mos_sf/1.080V/25C` | 2.229 | 2.675 | 2.318 / 3.092 | 10562.6 | 10805.9 | 102.07 / 102.07 / 102.07 |
+| `mos_sf/1.080V/125C` | 2.229 | 0.746 † | 2.364 / — | 10604.3 | 10952.7 | 4049.95 / 4049.95 / 4049.95 |
+| `mos_sf/1.200V/-40C` | 1.548 | 1.858 | 1.612 / 3.072 | 16095.8 | 16845.0 | 34.16 / 34.16 / 34.16 |
+| `mos_sf/1.200V/25C` | 1.548 | 2.229 | 1.621 / 3.084 | 15956.8 | 16842.7 | 138.51 / 138.51 / 138.51 |
+| `mos_sf/1.200V/125C` | 1.548 | 0.746 † | 1.663 / — | 15412.9 | 16483.3 | 4924.29 / 4924.29 / 4924.29 |
+| `mos_sf/1.320V/-40C` | 1.075 | 0.746 † | 1.129 / — | 23553.8 | 25001.6 | 50.18 / 50.18 / 50.18 |
+| `mos_sf/1.320V/25C` | 1.075 | 0.746 † | 1.137 / — | 22892.9 | 24513.9 | 185.55 / 185.55 / 185.55 |
+| `mos_sf/1.320V/125C` | 1.548 | 0.746 † | 1.677 / — | 21476.6 | 23387.4 | 5933.10 / 5933.10 / 5933.10 |
+| `mos_fs/1.080V/-40C` | 2.229 | 2.675 | 2.143 / 2.920 | 12007.0 | 12360.3 | 17.11 / 17.10 / 17.10 |
+| `mos_fs/1.080V/25C` | 2.229 | 2.675 | 2.144 / 2.924 | 12121.8 | 12577.8 | 59.03 / 59.03 / 59.03 |
+| `mos_fs/1.080V/125C` | 2.229 | 1.858 | 2.204 / — | 12020.0 | 12607.9 | 2292.78 / 2292.78 / 2292.78 |
+| `mos_fs/1.200V/-40C` | 1.548 | 1.858 | 1.487 / 2.952 | 18478.5 | 19428.1 | 30.98 / 31.07 / 30.98 |
+| `mos_fs/1.200V/25C` | 1.548 | 1.858 | 1.488 / 2.968 | 18201.1 | 19318.5 | 87.86 / 87.86 / 87.86 |
+| `mos_fs/1.200V/125C` | 2.229 | 0.746 † | 2.240 / — | 17324.4 | 18641.4 | 2764.70 / 2764.70 / 2764.70 |
+| `mos_fs/1.320V/-40C` | 1.548 | 0.622 † | 1.523 / — | 26787.3 | 28502.6 | 55.93 / 55.93 / 55.93 |
+| `mos_fs/1.320V/25C` | 1.548 | 0.746 † | 1.533 / — | 25852.2 | 27760.9 | 135.75 / 135.75 / 135.75 |
+| `mos_fs/1.320V/125C` | 1.548 | 0.746 † | 1.566 / — | 23994.9 | 26145.8 | 3310.29 / 3310.29 / 3310.29 |
+
+† CLK low minimum not established as a pulse width: the wordline is not deasserted inside its own cycle at this corner (see the decision record, item 4).
+
+Corners without a figure, with the reason:
+- CLK low minimum at `mos_ss/1.080V/-40C` (no grid width verifies both polarities at this corner: write-1 with readback is not verified at any grid width: its readback cannot be told from a stuck output because Q already held the read value after the earlier failed reads (the write itself passes from 0.3 ns))
+- CLK low minimum at `mos_ss/1.080V/25C` (no grid width verifies both polarities at this corner: write-1 with readback is not verified at any grid width: its readback cannot be told from a stuck output because Q already held the read value after the earlier failed reads (the write itself passes from 0.3 ns))
+- CLK low minimum at `mos_ss/1.080V/125C` (no grid width verifies both polarities at this corner: write-1 with readback is not verified at any grid width: its readback cannot be told from a stuck output because Q already held the read value after the earlier failed reads (the write itself passes from 0.3 ns))
+<!-- macro-figures:end -->
 
 ### Retention
 
@@ -167,8 +320,8 @@ transitions and load) and treatment of standby energy.
 | Item | Status | Owner |
 |---|---|---|
 | Numeric area target | open; drawn figures recorded above, no bound proposed | array layout issue (`spec/sram.md`); a new decision record if a bound is proposed |
-| Macro minimum clock pulse | open, uncharacterized; needs a width-sweep bench | Liberty generation and characterization issues |
-| Dynamic and leakage power | open, not measured | #329 |
+| Macro minimum clock pulse | measured at the 45 corners on the representative-macro DUT, ratio-1.2 grid (`sim/macro/records/20261208T220408Z/`); the whole-macro DUT, a finer grid and the Liberty `min_pulse_width` emission remain open | Liberty generation and characterization issues |
+| Dynamic and leakage power | measured at the 45 corners for the representative-macro DUT (`sim/macro/records/20261208T220408Z/`); the whole-macro scope and the Liberty power tables remain open | Liberty generation |
 | Data-retention voltage | non-goal at the canary tier | none |
 
 ## What this record changes
@@ -195,3 +348,4 @@ form.
 - `layout/README.md`, `layout/reports/bitcell-record.json`,
   `layout/sram_256x32/macro.lef`; `design/control/control.spice`;
   `spec/access-time-target-decision.md`; 2AMLogic/gf180-sram#328
+- #345; `sim/macro/README.md`; `sim/macro/records/20261208T220408Z/record.json`
