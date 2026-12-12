@@ -114,11 +114,12 @@ review. The macro's shared `PRE_B` condition is already benched:
 `bit_slice` (both precharges on one `PRE_B`), selects column 0 on address
 0x5A so column 1 is half-selected on the asserted `WL[45]`, and ran at all 45
 corners (`sim/array/records/20261028T135153Z/access.json`, `all_pass = true`).
-What is missing is the measurement: that bench has no `.meas` for the
-half-selected cell or the unselected pair, and the reducer's per-corner keys
-(`verdict_access`, `sim/array/array_post.py`) carry no half-select retention
-or bit-line hold. The open work is to add those two measurements to the
-existing bench and reduce them per corner, not to build a new bench.
+The existing bench and its reducer (`verdict_access`,
+`sim/array/array_post.py`) lack measurements for the unselected pair and
+its half-selected cell. At each of the 45 corners and for each write
+polarity, measure the half-selected cell's Q − QB during and after the write
+to check that it retains its preloaded value. Also report the minimum of
+both unselected bit-line voltages during each write.
 
 The EE's nominal point (TT, 1.20 V, 27 °C) is the first column record,
 `sim/column/records/20261027T211740Z/write.json`: in both write cases
@@ -134,6 +135,8 @@ stays unmeasured. This is one nominal point, not PVT coverage, and this
 record does not claim macro coverage for half-select retention. The row stays
 insufficient-evidence until the half-select retention and line-hold
 measurements are reduced across the 45 corners of the shared-`PRE_B` bench.
+[Deterministic write signoff evidence](https://github.com/2AMLogic/sg13g2-sram/issues/358)
+tracks these measurements and the reproducible grid and guard-band work below.
 
 The bench searches for the first crossing starting at 0.90 ns. The reducer
 now checks the unrounded crossing against both time bounds. It rejects a
@@ -187,11 +190,11 @@ covers them. This departs from the origin's strictly positive rule (tightening
 only). The guard band is SG13G2-specific: it exists because this bench infers the
 trip from a reference sweep and samples the driven low once, whereas GF180
 measures the cell trip directly and closed gf180-sram#600 as not planned. It is
-**provisional**: the signoff rerun must also measure or bound the driven low over
-the switching interval for each polarity and re-evaluate the reference-bar shift
-before the 25 mV choice is accepted. The rerun must also measure both bit
-lines through switching and compare the stiff-complement trip against the
-loaded trip, including cell-end bit-line wire RC.
+**provisional**. To evaluate the 25 mV choice, capture extracted cell-end
+BL and BLB waveforms through the switching interval for each polarity.
+Use paired stiff- and loaded-complement trip sweeps to quantify the
+complement bias under those conditions, and re-evaluate the reference
+pass-bar shift with the driven cell's differential criterion.
 The 45-corner archive minimum of 0.249796 V uses driven-low samples taken
 0.750–0.9125 ns after each crossing. Sampling `L_drv` at the Q/QB crossing
 would reduce the late-sample bias. The reference cell sees its DC low
@@ -268,9 +271,9 @@ being `null`). The `sim/pdk.json` pin (v0.3.0) was therefore not gated
 against what ran, and the netlist digests above do not cover the engine build.
 Every number this record quotes from that run, including the margins, the
 0.2% comparison and the 45/45 trip match, carries both caveats. The grid must
-be reproduced with verified model and engine identities (a readable PDK stamp
-matching `sim/pdk.json`, and a matching `ngspice` build) before it is used for
-signoff.
+be reproduced along with the weak-driver negative control before it is
+used for signoff. Record the verified PDK stamp matching `sim/pdk.json`,
+the actual model inputs and the `ngspice` build used for both runs.
 
 ## Standalone trip sweep and bitcell companion
 
@@ -340,22 +343,38 @@ Its Cpk, sigma-to-spec and yield describe that cell quantity. Measuring
 driver variation and its correlation with the cell requires a driven-column
 Monte Carlo bench.
 
-**Signoff closure.** The [driven-column pilot for #349](../sim/array/records/20261208T102955Z/record.json)
-measured both polarities’ trips and driven lows on each of ten mismatch
-draws at 1.20 V and 27 °C. It graded the smaller difference against zero
-and recorded the seed, trip brackets and weak-driver control. The proposed
-25 mV guard band is the deterministic corner threshold. The Monte Carlo
-signoff row stays open for PVT coverage and a yield-grade sample count.
+The [driven-column pilot for #349](../sim/array/records/20261208T102955Z/record.json)
+ran ten samples at `mos_tt_mismatch`, 1.20 V and 27 °C. Each sample measured
+both trips on the standalone cell `Xw`. It measured the write-0 driven low
+on `Xc` and the write-1 driven low on `Xd`. The trip cell and both columns
+have independent local mismatch. The smaller difference is therefore a
+pilot statistic assembled from three instances. The pilot's
+[`klt yield` input](../sim/array/records/20261208T102955Z/yield/main_samples.json)
+sets an exclusive lower limit of 0 V for sigma-to-spec and empirical yield
+on the lower endpoints of the margin brackets. The proposed 25 mV guard
+band applies to the deterministic corner check.
+
+For statistical signoff, run both polarities on one loaded column and
+driver realization per sample. Preserve the selected cell's mismatch
+parameters in the trip sweeps for both polarities, then take the smaller
+of the two `L_trip − L_drv` margins. Extend mismatch measurements across
+PVT and size the sample count for the desired confidence interval. Record
+the adopted lower specification limit and whether it is inclusive for
+sigma-to-spec and yield. Use the lower endpoints of the trip brackets to
+count certain passes and the upper endpoints to bound possible passes,
+and report the corresponding exact empirical-yield confidence bounds at
+each evaluated corner. A sample that fails the functional write checks is
+a failure in both counts. Account for the bracket widths in the Cpk and
+sigma-to-spec intervals. [Paired write-margin measurements](https://github.com/2AMLogic/sg13g2-sram/issues/359)
+tracks this campaign.
 
 Cpk, sigma-to-spec and yield statements for #68 must state the
 [trip search resolution](#trip-sweep-resolution) and account for it
 when claiming finer precision.
 
-To report a measured worst-polarity margin for a draw, measure write-0
-and write-1 on that same draw, using each polarity’s own trip and driven
-low level, then take the smaller margin. Reusing a write-0 trip for write-1
-assumes cell symmetry, which local mismatch can break. Label any result
-derived this way as a symmetry-based estimate and identify the measured polarity.
+Reusing a write-0 trip for write-1 assumes cell symmetry, which local
+mismatch can break. Label any result derived this way as a symmetry-based
+estimate and identify the measured polarity.
 **Resolution against the origin.** `gf180-sram` replaced a linear scan with
 bisection because a scan resolves the trip point only to VDD/40 and weakens
 the claim. The 25 mV grid here is 4–10% of the measured trips (0.25–0.575 V),

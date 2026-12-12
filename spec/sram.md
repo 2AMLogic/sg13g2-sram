@@ -96,9 +96,10 @@ impractical.
   `L_trip` is the highest standalone bit-line low level that flips and holds
   on the 25 mV grid. At deterministic corners the symmetric cell uses the
   write-0 trip for both polarities. `L_drv` is the loaded column’s driven low
-  level (pre-layout: no bit-line wire RC) sampled during the pulse for each polarity. Under local mismatch,
-  measure each polarity’s trip and driven low level on the same draw before
-  taking the smaller difference.
+  level (pre-layout: no bit-line wire RC) sampled during the pulse for each
+  polarity. Under local mismatch, measure both driven lows on one column
+  and driver realization. Preserve its selected cell's mismatch parameters
+  in both trip sweeps before taking the smaller margin.
   `L_drv` is one sample at a fixed 1.95 ns, taken whether or not the cell
   crosses, so the margin is a figure of merit at that time, not a measured
   headroom at the crossing (see the record's sampling limitation).
@@ -188,24 +189,30 @@ array and all 45 corners meet the [corner pass criteria](#corner-pass-criteria).
 Signoff also requires Monte Carlo evidence for
 read SNM, hold SNM and write margin alongside the corner matrix, as defined
 in [Statistical treatment](#statistical-treatment). For write margin, grade
-the smaller of the two polarities’ differences on each mismatch draw and
-record the trip-resolution uncertainty. The [driven-column pilot for #349](../sim/array/records/20261208T102955Z/record.json)
-did this at one typical point using a strictly positive margin. The cell-only
-campaign (#68) measures the write-0 trip. The write-margin signoff row stays
-open for PVT coverage and a yield-grade sample count. Half-select retention and unselected
-bit-line hold are measured on the macro's shared `PRE_B` (the condition
-`sim/array/bench_access.cir` already runs at 45 corners, without those
-measurements) before macro coverage is claimed. A corner that cannot be
-closed is recorded as an open result, not dropped.
+the smaller of the two polarities’ margins from one column realization.
+For each evaluated PVT corner, report the lower limit used for sigma-to-spec
+and yield and carry the trip brackets into the confidence intervals. The
+[driven-column pilot for #349](../sim/array/records/20261208T102955Z/record.json)
+used an exclusive 0 V lower limit at one typical point. Each pilot sample
+used one standalone trip cell and two independently mismatched driven
+columns. The cell-only campaign (#68) measures the write-0 trip. Write-margin
+statistical signoff still requires paired measurements, PVT coverage and a
+yield-grade sample count.
+
+Before claiming macro coverage, measure the half-selected cell's Q − QB and
+the minimum of both unselected bit-line voltages under shared `PRE_B` for
+each write polarity at all 45 corners. The existing
+`sim/array/bench_access.cir` exercises this control condition. A corner that
+cannot be closed is recorded as an open result.
 
 The 25 mV guard band is provisional until the rerun also measures or bounds
 the driven low over the switching interval for each polarity (the present
 request samples it once, at 1.95 ns, 0.75-0.9125 ns after the crossings in the
 archive, with no saved waveforms) and re-evaluates the reference-bar shift
 (0.025 V at `mos_fs/1.080V/-40C`, equal to the band) before the band is
-accepted for signoff. The rerun also measures both bit lines through
-switching and compares stiff-complement and loaded trips, including cell-end
-wire RC. Guard-band adequacy stays open until then.
+accepted for signoff. The rerun also captures extracted cell-end BL and BLB
+waveforms through switching and compares paired stiff- and loaded-complement
+trip sweeps for both polarities. Guard-band adequacy stays open until then.
 
 The archived 45-corner write grid does not qualify for signoff as it stands:
 its report has a null PDK stamp, unstaged models and an engine-build mismatch

@@ -23,12 +23,12 @@ Everything is **simulated** (schematic netlists, no parasitics).
 ## Write-margin Monte Carlo (driven column, both polarities)
 
 `bench_write_mc.cir` (generated from `bench_write.cir` by `write_mc.py gen-bench`; `test_write_mc.py` checks it
-is current) keeps the loaded column of `bench_write.cir` (copies `xc` write-0 over 1, `xd` write-1 over 0, 128
-cells per bit line) and replaces its 66 stand-alone trip cells with **one** bitcell that runs the 33 bit-line
-levels back to back, write-0 then write-1. One Monte Carlo sample is one trip cell and one driven column, so
-`L_trip` and `L_drv` of both polarities come from the same mismatch draw, and `min(write-0, write-1)` of
-`L_trip - L_drv` is graded per sample. The pilot used a strictly positive margin. The proposed 25 mV
-guard band applies to the [deterministic corner check](../../spec/write-margin-definition-decision.md#guard-band-and-net-bias).
+is current) replaces the 33 standalone trip cells with one cell, `Xw`, which runs the 33 bit-line
+levels back to back for both polarities. Each sample uses an independent driven column for each
+low-level measurement: `Xc` for write-0 over 1 and `Xd` for write-1 over 0 (128 cells per bit line).
+The reducer calculates the smaller `L_trip - L_drv` per sample using those three instances.
+The pilot grades its margin against an exclusive 0 V lower limit. The proposed 25 mV guard band
+applies to the [deterministic corner check](../../spec/write-margin-definition-decision.md#guard-band-and-net-bias).
 
 - `write_mc.py`: `gen-bench`, `request` (mos_tt_mismatch, 1.20 V, 27 C, `batch.capacity_wait_s` 600),
   `reduce` (per-sample trip bracket, `L_drv`, margins, driver/cell correlation; `--samples-out` writes the
@@ -67,7 +67,8 @@ Failing corners are recorded, not hidden; the script exits 0 when the run comple
 negative controls were detected.
 
 The deterministic write check requires a margin of at least 25 mV at each of the 45 corners.
-The typical-point Monte Carlo pilot above leaves full-corner mismatch coverage and a yield-grade sample count open.
+Statistical signoff still requires both writes on one column and driver realization, trip sweeps
+that preserve that selected cell's mismatch, PVT coverage and a yield-grade sample count.
 Parasitic-extracted timing and wordline and bit-line wire RC also remain open.
 
 ## Status

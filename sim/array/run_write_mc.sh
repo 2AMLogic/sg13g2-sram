@@ -94,8 +94,8 @@ detected = neg["pass_count"] == 0 and neg_errors == 0 and nm is not None and mm 
 yl = json.load(open(f"{rec}/yield/main_yield.json"))
 out = {
   "stamp": stamp, "kind": "simulated", "pdk_release_tag": pdktag, "klt_yield_client": kltv,
-  "scope": "driven-column write margin, both polarities on the same Monte Carlo sample, mos_tt_mismatch / 1.20 V / 27 C only",
-  "bench": "sim/array/bench_write_mc.cir (loaded column of bench_write.cir + one trip cell run write-0 then write-1)",
+  "scope": "write-margin Monte Carlo pilot, mos_tt_mismatch / 1.20 V / 27 C only",
+  "bench": "sim/array/bench_write_mc.cir (one trip cell Xw for both polarities; independent driven columns Xc for write-0 and Xd for write-1)",
   "definition_graded_against": "spec/write-margin-definition-decision.md on PR #81, f045ea7928f6fe4c985cc00c65cb832e42a7fa85: "
                                "min over write-0 and write-1 of L_trip - L_drv, pass iff > 0",
   "column_netlist_freshness_checked": check == "1",
@@ -113,6 +113,7 @@ out = {
                        "errored_samples": neg_errors, "mean_margin_lo_v": nm, "detected": detected},
   "same_seed_reproduces_samples": reproduced,
   "not_established": ["PVT corners under mismatch (typical point only)", "sample count for a yield claim (this is a pilot unless n says otherwise)",
+                      "worst-polarity margin on one column and driver realization with its selected-cell mismatch preserved in the trip sweeps",
                       "cell/driver mismatch correlation beyond what the independent instances give",
                       "numeric target_yield (none in the spec)", "parasitic wire RC"],
 }
