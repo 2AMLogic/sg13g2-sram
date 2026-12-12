@@ -374,7 +374,7 @@
         "role": "source",
         "path": "design/xschemrc",
         "passed": true,
-        "content_hash": "sha256:a144f53523ad004adde94033bde74aa64ed360788cfbe1a21b99da62b4eef7e9"
+        "content_hash": "sha256:c17dc4a5150f55076702bb24a254dad38661965f07997c3172ad0911a161fad5"
       },
       {
         "check": "present",
@@ -1479,10 +1479,10 @@
             "path": "design/xschemrc",
             "scope": "repo"
           },
-          "content_hash": "sha256:a144f53523ad004adde94033bde74aa64ed360788cfbe1a21b99da62b4eef7e9"
+          "content_hash": "sha256:c17dc4a5150f55076702bb24a254dad38661965f07997c3172ad0911a161fad5"
         }
       ],
-      "content_hash": "sha256:abf3a3d9aa236e75fef1fb21857141403560ac4efea47e4adad1a63c5a101b5f"
+      "content_hash": "sha256:1f7b7eefe0c38a14f929ff6fff234b4767912349b3a52d84f4452675d4cc4a5f"
     }
   }
 }

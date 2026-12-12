@@ -177,7 +177,14 @@ def test_archived_write_record_keeps_its_verdicts():
     rec = REPO / "sim/array/records/20261028T144609Z"
     archived = json.loads((rec / "write.json").read_text())
     replay = ap.cmd_write(str(rec / "reports/write.json.gz"), "grid")
-    assert replay["corner_count"] == 45
+    expected_ids = {
+        f"{process}/{supply:.3f}V/{temp}C"
+        for process in ("mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs")
+        for supply in (1.08, 1.20, 1.32)
+        for temp in (-40, 25, 125)
+    }
+    assert replay["corner_count"] == len(expected_ids) == 45
+    assert {row["corner_id"] for row in replay["corners"]} == expected_ids
     assert [c["pass"] for c in replay["corners"]] == [c["pass"] for c in archived["corners"]]
     flips = lambda rows: [[cs["flipped_within_pulse"] for cs in c["cases"].values()] for c in rows]
     assert flips(replay["corners"]) == flips(archived["corners"])

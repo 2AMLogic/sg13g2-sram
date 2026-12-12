@@ -109,8 +109,7 @@ impractical.
   Archived pre-layout result (45 corners, `sim/array/records/20261028T144609Z/`,
   joined by `corner_id`; 45/45 trips match the standalone grid): the smallest
   driver-inclusive margin is 0.249796 V at a 0.250 V trip, so the cell trip
-  dominates the nominal grid, ten times the proposed 25 mV floor (the floor is
-  a quantisation guard, not the measured margin). The weak-driver control
+  dominates the nominal grid. The weak-driver control
   gives −0.064208 V at a 0.400 V trip and fails, which is why `L_drv` is
   subtracted. These are single 1.95 ns samples, provisional, and from a run
   that does not qualify for signoff (see
@@ -188,12 +187,12 @@ The macro is functional across PVT once DRC and LVS are clean on the full
 array and all 45 corners meet the [corner pass criteria](#corner-pass-criteria).
 Signoff also requires Monte Carlo evidence for
 read SNM, hold SNM and write margin alongside the corner matrix, as defined
-in [Statistical treatment](#statistical-treatment). The write-margin row stays
-open until both polarities' trips and driven lows are measured on the same
-mismatch draw and the smaller difference is graded, recording seeds, sample
-count, negative control and trip-resolution uncertainty; cell-only evidence
-(#68) does not close it; the driven-column campaign is tracked in
-[#349](https://github.com/2AMLogic/sg13g2-sram/issues/349). Half-select retention and unselected
+in [Statistical treatment](#statistical-treatment). For write margin, grade
+the smaller of the two polarities’ differences on each mismatch draw and
+record the trip-resolution uncertainty. The [driven-column pilot for #349](../sim/array/records/20261208T102955Z/record.json)
+did this at one typical point using a strictly positive margin. The cell-only
+campaign (#68) measures the write-0 trip. The write-margin signoff row stays
+open for PVT coverage and a yield-grade sample count. Half-select retention and unselected
 bit-line hold are measured on the macro's shared `PRE_B` (the condition
 `sim/array/bench_access.cir` already runs at 45 corners, without those
 measurements) before macro coverage is claimed. A corner that cannot be

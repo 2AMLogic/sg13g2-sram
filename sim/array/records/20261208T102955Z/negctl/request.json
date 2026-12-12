@@ -1,0 +1,759 @@
+{
+  "engine": "ngspice",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "corners": {
+    "process": [
+      "mos_tt_mismatch"
+    ],
+    "supply_v": {
+      "vdd": [
+        1.2
+      ]
+    },
+    "temperature_c": [
+      27
+    ]
+  },
+  "netlist": "bench_write_mc.cir",
+  "backend": "batch",
+  "analysis": {
+    "kind": "tran",
+    "args": "5p 268n 0 20p"
+  },
+  "measurements": [
+    {
+      "name": "fl_c",
+      "unit": "V",
+      "spice": ".meas tran fl_c FIND v(dsel_c) AT=1.95n"
+    },
+    {
+      "name": "ff_c",
+      "unit": "V",
+      "spice": ".meas tran ff_c FIND v(dsel_c) AT=3.4n"
+    },
+    {
+      "name": "hs_c",
+      "unit": "V",
+      "spice": ".meas tran hs_c FIND v(dhs_c) AT=3.4n"
+    },
+    {
+      "name": "ldrv_c",
+      "unit": "V",
+      "spice": ".meas tran ldrv_c FIND v(xc.bl0) AT=1.95n"
+    },
+    {
+      "name": "tf_c",
+      "unit": "s",
+      "on_unreached": "null",
+      "spice": ".meas tran tf_c WHEN v(xc.q0)=v(xc.qb0) CROSS=1 TD=0.9n"
+    },
+    {
+      "name": "fl_d",
+      "unit": "V",
+      "spice": ".meas tran fl_d FIND v(dsel_d) AT=1.95n"
+    },
+    {
+      "name": "ff_d",
+      "unit": "V",
+      "spice": ".meas tran ff_d FIND v(dsel_d) AT=3.4n"
+    },
+    {
+      "name": "hs_d",
+      "unit": "V",
+      "spice": ".meas tran hs_d FIND v(dhs_d) AT=3.4n"
+    },
+    {
+      "name": "ldrv_d",
+      "unit": "V",
+      "spice": ".meas tran ldrv_d FIND v(xd.blb0) AT=1.95n"
+    },
+    {
+      "name": "tf_d",
+      "unit": "s",
+      "on_unreached": "null",
+      "spice": ".meas tran tf_d WHEN v(xd.q0)=v(xd.qb0) CROSS=1 TD=0.9n"
+    },
+    {
+      "name": "a_end_0",
+      "unit": "V",
+      "spice": ".meas tran a_end_0 FIND v(dq) AT=5.95n"
+    },
+    {
+      "name": "a_fin_0",
+      "unit": "V",
+      "spice": ".meas tran a_fin_0 FIND v(dq) AT=7.4n"
+    },
+    {
+      "name": "a_end_1",
+      "unit": "V",
+      "spice": ".meas tran a_end_1 FIND v(dq) AT=9.95n"
+    },
+    {
+      "name": "a_fin_1",
+      "unit": "V",
+      "spice": ".meas tran a_fin_1 FIND v(dq) AT=11.4n"
+    },
+    {
+      "name": "a_end_2",
+      "unit": "V",
+      "spice": ".meas tran a_end_2 FIND v(dq) AT=13.95n"
+    },
+    {
+      "name": "a_fin_2",
+      "unit": "V",
+      "spice": ".meas tran a_fin_2 FIND v(dq) AT=15.4n"
+    },
+    {
+      "name": "a_end_3",
+      "unit": "V",
+      "spice": ".meas tran a_end_3 FIND v(dq) AT=17.95n"
+    },
+    {
+      "name": "a_fin_3",
+      "unit": "V",
+      "spice": ".meas tran a_fin_3 FIND v(dq) AT=19.4n"
+    },
+    {
+      "name": "a_end_4",
+      "unit": "V",
+      "spice": ".meas tran a_end_4 FIND v(dq) AT=21.95n"
+    },
+    {
+      "name": "a_fin_4",
+      "unit": "V",
+      "spice": ".meas tran a_fin_4 FIND v(dq) AT=23.4n"
+    },
+    {
+      "name": "a_end_5",
+      "unit": "V",
+      "spice": ".meas tran a_end_5 FIND v(dq) AT=25.95n"
+    },
+    {
+      "name": "a_fin_5",
+      "unit": "V",
+      "spice": ".meas tran a_fin_5 FIND v(dq) AT=27.4n"
+    },
+    {
+      "name": "a_end_6",
+      "unit": "V",
+      "spice": ".meas tran a_end_6 FIND v(dq) AT=29.95n"
+    },
+    {
+      "name": "a_fin_6",
+      "unit": "V",
+      "spice": ".meas tran a_fin_6 FIND v(dq) AT=31.4n"
+    },
+    {
+      "name": "a_end_7",
+      "unit": "V",
+      "spice": ".meas tran a_end_7 FIND v(dq) AT=33.95n"
+    },
+    {
+      "name": "a_fin_7",
+      "unit": "V",
+      "spice": ".meas tran a_fin_7 FIND v(dq) AT=35.4n"
+    },
+    {
+      "name": "a_end_8",
+      "unit": "V",
+      "spice": ".meas tran a_end_8 FIND v(dq) AT=37.95n"
+    },
+    {
+      "name": "a_fin_8",
+      "unit": "V",
+      "spice": ".meas tran a_fin_8 FIND v(dq) AT=39.4n"
+    },
+    {
+      "name": "a_end_9",
+      "unit": "V",
+      "spice": ".meas tran a_end_9 FIND v(dq) AT=41.95n"
+    },
+    {
+      "name": "a_fin_9",
+      "unit": "V",
+      "spice": ".meas tran a_fin_9 FIND v(dq) AT=43.4n"
+    },
+    {
+      "name": "a_end_10",
+      "unit": "V",
+      "spice": ".meas tran a_end_10 FIND v(dq) AT=45.95n"
+    },
+    {
+      "name": "a_fin_10",
+      "unit": "V",
+      "spice": ".meas tran a_fin_10 FIND v(dq) AT=47.4n"
+    },
+    {
+      "name": "a_end_11",
+      "unit": "V",
+      "spice": ".meas tran a_end_11 FIND v(dq) AT=49.95n"
+    },
+    {
+      "name": "a_fin_11",
+      "unit": "V",
+      "spice": ".meas tran a_fin_11 FIND v(dq) AT=51.4n"
+    },
+    {
+      "name": "a_end_12",
+      "unit": "V",
+      "spice": ".meas tran a_end_12 FIND v(dq) AT=53.95n"
+    },
+    {
+      "name": "a_fin_12",
+      "unit": "V",
+      "spice": ".meas tran a_fin_12 FIND v(dq) AT=55.4n"
+    },
+    {
+      "name": "a_end_13",
+      "unit": "V",
+      "spice": ".meas tran a_end_13 FIND v(dq) AT=57.95n"
+    },
+    {
+      "name": "a_fin_13",
+      "unit": "V",
+      "spice": ".meas tran a_fin_13 FIND v(dq) AT=59.4n"
+    },
+    {
+      "name": "a_end_14",
+      "unit": "V",
+      "spice": ".meas tran a_end_14 FIND v(dq) AT=61.95n"
+    },
+    {
+      "name": "a_fin_14",
+      "unit": "V",
+      "spice": ".meas tran a_fin_14 FIND v(dq) AT=63.4n"
+    },
+    {
+      "name": "a_end_15",
+      "unit": "V",
+      "spice": ".meas tran a_end_15 FIND v(dq) AT=65.95n"
+    },
+    {
+      "name": "a_fin_15",
+      "unit": "V",
+      "spice": ".meas tran a_fin_15 FIND v(dq) AT=67.4n"
+    },
+    {
+      "name": "a_end_16",
+      "unit": "V",
+      "spice": ".meas tran a_end_16 FIND v(dq) AT=69.95n"
+    },
+    {
+      "name": "a_fin_16",
+      "unit": "V",
+      "spice": ".meas tran a_fin_16 FIND v(dq) AT=71.4n"
+    },
+    {
+      "name": "a_end_17",
+      "unit": "V",
+      "spice": ".meas tran a_end_17 FIND v(dq) AT=73.95n"
+    },
+    {
+      "name": "a_fin_17",
+      "unit": "V",
+      "spice": ".meas tran a_fin_17 FIND v(dq) AT=75.4n"
+    },
+    {
+      "name": "a_end_18",
+      "unit": "V",
+      "spice": ".meas tran a_end_18 FIND v(dq) AT=77.95n"
+    },
+    {
+      "name": "a_fin_18",
+      "unit": "V",
+      "spice": ".meas tran a_fin_18 FIND v(dq) AT=79.4n"
+    },
+    {
+      "name": "a_end_19",
+      "unit": "V",
+      "spice": ".meas tran a_end_19 FIND v(dq) AT=81.95n"
+    },
+    {
+      "name": "a_fin_19",
+      "unit": "V",
+      "spice": ".meas tran a_fin_19 FIND v(dq) AT=83.4n"
+    },
+    {
+      "name": "a_end_20",
+      "unit": "V",
+      "spice": ".meas tran a_end_20 FIND v(dq) AT=85.95n"
+    },
+    {
+      "name": "a_fin_20",
+      "unit": "V",
+      "spice": ".meas tran a_fin_20 FIND v(dq) AT=87.4n"
+    },
+    {
+      "name": "a_end_21",
+      "unit": "V",
+      "spice": ".meas tran a_end_21 FIND v(dq) AT=89.95n"
+    },
+    {
+      "name": "a_fin_21",
+      "unit": "V",
+      "spice": ".meas tran a_fin_21 FIND v(dq) AT=91.4n"
+    },
+    {
+      "name": "a_end_22",
+      "unit": "V",
+      "spice": ".meas tran a_end_22 FIND v(dq) AT=93.95n"
+    },
+    {
+      "name": "a_fin_22",
+      "unit": "V",
+      "spice": ".meas tran a_fin_22 FIND v(dq) AT=95.4n"
+    },
+    {
+      "name": "a_end_23",
+      "unit": "V",
+      "spice": ".meas tran a_end_23 FIND v(dq) AT=97.95n"
+    },
+    {
+      "name": "a_fin_23",
+      "unit": "V",
+      "spice": ".meas tran a_fin_23 FIND v(dq) AT=99.4n"
+    },
+    {
+      "name": "a_end_24",
+      "unit": "V",
+      "spice": ".meas tran a_end_24 FIND v(dq) AT=101.95n"
+    },
+    {
+      "name": "a_fin_24",
+      "unit": "V",
+      "spice": ".meas tran a_fin_24 FIND v(dq) AT=103.4n"
+    },
+    {
+      "name": "a_end_25",
+      "unit": "V",
+      "spice": ".meas tran a_end_25 FIND v(dq) AT=105.95n"
+    },
+    {
+      "name": "a_fin_25",
+      "unit": "V",
+      "spice": ".meas tran a_fin_25 FIND v(dq) AT=107.4n"
+    },
+    {
+      "name": "a_end_26",
+      "unit": "V",
+      "spice": ".meas tran a_end_26 FIND v(dq) AT=109.95n"
+    },
+    {
+      "name": "a_fin_26",
+      "unit": "V",
+      "spice": ".meas tran a_fin_26 FIND v(dq) AT=111.4n"
+    },
+    {
+      "name": "a_end_27",
+      "unit": "V",
+      "spice": ".meas tran a_end_27 FIND v(dq) AT=113.95n"
+    },
+    {
+      "name": "a_fin_27",
+      "unit": "V",
+      "spice": ".meas tran a_fin_27 FIND v(dq) AT=115.4n"
+    },
+    {
+      "name": "a_end_28",
+      "unit": "V",
+      "spice": ".meas tran a_end_28 FIND v(dq) AT=117.95n"
+    },
+    {
+      "name": "a_fin_28",
+      "unit": "V",
+      "spice": ".meas tran a_fin_28 FIND v(dq) AT=119.4n"
+    },
+    {
+      "name": "a_end_29",
+      "unit": "V",
+      "spice": ".meas tran a_end_29 FIND v(dq) AT=121.95n"
+    },
+    {
+      "name": "a_fin_29",
+      "unit": "V",
+      "spice": ".meas tran a_fin_29 FIND v(dq) AT=123.4n"
+    },
+    {
+      "name": "a_end_30",
+      "unit": "V",
+      "spice": ".meas tran a_end_30 FIND v(dq) AT=125.95n"
+    },
+    {
+      "name": "a_fin_30",
+      "unit": "V",
+      "spice": ".meas tran a_fin_30 FIND v(dq) AT=127.4n"
+    },
+    {
+      "name": "a_end_31",
+      "unit": "V",
+      "spice": ".meas tran a_end_31 FIND v(dq) AT=129.95n"
+    },
+    {
+      "name": "a_fin_31",
+      "unit": "V",
+      "spice": ".meas tran a_fin_31 FIND v(dq) AT=131.4n"
+    },
+    {
+      "name": "a_end_32",
+      "unit": "V",
+      "spice": ".meas tran a_end_32 FIND v(dq) AT=133.95n"
+    },
+    {
+      "name": "a_fin_32",
+      "unit": "V",
+      "spice": ".meas tran a_fin_32 FIND v(dq) AT=135.4n"
+    },
+    {
+      "name": "b_end_0",
+      "unit": "V",
+      "spice": ".meas tran b_end_0 FIND v(dq) AT=137.95n"
+    },
+    {
+      "name": "b_fin_0",
+      "unit": "V",
+      "spice": ".meas tran b_fin_0 FIND v(dq) AT=139.4n"
+    },
+    {
+      "name": "b_end_1",
+      "unit": "V",
+      "spice": ".meas tran b_end_1 FIND v(dq) AT=141.95n"
+    },
+    {
+      "name": "b_fin_1",
+      "unit": "V",
+      "spice": ".meas tran b_fin_1 FIND v(dq) AT=143.4n"
+    },
+    {
+      "name": "b_end_2",
+      "unit": "V",
+      "spice": ".meas tran b_end_2 FIND v(dq) AT=145.95n"
+    },
+    {
+      "name": "b_fin_2",
+      "unit": "V",
+      "spice": ".meas tran b_fin_2 FIND v(dq) AT=147.4n"
+    },
+    {
+      "name": "b_end_3",
+      "unit": "V",
+      "spice": ".meas tran b_end_3 FIND v(dq) AT=149.95n"
+    },
+    {
+      "name": "b_fin_3",
+      "unit": "V",
+      "spice": ".meas tran b_fin_3 FIND v(dq) AT=151.4n"
+    },
+    {
+      "name": "b_end_4",
+      "unit": "V",
+      "spice": ".meas tran b_end_4 FIND v(dq) AT=153.95n"
+    },
+    {
+      "name": "b_fin_4",
+      "unit": "V",
+      "spice": ".meas tran b_fin_4 FIND v(dq) AT=155.4n"
+    },
+    {
+      "name": "b_end_5",
+      "unit": "V",
+      "spice": ".meas tran b_end_5 FIND v(dq) AT=157.95n"
+    },
+    {
+      "name": "b_fin_5",
+      "unit": "V",
+      "spice": ".meas tran b_fin_5 FIND v(dq) AT=159.4n"
+    },
+    {
+      "name": "b_end_6",
+      "unit": "V",
+      "spice": ".meas tran b_end_6 FIND v(dq) AT=161.95n"
+    },
+    {
+      "name": "b_fin_6",
+      "unit": "V",
+      "spice": ".meas tran b_fin_6 FIND v(dq) AT=163.4n"
+    },
+    {
+      "name": "b_end_7",
+      "unit": "V",
+      "spice": ".meas tran b_end_7 FIND v(dq) AT=165.95n"
+    },
+    {
+      "name": "b_fin_7",
+      "unit": "V",
+      "spice": ".meas tran b_fin_7 FIND v(dq) AT=167.4n"
+    },
+    {
+      "name": "b_end_8",
+      "unit": "V",
+      "spice": ".meas tran b_end_8 FIND v(dq) AT=169.95n"
+    },
+    {
+      "name": "b_fin_8",
+      "unit": "V",
+      "spice": ".meas tran b_fin_8 FIND v(dq) AT=171.4n"
+    },
+    {
+      "name": "b_end_9",
+      "unit": "V",
+      "spice": ".meas tran b_end_9 FIND v(dq) AT=173.95n"
+    },
+    {
+      "name": "b_fin_9",
+      "unit": "V",
+      "spice": ".meas tran b_fin_9 FIND v(dq) AT=175.4n"
+    },
+    {
+      "name": "b_end_10",
+      "unit": "V",
+      "spice": ".meas tran b_end_10 FIND v(dq) AT=177.95n"
+    },
+    {
+      "name": "b_fin_10",
+      "unit": "V",
+      "spice": ".meas tran b_fin_10 FIND v(dq) AT=179.4n"
+    },
+    {
+      "name": "b_end_11",
+      "unit": "V",
+      "spice": ".meas tran b_end_11 FIND v(dq) AT=181.95n"
+    },
+    {
+      "name": "b_fin_11",
+      "unit": "V",
+      "spice": ".meas tran b_fin_11 FIND v(dq) AT=183.4n"
+    },
+    {
+      "name": "b_end_12",
+      "unit": "V",
+      "spice": ".meas tran b_end_12 FIND v(dq) AT=185.95n"
+    },
+    {
+      "name": "b_fin_12",
+      "unit": "V",
+      "spice": ".meas tran b_fin_12 FIND v(dq) AT=187.4n"
+    },
+    {
+      "name": "b_end_13",
+      "unit": "V",
+      "spice": ".meas tran b_end_13 FIND v(dq) AT=189.95n"
+    },
+    {
+      "name": "b_fin_13",
+      "unit": "V",
+      "spice": ".meas tran b_fin_13 FIND v(dq) AT=191.4n"
+    },
+    {
+      "name": "b_end_14",
+      "unit": "V",
+      "spice": ".meas tran b_end_14 FIND v(dq) AT=193.95n"
+    },
+    {
+      "name": "b_fin_14",
+      "unit": "V",
+      "spice": ".meas tran b_fin_14 FIND v(dq) AT=195.4n"
+    },
+    {
+      "name": "b_end_15",
+      "unit": "V",
+      "spice": ".meas tran b_end_15 FIND v(dq) AT=197.95n"
+    },
+    {
+      "name": "b_fin_15",
+      "unit": "V",
+      "spice": ".meas tran b_fin_15 FIND v(dq) AT=199.4n"
+    },
+    {
+      "name": "b_end_16",
+      "unit": "V",
+      "spice": ".meas tran b_end_16 FIND v(dq) AT=201.95n"
+    },
+    {
+      "name": "b_fin_16",
+      "unit": "V",
+      "spice": ".meas tran b_fin_16 FIND v(dq) AT=203.4n"
+    },
+    {
+      "name": "b_end_17",
+      "unit": "V",
+      "spice": ".meas tran b_end_17 FIND v(dq) AT=205.95n"
+    },
+    {
+      "name": "b_fin_17",
+      "unit": "V",
+      "spice": ".meas tran b_fin_17 FIND v(dq) AT=207.4n"
+    },
+    {
+      "name": "b_end_18",
+      "unit": "V",
+      "spice": ".meas tran b_end_18 FIND v(dq) AT=209.95n"
+    },
+    {
+      "name": "b_fin_18",
+      "unit": "V",
+      "spice": ".meas tran b_fin_18 FIND v(dq) AT=211.4n"
+    },
+    {
+      "name": "b_end_19",
+      "unit": "V",
+      "spice": ".meas tran b_end_19 FIND v(dq) AT=213.95n"
+    },
+    {
+      "name": "b_fin_19",
+      "unit": "V",
+      "spice": ".meas tran b_fin_19 FIND v(dq) AT=215.4n"
+    },
+    {
+      "name": "b_end_20",
+      "unit": "V",
+      "spice": ".meas tran b_end_20 FIND v(dq) AT=217.95n"
+    },
+    {
+      "name": "b_fin_20",
+      "unit": "V",
+      "spice": ".meas tran b_fin_20 FIND v(dq) AT=219.4n"
+    },
+    {
+      "name": "b_end_21",
+      "unit": "V",
+      "spice": ".meas tran b_end_21 FIND v(dq) AT=221.95n"
+    },
+    {
+      "name": "b_fin_21",
+      "unit": "V",
+      "spice": ".meas tran b_fin_21 FIND v(dq) AT=223.4n"
+    },
+    {
+      "name": "b_end_22",
+      "unit": "V",
+      "spice": ".meas tran b_end_22 FIND v(dq) AT=225.95n"
+    },
+    {
+      "name": "b_fin_22",
+      "unit": "V",
+      "spice": ".meas tran b_fin_22 FIND v(dq) AT=227.4n"
+    },
+    {
+      "name": "b_end_23",
+      "unit": "V",
+      "spice": ".meas tran b_end_23 FIND v(dq) AT=229.95n"
+    },
+    {
+      "name": "b_fin_23",
+      "unit": "V",
+      "spice": ".meas tran b_fin_23 FIND v(dq) AT=231.4n"
+    },
+    {
+      "name": "b_end_24",
+      "unit": "V",
+      "spice": ".meas tran b_end_24 FIND v(dq) AT=233.95n"
+    },
+    {
+      "name": "b_fin_24",
+      "unit": "V",
+      "spice": ".meas tran b_fin_24 FIND v(dq) AT=235.4n"
+    },
+    {
+      "name": "b_end_25",
+      "unit": "V",
+      "spice": ".meas tran b_end_25 FIND v(dq) AT=237.95n"
+    },
+    {
+      "name": "b_fin_25",
+      "unit": "V",
+      "spice": ".meas tran b_fin_25 FIND v(dq) AT=239.4n"
+    },
+    {
+      "name": "b_end_26",
+      "unit": "V",
+      "spice": ".meas tran b_end_26 FIND v(dq) AT=241.95n"
+    },
+    {
+      "name": "b_fin_26",
+      "unit": "V",
+      "spice": ".meas tran b_fin_26 FIND v(dq) AT=243.4n"
+    },
+    {
+      "name": "b_end_27",
+      "unit": "V",
+      "spice": ".meas tran b_end_27 FIND v(dq) AT=245.95n"
+    },
+    {
+      "name": "b_fin_27",
+      "unit": "V",
+      "spice": ".meas tran b_fin_27 FIND v(dq) AT=247.4n"
+    },
+    {
+      "name": "b_end_28",
+      "unit": "V",
+      "spice": ".meas tran b_end_28 FIND v(dq) AT=249.95n"
+    },
+    {
+      "name": "b_fin_28",
+      "unit": "V",
+      "spice": ".meas tran b_fin_28 FIND v(dq) AT=251.4n"
+    },
+    {
+      "name": "b_end_29",
+      "unit": "V",
+      "spice": ".meas tran b_end_29 FIND v(dq) AT=253.95n"
+    },
+    {
+      "name": "b_fin_29",
+      "unit": "V",
+      "spice": ".meas tran b_fin_29 FIND v(dq) AT=255.4n"
+    },
+    {
+      "name": "b_end_30",
+      "unit": "V",
+      "spice": ".meas tran b_end_30 FIND v(dq) AT=257.95n"
+    },
+    {
+      "name": "b_fin_30",
+      "unit": "V",
+      "spice": ".meas tran b_fin_30 FIND v(dq) AT=259.4n"
+    },
+    {
+      "name": "b_end_31",
+      "unit": "V",
+      "spice": ".meas tran b_end_31 FIND v(dq) AT=261.95n"
+    },
+    {
+      "name": "b_fin_31",
+      "unit": "V",
+      "spice": ".meas tran b_fin_31 FIND v(dq) AT=263.4n"
+    },
+    {
+      "name": "b_end_32",
+      "unit": "V",
+      "spice": ".meas tran b_end_32 FIND v(dq) AT=265.95n"
+    },
+    {
+      "name": "b_fin_32",
+      "unit": "V",
+      "spice": ".meas tran b_fin_32 FIND v(dq) AT=267.4n"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "timeout_s": 3000
+  },
+  "monte_carlo": {
+    "n": 4,
+    "seed": 20261029,
+    "vary": "mismatch"
+  },
+  "batch": {
+    "job_ceiling_check": "split",
+    "max_concurrent_jobs": 2,
+    "capacity_wait_s": 600
+  }
+}

@@ -52,8 +52,9 @@ value is lower than the line voltage at the crossing, and the margin
 overstates the headroom available at that moment. The archive holds one driven
 low voltage per polarity, so it cannot bound that bias. The margin is therefore
 a figure of merit for the pre-layout loaded driver (no bit-line wire RC) at the sample time. It is not a
-measured headroom at the crossing. A claim about headroom at the crossing needs
-a voltage measured there, or a bound over the switching interval.
+measured headroom at the crossing. A sample at the crossing measures the
+driven low at that instant. The reference cell sees a constant level throughout
+the pulse, so the preceding discharge also matters to the comparison.
 
 **Reference-cell bias.** The 33 reference cells hold BLB hard at VDD
 (`Xt<k> bl<k> vdd wl vdd 0 …` in the bench). The driven column's BLB is
@@ -164,7 +165,7 @@ voltage `L_drv` can put the difference between grid points.
 
 #### Guard band and net bias
 
-Five idealisations act on `L_trip - L_drv`, with these signs:
+Six effects bias `L_trip − L_drv` in the pre-layout bench.
 
 | Bias | Effect on the margin |
 |---|---|
@@ -172,11 +173,13 @@ Five idealisations act on `L_trip - L_drv`, with these signs:
 | `L_trip` floored to the 25 mV grid | understates |
 | Stiff-VDD reference complement vs the latch-held `BLB0` | overstates |
 | No bit-line wire RC (pre-layout) | overstates |
+| Ideal ground (column VSS tied to node 0) | overstates: a resistive VSS return raises the cell-end `L_drv` during discharge, reducing the margin |
 | Reference-cell pass bar (`Q < QB`) looser than the driven cell's (±0.5 V) | overstates: measured at 1 of 45 archived corners (`mos_fs/1.080V/-40C`), where the trip falls 0.375 V → 0.350 V, 0.025 V (one grid step), and the other 44 corners are unchanged; see Standalone trip sweep |
 
-Four of the five overstate the margin and only the last is measured here (the
-other three are not bounded by this record); only the grid flooring understates, and it is bounded below one
-grid step (0.025 V). The net sign near zero is therefore not known to be
+Five effects can overstate the margin. The archive measures only the
+reference-cell pass-bar shift and leaves the other four unbounded. Grid
+flooring understates a resolved trip by less than one step (0.025 V).
+The net sign near zero is therefore not known to be
 conservative, and a strict sign test cannot discriminate pass from fail
 there. The pass rule is a **chosen guard band** of one grid step (0.025 V) on
 the margin. It is not a bound on any bias and does not claim that one step
@@ -189,13 +192,13 @@ the switching interval for each polarity and re-evaluate the reference-bar shift
 before the 25 mV choice is accepted. The rerun must also measure both bit
 lines through switching and compare the stiff-complement trip against the
 loaded trip, including cell-end bit-line wire RC.
-The 45-corner
-archive minimum, 0.249796 V, is reproducible, but every driven-low sample was
-taken 0.750-0.9125 ns after its crossing, so the archive does not show the
-margin at the crossing and no multiple of the guard band is claimed from it.
-Measuring `L_trip`
-against the bit line at the crossing would remove the late-sample bias and
-is the open alternative.
+The 45-corner archive minimum of 0.249796 V uses driven-low samples taken
+0.750–0.9125 ns after each crossing. Sampling `L_drv` at the Q/QB crossing
+would reduce the late-sample bias. The reference cell sees its DC low
+throughout the pulse. For a conservative comparison, bound `L_drv` from
+above at the cell end over the interval from wordline rise to crossing for
+each polarity. Subtracting that upper bound from `L_trip` gives a lower
+bound on the margin with respect to this sampling effect.
 
 #### Pre-layout status
 
@@ -207,8 +210,8 @@ could raise the 1.95 ns low level there and reduce the margin. Measuring
 the change requires an extracted cell-end sample at the same time and
 corner. Every `L_drv`, loaded-column
 and margin figure in this record, the spec, `bench_write.cir` and the
-`margin_definition` string of `array_post.py` is a pre-layout value, and the
-ideal ground noted below is a fourth, separate idealisation.
+`margin_definition` string of `array_post.py` is a pre-layout value.
+The bench also omits VSS return resistance, as listed in the bias table.
 
 #### Superseded archive wording
 
@@ -337,13 +340,12 @@ Its Cpk, sigma-to-spec and yield describe that cell quantity. Measuring
 driver variation and its correlation with the cell requires a driven-column
 Monte Carlo bench.
 
-**Signoff closure.** The write-margin Monte Carlo row of signoff stays open
-until both polarities' trips and driven lows are measured on the same mismatch
-draw and the smaller difference is graded. The cell-only #68 evidence does not
-close it. That measurement must record the seeds, the sample count, a
-negative control and the trip-resolution uncertainty; the margin statistic
-depends on the driver and on which polarity is weaker in each draw, which the
-cell-only write-0 bench does not observe.
+**Signoff closure.** The [driven-column pilot for #349](../sim/array/records/20261208T102955Z/record.json)
+measured both polarities’ trips and driven lows on each of ten mismatch
+draws at 1.20 V and 27 °C. It graded the smaller difference against zero
+and recorded the seed, trip brackets and weak-driver control. The proposed
+25 mV guard band is the deterministic corner threshold. The Monte Carlo
+signoff row stays open for PVT coverage and a yield-grade sample count.
 
 Cpk, sigma-to-spec and yield statements for #68 must state the
 [trip search resolution](#trip-sweep-resolution) and account for it

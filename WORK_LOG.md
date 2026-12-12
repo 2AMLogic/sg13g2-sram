@@ -5,8 +5,29 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-08
+
+- **PR #353**: fix(design): resolve xschem's devices/ library from XSCHEM_SHAREDIR in xschemrc
+- **PR #351**: feat(sim/array): driven-column write-margin Monte Carlo, both polarities on one draw
+- **PR #350**: chore(loom): resync installed Loom to v0.20.112
+- **PR #348**: fix(sim/array): fail an access corner on a non-finite voltage
+- **Issue #352** (closed): design/netlist.sh --check is unrunnable on the dispatch workers: xschem cannot resolve lab_pin
+- **Issue #349** (closed): Measure driven-column write margin for both polarities on the same Monte Carlo draw
+- **Issue #329** (closed): characterize: dynamic and leakage power of the 256x32 macro
+- **Issue #347** (closed): sim: access reducer grades a corner as passing on a non-finite (+inf) voltage
+
 ### 2026-12-07
 
+- **PR #80**: docs: add decision record for area, min-clock-pulse, power and retention spec rows
+- **PR #343**: chore(loom): resync installed Loom to v0.20.108
+- **PR #342**: chore(loom): resync installed Loom to v0.20.103
+- **PR #340**: fix: drop the stale klt CI-pin literal from the item-9 inventory
+- **PR #341**: refactor: drop ci.yml's duplicate KLT_VERSION and its mismatch check
+- **PR #336**: chore(loom): resync installed Loom to v0.20.101
+- **Issue #74** (closed): spec: no area target, min-clock-pulse, power or retention rows
+- **Issue #344** (closed): spec: write-margin record's netlist-closure table reads as a design change after a comments-only bench edit
+- **Issue #332** (closed): Drop the klt pin copy from the item-9 inventory: a seventh synced site the 0.9.2 bump missed
+- **Issue #330** (closed): Drop duplicate KLT_VERSION in ci.yml and its mismatch check
 - **PR #338**: refactor: route both write verdicts through one flip_within pulse-window rule
 - **PR #335**: fix: route the negative-control netlist rewrites through one weaken helper
 - **Issue #337** (closed): Share the write-verdict pulse-window rule: #325 and #327 fixed the same defect in two copies

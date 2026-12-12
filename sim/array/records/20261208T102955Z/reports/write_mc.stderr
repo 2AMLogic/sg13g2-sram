@@ -1,0 +1,143 @@
+klt sim: notice: splitting 10 units into 10 batch jobs of at most 1 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt: batch job klt-sim-af9300ecfa37 submitting to s3://<bucket>/jobs/klt-sim-af9300ecfa37
+klt: batch job klt-sim-35b5484f62bf submitting to s3://<bucket>/jobs/klt-sim-35b5484f62bf
+klt sim: notice: splitting 4 units into 4 batch jobs of at most 1 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt: batch job klt-sim-a151152bad3c submitting to s3://<bucket>/jobs/klt-sim-a151152bad3c
+klt: batch job klt-sim-86d24fe00e64 submitting to s3://<bucket>/jobs/klt-sim-86d24fe00e64
+klt sim: batch job klt-sim-86d24fe00e64 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/records/20261208T102955Z/negctl/request.json): submitted
+klt sim: shards 0/4 launched, 1 launching, 3 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-af9300ecfa37 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): submitted
+klt sim: shards 0/10 launched, 1 launching, 9 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-a151152bad3c (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/records/20261208T102955Z/negctl/request.json): submitted
+klt sim: batch job klt-sim-35b5484f62bf (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): submitted
+klt sim: batch job klt-sim-86d24fe00e64 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-86d24fe00e64`
+klt sim: batch job klt-sim-a151152bad3c launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-a151152bad3c`
+klt sim: batch job klt-sim-af9300ecfa37 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-af9300ecfa37`
+klt sim: batch job klt-sim-35b5484f62bf launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-35b5484f62bf`
+klt sim: batch job klt-sim-86d24fe00e64 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-a151152bad3c state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-35b5484f62bf state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-af9300ecfa37 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-86d24fe00e64 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/records/20261208T102955Z/negctl/request.json): running
+klt sim: batch job klt-sim-86d24fe00e64 state=running elapsed=32s
+klt sim: batch job klt-sim-a151152bad3c (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/records/20261208T102955Z/negctl/request.json): running
+klt sim: batch job klt-sim-a151152bad3c state=running elapsed=32s
+klt sim: batch job klt-sim-af9300ecfa37 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): running
+klt sim: batch job klt-sim-af9300ecfa37 state=running elapsed=32s
+klt sim: batch job klt-sim-35b5484f62bf (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): running
+klt sim: batch job klt-sim-35b5484f62bf state=running elapsed=32s
+klt sim: batch job klt-sim-af9300ecfa37 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): done
+klt sim: shards 2/10 launched, 0 launching, 8 pending, 1 collected; launch rate 0.2/min, ETA 41m
+klt: batch job klt-sim-1ba7ed541169 submitting to s3://<bucket>/jobs/klt-sim-1ba7ed541169
+klt sim: batch job klt-sim-1ba7ed541169 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): submitted
+klt sim: batch job klt-sim-1ba7ed541169 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-1ba7ed541169`
+klt sim: batch job klt-sim-1ba7ed541169 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-86d24fe00e64 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/records/20261208T102955Z/negctl/request.json): done
+klt sim: shards 2/4 launched, 0 launching, 2 pending, 1 collected; launch rate 0.2/min, ETA 11m
+klt: batch job klt-sim-6888b25aefe7 submitting to s3://<bucket>/jobs/klt-sim-6888b25aefe7
+klt sim: batch job klt-sim-a151152bad3c state=running elapsed=341s
+klt sim: batch job klt-sim-35b5484f62bf state=running elapsed=340s
+klt sim: batch job klt-sim-6888b25aefe7 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/records/20261208T102955Z/negctl/request.json): submitted
+klt sim: batch job klt-sim-6888b25aefe7 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-6888b25aefe7`
+klt sim: batch job klt-sim-6888b25aefe7 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-1ba7ed541169 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): running
+klt sim: batch job klt-sim-1ba7ed541169 state=running elapsed=31s
+klt sim: batch job klt-sim-a151152bad3c (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/records/20261208T102955Z/negctl/request.json): done
+klt sim: batch job klt-sim-35b5484f62bf (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): done
+klt: batch job klt-sim-6c3b70c7f6a3 submitting to s3://<bucket>/jobs/klt-sim-6c3b70c7f6a3
+klt: batch job klt-sim-af38afd934ed submitting to s3://<bucket>/jobs/klt-sim-af38afd934ed
+klt sim: batch job klt-sim-6c3b70c7f6a3 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/records/20261208T102955Z/negctl/request.json): submitted
+klt sim: batch job klt-sim-af38afd934ed (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): submitted
+klt sim: batch job klt-sim-af38afd934ed launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-af38afd934ed`
+klt sim: shards 4/4 launched, 0 launching, 0 pending, 2 collected; launch rate 0.5/min, ETA 0m
+klt sim: batch job klt-sim-6c3b70c7f6a3 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-6c3b70c7f6a3`
+klt sim: batch job klt-sim-6c3b70c7f6a3 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-af38afd934ed state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-6888b25aefe7 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/records/20261208T102955Z/negctl/request.json): running
+klt sim: batch job klt-sim-6888b25aefe7 state=running elapsed=62s
+klt sim: batch job klt-sim-af38afd934ed (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): running
+klt sim: batch job klt-sim-af38afd934ed state=running elapsed=32s
+klt sim: batch job klt-sim-6c3b70c7f6a3 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/records/20261208T102955Z/negctl/request.json): running
+klt sim: batch job klt-sim-6c3b70c7f6a3 state=running elapsed=32s
+klt sim: batch job klt-sim-1ba7ed541169 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): done
+klt sim: shards 4/10 launched, 0 launching, 6 pending, 3 collected; launch rate 0.3/min, ETA 22m
+klt: batch job klt-sim-0552112496b0 submitting to s3://<bucket>/jobs/klt-sim-0552112496b0
+klt sim: batch job klt-sim-0552112496b0 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): submitted
+klt sim: batch job klt-sim-0552112496b0 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-0552112496b0`
+klt sim: batch job klt-sim-0552112496b0 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-6888b25aefe7 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/records/20261208T102955Z/negctl/request.json): done
+klt sim: shards 4/4 launched, 0 launching, 0 pending, 3 collected; launch rate 0.3/min, ETA 0m
+klt sim: batch job klt-sim-0552112496b0 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): running
+klt sim: batch job klt-sim-0552112496b0 state=running elapsed=31s
+klt sim: batch job klt-sim-6c3b70c7f6a3 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/records/20261208T102955Z/negctl/request.json): done
+klt sim: batch job klt-sim-af38afd934ed (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): done
+klt: batch job klt-sim-286a4184da37 submitting to s3://<bucket>/jobs/klt-sim-286a4184da37
+klt sim: notice: splitting 2 units into 2 batch jobs of at most 1 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt: batch job klt-sim-2efc5c809d96 submitting to s3://<bucket>/jobs/klt-sim-2efc5c809d96
+klt: batch job klt-sim-c7125b3261d7 submitting to s3://<bucket>/jobs/klt-sim-c7125b3261d7
+klt sim: batch job klt-sim-286a4184da37 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): submitted
+klt sim: batch job klt-sim-c7125b3261d7 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_repeat.json): submitted
+klt sim: shards 0/2 launched, 1 launching, 1 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-2efc5c809d96 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_repeat.json): submitted
+klt sim: waiting for capacity: 6 of 10 shards pending, 1 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 2 of 2 shards pending, 1 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: waiting for capacity: 2 of 2 shards pending, 2 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: batch job klt-sim-2efc5c809d96 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-2efc5c809d96`
+klt sim: batch job klt-sim-2efc5c809d96 state=no status.json yet elapsed=1s
+klt sim: waiting for capacity: 2 of 2 shards pending, 1 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: batch job klt-sim-2efc5c809d96 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_repeat.json): running
+klt sim: batch job klt-sim-2efc5c809d96 state=running elapsed=31s
+klt sim: batch job klt-sim-0552112496b0 state=running elapsed=339s
+klt sim: batch job klt-sim-0552112496b0 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): done
+klt sim: shards 5/10 launched, 0 launching, 5 pending, 5 collected; launch rate 0.2/min, ETA 23m
+klt: batch job klt-sim-68eeadbb53ef submitting to s3://<bucket>/jobs/klt-sim-68eeadbb53ef
+klt sim: batch job klt-sim-68eeadbb53ef (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): submitted
+klt sim: batch job klt-sim-68eeadbb53ef launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-68eeadbb53ef`
+klt sim: batch job klt-sim-68eeadbb53ef state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-2efc5c809d96 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_repeat.json): done
+klt sim: shards 1/2 launched, 0 launching, 1 pending, 1 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-286a4184da37 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-286a4184da37`
+klt sim: batch job klt-sim-286a4184da37 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-68eeadbb53ef (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): running
+klt sim: batch job klt-sim-68eeadbb53ef state=running elapsed=31s
+klt sim: waiting for capacity: 1 of 2 shards pending, 1 waiting on a launch (last refusal: batch_no_capacity)
+klt sim: batch job klt-sim-286a4184da37 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): running
+klt sim: batch job klt-sim-286a4184da37 state=running elapsed=31s
+klt sim: shards 2/2 launched, 0 launching, 0 pending, 1 collected; launch rate 0.1/min, ETA 0m
+klt sim: batch job klt-sim-c7125b3261d7 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-c7125b3261d7`
+klt sim: batch job klt-sim-c7125b3261d7 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-c7125b3261d7 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_repeat.json): running
+klt sim: batch job klt-sim-c7125b3261d7 state=running elapsed=31s
+klt sim: batch job klt-sim-68eeadbb53ef state=running elapsed=339s
+klt sim: batch job klt-sim-286a4184da37 state=running elapsed=339s
+klt sim: batch job klt-sim-68eeadbb53ef (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): done
+klt sim: shards 7/10 launched, 0 launching, 3 pending, 6 collected; launch rate 0.2/min, ETA 12m
+klt: batch job klt-sim-798537648116 submitting to s3://<bucket>/jobs/klt-sim-798537648116
+klt sim: batch job klt-sim-798537648116 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): submitted
+klt sim: batch job klt-sim-286a4184da37 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): done
+klt: batch job klt-sim-7678e5808deb submitting to s3://<bucket>/jobs/klt-sim-7678e5808deb
+klt sim: batch job klt-sim-7678e5808deb (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): submitted
+klt sim: batch job klt-sim-798537648116 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-798537648116`
+klt sim: batch job klt-sim-798537648116 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-7678e5808deb launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-7678e5808deb`
+klt sim: batch job klt-sim-7678e5808deb state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-798537648116 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): running
+klt sim: batch job klt-sim-798537648116 state=running elapsed=31s
+klt sim: batch job klt-sim-7678e5808deb (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): running
+klt sim: batch job klt-sim-7678e5808deb state=running elapsed=31s
+klt sim: batch job klt-sim-c7125b3261d7 state=running elapsed=339s
+klt sim: batch job klt-sim-c7125b3261d7 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_repeat.json): done
+klt sim: shards 2/2 launched, 0 launching, 0 pending, 2 collected; launch rate 0.1/min, ETA 0m
+klt sim: batch job klt-sim-798537648116 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): done
+klt sim: shards 9/10 launched, 0 launching, 1 pending, 8 collected; launch rate 0.3/min, ETA 4m
+klt: batch job klt-sim-bda40bec7e6d submitting to s3://<bucket>/jobs/klt-sim-bda40bec7e6d
+klt sim: batch job klt-sim-bda40bec7e6d (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): submitted
+klt sim: batch job klt-sim-7678e5808deb state=running elapsed=339s
+klt sim: shards 10/10 launched, 0 launching, 0 pending, 8 collected; launch rate 0.3/min, ETA 0m
+klt sim: batch job klt-sim-bda40bec7e6d launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-bda40bec7e6d`
+klt sim: batch job klt-sim-bda40bec7e6d state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-7678e5808deb (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): done
+klt sim: batch job klt-sim-bda40bec7e6d (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): running
+klt sim: batch job klt-sim-bda40bec7e6d state=running elapsed=31s
+klt sim: batch job klt-sim-bda40bec7e6d (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-349/sim/array/.req_wmc_main.json): done
+klt sim: shards 10/10 launched, 0 launching, 0 pending, 10 collected; launch rate 0.2/min, ETA 0m
