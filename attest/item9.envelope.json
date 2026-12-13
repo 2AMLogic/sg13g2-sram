@@ -24,21 +24,21 @@
         "role": "testbench",
         "path": "sim/array/README.md",
         "passed": true,
-        "content_hash": "sha256:e84047c182ea6fadde9b4299f170c8b8f982488461b0cb0667fb2d43bd5c892c"
+        "content_hash": "sha256:55fe326ccc8fc0b9b33c9e874889b54ad2cd8849522ef8bd1438552bfc20f2a2"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/array/array_post.py",
         "passed": true,
-        "content_hash": "sha256:b919719ca289606ddd2f425ceb4daa55fd69e7c2a2ff149081c4fe08022df2dc"
+        "content_hash": "sha256:c2dffc74ddcbe82093226f893f66adbb0b5dfac7319bef3c7cb2613ebbd4e5e0"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/array/bench_access.cir",
         "passed": true,
-        "content_hash": "sha256:72b5c240627559c2f559243cd19796ea3196d0ede9e0b42835caf0b7a553b924"
+        "content_hash": "sha256:41e0554f7711b1a011a935386a13596f9c1800a330ce9e9796da931d62a29e2b"
       },
       {
         "check": "present",
@@ -66,7 +66,7 @@
         "role": "testbench",
         "path": "sim/array/test_array_post.py",
         "passed": true,
-        "content_hash": "sha256:2ee36e53156d33553fa41a97f6235126fd1ba9a2e7ecb2f3f7c1925c9d15fe6f"
+        "content_hash": "sha256:5cb0bbe0156db7849c351909e5695096bef6ebd7448fe71c7d4eda8c79a8b782"
       },
       {
         "check": "present",

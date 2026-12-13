@@ -1,0 +1,89 @@
+klt: batch job klt-sim-a0f77ceb1849 submitting to s3://<bucket>/jobs/klt-sim-a0f77ceb1849
+klt: batch job klt-sim-34b150e20694 submitting to s3://<bucket>/jobs/klt-sim-34b150e20694
+klt: batch job klt-sim-7bb5990fadfe submitting to s3://<bucket>/jobs/klt-sim-7bb5990fadfe
+klt sim: batch job klt-sim-a0f77ceb1849 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_paired_fine_tt.json): submitted
+klt sim: batch job klt-sim-34b150e20694 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_paired_trip_tt.json): submitted
+klt sim: batch job klt-sim-7bb5990fadfe (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_paired_trip_fs.json): submitted
+klt sim: batch job klt-sim-7bb5990fadfe launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-7bb5990fadfe`
+klt sim: batch job klt-sim-a0f77ceb1849 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-a0f77ceb1849`
+klt sim: batch job klt-sim-34b150e20694 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-34b150e20694`
+klt sim: batch job klt-sim-7bb5990fadfe state=no status.json yet elapsed=2s
+klt sim: batch job klt-sim-a0f77ceb1849 state=no status.json yet elapsed=2s
+klt sim: batch job klt-sim-34b150e20694 state=no status.json yet elapsed=2s
+klt sim: batch job klt-sim-7bb5990fadfe (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_paired_trip_fs.json): running
+klt sim: batch job klt-sim-7bb5990fadfe state=running elapsed=33s
+klt sim: batch job klt-sim-a0f77ceb1849 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_paired_fine_tt.json): running
+klt sim: batch job klt-sim-a0f77ceb1849 state=running elapsed=33s
+klt sim: batch job klt-sim-34b150e20694 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_paired_trip_tt.json): running
+klt sim: batch job klt-sim-34b150e20694 state=running elapsed=33s
+klt sim: batch job klt-sim-7bb5990fadfe (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_paired_trip_fs.json): done
+klt sim: batch job klt-sim-a0f77ceb1849 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_paired_fine_tt.json): done
+klt sim: batch job klt-sim-34b150e20694 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_paired_trip_tt.json): done
+klt: batch job klt-sim-fe62fe310a16 submitting to s3://<bucket>/jobs/klt-sim-fe62fe310a16
+klt: batch job klt-sim-2bd187d4ce62 submitting to s3://<bucket>/jobs/klt-sim-2bd187d4ce62
+klt sim: notice: splitting 45 units into 3 batch jobs of at most 15 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt: batch job klt-sim-952f8be6a4e3 submitting to s3://<bucket>/jobs/klt-sim-952f8be6a4e3
+klt: batch job klt-sim-65db7226e38f submitting to s3://<bucket>/jobs/klt-sim-65db7226e38f
+klt: batch job klt-sim-3ea9d7cb02a3 submitting to s3://<bucket>/jobs/klt-sim-3ea9d7cb02a3
+klt sim: batch job klt-sim-2bd187d4ce62 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_negctl_write.json): submitted
+klt sim: batch job klt-sim-fe62fe310a16 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_paired_fine_fs.json): submitted
+klt sim: batch job klt-sim-3ea9d7cb02a3 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_write_grid.json): submitted
+klt sim: shards 0/3 launched, 1 launching, 2 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-952f8be6a4e3 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_write_grid.json): submitted
+klt sim: batch job klt-sim-65db7226e38f (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_write_grid.json): submitted
+klt sim: batch job klt-sim-952f8be6a4e3 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-952f8be6a4e3`
+klt sim: batch job klt-sim-fe62fe310a16 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-fe62fe310a16`
+klt sim: batch job klt-sim-2bd187d4ce62 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-2bd187d4ce62`
+klt sim: batch job klt-sim-3ea9d7cb02a3 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-3ea9d7cb02a3`
+klt sim: shards 3/3 launched, 0 launching, 0 pending, 0 collected; launch rate 1007.6/min, ETA 0m
+klt sim: batch job klt-sim-65db7226e38f launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-65db7226e38f`
+klt sim: batch job klt-sim-fe62fe310a16 state=no status.json yet elapsed=2s
+klt sim: batch job klt-sim-2bd187d4ce62 state=no status.json yet elapsed=2s
+klt sim: batch job klt-sim-3ea9d7cb02a3 state=no status.json yet elapsed=2s
+klt sim: batch job klt-sim-65db7226e38f state=no status.json yet elapsed=2s
+klt sim: batch job klt-sim-952f8be6a4e3 state=no status.json yet elapsed=2s
+klt sim: batch job klt-sim-fe62fe310a16 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_paired_fine_fs.json): running
+klt sim: batch job klt-sim-fe62fe310a16 state=running elapsed=33s
+klt sim: batch job klt-sim-2bd187d4ce62 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_negctl_write.json): running
+klt sim: batch job klt-sim-2bd187d4ce62 state=running elapsed=33s
+klt sim: batch job klt-sim-3ea9d7cb02a3 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_write_grid.json): running
+klt sim: batch job klt-sim-3ea9d7cb02a3 state=running elapsed=33s
+klt sim: batch job klt-sim-65db7226e38f (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_write_grid.json): running
+klt sim: batch job klt-sim-65db7226e38f state=running elapsed=33s
+klt sim: batch job klt-sim-952f8be6a4e3 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_write_grid.json): running
+klt sim: batch job klt-sim-952f8be6a4e3 state=running elapsed=33s
+klt sim: batch job klt-sim-2bd187d4ce62 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_negctl_write.json): failed
+klt sim: notice: splitting 45 units into 3 batch jobs of at most 15 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt: batch job klt-sim-54d4360b5ebc submitting to s3://<bucket>/jobs/klt-sim-54d4360b5ebc
+klt: batch job klt-sim-1f8a9f8b6a14 submitting to s3://<bucket>/jobs/klt-sim-1f8a9f8b6a14
+klt: batch job klt-sim-2eadb032a971 submitting to s3://<bucket>/jobs/klt-sim-2eadb032a971
+klt sim: batch job klt-sim-2eadb032a971 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_access_grid.json): submitted
+klt sim: shards 0/3 launched, 1 launching, 2 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-1f8a9f8b6a14 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_access_grid.json): submitted
+klt sim: batch job klt-sim-54d4360b5ebc (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_access_grid.json): submitted
+klt sim: batch job klt-sim-54d4360b5ebc launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-54d4360b5ebc`
+klt sim: batch job klt-sim-1f8a9f8b6a14 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-1f8a9f8b6a14`
+klt sim: shards 3/3 launched, 0 launching, 0 pending, 0 collected; launch rate 256.6/min, ETA 0m
+klt sim: batch job klt-sim-2eadb032a971 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-2eadb032a971`
+klt sim: batch job klt-sim-54d4360b5ebc state=no status.json yet elapsed=2s
+klt sim: batch job klt-sim-1f8a9f8b6a14 state=no status.json yet elapsed=2s
+klt sim: batch job klt-sim-2eadb032a971 state=no status.json yet elapsed=2s
+klt sim: batch job klt-sim-fe62fe310a16 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_paired_fine_fs.json): done
+klt sim: batch job klt-sim-54d4360b5ebc (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_access_grid.json): running
+klt sim: batch job klt-sim-54d4360b5ebc state=running elapsed=33s
+klt sim: batch job klt-sim-1f8a9f8b6a14 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_access_grid.json): running
+klt sim: batch job klt-sim-1f8a9f8b6a14 state=running elapsed=33s
+klt sim: batch job klt-sim-2eadb032a971 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_access_grid.json): running
+klt sim: batch job klt-sim-2eadb032a971 state=running elapsed=33s
+klt sim: batch job klt-sim-952f8be6a4e3 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_write_grid.json): done
+klt sim: batch job klt-sim-65db7226e38f (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_write_grid.json): done
+klt sim: batch job klt-sim-3ea9d7cb02a3 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_write_grid.json): done
+klt sim: batch job klt-sim-1f8a9f8b6a14 state=running elapsed=340s
+klt sim: batch job klt-sim-54d4360b5ebc state=running elapsed=340s
+klt sim: batch job klt-sim-2eadb032a971 state=running elapsed=340s
+klt sim: batch job klt-sim-1f8a9f8b6a14 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_access_grid.json): done
+klt sim: shards 3/3 launched, 0 launching, 0 pending, 1 collected; launch rate 0.2/min, ETA 0m
+klt sim: batch job klt-sim-54d4360b5ebc (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_access_grid.json): done
+klt sim: batch job klt-sim-2eadb032a971 state=running elapsed=647s
+klt sim: batch job klt-sim-2eadb032a971 (/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-358/sim/array/records/20261213T011450Z/requests/request_access_grid.json): done
+klt sim: warning: request.batch.max_units_per_job 15 leaves jobs of 15 units, over the 5-unit serial upper bound for the fleet's 3600s whole-job ceiling (bound = options.timeout_s x units, not a runtime estimate; lower options.timeout_s to tighten it); a job still running at the ceiling is killed and every unit is reported batch_job_timeout (shown once per run)

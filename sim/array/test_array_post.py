@@ -92,7 +92,12 @@ def access_meas(**over) -> dict:
     m = {"vdd_check": 1.2, "tclk_read1b": 44.05e-9, "tclk_read0": 28.05e-9, "tclk_write1": 4.05e-9, "tclk_write0": 20.05e-9,
          "tq_read1b": 45.2e-9, "tq_read0": 29.3e-9, "qend_read1": 1.2, "qend_read0": 0.0, "qend_read1b": 1.2,
          "tflip_write1": 5.0e-9, "tflip_write0": 21.0e-9, "twl_rise_write1": 4.5e-9, "twl_rise_write0": 20.5e-9,
-         "cell_after_write1": 1.2, "cell_after_write0": -1.2}
+         "twl_fall_write1": 7.6e-9, "twl_fall_write0": 23.6e-9,
+         "cell_after_write1": 1.2, "cell_after_write0": -1.2,
+         "hs_during_max_write1": -1.01, "hs_during_min_write1": -1.2, "hs_after_write1": -1.2,
+         "hs_bl_min_write1": 0.05, "hs_bl1_min_write1": 0.05, "hs_blb1_min_write1": 1.14,
+         "hs_during_max_write0": -1.01, "hs_during_min_write0": -1.2, "hs_after_write0": -1.2,
+         "hs_bl_min_write0": 0.05, "hs_bl1_min_write0": 0.05, "hs_blb1_min_write0": 1.14}
     m.update(over)
     return m
 
@@ -102,6 +107,21 @@ def test_access_times():
     assert v["pass"], v
     assert abs(v["read1_access_ns"] - 1.15) < 1e-6 and abs(v["read0_access_ns"] - 1.25) < 1e-6
     assert abs(v["write1_flip_after_clk_ns"] - 0.95) < 1e-6 and abs(v["write1_flip_after_wl_ns"] - 0.5) < 1e-6
+    assert abs(v["write1_wl_pulse_ns"] - 3.1) < 1e-6 and abs(v["write0_wl_pulse_ns"] - 3.1) < 1e-6
+    assert v["hs_preloaded_bit"] == 0
+    assert v["checks"]["hs_retained_write1"] is True and v["checks"]["hs_retained_write0"] is True
+    assert v["hs_unselected_bl_min_write1_v"] == 0.05 and v["hs_unselected_bl_holds_0p6v_write1"] is False
+    v_hi = ap.verdict_access(access_meas(hs_bl_min_write1=0.75, hs_bl1_min_write1=0.75))
+    assert v_hi["hs_unselected_bl_holds_0p6v_write1"] is True
+
+
+def test_access_half_select_retention_failure_fails_corner():
+    v = ap.verdict_access(access_meas(hs_after_write1=1.2))
+    assert not v["checks"]["hs_retained_write1"] and not v["pass"]
+    v = ap.verdict_access(access_meas(hs_during_max_write0=0.05))
+    assert not v["checks"]["hs_retained_write0"] and not v["pass"]
+    v = ap.verdict_access(access_meas(hs_after_write0=-0.4))
+    assert not v["checks"]["hs_retained_write0"] and not v["pass"]
 
 
 def test_access_failing_cases_are_counted():
@@ -121,7 +141,9 @@ def test_access_non_finite_voltage_fails_the_corner_and_is_never_recorded():
     pass on a value that is not a voltage; every non-finite one fails the corner with the error shape
     and nothing non-finite reaches the record (strict JSON)."""
     error = {"error": "missing or non-numeric measurement", "checks": {}, "pass": False}
-    for name in ("vdd_check", "qend_read1", "qend_read0", "qend_read1b", "cell_after_write1", "cell_after_write0"):
+    for name in ("vdd_check", "qend_read1", "qend_read0", "qend_read1b", "cell_after_write1", "cell_after_write0",
+                 "hs_during_max_write1", "hs_during_min_write1", "hs_after_write1", "hs_bl_min_write1",
+                 "hs_during_max_write0", "hs_during_min_write0", "hs_after_write0", "hs_bl_min_write0"):
         for v in (float("inf"), float("-inf"), float("nan")):
             rep = {"corners": [
                 {"corner_id": "bad", "status": "pass",
@@ -164,7 +186,8 @@ def test_committed_benches_match_their_sources():
     text = ap.gen_access(str(REPO / "design/macro/macro.spice"))
     assert (HERE / "bench_access.cir").read_text() == text, "bench_access.cir is stale: array_post.py gen-access"
     # every measurement node the bench is read through exists in the bench
-    for net in ("q0m", "clkm", "thr9", "thr5", "thr1", "wl45m", "cq", "cqb"):
+    for net in ("q0m", "clkm", "thr9", "thr5", "thr1", "wl45m", "cq", "cqb",
+                "hsq", "hsqb", "hsbl1", "hsblb1", "hsd"):
         assert f" {net} " in text, net
     wb = (HERE / "bench_write.cir").read_text()
     for k in range(ap.N_LEVELS):
