@@ -23,11 +23,12 @@ Everything is **simulated** (schematic netlists, no parasitics).
 ## Write-margin Monte Carlo (driven column, both polarities)
 
 `bench_write_mc.cir` (generated from `bench_write.cir` by `write_mc.py gen-bench`; `test_write_mc.py` checks it
-is current) keeps the loaded column of `bench_write.cir` (copies `xc` write-0 over 1, `xd` write-1 over 0, 128
-cells per bit line) and replaces its 66 stand-alone trip cells with **one** bitcell that runs the 33 bit-line
-levels back to back, write-0 then write-1. One Monte Carlo sample is one trip cell and one driven column, so
-`L_trip` and `L_drv` of both polarities come from the same mismatch draw, and `min(write-0, write-1)` of
-`L_trip - L_drv` is graded per sample (the definition on PR #81, `f045ea7`; pass iff > 0).
+is current) replaces the 33 standalone trip cells with one cell, `Xw`, which runs the 33 bit-line
+levels back to back for both polarities. Each sample uses an independent driven column for each
+low-level measurement: `Xc` for write-0 over 1 and `Xd` for write-1 over 0 (128 cells per bit line).
+The reducer calculates the smaller `L_trip - L_drv` per sample using those three instances.
+The pilot grades its margin against an exclusive 0 V lower limit. The proposed 25 mV guard band
+applies to the [deterministic corner check](../../spec/write-margin-definition-decision.md#guard-band-and-net-bias).
 
 - `write_mc.py`: `gen-bench`, `request` (mos_tt_mismatch, 1.20 V, 27 C, `batch.capacity_wait_s` 600),
   `reduce` (per-sample trip bracket, `L_drv`, margins, driver/cell correlation; `--samples-out` writes the
@@ -62,15 +63,17 @@ with staged model inputs verified on every worker shard (`sim/pdk.json` `v0.3.0`
   in `Xc` and `Xd` inside schematic `column.spice`, traces `BL`/`BLB` through `RBL_t0`/`RBLB_t0` (`1.9828 ohm`)
   to `BL__t0`/`BLB__t0`, and aligns cell-pin and access-device waveforms to the selected cell's `Q - QB` crossing
   at `mos_tt/1.200V/27C` and `mos_fs/1.080V/-40C`.
-- Paired stiff- vs loaded-complement trip sweeps at TT and FS for both write polarities (25 mV grid plus 2 mV
-  diagnostic grid), graded under `|Q - QB| > 0.5 V` at pulse end and hold, separating the FS grading shift from
-  loaded-complement bias.
+- Stiff-VDD and saved high-side waveform replay trip sweeps at TT and FS for both write polarities (25 mV
+  and 2 mV grids). Each sweep uses `|Q - QB| > 0.5 V` at pulse end and hold. The replay prescribes one
+  waveform per polarity across the trial levels.
 - Verified 45-corner deterministic write grid (`bench_write.cir`) and `0.15 um` weak-driver negative control, plus
   the 45-corner shared-`PRE_B` access bench (`bench_access.cir`) extended with half-selected `Q - QB` (during and
   after each write) and unselected BL/BLB minimum while `WL[45]` is high.
 
-The corrected [write-signoff summary](records/20261213T023102Z/SUMMARY.md) replays the
-[original fleet campaign](records/20261213T011450Z/). The six source model hashes match the pinned release
+The [write-signoff summary](records/20261213T023102Z/SUMMARY.md) replays the
+[original fleet campaign](records/20261213T011450Z/). The
+[grid and control replay](records/20261213T040704Z/SUMMARY.md) records the trips and verdicts
+under the resolved-trip and 25 mV grading rules. The six source model hashes match the pinned release
 and the staged hashes match all 12 workers' shard reports. The worker image PDK stamp was unavailable.
 The client and workers reported the same ngspice-47 banner and different binary SHA-256 hashes.
 The archived control reported two unreached crossing errors with a successful simulator exit. New control
@@ -99,8 +102,11 @@ corners, the batch job ids, the negative-control detections and what is not esta
 Failing corners are recorded, not hidden; the script exits 0 when the run completed and all
 negative controls were detected.
 
-Not established here: Monte Carlo over the 45 corners and at a yield-grade sample count (typical-point pilot above), parasitic-extracted timing, wordline and bit-line wire RC.
-Margins are recorded, not graded against a spec number.
+The deterministic write check requires a margin of at least 25 mV at each of the 45 corners
+after rounding half-up to integer microvolts.
+Statistical signoff still requires both writes on one column and driver realization, trip sweeps
+that preserve that selected cell's mismatch, PVT coverage and a yield-grade sample count.
+Parasitic-extracted timing and wordline and bit-line wire RC also remain open.
 
 ## Status
 

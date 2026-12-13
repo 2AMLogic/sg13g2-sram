@@ -293,7 +293,19 @@ def test_committed_write_signoff_record_integrity():
         ws.cmd_assemble_record(str(source), REPLAY.name, str(output))
         assert {p.name for p in output.iterdir()} == {p.name for p in REPLAY.iterdir()}
         for artifact in output.iterdir():
-            assert artifact.read_bytes() == (REPLAY / artifact.name).read_bytes(), artifact.name
+            archived = REPLAY / artifact.name
+            if artifact.name in {"write_grid.json", "negctl_write.json"}:
+                # These archived reductions predate trip validation and the fixed-sample wording.
+                replay = json.loads(artifact.read_text())
+                expected = json.loads(archived.read_text())
+                assert "1.95 ns" in replay.pop("margin_definition")
+                expected.pop("margin_definition")
+                for corner in replay["corners"]:
+                    assert corner.pop("trip_monotonic") is True, corner
+                    assert corner.pop("trip_resolved") is True, corner
+                assert replay == expected, artifact.name
+            else:
+                assert artifact.read_bytes() == archived.read_bytes(), artifact.name
     record = json.loads((rec_dir / "record.json").read_text())
     text = json.dumps(record, allow_nan=False)
     assert "Infinity" not in text and "NaN" not in text
