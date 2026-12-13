@@ -106,11 +106,14 @@ other column is written, so a half-selected flip fails the write even when
 the selected cell flips with positive margin. [GF180 periphery architecture, rows 8–9](https://github.com/2AMLogic/gf180-sram/blob/19ba6c5f44795c245ccdb4d2644d21d03c2115d3/spec/periphery-architecture.md#L77-L78)
 
 **Half-select bench condition.** The bench holds the half-selected
-column's precharge input at `Vpre1 pre1b 0 DC 0`, so that pair is clamped at
-VDD for the whole run. The macro drives both columns' precharges from one
-`PRE_B` (`design/macro/bit_slice.spice`, `XPC0`/`XPC1`). Clamping the
-half-selected pair at VDD is the pessimistic disturb case, per the EE
-review. The macro's shared `PRE_B` condition is exercised by
+column's precharge input at `Vpre1 pre1b 0 DC 0`, keeping its precharge
+devices on throughout the run. This checks clamped read disturb: with both
+lines held near VDD, the access transistor pulls up on the cell's stored-low
+node while the wordline is high. A worst-case bound for a released pair
+would also need to cover discharge of the stored-high node for both stored
+values under matched wordline pulses. The macro drives both columns'
+precharges from one `PRE_B` (`design/macro/bit_slice.spice`, `XPC0`/`XPC1`).
+That shared condition is exercised by
 `sim/array/bench_access.cir`. It instantiates the real control block driving
 `bit_slice` (both precharges on one `PRE_B`), selects column 0 on address
 0x5A and leaves column 1 half-selected on the asserted `WL[45]`.
@@ -299,11 +302,17 @@ against what ran, and the netlist digests above do not cover the engine build.
 Every number this record quotes from that run, including the margins, the
 0.2% comparison and the 45/45 trip match, carries both caveats.
 
-The [December fleet rerun](../sim/array/records/20261213T023102Z/SUMMARY.md)
-reproduced all 45 schematic write passes, the 0.249796 V minimum at a
-0.250 V trip at `mos_sf/1.080V/-40C`, and the failing −0.064208 V weak-driver
-control. The driven lows were sampled at 1.95 ns in the column without
-bit-line wire RC.
+The [December fleet summary](../sim/array/records/20261213T023102Z/SUMMARY.md)
+links to the archived campaign. Its original
+[grid](../sim/array/records/20261213T023102Z/write_grid.json) and
+[weak-driver control](../sim/array/records/20261213T023102Z/negctl_write.json)
+reductions predate the resolved-trip check and 25 mV grading rule. The
+[replay with the decision's reducer](../sim/array/records/20261213T040704Z/SUMMARY.md)
+grades the archived raw measurements against both. All 45 schematic
+corners pass with resolved trips. The minimum is 0.249796 V at a 0.250 V
+trip at `mos_sf/1.080V/-40C`. The weak-driver control has a resolved trip
+and fails at −0.064208 V. The driven lows were sampled at 1.95 ns in the
+column without bit-line wire RC.
 The six source model hashes match the IHP v0.3.0 release pin in
 `sim/pdk.json`. The grid and control record the loaded sections and matching staged
 model and OSDI hashes across their worker shards. The recorded client and
@@ -358,6 +367,12 @@ positivity.
 
 ## Monte Carlo
 
+The statistical write-margin row (T1 item 6) remains unratified pending the
+[paired PVT mismatch campaign](https://github.com/2AMLogic/sg13g2-sram/issues/359).
+The deterministic grid supports only the provisional schematic-column
+criterion. The existing pilot exercises the measurement and reporting flow
+at one typical point.
+
 Use the array’s 33 separate reference cells for deterministic corners.
 Under local mismatch each voltage tests a different cell draw, so even a
 monotonic pass pattern cannot bracket an individual cell’s trip level.
@@ -384,7 +399,8 @@ ran ten samples at `mos_tt_mismatch`, 1.20 V and 27 °C. Each sample measured
 both trips on the standalone cell `Xw`. It measured the write-0 driven low
 on `Xc` and the write-1 driven low on `Xd`. The trip cell and both columns
 have independent local mismatch. The smaller difference is therefore a
-pilot statistic assembled from three instances. The pilot's
+pilot statistic assembled from three instances and lacks the correlation
+between the selected cell's trip and its loaded-column drive. The pilot's
 [`klt yield` input](../sim/array/records/20261208T102955Z/yield/main_samples.json)
 sets an exclusive lower limit of 0 V for sigma-to-spec and empirical yield
 on the lower endpoints of the margin brackets. The proposed 25 mV guard

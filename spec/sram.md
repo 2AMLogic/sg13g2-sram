@@ -123,8 +123,10 @@ impractical.
   corner. Feeds the Liberty tables. Recorded at every corner; the typical
   corner (`mos_tt`, 25 °C, 1.20 V) is proposed to pass at clock-to-Q no worse
   than the IHP reference's 3.05 ns at its lowest input slew and output load.
-  This [target](access-time-target-decision.md) is proposed. The pass threshold
-  takes effect upon ratification.
+  The [proposed target](access-time-target-decision.md) grades read-1 at the
+  90% output crossing. A measured parity claim requires reporting both
+  the 50% crossing used by IHP and the 90% crossing at the reference slew
+  and load. The pass threshold takes effect upon ratification.
 - **Area, minimum clock pulse, power**: recorded, no pass threshold
   (`spec/area-pulse-power-decision.md`). Area is the macro area in µm², with
   area per bit and bitcell area alongside; the comp figures below are the
@@ -197,15 +199,18 @@ and yield and carry the trip brackets into the confidence intervals. The
 [driven-column pilot for #349](../sim/array/records/20261208T102955Z/record.json)
 used an exclusive 0 V lower limit at one typical point. Each pilot sample
 used one standalone trip cell and two independently mismatched driven
-columns. The cell-only campaign (#68) measures the write-0 trip. Write-margin
-statistical signoff still requires paired measurements, PVT coverage and a
-yield-grade sample count.
+columns, so the pilot could not preserve the trip-to-drive correlation of
+one column. The cell-only campaign (#68) measures the write-0 trip. The
+statistical write-margin row remains unratified pending
+[#359](https://github.com/2AMLogic/sg13g2-sram/issues/359), which requires
+paired measurements, PVT coverage and bracket-aware confidence intervals.
 
 The [shared-`PRE_B` access run](write-margin-definition-decision.md#column-write-checks)
 measured half-selected Q − QB and both unselected bit-line minima for each
-polarity at all 45 corners. The single slice retained its preloaded bit
-while one unselected line fell below 0.6 V at every corner. Macro coverage
-still requires [complementary full-word writes and readback](write-margin-definition-decision.md#macro-port-comparison).
+write polarity at all 45 corners. The single slice retained the preloaded
+0 while one unselected line fell below 0.6 V for both writes at every
+corner. The column bench separately checks clamped read disturb. Macro
+coverage still requires [complementary full-word writes and readback](write-margin-definition-decision.md#macro-port-comparison).
 
 The 25 mV guard band remains provisional. The
 [extracted-cell comparison](write-margin-definition-decision.md#extracted-cell-comparison)
@@ -215,12 +220,13 @@ the one-step grading shift. Signoff still needs cell-end switching measurements
 with column wire resistance, capacitance and the VSS return included, plus
 trip sweeps with the live high-side network connected.
 
-The [December fleet rerun](write-margin-definition-decision.md#deterministic-grid-provenance)
-reproduced the 45-corner schematic write grid and weak-driver failure with
+The [December grid and control replay](../sim/array/records/20261213T040704Z/SUMMARY.md)
+records 45 resolved passing schematic corners and a resolved failing
+weak-driver control under the 25 mV rule. The underlying fleet run used
 hash-verified IHP v0.3.0 model inputs and recorded ngspice-47 builds. The
-worker image's PDK revision could not be independently verified. Both the
-October provenance caveats and the December evidence are in the decision
-record.
+worker image's PDK revision could not be independently verified. The
+[decision record](write-margin-definition-decision.md#deterministic-grid-provenance)
+also documents the October provenance caveats.
 
 ## Reference row: shipped `RM_IHPSG13_1P_256x32_c2_bm_bist`
 
