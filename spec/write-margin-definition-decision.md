@@ -78,13 +78,11 @@ For example, continuous trip levels of 0.411 V (stiff reference) and 0.406 V
 (drooping BLB) both report a highest passing grid point of 0.400 V, so with the
 same 0.050 V driven low both reported margins are 0.350 V. The grid bounds
 the quantisation of a bracketed trip under one condition. The October archive
-cannot bound the shift between high-side conditions. To measure it, record
-the loaded high-side waveform around the crossing
-(`v(xc.blb0)` for write-0 and `v(xd.bl0)` for write-1) and compare paired
-trip sweeps under stiff-VDD and loaded high-side conditions. The write-1
-copy's driven low, `v(xd.blb0)`, is already sampled as `L_drv`.
-The [extracted-cell comparison](#extracted-cell-comparison) measured this
-shift at TT and FS.
+samples only the driven low for each polarity, `v(xc.bl0)` for write-0 and
+`v(xd.blb0)` for write-1. The
+[extracted-cell comparison](#extracted-cell-comparison) compares a stiff-VDD
+sweep with a saved high-side waveform at TT and FS (`v(xc.blb0)` for write-0
+and `v(xd.bl0)` for write-1). Its trip-shift result applies to the waveform replay.
 The origin's bench carries the same stiff-complement construct; that finding
 is filed as [gf180-sram#588](https://github.com/2AMLogic/gf180-sram/issues/588).
 
@@ -92,7 +90,8 @@ is filed as [gf180-sram#588](https://github.com/2AMLogic/gf180-sram/issues/588).
 
 Both polarities must pass all four checks.
 
-- The case margin is at least one 25 mV grid step (the guard band below).
+- The case margin is at least one 25 mV grid step after rounding half-up to
+  integer microvolts.
 - The selected cell’s Q/QB crossing occurs at `1.01 ns ≤ t < 2.01 ns`.
   This window starts at the wordline’s 50% rising edge.
 - At **both** 1.95 ns (during the pulse) and 3.4 ns (after it), the selected
@@ -187,10 +186,12 @@ only). The guard band is SG13G2-specific: it exists because this bench infers th
 trip from a reference sweep and samples the driven low once, whereas GF180
 measures the cell trip directly and closed gf180-sram#600 as not planned. It is
 **provisional**. The [extracted-cell comparison](#extracted-cell-comparison)
-quantifies the reference-bar and complement effects at its measured points.
-The 45-corner archive minimum of 0.249796 V uses driven-low samples taken
-0.750–0.9125 ns after each crossing. Sampling `L_drv` at the Q/QB crossing
-would reduce the late-sample bias. The reference cell sees its DC low
+reports the trip shift for the saved high-side waveform replay and separately
+checks the schematic reference grading criterion at FS.
+The schematic archive minimum of 0.249796 V at a 0.250 V trip uses the
+1.95 ns driven-low sample from a column without bit-line wire RC. Across the
+45 corners, the samples follow the crossings by 0.750–0.9125 ns. Sampling
+`L_drv` at the Q/QB crossing would reduce the late-sample bias. The reference cell sees its DC low
 throughout the pulse. For a conservative comparison, bound `L_drv` from
 above at the cell end over the interval from wordline rise to crossing for
 each polarity. Subtracting that upper bound from `L_trip` gives a lower
@@ -208,15 +209,22 @@ edge and crossing ranged from 482 to 720 mV. These waveform measurements
 describe the switching interval. The 1.95 ns sample defines the reported
 grid margin.
 
-Using the same extracted cell and the 0.5 V differential criterion in
-both legs, the stiff and loaded complements gave the same highest passing
-25 mV grid point at both corners. On the 2 mV diagnostic grid, the loaded
-complement lowered the FS highest passing point by 2 mV in each polarity,
-with the continuous loaded-minus-stiff threshold difference bracketed
-between −4 mV and 0 mV, exclusive. The fresh schematic FS grid separately
-reproduced the 375 mV to 350 mV shift from changing the grading criterion.
-The cell-local extraction covers two corners. The switching-interval
-comparison with column interconnect and full macro extraction remains open.
+The two sweeps use the same extracted cell and 0.5 V differential criterion.
+One holds the high side at stiff VDD. The other uses an ideal piecewise-linear
+voltage source to replay the same saved high-side waveform at every trial
+level for each polarity. The source voltage stays fixed to that trace as
+trial-cell current changes. Both sweeps gave the same highest passing 25 mV
+grid point at TT and FS. On the 2 mV diagnostic grid at FS, replay lowered
+the highest passing point from 372 mV to 370 mV in each polarity. The
+continuous trip brackets, [372, 374) mV for stiff VDD and [370, 372) mV for
+replay, put the replay-minus-stiff shift between −4 mV and 0 mV, exclusive.
+Bounding the shift with a live high-side network requires connecting that
+network at each trial level.
+
+The schematic FS grid separately reproduced the 375 mV to 350 mV shift
+from changing the grading criterion. The cell-local extraction covers two
+corners. The switching-interval comparison with column wire resistance,
+capacitance and the VSS return remains open, as does full macro extraction.
 
 #### Pre-layout status
 
@@ -292,8 +300,10 @@ Every number this record quotes from that run, including the margins, the
 0.2% comparison and the 45/45 trip match, carries both caveats.
 
 The [December fleet rerun](../sim/array/records/20261213T023102Z/SUMMARY.md)
-reproduced all 45 write passes, the 0.249796 V minimum at
-`mos_sf/1.080V/-40C`, and the failing −0.064208 V weak-driver control.
+reproduced all 45 schematic write passes, the 0.249796 V minimum at a
+0.250 V trip at `mos_sf/1.080V/-40C`, and the failing −0.064208 V weak-driver
+control. The driven lows were sampled at 1.95 ns in the column without
+bit-line wire RC.
 The six source model hashes match the IHP v0.3.0 release pin in
 `sim/pdk.json`. The grid and control record the loaded sections and matching staged
 model and OSDI hashes across their worker shards. The recorded client and

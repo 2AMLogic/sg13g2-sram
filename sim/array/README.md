@@ -63,9 +63,9 @@ with staged model inputs verified on every worker shard (`sim/pdk.json` `v0.3.0`
   in `Xc` and `Xd` inside schematic `column.spice`, traces `BL`/`BLB` through `RBL_t0`/`RBLB_t0` (`1.9828 ohm`)
   to `BL__t0`/`BLB__t0`, and aligns cell-pin and access-device waveforms to the selected cell's `Q - QB` crossing
   at `mos_tt/1.200V/27C` and `mos_fs/1.080V/-40C`.
-- Paired stiff- vs loaded-complement trip sweeps at TT and FS for both write polarities (25 mV grid plus 2 mV
-  diagnostic grid), graded under `|Q - QB| > 0.5 V` at pulse end and hold, separating the FS grading shift from
-  loaded-complement bias.
+- Stiff-VDD and saved high-side waveform replay trip sweeps at TT and FS for both write polarities (25 mV
+  and 2 mV grids). Each sweep uses `|Q - QB| > 0.5 V` at pulse end and hold. The replay prescribes one
+  waveform per polarity across the trial levels.
 - Verified 45-corner deterministic write grid (`bench_write.cir`) and `0.15 um` weak-driver negative control, plus
   the 45-corner shared-`PRE_B` access bench (`bench_access.cir`) extended with half-selected `Q - QB` (during and
   after each write) and unselected BL/BLB minimum while `WL[45]` is high.
@@ -100,7 +100,8 @@ corners, the batch job ids, the negative-control detections and what is not esta
 Failing corners are recorded, not hidden; the script exits 0 when the run completed and all
 negative controls were detected.
 
-The deterministic write check requires a margin of at least 25 mV at each of the 45 corners.
+The deterministic write check requires a margin of at least 25 mV at each of the 45 corners
+after rounding half-up to integer microvolts.
 Statistical signoff still requires both writes on one column and driver realization, trip sweeps
 that preserve that selected cell's mismatch, PVT coverage and a yield-grade sample count.
 Parasitic-extracted timing and wordline and bit-line wire RC also remain open.

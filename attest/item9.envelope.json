@@ -24,7 +24,7 @@
         "role": "testbench",
         "path": "sim/array/README.md",
         "passed": true,
-        "content_hash": "sha256:652643955168faa1e68dc7673a790d0df9abe4aef304ca545ea34a34ab179103"
+        "content_hash": "sha256:efb474d205cbd2773a7d0f04239eae157040921903bb7ca511df4e3e4100a5df"
       },
       {
         "check": "present",

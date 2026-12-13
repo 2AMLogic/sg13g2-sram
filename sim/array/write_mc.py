@@ -4,12 +4,11 @@
 Subcommands:
 
   gen-bench <bench_write.cir> <out.cir> [--check]
-      Write bench_write_mc.cir. Its loaded column is bench_write.cir's, line for line (copies xc and xd
-      of design/column/column.spice, 128 cells per bit line, write-0 over 1 and write-1 over 0); the 33 + 33
-      stand-alone trip cells of the deterministic bench are replaced by ONE bitcell that runs the 33 bit-line
-      levels back to back, first as write-0 (BL low), then as write-1 (BLB low). One Monte Carlo sample is
-      therefore one trip cell and one loaded column, graded for both polarities. With --check, exit 1 if the
-      committed file differs from what would be generated.
+      Write bench_write_mc.cir. It keeps both driven columns from bench_write.cir (Xc for write-0,
+      Xd for write-1) and replaces the 33 standalone trip cells with one cell, Xw. Xw sweeps the
+      33 bit-line levels for write-0 and then for write-1. Each sample includes independent local
+      mismatch for Xw, Xc and Xd. With --check, exit 1 if the committed file differs from what
+      would be generated.
   request <out.json> [--n N] [--seed S] [--netlist PATH]
       The `klt sim` request: mos_tt_mismatch, 1.20 V, 27 C, Monte Carlo n samples, batch backend,
       `batch.capacity_wait_s` 600.
