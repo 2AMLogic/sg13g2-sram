@@ -5,6 +5,11 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-13
+
+- **PR #360**: feat(sim/array): add deterministic PVT write signoff evidence
+- **Issue #358** (closed): Collect deterministic SRAM write signoff evidence across PVT
+
 ### 2026-12-08
 
 - **PR #353**: fix(design): resolve xschem's devices/ library from XSCHEM_SHAREDIR in xschemrc
