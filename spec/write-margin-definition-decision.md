@@ -77,12 +77,14 @@ a small shift.
 For example, continuous trip levels of 0.411 V (stiff reference) and 0.406 V
 (drooping BLB) both report a highest passing grid point of 0.400 V, so with the
 same 0.050 V driven low both reported margins are 0.350 V. The grid bounds
-the quantisation of a bracketed trip under one condition. The shift between
-high-side conditions is unmeasured and could span multiple steps. To
-measure it, record the loaded high-side waveform around the crossing
+the quantisation of a bracketed trip under one condition. The October archive
+cannot bound the shift between high-side conditions. To measure it, record
+the loaded high-side waveform around the crossing
 (`v(xc.blb0)` for write-0 and `v(xd.bl0)` for write-1) and compare paired
 trip sweeps under stiff-VDD and loaded high-side conditions. The write-1
 copy's driven low, `v(xd.blb0)`, is already sampled as `L_drv`.
+The [extracted-cell comparison](#extracted-cell-comparison) measured this
+shift at TT and FS.
 The origin's bench carries the same stiff-complement construct; that finding
 is filed as [gf180-sram#588](https://github.com/2AMLogic/gf180-sram/issues/588).
 
@@ -109,17 +111,16 @@ column's precharge input at `Vpre1 pre1b 0 DC 0`, so that pair is clamped at
 VDD for the whole run. The macro drives both columns' precharges from one
 `PRE_B` (`design/macro/bit_slice.spice`, `XPC0`/`XPC1`). Clamping the
 half-selected pair at VDD is the pessimistic disturb case, per the EE
-review. The macro's shared `PRE_B` condition is already benched:
-`sim/array/bench_access.cir` instantiates the real control block driving
+review. The macro's shared `PRE_B` condition is exercised by
+`sim/array/bench_access.cir`. It instantiates the real control block driving
 `bit_slice` (both precharges on one `PRE_B`), selects column 0 on address
-0x5A so column 1 is half-selected on the asserted `WL[45]`, and ran at all 45
-corners (`sim/array/records/20261028T135153Z/access.json`, `all_pass = true`).
-The existing bench and its reducer (`verdict_access`,
-`sim/array/array_post.py`) lack measurements for the unselected pair and
-its half-selected cell. At each of the 45 corners and for each write
-polarity, measure the half-selected cell's Q − QB during and after the write
-to check that it retains its preloaded value. Also report the minimum of
-both unselected bit-line voltages during each write.
+0x5A and leaves column 1 half-selected on the asserted `WL[45]`.
+The [45-corner shared-precharge run](../sim/array/records/20261213T023102Z/access_shared_preb.json)
+records the half-selected cell's Q − QB during and after each write and the
+separate BL and BLB minima while WL is high. The preloaded bit 0 was retained
+for both writes at all 45 corners. At every corner the lower of the two
+unselected lines fell below the 0.6 V line-hold check for both writes.
+The bench exercises one data slice and loads the others with dummy slices.
 
 The EE's nominal point (TT, 1.20 V, 27 °C) is the first column record,
 `sim/column/records/20261027T211740Z/write.json`: in both write cases
@@ -127,16 +128,11 @@ The EE's nominal point (TT, 1.20 V, 27 °C) is the first column record,
 and `unselected_column_bit_lines_hold` is false (71.2 mV; filed as #43). That
 record is superseded. The later column records (`20261027T220739Z`,
 `20261027T234939Z`, `20261028T144040Z`) read 1.11843 V with the line hold true,
-because #43's fix is the per-pair enable `Vpre1 pre1b 0 DC 0`
-(`sim/column/bench_write.cir:16`), the clamp described above. The clamp is not
-the macro's shared `PRE_B`, so the later passing records do not retire the
-concern; #43 closed on the clamped result and the shared-`PRE_B` condition
-stays unmeasured. This is one nominal point, not PVT coverage, and this
-record does not claim macro coverage for half-select retention. The row stays
-insufficient-evidence until the half-select retention and line-hold
-measurements are reduced across the 45 corners of the shared-`PRE_B` bench.
-[Deterministic write signoff evidence](https://github.com/2AMLogic/sg13g2-sram/issues/358)
-tracks these measurements and the reproducible grid and guard-band work below.
+because #43's fix clamps the unselected pair using the per-pair enable.
+At the December nominal point (TT, 1.20 V, 25 °C), the shared-`PRE_B` run
+also retained the preloaded bit. Its write-1 pulse lasted 3.0772 ns and the
+unselected line reached −2.47 mV. The #43 column bench used a 1 ns pulse. Full-word
+retention still requires the [macro-port comparison](#macro-port-comparison).
 
 The bench searches for the first crossing starting at 0.90 ns. The reducer
 now checks the unrounded crossing against both time bounds. It rejects a
@@ -190,11 +186,8 @@ covers them. This departs from the origin's strictly positive rule (tightening
 only). The guard band is SG13G2-specific: it exists because this bench infers the
 trip from a reference sweep and samples the driven low once, whereas GF180
 measures the cell trip directly and closed gf180-sram#600 as not planned. It is
-**provisional**. To evaluate the 25 mV choice, capture extracted cell-end
-BL and BLB waveforms through the switching interval for each polarity.
-Use paired stiff- and loaded-complement trip sweeps to quantify the
-complement bias under those conditions, and re-evaluate the reference
-pass-bar shift with the driven cell's differential criterion.
+**provisional**. The [extracted-cell comparison](#extracted-cell-comparison)
+quantifies the reference-bar and complement effects at its measured points.
 The 45-corner archive minimum of 0.249796 V uses driven-low samples taken
 0.750–0.9125 ns after each crossing. Sampling `L_drv` at the Q/QB crossing
 would reduce the late-sample bias. The reference cell sees its DC low
@@ -202,6 +195,28 @@ throughout the pulse. For a conservative comparison, bound `L_drv` from
 above at the cell end over the interval from wordline rise to crossing for
 each polarity. Subtracting that upper bound from `L_trip` gives a lower
 bound on the margin with respect to this sampling effect.
+
+#### Extracted-cell comparison
+
+The [deterministic campaign](../sim/array/records/20261213T023102Z/SUMMARY.md)
+captured both polarities at TT (1.20 V, 27 °C) and FS (1.08 V, −40 °C)
+with the selected `XC0` cell extracted inside a schematic column. At the
+access-device terminal, the driven low was 132–163 mV at crossing and
+0.107–0.192 mV at the 1.95 ns sample, 0.819–0.873 ns later. Across the four
+traces, the highest saved low-side sample between the 1.01 ns wordline
+edge and crossing ranged from 482 to 720 mV. These waveform measurements
+describe the switching interval. The 1.95 ns sample defines the reported
+grid margin.
+
+Using the same extracted cell and the 0.5 V differential criterion in
+both legs, the stiff and loaded complements gave the same highest passing
+25 mV grid point at both corners. On the 2 mV diagnostic grid, the loaded
+complement lowered the FS highest passing point by 2 mV in each polarity,
+with the continuous loaded-minus-stiff threshold difference bracketed
+between −4 mV and 0 mV, exclusive. The fresh schematic FS grid separately
+reproduced the 375 mV to 350 mV shift from changing the grading criterion.
+The cell-local extraction covers two corners. The switching-interval
+comparison with column interconnect and full macro extraction remains open.
 
 #### Pre-layout status
 
@@ -211,10 +226,9 @@ wire-RC row in [the SRAM spec](sram.md) is open. Series resistance between
 the driver and cell is expected to slow discharge at the cell end, which
 could raise the 1.95 ns low level there and reduce the margin. Measuring
 the change requires an extracted cell-end sample at the same time and
-corner. Every `L_drv`, loaded-column
-and margin figure in this record, the spec, `bench_write.cir` and the
-`margin_definition` string of `array_post.py` is a pre-layout value.
-The bench also omits VSS return resistance, as listed in the bias table.
+corner. The deterministic grid and its reported margins use the schematic
+column. The extracted-cell comparison substitutes only `XC0` and leaves
+column routing and the VSS return ideal.
 
 #### Superseded archive wording
 
@@ -237,10 +251,15 @@ never immaterial, even at a level whose pulse-end sample shows no flip
 (`test_write_missing_measurement_fails`). An error entry can omit the margin
 field.
 
-The voltage margin characterizes this representative column. A macro-level
-comparison requires writing each of two complementary 32-bit patterns
-through the port. After each write, read back the addressed word and
-preloaded neighboring words at the claimed corners.
+#### Macro-port comparison
+
+The voltage margin characterizes this representative column. A macro-port
+comparison against the IHP reference needs both complementary 32-bit writes
+through the port with shared `PRE_B`. After each write, read back the
+addressed word and preloaded neighboring words at all 45 corners.
+The shared-precharge single-slice run leaves that coverage open.
+
+#### Deterministic grid provenance
 
 The [archived grid report](../sim/array/records/20261028T144609Z/reports/write.json.gz)
 records SHA-256 digests for the simulated inputs under
@@ -270,10 +289,17 @@ four major versions, and the worker's models are unidentified, its PDK stamp
 being `null`). The `sim/pdk.json` pin (v0.3.0) was therefore not gated
 against what ran, and the netlist digests above do not cover the engine build.
 Every number this record quotes from that run, including the margins, the
-0.2% comparison and the 45/45 trip match, carries both caveats. The grid must
-be reproduced along with the weak-driver negative control before it is
-used for signoff. Record the verified PDK stamp matching `sim/pdk.json`,
-the actual model inputs and the `ngspice` build used for both runs.
+0.2% comparison and the 45/45 trip match, carries both caveats.
+
+The [December fleet rerun](../sim/array/records/20261213T023102Z/SUMMARY.md)
+reproduced all 45 write passes, the 0.249796 V minimum at
+`mos_sf/1.080V/-40C`, and the failing −0.064208 V weak-driver control.
+The six source model hashes match the IHP v0.3.0 release pin in
+`sim/pdk.json`. The grid and control record the loaded sections and matching staged
+model and OSDI hashes across their worker shards. The recorded client and
+worker binaries have the same ngspice-47 banner and different SHA-256
+digests. The worker image PDK stamp remained unavailable, so image-level
+revision verification is still open.
 
 ## Standalone trip sweep and bitcell companion
 
@@ -357,10 +383,15 @@ band applies to the deterministic corner check.
 For statistical signoff, run both polarities on one loaded column and
 driver realization per sample. Preserve the selected cell's mismatch
 parameters in the trip sweeps for both polarities, then take the smaller
-of the two `L_trip − L_drv` margins. Extend mismatch measurements across
-PVT and size the sample count for the desired confidence interval. Record
-the adopted lower specification limit and whether it is inclusive for
-sigma-to-spec and yield. Use the lower endpoints of the trip brackets to
+of the two `L_trip − L_drv` margins. The deterministic column ties the
+127 unselected cells on each bit-line pair to common `UQ`/`UQB` storage
+nodes. Local mismatch breaks the identical-cell symmetry behind that
+reduction. For the statistical bench, use independent storage nodes for
+each unselected cell or bound the effect of the shared nodes on the
+driven-low distribution against the independent-node bench. Extend mismatch
+measurements across PVT and size the sample count for the desired confidence
+interval. Record the adopted lower specification limit and its inclusivity
+for sigma-to-spec and yield. Use the lower endpoints of the trip brackets to
 count certain passes and the upper endpoints to bound possible passes,
 and report the corresponding exact empirical-yield confidence bounds at
 each evaluated corner. A sample that fails the functional write checks is

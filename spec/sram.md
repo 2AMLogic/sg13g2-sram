@@ -121,8 +121,9 @@ impractical.
 - **Access time**: clock edge to valid output, and write completion, per
   corner. Feeds the Liberty tables. Recorded at every corner; the typical
   corner (`mos_tt`, 25 °C, 1.20 V) is proposed to pass at clock-to-Q no worse
-  than the comp's 3.05 ns (`spec/access-time-target-decision.md`, Proposed,
-  not ratified; until it is, no pass threshold applies).
+  than the IHP reference's 3.05 ns at its lowest input slew and output load.
+  This [target](access-time-target-decision.md) is proposed. The pass threshold
+  takes effect upon ratification.
 - **Area, minimum clock pulse, power**: recorded, no pass threshold
   (`spec/area-pulse-power-decision.md`). Area is the macro area in µm², with
   area per bit and bitcell area alongside; the comp figures below are the
@@ -137,9 +138,9 @@ A corner passes when read SNM and hold SNM are strictly positive, access time
 is recorded, and both write polarities satisfy the
 [column write checks](write-margin-definition-decision.md#column-write-checks).
 Each write requires a margin of at least one 25 mV grid step
-(the guard band, a chosen threshold against an unsigned net bias, not a
-bound; provisional pending the signoff rerun below), graded from a
-**resolved trip**: a monotonic sweep (passes contiguous from the 0 V level) with
+(the provisional guard band, chosen while the net bias remains unbounded),
+graded from a **resolved trip**. A resolved trip comes from a monotonic
+sweep (passes contiguous from the 0 V level) with
 at least one pass and a failing level above the highest pass. A gapped sweep
 (a level flips above one that does not) or a saturated one (every level
 flips) leaves the trip unresolved: the reducer flags it, records no margin and
@@ -199,27 +200,24 @@ columns. The cell-only campaign (#68) measures the write-0 trip. Write-margin
 statistical signoff still requires paired measurements, PVT coverage and a
 yield-grade sample count.
 
-Before claiming macro coverage, measure the half-selected cell's Q − QB and
-the minimum of both unselected bit-line voltages under shared `PRE_B` for
-each write polarity at all 45 corners. The existing
-`sim/array/bench_access.cir` exercises this control condition. A corner that
-cannot be closed is recorded as an open result.
+The [shared-`PRE_B` access run](write-margin-definition-decision.md#column-write-checks)
+measured half-selected Q − QB and both unselected bit-line minima for each
+polarity at all 45 corners. The single slice retained its preloaded bit
+while one unselected line fell below 0.6 V at every corner. Macro coverage
+still requires [complementary full-word writes and readback](write-margin-definition-decision.md#macro-port-comparison).
 
-The 25 mV guard band is provisional until the rerun also measures or bounds
-the driven low over the switching interval for each polarity (the present
-request samples it once, at 1.95 ns, 0.75-0.9125 ns after the crossings in the
-archive, with no saved waveforms) and re-evaluates the reference-bar shift
-(0.025 V at `mos_fs/1.080V/-40C`, equal to the band) before the band is
-accepted for signoff. The rerun also captures extracted cell-end BL and BLB
-waveforms through switching and compares paired stiff- and loaded-complement
-trip sweeps for both polarities. Guard-band adequacy stays open until then.
+The 25 mV guard band remains provisional. The
+[extracted-cell comparison](write-margin-definition-decision.md#extracted-cell-comparison)
+quantifies sampling and complement effects at TT and FS and reproduces the
+one-step FS grading shift. Signoff still needs a switching-interval
+comparison with the extracted column and macro interconnect.
 
-The archived 45-corner write grid does not qualify for signoff as it stands:
-its report has a null PDK stamp, unstaged models and an engine-build mismatch
-(ngspice-42 local, ngspice-46 worker). Signoff needs a rerun with verified model
-and engine identities, and must reproduce the 45 corners and the weak-driver
-negative control at those identities; see the
-[provenance caveat](write-margin-definition-decision.md) ("Provenance caveat" paragraph).
+The [December fleet rerun](write-margin-definition-decision.md#deterministic-grid-provenance)
+reproduced the 45-corner schematic write grid and weak-driver failure with
+hash-verified IHP v0.3.0 model inputs and recorded ngspice-47 builds. The
+worker image's PDK revision could not be independently verified. Both the
+October provenance caveats and the December evidence are in the decision
+record.
 
 ## Reference row: shipped `RM_IHPSG13_1P_256x32_c2_bm_bist`
 
@@ -245,9 +243,8 @@ Liberty corners, the only three shipped:
 | `typ_1p20V_25C` | 1.20 V | 25 °C |
 | `slow_1p08V_125C` | 1.08 V | 125 °C |
 
-The shipped macro is characterized at three diagonal points, not a matrix,
-and its cold corner is −55 °C, not −40 °C. Our matrix is therefore
-deliberately denser and is not a like-for-like of the foundry's coverage.
+The shipped macro is characterized at three diagonal points down to −55 °C.
+The proposed SG13G2 matrix covers 45 points down to −40 °C.
 The timing figures are from the first table entry of the `rising_edge` arc
 for bit 0; they are a reference scale, not a full characterization.
 
