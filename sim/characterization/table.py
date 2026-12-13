@@ -72,6 +72,7 @@ CELL_PEX = [
     ]
 ]
 MARGINS = [Metric("write", "worst", "write_margin", "V", "write_margin_v", "pass")]
+MARGIN_CROSSINGS = []
 ACCESS = []
 HALF_SELECT = []
 COLUMN_READ = []
@@ -80,6 +81,9 @@ for bit, read_case, write_case in [("0", "b", "c"), ("1", "a", "d")]:
     w = f"cases.{write_case}"
     r = f"cases.{read_case}"
     MARGINS.append(Metric("write", bit, "write_margin", "V", f"{w}.margin_v", f"{w}.pass"))
+    MARGIN_CROSSINGS.append(
+        Metric("write", bit, "flip_after_wl", "ns", f"{w}.flip_time_ns", f"{w}.flipped_within_pulse")
+    )
     ACCESS.extend(
         [
             Metric("read", bit, "clock_to_q", "ns", f"read{bit}_access_ns", f"checks.read{bit}_valid"),
@@ -147,7 +151,7 @@ BENCHES = {
     "column_read": ("column", COLUMN_READ),
     "column_write": ("column", COLUMN_WRITE),
     "column_snm": ("column", [Metric("read", "both eyes", "snm", "V", "read_snm_v", "pass")]),
-    "margin": ("column", MARGINS),
+    "margin": ("column", MARGINS + MARGIN_CROSSINGS),
     "access": ("slice", ACCESS),
     "shared_access": ("slice", ACCESS + HALF_SELECT),
 }
@@ -156,6 +160,11 @@ MACRO_REQUIREMENTS = (
     CELL_SNM
     + MARGINS
     + ACCESS
+    + [
+        Metric("write", pattern, name, "word")
+        for pattern in ("pattern A", "complement of A")
+        for name in ("addressed_word_readback", "preloaded_neighbor_readback")
+    ]
     + [Metric(f"clock-{phase}", "n/a", "min_pulse_width", "ns") for phase in ("high", "low")]
     + [Metric(mode, "pattern unspecified", "energy_per_access", "J") for mode in ("read", "write")]
     + [Metric("standby", "pattern unspecified", "leakage_power", "W")]

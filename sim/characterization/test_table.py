@@ -52,6 +52,29 @@ class CharacterizationTest(unittest.TestCase):
         self.assertTrue(worst["design_revision"].startswith("6c154a2"))
         failed = next(r for r in rows if r["source"] == CONTROL and r["polarity"] == "worst")
         self.assertEqual((failed["status"], failed["value"]), ("failed", "-0.064208"))
+        grid_crossings = [r for r in rows if r["source"] == WRITE and r["metric"] == "flip_after_wl"]
+        expected_crossings = {
+            (corner["corner_id"], str(case["written"]), f"cases.{key}.flip_time_ns"): case["flip_time_ns"]
+            for corner in archived["corners"]
+            for key, case in corner["cases"].items()
+        }
+        self.assertEqual(len(grid_crossings), 90)
+        self.assertTrue(
+            all(
+                (r["hierarchy"], r["dimensions"], r["mode"], r["unit"], r["status"])
+                == ("column", "256x1", "write", "ns", "measured")
+                for r in grid_crossings
+            )
+        )
+        self.assertEqual(
+            {(r["corner"], r["polarity"], r["field"]): float(r["value"]) for r in grid_crossings},
+            expected_crossings,
+        )
+        control_crossings = [r for r in rows if r["source"] == CONTROL and r["metric"] == "flip_after_wl"]
+        self.assertCountEqual(
+            [(r["polarity"], r["field"], r["status"], r["value"]) for r in control_crossings],
+            [("0", "cases.c.flip_time_ns", "failed", ""), ("1", "cases.d.flip_time_ns", "failed", "")],
+        )
         keys = [
             tuple(
                 r[k]
@@ -95,8 +118,23 @@ class CharacterizationTest(unittest.TestCase):
             self.assertEqual({r["status"] for r in rows if r["source"] == CELL}, {"measured"})
             self.assertEqual({r["status"] for r in rows if r["source"] == SLICE}, {"invalid"})
             direct = [r for r in rows if r["hierarchy"] == "macro" and r["dimensions"] == "256x32"]
-            self.assertEqual(len({r["corner"] for r in direct}), 45)
+            corners = {r["corner"] for r in direct}
+            self.assertEqual(len(corners), 45)
             self.assertTrue(all(r["status"] == "missing" and not r["value"] for r in direct))
+            readback_metrics = ("addressed_word_readback", "preloaded_neighbor_readback")
+            readbacks = [r for r in direct if r["metric"] in readback_metrics]
+            self.assertCountEqual(
+                [(r["corner"], r["mode"], r["polarity"], r["metric"]) for r in readbacks],
+                [
+                    (corner, "write", pattern, metric)
+                    for corner in corners
+                    for pattern in ("pattern A", "complement of A")
+                    for metric in readback_metrics
+                ],
+            )
+            self.assertTrue(
+                all(not r["source"] and not r["field"] and not r["design_revision"] for r in readbacks)
+            )
 
 
 if __name__ == "__main__":

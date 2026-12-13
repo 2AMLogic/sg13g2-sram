@@ -213,141 +213,233 @@ macro,256x1,weak-driver control,mos_tt/1.200V/25C,write,1,write_completion,ns,,f
 column,256x1,loaded driver,mos_ff/1.080V/-40C,write,worst,write_margin,V,0.324828,measured,,0.325,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.080V/-40C,write,0,write_margin,V,0.324828,measured,,0.325,0.000172106,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.080V/-40C,write,1,write_margin,V,0.324842,measured,,0.325,0.000157832,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ff/1.080V/-40C,write,0,flip_after_wl,ns,0.0972,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ff/1.080V/-40C,write,1,flip_after_wl,ns,0.0754,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.080V/125C,write,worst,write_margin,V,0.399441,measured,,0.4,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.080V/125C,write,0,write_margin,V,0.399441,measured,,0.4,0.000559375,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.080V/125C,write,1,write_margin,V,0.399455,measured,,0.4,0.000544578,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ff/1.080V/125C,write,0,flip_after_wl,ns,0.1026,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ff/1.080V/125C,write,1,flip_after_wl,ns,0.0834,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.080V/25C,write,worst,write_margin,V,0.34978,measured,,0.35,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.080V/25C,write,0,write_margin,V,0.34978,measured,,0.35,0.000219858,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.080V/25C,write,1,write_margin,V,0.349794,measured,,0.35,0.000206008,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ff/1.080V/25C,write,0,flip_after_wl,ns,0.0943,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ff/1.080V/25C,write,1,flip_after_wl,ns,0.0736,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.200V/-40C,write,worst,write_margin,V,0.399868,measured,,0.4,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.200V/-40C,write,0,write_margin,V,0.399868,measured,,0.4,0.000132353,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.200V/-40C,write,1,write_margin,V,0.399875,measured,,0.4,0.000125219,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ff/1.200V/-40C,write,0,flip_after_wl,ns,0.0553,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ff/1.200V/-40C,write,1,flip_after_wl,ns,0.0417,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.200V/125C,write,worst,write_margin,V,0.474505,measured,,0.475,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.200V/125C,write,0,write_margin,V,0.474505,measured,,0.475,0.000495047,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.200V/125C,write,1,write_margin,V,0.474515,measured,,0.475,0.000485313,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ff/1.200V/125C,write,0,flip_after_wl,ns,0.0682,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ff/1.200V/125C,write,1,flip_after_wl,ns,0.0545,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.200V/25C,write,worst,write_margin,V,0.424822,measured,,0.425,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.200V/25C,write,0,write_margin,V,0.424822,measured,,0.425,0.000177809,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.200V/25C,write,1,write_margin,V,0.42483,measured,,0.425,0.000170199,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ff/1.200V/25C,write,0,flip_after_wl,ns,0.0571,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ff/1.200V/25C,write,1,flip_after_wl,ns,0.0438,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.320V/-40C,write,worst,write_margin,V,0.47489,measured,,0.475,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.320V/-40C,write,0,write_margin,V,0.47489,measured,,0.475,0.000110464,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.320V/-40C,write,1,write_margin,V,0.474893,measured,,0.475,0.000107348,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ff/1.320V/-40C,write,0,flip_after_wl,ns,0.0334,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ff/1.320V/-40C,write,1,flip_after_wl,ns,0.0275,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.320V/125C,write,worst,write_margin,V,0.549546,measured,,0.55,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.320V/125C,write,0,write_margin,V,0.549546,measured,,0.55,0.000454429,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.320V/125C,write,1,write_margin,V,0.549552,measured,,0.55,0.000448144,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ff/1.320V/125C,write,0,flip_after_wl,ns,0.0468,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ff/1.320V/125C,write,1,flip_after_wl,ns,0.0385,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.320V/25C,write,worst,write_margin,V,0.499847,measured,,0.5,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.320V/25C,write,0,write_margin,V,0.499847,measured,,0.5,0.000153384,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ff/1.320V/25C,write,1,write_margin,V,0.499851,measured,,0.5,0.0001494,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ff/1.320V/25C,write,0,flip_after_wl,ns,0.0365,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ff/1.320V/25C,write,1,flip_after_wl,ns,0.0301,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.080V/-40C,write,worst,write_margin,V,0.374885,measured,,0.375,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.080V/-40C,write,0,write_margin,V,0.374893,measured,,0.375,0.000107212,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.080V/-40C,write,1,write_margin,V,0.374885,measured,,0.375,0.000115391,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_fs/1.080V/-40C,write,0,flip_after_wl,ns,0.1169,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_fs/1.080V/-40C,write,1,flip_after_wl,ns,0.0862,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.080V/125C,write,worst,write_margin,V,0.42456,measured,,0.425,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.080V/125C,write,0,write_margin,V,0.42456,measured,,0.425,0.000440444,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.080V/125C,write,1,write_margin,V,0.42458,measured,,0.425,0.000420151,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_fs/1.080V/125C,write,0,flip_after_wl,ns,0.1178,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_fs/1.080V/125C,write,1,flip_after_wl,ns,0.0912,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.080V/25C,write,worst,write_margin,V,0.399791,measured,,0.4,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.080V/25C,write,0,write_margin,V,0.399791,measured,,0.4,0.000209254,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.080V/25C,write,1,write_margin,V,0.399803,measured,,0.4,0.00019683,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_fs/1.080V/25C,write,0,flip_after_wl,ns,0.1117,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_fs/1.080V/25C,write,1,flip_after_wl,ns,0.0825,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.200V/-40C,write,worst,write_margin,V,0.424864,measured,,0.425,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.200V/-40C,write,0,write_margin,V,0.424864,measured,,0.425,0.000135528,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.200V/-40C,write,1,write_margin,V,0.424877,measured,,0.425,0.000123279,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_fs/1.200V/-40C,write,0,flip_after_wl,ns,0.0692,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_fs/1.200V/-40C,write,1,flip_after_wl,ns,0.0482,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.200V/125C,write,worst,write_margin,V,0.499627,measured,,0.5,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.200V/125C,write,0,write_margin,V,0.499627,measured,,0.5,0.000373467,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.200V/125C,write,1,write_margin,V,0.499642,measured,,0.5,0.00035761,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_fs/1.200V/125C,write,0,flip_after_wl,ns,0.0805,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_fs/1.200V/125C,write,1,flip_after_wl,ns,0.0605,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.200V/25C,write,worst,write_margin,V,0.449816,measured,,0.45,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.200V/25C,write,0,write_margin,V,0.449816,measured,,0.45,0.000183753,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.200V/25C,write,1,write_margin,V,0.44983,measured,,0.45,0.000169933,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_fs/1.200V/25C,write,0,flip_after_wl,ns,0.0699,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_fs/1.200V/25C,write,1,flip_after_wl,ns,0.0496,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.320V/-40C,write,worst,write_margin,V,0.499889,measured,,0.5,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.320V/-40C,write,0,write_margin,V,0.499889,measured,,0.5,0.000110806,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.320V/-40C,write,1,write_margin,V,0.499896,measured,,0.5,0.000104318,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_fs/1.320V/-40C,write,0,flip_after_wl,ns,0.041,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_fs/1.320V/-40C,write,1,flip_after_wl,ns,0.0306,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.320V/125C,write,worst,write_margin,V,0.574674,measured,,0.575,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.320V/125C,write,0,write_margin,V,0.574674,measured,,0.575,0.000326382,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.320V/125C,write,1,write_margin,V,0.574684,measured,,0.575,0.000316068,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_fs/1.320V/125C,write,0,flip_after_wl,ns,0.0557,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_fs/1.320V/125C,write,1,flip_after_wl,ns,0.0424,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.320V/25C,write,worst,write_margin,V,0.524848,measured,,0.525,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.320V/25C,write,0,write_margin,V,0.524848,measured,,0.525,0.000151533,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_fs/1.320V/25C,write,1,write_margin,V,0.524856,measured,,0.525,0.000144052,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_fs/1.320V/25C,write,0,flip_after_wl,ns,0.0443,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_fs/1.320V/25C,write,1,flip_after_wl,ns,0.0331,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.080V/-40C,write,worst,write_margin,V,0.249796,measured,,0.25,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.080V/-40C,write,0,write_margin,V,0.249796,measured,,0.25,0.000203937,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.080V/-40C,write,1,write_margin,V,0.24981,measured,,0.25,0.000189933,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_sf/1.080V/-40C,write,0,flip_after_wl,ns,0.1691,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_sf/1.080V/-40C,write,1,flip_after_wl,ns,0.1426,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.080V/125C,write,worst,write_margin,V,0.324604,measured,,0.325,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.080V/125C,write,0,write_margin,V,0.324604,measured,,0.325,0.000396258,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.080V/125C,write,1,write_margin,V,0.324623,measured,,0.325,0.000376977,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_sf/1.080V/125C,write,0,flip_after_wl,ns,0.1698,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_sf/1.080V/125C,write,1,flip_after_wl,ns,0.146,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.080V/25C,write,worst,write_margin,V,0.274748,measured,,0.275,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.080V/25C,write,0,write_margin,V,0.274748,measured,,0.275,0.000251737,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.080V/25C,write,1,write_margin,V,0.274766,measured,,0.275,0.000234078,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_sf/1.080V/25C,write,0,flip_after_wl,ns,0.1623,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_sf/1.080V/25C,write,1,flip_after_wl,ns,0.1367,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.200V/-40C,write,worst,write_margin,V,0.324851,measured,,0.325,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.200V/-40C,write,0,write_margin,V,0.324851,measured,,0.325,0.000149498,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.200V/-40C,write,1,write_margin,V,0.324862,measured,,0.325,0.000137914,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_sf/1.200V/-40C,write,0,flip_after_wl,ns,0.1004,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_sf/1.200V/-40C,write,1,flip_after_wl,ns,0.0799,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.200V/125C,write,worst,write_margin,V,0.39968,measured,,0.4,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.200V/125C,write,0,write_margin,V,0.39968,measured,,0.4,0.000319868,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.200V/125C,write,1,write_margin,V,0.399694,measured,,0.4,0.000306348,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_sf/1.200V/125C,write,0,flip_after_wl,ns,0.1152,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_sf/1.200V/125C,write,1,flip_after_wl,ns,0.0959,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.200V/25C,write,worst,write_margin,V,0.349809,measured,,0.35,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.200V/25C,write,0,write_margin,V,0.349809,measured,,0.35,0.000191407,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.200V/25C,write,1,write_margin,V,0.34982,measured,,0.35,0.000179748,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_sf/1.200V/25C,write,0,flip_after_wl,ns,0.1016,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_sf/1.200V/25C,write,1,flip_after_wl,ns,0.0816,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.320V/-40C,write,worst,write_margin,V,0.399885,measured,,0.4,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.320V/-40C,write,0,write_margin,V,0.399885,measured,,0.4,0.000115011,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.320V/-40C,write,1,write_margin,V,0.399891,measured,,0.4,0.00010906,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_sf/1.320V/-40C,write,0,flip_after_wl,ns,0.0599,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_sf/1.320V/-40C,write,1,flip_after_wl,ns,0.046,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.320V/125C,write,worst,write_margin,V,0.449729,measured,,0.45,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.320V/125C,write,0,write_margin,V,0.449729,measured,,0.45,0.000271094,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.320V/125C,write,1,write_margin,V,0.449738,measured,,0.45,0.000261662,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_sf/1.320V/125C,write,0,flip_after_wl,ns,0.0798,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_sf/1.320V/125C,write,1,flip_after_wl,ns,0.0646,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.320V/25C,write,worst,write_margin,V,0.424845,measured,,0.425,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.320V/25C,write,0,write_margin,V,0.424845,measured,,0.425,0.000154742,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_sf/1.320V/25C,write,1,write_margin,V,0.424852,measured,,0.425,0.000147856,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_sf/1.320V/25C,write,0,flip_after_wl,ns,0.0646,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_sf/1.320V/25C,write,1,flip_after_wl,ns,0.0503,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.080V/-40C,write,worst,write_margin,V,0.299928,measured,,0.3,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.080V/-40C,write,0,write_margin,V,0.299928,measured,,0.3,7.16119e-05,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.080V/-40C,write,1,write_margin,V,0.299928,measured,,0.3,7.18932e-05,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ss/1.080V/-40C,write,0,flip_after_wl,ns,0.19,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ss/1.080V/-40C,write,1,flip_after_wl,ns,0.1543,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.080V/125C,write,worst,write_margin,V,0.34962,measured,,0.35,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.080V/125C,write,0,write_margin,V,0.34962,measured,,0.35,0.000380295,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.080V/125C,write,1,write_margin,V,0.349638,measured,,0.35,0.000362428,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ss/1.080V/125C,write,0,flip_after_wl,ns,0.189,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ss/1.080V/125C,write,1,flip_after_wl,ns,0.1574,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.080V/25C,write,worst,write_margin,V,0.324875,measured,,0.325,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.080V/25C,write,0,write_margin,V,0.324877,measured,,0.325,0.00012327,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.080V/25C,write,1,write_margin,V,0.324875,measured,,0.325,0.000125366,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ss/1.080V/25C,write,0,flip_after_wl,ns,0.1827,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ss/1.080V/25C,write,1,flip_after_wl,ns,0.1482,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.200V/-40C,write,worst,write_margin,V,0.349889,measured,,0.35,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.200V/-40C,write,0,write_margin,V,0.349892,measured,,0.35,0.000108253,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.200V/-40C,write,1,write_margin,V,0.349889,measured,,0.35,0.000111188,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ss/1.200V/-40C,write,0,flip_after_wl,ns,0.1167,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ss/1.200V/-40C,write,1,flip_after_wl,ns,0.0899,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.200V/125C,write,worst,write_margin,V,0.424677,measured,,0.425,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.200V/125C,write,0,write_margin,V,0.424677,measured,,0.425,0.000322906,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.200V/125C,write,1,write_margin,V,0.424696,measured,,0.425,0.000303847,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ss/1.200V/125C,write,0,flip_after_wl,ns,0.1314,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ss/1.200V/125C,write,1,flip_after_wl,ns,0.1061,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.200V/25C,write,worst,write_margin,V,0.399803,measured,,0.4,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.200V/25C,write,0,write_margin,V,0.399803,measured,,0.4,0.000196929,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.200V/25C,write,1,write_margin,V,0.399818,measured,,0.4,0.000182404,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ss/1.200V/25C,write,0,flip_after_wl,ns,0.1182,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ss/1.200V/25C,write,1,flip_after_wl,ns,0.0917,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.320V/-40C,write,worst,write_margin,V,0.424881,measured,,0.425,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.320V/-40C,write,0,write_margin,V,0.424881,measured,,0.425,0.000119341,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.320V/-40C,write,1,write_margin,V,0.424892,measured,,0.425,0.000108314,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ss/1.320V/-40C,write,0,flip_after_wl,ns,0.0723,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ss/1.320V/-40C,write,1,flip_after_wl,ns,0.0528,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.320V/125C,write,worst,write_margin,V,0.499734,measured,,0.5,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.320V/125C,write,0,write_margin,V,0.499734,measured,,0.5,0.000265806,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.320V/125C,write,1,write_margin,V,0.499749,measured,,0.5,0.000251225,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ss/1.320V/125C,write,0,flip_after_wl,ns,0.0934,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ss/1.320V/125C,write,1,flip_after_wl,ns,0.0731,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.320V/25C,write,worst,write_margin,V,0.449837,measured,,0.45,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.320V/25C,write,0,write_margin,V,0.449837,measured,,0.45,0.000163194,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_ss/1.320V/25C,write,1,write_margin,V,0.449849,measured,,0.45,0.000150963,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ss/1.320V/25C,write,0,flip_after_wl,ns,0.0776,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_ss/1.320V/25C,write,1,flip_after_wl,ns,0.0578,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.080V/-40C,write,worst,write_margin,V,0.299839,measured,,0.3,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.080V/-40C,write,0,write_margin,V,0.299839,measured,,0.3,0.000160838,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.080V/-40C,write,1,write_margin,V,0.299843,measured,,0.3,0.000157203,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_tt/1.080V/-40C,write,0,flip_after_wl,ns,0.142,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_tt/1.080V/-40C,write,1,flip_after_wl,ns,0.1128,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.080V/125C,write,worst,write_margin,V,0.374599,measured,,0.375,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.080V/125C,write,0,write_margin,V,0.374599,measured,,0.375,0.000401341,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.080V/125C,write,1,write_margin,V,0.374619,measured,,0.375,0.000380805,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_tt/1.080V/125C,write,0,flip_after_wl,ns,0.141,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_tt/1.080V/125C,write,1,flip_after_wl,ns,0.1152,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.080V/25C,write,worst,write_margin,V,0.349765,measured,,0.35,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.080V/25C,write,0,write_margin,V,0.349765,measured,,0.35,0.000235303,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.080V/25C,write,1,write_margin,V,0.349782,measured,,0.35,0.000217715,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_tt/1.080V/25C,write,0,flip_after_wl,ns,0.135,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_tt/1.080V/25C,write,1,flip_after_wl,ns,0.1069,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.200V/-40C,write,worst,write_margin,V,0.374856,measured,,0.375,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.200V/-40C,write,0,write_margin,V,0.374856,measured,,0.375,0.000144181,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.200V/-40C,write,1,write_margin,V,0.374869,measured,,0.375,0.000130874,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_tt/1.200V/-40C,write,0,flip_after_wl,ns,0.0843,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_tt/1.200V/-40C,write,1,flip_after_wl,ns,0.0626,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.200V/125C,write,worst,write_margin,V,0.44967,measured,,0.45,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.200V/125C,write,0,write_margin,V,0.44967,measured,,0.45,0.000329623,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.200V/125C,write,1,write_margin,V,0.449685,measured,,0.45,0.000314693,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_tt/1.200V/125C,write,0,flip_after_wl,ns,0.0958,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_tt/1.200V/125C,write,1,flip_after_wl,ns,0.0754,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.200V/25C,write,worst,write_margin,V,0.399814,measured,,0.4,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.200V/25C,write,0,write_margin,V,0.399814,measured,,0.4,0.00018634,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.200V/25C,write,1,write_margin,V,0.399827,measured,,0.4,0.000172971,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_tt/1.200V/25C,write,0,flip_after_wl,ns,0.0844,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_tt/1.200V/25C,write,1,flip_after_wl,ns,0.0633,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.320V/-40C,write,worst,write_margin,V,0.449888,measured,,0.45,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.320V/-40C,write,0,write_margin,V,0.449888,measured,,0.45,0.000112199,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.320V/-40C,write,1,write_margin,V,0.449894,measured,,0.45,0.000105746,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_tt/1.320V/-40C,write,0,flip_after_wl,ns,0.0499,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_tt/1.320V/-40C,write,1,flip_after_wl,ns,0.0371,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.320V/125C,write,worst,write_margin,V,0.524718,measured,,0.525,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.320V/125C,write,0,write_margin,V,0.524718,measured,,0.525,0.000282494,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.320V/125C,write,1,write_margin,V,0.524728,measured,,0.525,0.000272453,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_tt/1.320V/125C,write,0,flip_after_wl,ns,0.066,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_tt/1.320V/125C,write,1,flip_after_wl,ns,0.0512,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.320V/25C,write,worst,write_margin,V,0.474849,measured,,0.475,,sim/array/records/20261213T040704Z/write_grid.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.320V/25C,write,0,write_margin,V,0.474849,measured,,0.475,0.000151221,sim/array/records/20261213T040704Z/write_grid.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,loaded driver,mos_tt/1.320V/25C,write,1,write_margin,V,0.474856,measured,,0.475,0.000143884,sim/array/records/20261213T040704Z/write_grid.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_tt/1.320V/25C,write,0,flip_after_wl,ns,0.0532,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,loaded driver,mos_tt/1.320V/25C,write,1,flip_after_wl,ns,0.04,measured,,,,sim/array/records/20261213T040704Z/write_grid.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,weak-driver control,mos_tt/1.200V/25C,write,worst,write_margin,V,-0.064208,failed,klt_status=error,0.4,,sim/array/records/20261213T040704Z/negctl_write.json,write_margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,weak-driver control,mos_tt/1.200V/25C,write,0,write_margin,V,-0.064208,failed,klt_status=error,0.4,0.464208,sim/array/records/20261213T040704Z/negctl_write.json,cases.c.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 column,256x1,weak-driver control,mos_tt/1.200V/25C,write,1,write_margin,V,-0.063697,failed,klt_status=error,0.4,0.463697,sim/array/records/20261213T040704Z/negctl_write.json,cases.d.margin_v,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,weak-driver control,mos_tt/1.200V/25C,write,0,flip_after_wl,ns,,failed,klt_status=error,,,sim/array/records/20261213T040704Z/negctl_write.json,cases.c.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
+column,256x1,weak-driver control,mos_tt/1.200V/25C,write,1,flip_after_wl,ns,,failed,klt_status=error,,,sim/array/records/20261213T040704Z/negctl_write.json,cases.d.flip_time_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 macro,256x1,shared precharge,mos_ff/1.080V/-40C,read,0,clock_to_q,ns,1.7369,measured,,,,sim/array/records/20261213T023102Z/access_shared_preb.json,read0_access_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 macro,256x1,shared precharge,mos_ff/1.080V/-40C,write,0,write_completion,ns,1.5598,measured,,,,sim/array/records/20261213T023102Z/access_shared_preb.json,write0_flip_after_clk_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
 macro,256x1,shared precharge,mos_ff/1.080V/-40C,read,1,clock_to_q,ns,2.0633,measured,,,,sim/array/records/20261213T023102Z/access_shared_preb.json,read1_access_ns,6c154a254bbe8ac11b2e549c8b36533a12529e9b
@@ -762,6 +854,10 @@ macro,256x32,direct,mos_ff/1.080V/-40C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_ff/1.080V/-40C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.080V/-40C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.080V/-40C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.080V/-40C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.080V/-40C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.080V/-40C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.080V/-40C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.080V/-40C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.080V/-40C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.080V/-40C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -776,6 +872,10 @@ macro,256x32,direct,mos_ff/1.080V/125C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_ff/1.080V/125C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.080V/125C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.080V/125C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.080V/125C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.080V/125C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.080V/125C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.080V/125C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.080V/125C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.080V/125C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.080V/125C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -790,6 +890,10 @@ macro,256x32,direct,mos_ff/1.080V/25C,read,0,clock_to_q,ns,,missing,no direct me
 macro,256x32,direct,mos_ff/1.080V/25C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.080V/25C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.080V/25C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.080V/25C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.080V/25C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.080V/25C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.080V/25C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.080V/25C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.080V/25C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.080V/25C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -804,6 +908,10 @@ macro,256x32,direct,mos_ff/1.200V/-40C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_ff/1.200V/-40C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.200V/-40C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.200V/-40C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.200V/-40C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.200V/-40C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.200V/-40C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.200V/-40C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.200V/-40C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.200V/-40C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.200V/-40C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -818,6 +926,10 @@ macro,256x32,direct,mos_ff/1.200V/125C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_ff/1.200V/125C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.200V/125C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.200V/125C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.200V/125C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.200V/125C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.200V/125C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.200V/125C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.200V/125C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.200V/125C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.200V/125C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -832,6 +944,10 @@ macro,256x32,direct,mos_ff/1.200V/25C,read,0,clock_to_q,ns,,missing,no direct me
 macro,256x32,direct,mos_ff/1.200V/25C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.200V/25C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.200V/25C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.200V/25C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.200V/25C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.200V/25C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.200V/25C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.200V/25C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.200V/25C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.200V/25C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -846,6 +962,10 @@ macro,256x32,direct,mos_ff/1.320V/-40C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_ff/1.320V/-40C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.320V/-40C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.320V/-40C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.320V/-40C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.320V/-40C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.320V/-40C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.320V/-40C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.320V/-40C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.320V/-40C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.320V/-40C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -860,6 +980,10 @@ macro,256x32,direct,mos_ff/1.320V/125C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_ff/1.320V/125C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.320V/125C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.320V/125C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.320V/125C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.320V/125C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.320V/125C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.320V/125C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.320V/125C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.320V/125C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.320V/125C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -874,6 +998,10 @@ macro,256x32,direct,mos_ff/1.320V/25C,read,0,clock_to_q,ns,,missing,no direct me
 macro,256x32,direct,mos_ff/1.320V/25C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.320V/25C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.320V/25C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.320V/25C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.320V/25C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.320V/25C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ff/1.320V/25C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.320V/25C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.320V/25C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ff/1.320V/25C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -888,6 +1016,10 @@ macro,256x32,direct,mos_fs/1.080V/-40C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_fs/1.080V/-40C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.080V/-40C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.080V/-40C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.080V/-40C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.080V/-40C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.080V/-40C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.080V/-40C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.080V/-40C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.080V/-40C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.080V/-40C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -902,6 +1034,10 @@ macro,256x32,direct,mos_fs/1.080V/125C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_fs/1.080V/125C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.080V/125C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.080V/125C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.080V/125C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.080V/125C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.080V/125C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.080V/125C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.080V/125C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.080V/125C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.080V/125C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -916,6 +1052,10 @@ macro,256x32,direct,mos_fs/1.080V/25C,read,0,clock_to_q,ns,,missing,no direct me
 macro,256x32,direct,mos_fs/1.080V/25C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.080V/25C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.080V/25C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.080V/25C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.080V/25C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.080V/25C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.080V/25C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.080V/25C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.080V/25C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.080V/25C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -930,6 +1070,10 @@ macro,256x32,direct,mos_fs/1.200V/-40C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_fs/1.200V/-40C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.200V/-40C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.200V/-40C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.200V/-40C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.200V/-40C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.200V/-40C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.200V/-40C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.200V/-40C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.200V/-40C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.200V/-40C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -944,6 +1088,10 @@ macro,256x32,direct,mos_fs/1.200V/125C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_fs/1.200V/125C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.200V/125C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.200V/125C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.200V/125C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.200V/125C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.200V/125C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.200V/125C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.200V/125C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.200V/125C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.200V/125C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -958,6 +1106,10 @@ macro,256x32,direct,mos_fs/1.200V/25C,read,0,clock_to_q,ns,,missing,no direct me
 macro,256x32,direct,mos_fs/1.200V/25C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.200V/25C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.200V/25C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.200V/25C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.200V/25C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.200V/25C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.200V/25C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.200V/25C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.200V/25C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.200V/25C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -972,6 +1124,10 @@ macro,256x32,direct,mos_fs/1.320V/-40C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_fs/1.320V/-40C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.320V/-40C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.320V/-40C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.320V/-40C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.320V/-40C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.320V/-40C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.320V/-40C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.320V/-40C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.320V/-40C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.320V/-40C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -986,6 +1142,10 @@ macro,256x32,direct,mos_fs/1.320V/125C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_fs/1.320V/125C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.320V/125C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.320V/125C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.320V/125C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.320V/125C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.320V/125C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.320V/125C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.320V/125C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.320V/125C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.320V/125C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1000,6 +1160,10 @@ macro,256x32,direct,mos_fs/1.320V/25C,read,0,clock_to_q,ns,,missing,no direct me
 macro,256x32,direct,mos_fs/1.320V/25C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.320V/25C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.320V/25C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.320V/25C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.320V/25C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.320V/25C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_fs/1.320V/25C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.320V/25C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.320V/25C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_fs/1.320V/25C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1014,6 +1178,10 @@ macro,256x32,direct,mos_sf/1.080V/-40C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_sf/1.080V/-40C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.080V/-40C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.080V/-40C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.080V/-40C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.080V/-40C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.080V/-40C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.080V/-40C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.080V/-40C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.080V/-40C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.080V/-40C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1028,6 +1196,10 @@ macro,256x32,direct,mos_sf/1.080V/125C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_sf/1.080V/125C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.080V/125C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.080V/125C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.080V/125C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.080V/125C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.080V/125C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.080V/125C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.080V/125C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.080V/125C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.080V/125C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1042,6 +1214,10 @@ macro,256x32,direct,mos_sf/1.080V/25C,read,0,clock_to_q,ns,,missing,no direct me
 macro,256x32,direct,mos_sf/1.080V/25C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.080V/25C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.080V/25C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.080V/25C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.080V/25C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.080V/25C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.080V/25C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.080V/25C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.080V/25C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.080V/25C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1056,6 +1232,10 @@ macro,256x32,direct,mos_sf/1.200V/-40C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_sf/1.200V/-40C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.200V/-40C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.200V/-40C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.200V/-40C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.200V/-40C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.200V/-40C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.200V/-40C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.200V/-40C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.200V/-40C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.200V/-40C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1070,6 +1250,10 @@ macro,256x32,direct,mos_sf/1.200V/125C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_sf/1.200V/125C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.200V/125C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.200V/125C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.200V/125C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.200V/125C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.200V/125C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.200V/125C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.200V/125C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.200V/125C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.200V/125C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1084,6 +1268,10 @@ macro,256x32,direct,mos_sf/1.200V/25C,read,0,clock_to_q,ns,,missing,no direct me
 macro,256x32,direct,mos_sf/1.200V/25C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.200V/25C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.200V/25C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.200V/25C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.200V/25C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.200V/25C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.200V/25C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.200V/25C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.200V/25C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.200V/25C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1098,6 +1286,10 @@ macro,256x32,direct,mos_sf/1.320V/-40C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_sf/1.320V/-40C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.320V/-40C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.320V/-40C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.320V/-40C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.320V/-40C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.320V/-40C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.320V/-40C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.320V/-40C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.320V/-40C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.320V/-40C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1112,6 +1304,10 @@ macro,256x32,direct,mos_sf/1.320V/125C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_sf/1.320V/125C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.320V/125C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.320V/125C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.320V/125C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.320V/125C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.320V/125C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.320V/125C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.320V/125C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.320V/125C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.320V/125C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1126,6 +1322,10 @@ macro,256x32,direct,mos_sf/1.320V/25C,read,0,clock_to_q,ns,,missing,no direct me
 macro,256x32,direct,mos_sf/1.320V/25C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.320V/25C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.320V/25C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.320V/25C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.320V/25C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.320V/25C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_sf/1.320V/25C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.320V/25C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.320V/25C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_sf/1.320V/25C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1140,6 +1340,10 @@ macro,256x32,direct,mos_ss/1.080V/-40C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_ss/1.080V/-40C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.080V/-40C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.080V/-40C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.080V/-40C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.080V/-40C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.080V/-40C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.080V/-40C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.080V/-40C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.080V/-40C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.080V/-40C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1154,6 +1358,10 @@ macro,256x32,direct,mos_ss/1.080V/125C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_ss/1.080V/125C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.080V/125C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.080V/125C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.080V/125C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.080V/125C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.080V/125C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.080V/125C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.080V/125C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.080V/125C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.080V/125C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1168,6 +1376,10 @@ macro,256x32,direct,mos_ss/1.080V/25C,read,0,clock_to_q,ns,,missing,no direct me
 macro,256x32,direct,mos_ss/1.080V/25C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.080V/25C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.080V/25C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.080V/25C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.080V/25C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.080V/25C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.080V/25C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.080V/25C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.080V/25C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.080V/25C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1182,6 +1394,10 @@ macro,256x32,direct,mos_ss/1.200V/-40C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_ss/1.200V/-40C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.200V/-40C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.200V/-40C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.200V/-40C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.200V/-40C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.200V/-40C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.200V/-40C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.200V/-40C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.200V/-40C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.200V/-40C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1196,6 +1412,10 @@ macro,256x32,direct,mos_ss/1.200V/125C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_ss/1.200V/125C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.200V/125C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.200V/125C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.200V/125C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.200V/125C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.200V/125C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.200V/125C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.200V/125C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.200V/125C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.200V/125C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1210,6 +1430,10 @@ macro,256x32,direct,mos_ss/1.200V/25C,read,0,clock_to_q,ns,,missing,no direct me
 macro,256x32,direct,mos_ss/1.200V/25C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.200V/25C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.200V/25C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.200V/25C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.200V/25C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.200V/25C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.200V/25C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.200V/25C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.200V/25C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.200V/25C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1224,6 +1448,10 @@ macro,256x32,direct,mos_ss/1.320V/-40C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_ss/1.320V/-40C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.320V/-40C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.320V/-40C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.320V/-40C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.320V/-40C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.320V/-40C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.320V/-40C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.320V/-40C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.320V/-40C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.320V/-40C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1238,6 +1466,10 @@ macro,256x32,direct,mos_ss/1.320V/125C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_ss/1.320V/125C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.320V/125C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.320V/125C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.320V/125C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.320V/125C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.320V/125C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.320V/125C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.320V/125C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.320V/125C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.320V/125C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1252,6 +1484,10 @@ macro,256x32,direct,mos_ss/1.320V/25C,read,0,clock_to_q,ns,,missing,no direct me
 macro,256x32,direct,mos_ss/1.320V/25C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.320V/25C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.320V/25C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.320V/25C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.320V/25C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.320V/25C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_ss/1.320V/25C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.320V/25C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.320V/25C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_ss/1.320V/25C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1266,6 +1502,10 @@ macro,256x32,direct,mos_tt/1.080V/-40C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_tt/1.080V/-40C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.080V/-40C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.080V/-40C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.080V/-40C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.080V/-40C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.080V/-40C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.080V/-40C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.080V/-40C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.080V/-40C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.080V/-40C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1280,6 +1520,10 @@ macro,256x32,direct,mos_tt/1.080V/125C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_tt/1.080V/125C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.080V/125C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.080V/125C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.080V/125C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.080V/125C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.080V/125C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.080V/125C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.080V/125C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.080V/125C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.080V/125C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1294,6 +1538,10 @@ macro,256x32,direct,mos_tt/1.080V/25C,read,0,clock_to_q,ns,,missing,no direct me
 macro,256x32,direct,mos_tt/1.080V/25C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.080V/25C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.080V/25C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.080V/25C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.080V/25C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.080V/25C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.080V/25C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.080V/25C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.080V/25C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.080V/25C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1308,6 +1556,10 @@ macro,256x32,direct,mos_tt/1.200V/-40C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_tt/1.200V/-40C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.200V/-40C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.200V/-40C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.200V/-40C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.200V/-40C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.200V/-40C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.200V/-40C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.200V/-40C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.200V/-40C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.200V/-40C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1322,6 +1574,10 @@ macro,256x32,direct,mos_tt/1.200V/125C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_tt/1.200V/125C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.200V/125C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.200V/125C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.200V/125C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.200V/125C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.200V/125C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.200V/125C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.200V/125C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.200V/125C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.200V/125C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1336,6 +1592,10 @@ macro,256x32,direct,mos_tt/1.200V/25C,read,0,clock_to_q,ns,,missing,no direct me
 macro,256x32,direct,mos_tt/1.200V/25C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.200V/25C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.200V/25C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.200V/25C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.200V/25C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.200V/25C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.200V/25C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.200V/25C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.200V/25C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.200V/25C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1350,6 +1610,10 @@ macro,256x32,direct,mos_tt/1.320V/-40C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_tt/1.320V/-40C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.320V/-40C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.320V/-40C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.320V/-40C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.320V/-40C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.320V/-40C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.320V/-40C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.320V/-40C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.320V/-40C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.320V/-40C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1364,6 +1628,10 @@ macro,256x32,direct,mos_tt/1.320V/125C,read,0,clock_to_q,ns,,missing,no direct m
 macro,256x32,direct,mos_tt/1.320V/125C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.320V/125C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.320V/125C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.320V/125C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.320V/125C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.320V/125C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.320V/125C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.320V/125C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.320V/125C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.320V/125C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
@@ -1378,6 +1646,10 @@ macro,256x32,direct,mos_tt/1.320V/25C,read,0,clock_to_q,ns,,missing,no direct me
 macro,256x32,direct,mos_tt/1.320V/25C,write,0,write_completion,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.320V/25C,read,1,clock_to_q,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.320V/25C,write,1,write_completion,ns,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.320V/25C,write,pattern A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.320V/25C,write,pattern A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.320V/25C,write,complement of A,addressed_word_readback,word,,missing,no direct measurement,,,,,
+macro,256x32,direct,mos_tt/1.320V/25C,write,complement of A,preloaded_neighbor_readback,word,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.320V/25C,clock-high,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.320V/25C,clock-low,n/a,min_pulse_width,ns,,missing,no direct measurement,,,,,
 macro,256x32,direct,mos_tt/1.320V/25C,read,pattern unspecified,energy_per_access,J,,missing,no direct measurement,,,,,
