@@ -1,0 +1,211 @@
+{
+  "label": "negctl_weak_driver",
+  "kind": "simulated",
+  "bl_step_v": 0.025,
+  "pulse_ns": 1.0,
+  "margin_definition": "write_margin_v = L_trip - L_drv: L_trip = highest constant bit-line low level (25 mV grid) at which a stand-alone cell flips within the pulse; L_drv = bit-line low level the real write driver holds in situ at the end of the pulse; worst of write-0 and write-1",
+  "corners": [
+    {
+      "corner_id": "mos_tt/1.200V/25C",
+      "klt_status": "error",
+      "trip_flips": "111111111111111110000000000000000",
+      "trip_level_v": 0.4,
+      "trip_saturated": false,
+      "cases": {
+        "c": {
+          "written": 0,
+          "q_minus_qb_at_pulse_end_v": 0.952692,
+          "q_minus_qb_final_v": 1.2,
+          "driver_bit_line_low_v": 0.464208,
+          "flip_time_ns": null,
+          "half_selected_cell_after_v": -1.2,
+          "flipped_within_pulse": false,
+          "value_holds": false,
+          "half_selected_retained": true,
+          "margin_v": -0.064208,
+          "pass": false
+        },
+        "d": {
+          "written": 1,
+          "q_minus_qb_at_pulse_end_v": -0.951956,
+          "q_minus_qb_final_v": -1.2,
+          "driver_bit_line_low_v": 0.463697,
+          "flip_time_ns": null,
+          "half_selected_cell_after_v": 1.2,
+          "flipped_within_pulse": false,
+          "value_holds": false,
+          "half_selected_retained": true,
+          "margin_v": -0.063697,
+          "pass": false
+        }
+      },
+      "write_margin_v": -0.064208,
+      "pass": false
+    }
+  ],
+  "corner_count": 1,
+  "failing_corners": [
+    "mos_tt/1.200V/25C"
+  ],
+  "all_pass": false,
+  "any_fail": true,
+  "provenance": {
+    "job_ids": [
+      "klt-sim-2bd187d4ce62"
+    ],
+    "shard_count": 1,
+    "client_klt_version": "0.10.3.dev41+g66af5b831e53",
+    "runner_klt_versions": [
+      "0.10.0"
+    ],
+    "pdk_pin": {
+      "release_tag": "v0.3.0",
+      "tarball_sha256": "f6afb7a8d2adf3e40acd3fd2c7892fc93510e6f760565409a8df2b5b242254fc",
+      "variant": "ihp-sg13g2"
+    },
+    "client_pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": "fetched:0.3.0",
+      "install": {
+        "sha256": "b3943b5757f106b62bf54d3477f76e4ea6deed9ff3e9772dab598e03b9f4b863",
+        "version": "0.3.0",
+        "via": "artifact-broker",
+        "synced": "2026-11-23T06:50:35Z"
+      },
+      "store_layout": "flat"
+    },
+    "worker_pdk_versions": [
+      "0.3.0"
+    ],
+    "pdk_revision_asserted": {
+      "value": "v0.3.0",
+      "scope": "caller-asserted"
+    },
+    "pdk_stamp_comparisons": [
+      {
+        "basis": "staged_model_inputs",
+        "client_stamp": {
+          "variant": "ihp-sg13g2",
+          "stamp_scheme": "store-version-sha256",
+          "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49"
+        },
+        "status": "match"
+      }
+    ],
+    "pdk_matches_pin": true,
+    "all_shards_staged_models_match": true,
+    "sections_loaded": [
+      "mos_tt"
+    ],
+    "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+    "staged_model_files": [
+      {
+        "name": "cornerMOSlv.lib",
+        "kind": "library",
+        "source_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+        "staged_sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+      },
+      {
+        "name": "sg13g2_moslv_mod.lib",
+        "kind": "dependency",
+        "source_sha256": "124c48af28aee8f4788170b50dbb4d798e7d830c6bb37516f749e16f676fa9db",
+        "staged_sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+      },
+      {
+        "name": "sg13g2_moslv_mismatch.lib",
+        "kind": "dependency",
+        "source_sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e",
+        "staged_sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+      },
+      {
+        "name": "sg13g2_moslv_mod_mismatch.lib",
+        "kind": "dependency",
+        "source_sha256": "67672ffa1f224294a90270f687d11b804a24dbf268071c5cd98923ab1b3e2f84",
+        "staged_sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+      },
+      {
+        "name": "sg13g2_moslv_stat.lib",
+        "kind": "dependency",
+        "source_sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52",
+        "staged_sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+      },
+      {
+        "name": "sg13g2_moslv_parm.lib",
+        "kind": "dependency",
+        "source_sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+        "staged_sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+      }
+    ],
+    "runner_model_inputs": [
+      {
+        "name": "cornerMOSlv.lib",
+        "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+      },
+      {
+        "name": "sg13g2_moslv_mod.lib",
+        "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+      },
+      {
+        "name": "sg13g2_moslv_mismatch.lib",
+        "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+      },
+      {
+        "name": "sg13g2_moslv_mod_mismatch.lib",
+        "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+      },
+      {
+        "name": "sg13g2_moslv_stat.lib",
+        "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+      },
+      {
+        "name": "sg13g2_moslv_parm.lib",
+        "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+      }
+    ],
+    "runner_osdi_preload": [
+      {
+        "name": "psp103.osdi",
+        "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+      },
+      {
+        "name": "psp103_nqs.osdi",
+        "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+      },
+      {
+        "name": "r3_cmc.osdi",
+        "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+      },
+      {
+        "name": "mosvar.osdi",
+        "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+      }
+    ],
+    "worker_ngspice_banners": [
+      "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******"
+    ],
+    "worker_ngspice_binary_sha256s": [
+      "e12148baf532d879d2e2053cecc5b498680bd4156a0dc3f69ce4f83e741e1314"
+    ],
+    "engine_build_comparisons": [
+      {
+        "status": "match",
+        "digest": "mismatch"
+      }
+    ],
+    "all_shards_engine_banner_match": true,
+    "netlist_closure": [
+      {
+        "path": "sim/array/records/20261213T011450Z/benches/bench_write_negctl.cir",
+        "scope": "repo",
+        "sha256": "dcfeca727f908df673bf6d3d1e85a5ff0ffe63fd6ca1e7fd5467d4de1e024a32"
+      },
+      {
+        "path": "sim/array/records/20261213T011450Z/benches/column_weakdrv.spice",
+        "scope": "repo",
+        "sha256": "4ba5e600870cb73119fd91f569bb75c36f0d9609c5d5ab5a66750267802bbc9b"
+      }
+    ],
+    "netlist_identity": "sha256:505cfc2c81a8f1bf8039fe80f05609ac9e010a310e6de0708faf2282b5e2ba9f"
+  }
+}

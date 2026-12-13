@@ -1,0 +1,912 @@
+{
+  "engine": "ngspice",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "corners": {
+    "process": [
+      "mos_fs"
+    ],
+    "supply_v": {
+      "vdd": [
+        1.08
+      ]
+    },
+    "temperature_c": [
+      -40
+    ]
+  },
+  "netlist": "../benches/bench_paired_fine_fs.cir",
+  "backend": "batch",
+  "analysis": {
+    "kind": "tran",
+    "args": "5p 3.6n"
+  },
+  "measurements": [
+    {
+      "name": "comp_w0_min",
+      "unit": "V",
+      "spice": ".meas tran comp_w0_min MIN v(comp_w0) FROM=1.0n TO=2.04n"
+    },
+    {
+      "name": "comp_w1_min",
+      "unit": "V",
+      "spice": ".meas tran comp_w1_min MIN v(comp_w1) FROM=1.0n TO=2.04n"
+    },
+    {
+      "name": "pre_sw0_0",
+      "unit": "V",
+      "spice": ".meas tran pre_sw0_0 FIND v(d_sw0_0) AT=0.95n"
+    },
+    {
+      "name": "e_sw0_0",
+      "unit": "V",
+      "spice": ".meas tran e_sw0_0 FIND v(d_sw0_0) AT=1.95n"
+    },
+    {
+      "name": "f_sw0_0",
+      "unit": "V",
+      "spice": ".meas tran f_sw0_0 FIND v(d_sw0_0) AT=3.4n"
+    },
+    {
+      "name": "e_sw0_1",
+      "unit": "V",
+      "spice": ".meas tran e_sw0_1 FIND v(d_sw0_1) AT=1.95n"
+    },
+    {
+      "name": "f_sw0_1",
+      "unit": "V",
+      "spice": ".meas tran f_sw0_1 FIND v(d_sw0_1) AT=3.4n"
+    },
+    {
+      "name": "e_sw0_2",
+      "unit": "V",
+      "spice": ".meas tran e_sw0_2 FIND v(d_sw0_2) AT=1.95n"
+    },
+    {
+      "name": "f_sw0_2",
+      "unit": "V",
+      "spice": ".meas tran f_sw0_2 FIND v(d_sw0_2) AT=3.4n"
+    },
+    {
+      "name": "e_sw0_3",
+      "unit": "V",
+      "spice": ".meas tran e_sw0_3 FIND v(d_sw0_3) AT=1.95n"
+    },
+    {
+      "name": "f_sw0_3",
+      "unit": "V",
+      "spice": ".meas tran f_sw0_3 FIND v(d_sw0_3) AT=3.4n"
+    },
+    {
+      "name": "e_sw0_4",
+      "unit": "V",
+      "spice": ".meas tran e_sw0_4 FIND v(d_sw0_4) AT=1.95n"
+    },
+    {
+      "name": "f_sw0_4",
+      "unit": "V",
+      "spice": ".meas tran f_sw0_4 FIND v(d_sw0_4) AT=3.4n"
+    },
+    {
+      "name": "e_sw0_5",
+      "unit": "V",
+      "spice": ".meas tran e_sw0_5 FIND v(d_sw0_5) AT=1.95n"
+    },
+    {
+      "name": "f_sw0_5",
+      "unit": "V",
+      "spice": ".meas tran f_sw0_5 FIND v(d_sw0_5) AT=3.4n"
+    },
+    {
+      "name": "e_sw0_6",
+      "unit": "V",
+      "spice": ".meas tran e_sw0_6 FIND v(d_sw0_6) AT=1.95n"
+    },
+    {
+      "name": "f_sw0_6",
+      "unit": "V",
+      "spice": ".meas tran f_sw0_6 FIND v(d_sw0_6) AT=3.4n"
+    },
+    {
+      "name": "e_sw0_7",
+      "unit": "V",
+      "spice": ".meas tran e_sw0_7 FIND v(d_sw0_7) AT=1.95n"
+    },
+    {
+      "name": "f_sw0_7",
+      "unit": "V",
+      "spice": ".meas tran f_sw0_7 FIND v(d_sw0_7) AT=3.4n"
+    },
+    {
+      "name": "e_sw0_8",
+      "unit": "V",
+      "spice": ".meas tran e_sw0_8 FIND v(d_sw0_8) AT=1.95n"
+    },
+    {
+      "name": "f_sw0_8",
+      "unit": "V",
+      "spice": ".meas tran f_sw0_8 FIND v(d_sw0_8) AT=3.4n"
+    },
+    {
+      "name": "e_sw0_9",
+      "unit": "V",
+      "spice": ".meas tran e_sw0_9 FIND v(d_sw0_9) AT=1.95n"
+    },
+    {
+      "name": "f_sw0_9",
+      "unit": "V",
+      "spice": ".meas tran f_sw0_9 FIND v(d_sw0_9) AT=3.4n"
+    },
+    {
+      "name": "e_sw0_10",
+      "unit": "V",
+      "spice": ".meas tran e_sw0_10 FIND v(d_sw0_10) AT=1.95n"
+    },
+    {
+      "name": "f_sw0_10",
+      "unit": "V",
+      "spice": ".meas tran f_sw0_10 FIND v(d_sw0_10) AT=3.4n"
+    },
+    {
+      "name": "e_sw0_11",
+      "unit": "V",
+      "spice": ".meas tran e_sw0_11 FIND v(d_sw0_11) AT=1.95n"
+    },
+    {
+      "name": "f_sw0_11",
+      "unit": "V",
+      "spice": ".meas tran f_sw0_11 FIND v(d_sw0_11) AT=3.4n"
+    },
+    {
+      "name": "e_sw0_12",
+      "unit": "V",
+      "spice": ".meas tran e_sw0_12 FIND v(d_sw0_12) AT=1.95n"
+    },
+    {
+      "name": "f_sw0_12",
+      "unit": "V",
+      "spice": ".meas tran f_sw0_12 FIND v(d_sw0_12) AT=3.4n"
+    },
+    {
+      "name": "e_sw0_13",
+      "unit": "V",
+      "spice": ".meas tran e_sw0_13 FIND v(d_sw0_13) AT=1.95n"
+    },
+    {
+      "name": "f_sw0_13",
+      "unit": "V",
+      "spice": ".meas tran f_sw0_13 FIND v(d_sw0_13) AT=3.4n"
+    },
+    {
+      "name": "e_sw0_14",
+      "unit": "V",
+      "spice": ".meas tran e_sw0_14 FIND v(d_sw0_14) AT=1.95n"
+    },
+    {
+      "name": "f_sw0_14",
+      "unit": "V",
+      "spice": ".meas tran f_sw0_14 FIND v(d_sw0_14) AT=3.4n"
+    },
+    {
+      "name": "e_sw0_15",
+      "unit": "V",
+      "spice": ".meas tran e_sw0_15 FIND v(d_sw0_15) AT=1.95n"
+    },
+    {
+      "name": "f_sw0_15",
+      "unit": "V",
+      "spice": ".meas tran f_sw0_15 FIND v(d_sw0_15) AT=3.4n"
+    },
+    {
+      "name": "e_sw0_16",
+      "unit": "V",
+      "spice": ".meas tran e_sw0_16 FIND v(d_sw0_16) AT=1.95n"
+    },
+    {
+      "name": "f_sw0_16",
+      "unit": "V",
+      "spice": ".meas tran f_sw0_16 FIND v(d_sw0_16) AT=3.4n"
+    },
+    {
+      "name": "e_sw0_17",
+      "unit": "V",
+      "spice": ".meas tran e_sw0_17 FIND v(d_sw0_17) AT=1.95n"
+    },
+    {
+      "name": "f_sw0_17",
+      "unit": "V",
+      "spice": ".meas tran f_sw0_17 FIND v(d_sw0_17) AT=3.4n"
+    },
+    {
+      "name": "e_sw0_18",
+      "unit": "V",
+      "spice": ".meas tran e_sw0_18 FIND v(d_sw0_18) AT=1.95n"
+    },
+    {
+      "name": "f_sw0_18",
+      "unit": "V",
+      "spice": ".meas tran f_sw0_18 FIND v(d_sw0_18) AT=3.4n"
+    },
+    {
+      "name": "e_sw0_19",
+      "unit": "V",
+      "spice": ".meas tran e_sw0_19 FIND v(d_sw0_19) AT=1.95n"
+    },
+    {
+      "name": "f_sw0_19",
+      "unit": "V",
+      "spice": ".meas tran f_sw0_19 FIND v(d_sw0_19) AT=3.4n"
+    },
+    {
+      "name": "e_sw0_20",
+      "unit": "V",
+      "spice": ".meas tran e_sw0_20 FIND v(d_sw0_20) AT=1.95n"
+    },
+    {
+      "name": "f_sw0_20",
+      "unit": "V",
+      "spice": ".meas tran f_sw0_20 FIND v(d_sw0_20) AT=3.4n"
+    },
+    {
+      "name": "pre_lw0_0",
+      "unit": "V",
+      "spice": ".meas tran pre_lw0_0 FIND v(d_lw0_0) AT=0.95n"
+    },
+    {
+      "name": "e_lw0_0",
+      "unit": "V",
+      "spice": ".meas tran e_lw0_0 FIND v(d_lw0_0) AT=1.95n"
+    },
+    {
+      "name": "f_lw0_0",
+      "unit": "V",
+      "spice": ".meas tran f_lw0_0 FIND v(d_lw0_0) AT=3.4n"
+    },
+    {
+      "name": "e_lw0_1",
+      "unit": "V",
+      "spice": ".meas tran e_lw0_1 FIND v(d_lw0_1) AT=1.95n"
+    },
+    {
+      "name": "f_lw0_1",
+      "unit": "V",
+      "spice": ".meas tran f_lw0_1 FIND v(d_lw0_1) AT=3.4n"
+    },
+    {
+      "name": "e_lw0_2",
+      "unit": "V",
+      "spice": ".meas tran e_lw0_2 FIND v(d_lw0_2) AT=1.95n"
+    },
+    {
+      "name": "f_lw0_2",
+      "unit": "V",
+      "spice": ".meas tran f_lw0_2 FIND v(d_lw0_2) AT=3.4n"
+    },
+    {
+      "name": "e_lw0_3",
+      "unit": "V",
+      "spice": ".meas tran e_lw0_3 FIND v(d_lw0_3) AT=1.95n"
+    },
+    {
+      "name": "f_lw0_3",
+      "unit": "V",
+      "spice": ".meas tran f_lw0_3 FIND v(d_lw0_3) AT=3.4n"
+    },
+    {
+      "name": "e_lw0_4",
+      "unit": "V",
+      "spice": ".meas tran e_lw0_4 FIND v(d_lw0_4) AT=1.95n"
+    },
+    {
+      "name": "f_lw0_4",
+      "unit": "V",
+      "spice": ".meas tran f_lw0_4 FIND v(d_lw0_4) AT=3.4n"
+    },
+    {
+      "name": "e_lw0_5",
+      "unit": "V",
+      "spice": ".meas tran e_lw0_5 FIND v(d_lw0_5) AT=1.95n"
+    },
+    {
+      "name": "f_lw0_5",
+      "unit": "V",
+      "spice": ".meas tran f_lw0_5 FIND v(d_lw0_5) AT=3.4n"
+    },
+    {
+      "name": "e_lw0_6",
+      "unit": "V",
+      "spice": ".meas tran e_lw0_6 FIND v(d_lw0_6) AT=1.95n"
+    },
+    {
+      "name": "f_lw0_6",
+      "unit": "V",
+      "spice": ".meas tran f_lw0_6 FIND v(d_lw0_6) AT=3.4n"
+    },
+    {
+      "name": "e_lw0_7",
+      "unit": "V",
+      "spice": ".meas tran e_lw0_7 FIND v(d_lw0_7) AT=1.95n"
+    },
+    {
+      "name": "f_lw0_7",
+      "unit": "V",
+      "spice": ".meas tran f_lw0_7 FIND v(d_lw0_7) AT=3.4n"
+    },
+    {
+      "name": "e_lw0_8",
+      "unit": "V",
+      "spice": ".meas tran e_lw0_8 FIND v(d_lw0_8) AT=1.95n"
+    },
+    {
+      "name": "f_lw0_8",
+      "unit": "V",
+      "spice": ".meas tran f_lw0_8 FIND v(d_lw0_8) AT=3.4n"
+    },
+    {
+      "name": "e_lw0_9",
+      "unit": "V",
+      "spice": ".meas tran e_lw0_9 FIND v(d_lw0_9) AT=1.95n"
+    },
+    {
+      "name": "f_lw0_9",
+      "unit": "V",
+      "spice": ".meas tran f_lw0_9 FIND v(d_lw0_9) AT=3.4n"
+    },
+    {
+      "name": "e_lw0_10",
+      "unit": "V",
+      "spice": ".meas tran e_lw0_10 FIND v(d_lw0_10) AT=1.95n"
+    },
+    {
+      "name": "f_lw0_10",
+      "unit": "V",
+      "spice": ".meas tran f_lw0_10 FIND v(d_lw0_10) AT=3.4n"
+    },
+    {
+      "name": "e_lw0_11",
+      "unit": "V",
+      "spice": ".meas tran e_lw0_11 FIND v(d_lw0_11) AT=1.95n"
+    },
+    {
+      "name": "f_lw0_11",
+      "unit": "V",
+      "spice": ".meas tran f_lw0_11 FIND v(d_lw0_11) AT=3.4n"
+    },
+    {
+      "name": "e_lw0_12",
+      "unit": "V",
+      "spice": ".meas tran e_lw0_12 FIND v(d_lw0_12) AT=1.95n"
+    },
+    {
+      "name": "f_lw0_12",
+      "unit": "V",
+      "spice": ".meas tran f_lw0_12 FIND v(d_lw0_12) AT=3.4n"
+    },
+    {
+      "name": "e_lw0_13",
+      "unit": "V",
+      "spice": ".meas tran e_lw0_13 FIND v(d_lw0_13) AT=1.95n"
+    },
+    {
+      "name": "f_lw0_13",
+      "unit": "V",
+      "spice": ".meas tran f_lw0_13 FIND v(d_lw0_13) AT=3.4n"
+    },
+    {
+      "name": "e_lw0_14",
+      "unit": "V",
+      "spice": ".meas tran e_lw0_14 FIND v(d_lw0_14) AT=1.95n"
+    },
+    {
+      "name": "f_lw0_14",
+      "unit": "V",
+      "spice": ".meas tran f_lw0_14 FIND v(d_lw0_14) AT=3.4n"
+    },
+    {
+      "name": "e_lw0_15",
+      "unit": "V",
+      "spice": ".meas tran e_lw0_15 FIND v(d_lw0_15) AT=1.95n"
+    },
+    {
+      "name": "f_lw0_15",
+      "unit": "V",
+      "spice": ".meas tran f_lw0_15 FIND v(d_lw0_15) AT=3.4n"
+    },
+    {
+      "name": "e_lw0_16",
+      "unit": "V",
+      "spice": ".meas tran e_lw0_16 FIND v(d_lw0_16) AT=1.95n"
+    },
+    {
+      "name": "f_lw0_16",
+      "unit": "V",
+      "spice": ".meas tran f_lw0_16 FIND v(d_lw0_16) AT=3.4n"
+    },
+    {
+      "name": "e_lw0_17",
+      "unit": "V",
+      "spice": ".meas tran e_lw0_17 FIND v(d_lw0_17) AT=1.95n"
+    },
+    {
+      "name": "f_lw0_17",
+      "unit": "V",
+      "spice": ".meas tran f_lw0_17 FIND v(d_lw0_17) AT=3.4n"
+    },
+    {
+      "name": "e_lw0_18",
+      "unit": "V",
+      "spice": ".meas tran e_lw0_18 FIND v(d_lw0_18) AT=1.95n"
+    },
+    {
+      "name": "f_lw0_18",
+      "unit": "V",
+      "spice": ".meas tran f_lw0_18 FIND v(d_lw0_18) AT=3.4n"
+    },
+    {
+      "name": "e_lw0_19",
+      "unit": "V",
+      "spice": ".meas tran e_lw0_19 FIND v(d_lw0_19) AT=1.95n"
+    },
+    {
+      "name": "f_lw0_19",
+      "unit": "V",
+      "spice": ".meas tran f_lw0_19 FIND v(d_lw0_19) AT=3.4n"
+    },
+    {
+      "name": "e_lw0_20",
+      "unit": "V",
+      "spice": ".meas tran e_lw0_20 FIND v(d_lw0_20) AT=1.95n"
+    },
+    {
+      "name": "f_lw0_20",
+      "unit": "V",
+      "spice": ".meas tran f_lw0_20 FIND v(d_lw0_20) AT=3.4n"
+    },
+    {
+      "name": "pre_sw1_0",
+      "unit": "V",
+      "spice": ".meas tran pre_sw1_0 FIND v(d_sw1_0) AT=0.95n"
+    },
+    {
+      "name": "e_sw1_0",
+      "unit": "V",
+      "spice": ".meas tran e_sw1_0 FIND v(d_sw1_0) AT=1.95n"
+    },
+    {
+      "name": "f_sw1_0",
+      "unit": "V",
+      "spice": ".meas tran f_sw1_0 FIND v(d_sw1_0) AT=3.4n"
+    },
+    {
+      "name": "e_sw1_1",
+      "unit": "V",
+      "spice": ".meas tran e_sw1_1 FIND v(d_sw1_1) AT=1.95n"
+    },
+    {
+      "name": "f_sw1_1",
+      "unit": "V",
+      "spice": ".meas tran f_sw1_1 FIND v(d_sw1_1) AT=3.4n"
+    },
+    {
+      "name": "e_sw1_2",
+      "unit": "V",
+      "spice": ".meas tran e_sw1_2 FIND v(d_sw1_2) AT=1.95n"
+    },
+    {
+      "name": "f_sw1_2",
+      "unit": "V",
+      "spice": ".meas tran f_sw1_2 FIND v(d_sw1_2) AT=3.4n"
+    },
+    {
+      "name": "e_sw1_3",
+      "unit": "V",
+      "spice": ".meas tran e_sw1_3 FIND v(d_sw1_3) AT=1.95n"
+    },
+    {
+      "name": "f_sw1_3",
+      "unit": "V",
+      "spice": ".meas tran f_sw1_3 FIND v(d_sw1_3) AT=3.4n"
+    },
+    {
+      "name": "e_sw1_4",
+      "unit": "V",
+      "spice": ".meas tran e_sw1_4 FIND v(d_sw1_4) AT=1.95n"
+    },
+    {
+      "name": "f_sw1_4",
+      "unit": "V",
+      "spice": ".meas tran f_sw1_4 FIND v(d_sw1_4) AT=3.4n"
+    },
+    {
+      "name": "e_sw1_5",
+      "unit": "V",
+      "spice": ".meas tran e_sw1_5 FIND v(d_sw1_5) AT=1.95n"
+    },
+    {
+      "name": "f_sw1_5",
+      "unit": "V",
+      "spice": ".meas tran f_sw1_5 FIND v(d_sw1_5) AT=3.4n"
+    },
+    {
+      "name": "e_sw1_6",
+      "unit": "V",
+      "spice": ".meas tran e_sw1_6 FIND v(d_sw1_6) AT=1.95n"
+    },
+    {
+      "name": "f_sw1_6",
+      "unit": "V",
+      "spice": ".meas tran f_sw1_6 FIND v(d_sw1_6) AT=3.4n"
+    },
+    {
+      "name": "e_sw1_7",
+      "unit": "V",
+      "spice": ".meas tran e_sw1_7 FIND v(d_sw1_7) AT=1.95n"
+    },
+    {
+      "name": "f_sw1_7",
+      "unit": "V",
+      "spice": ".meas tran f_sw1_7 FIND v(d_sw1_7) AT=3.4n"
+    },
+    {
+      "name": "e_sw1_8",
+      "unit": "V",
+      "spice": ".meas tran e_sw1_8 FIND v(d_sw1_8) AT=1.95n"
+    },
+    {
+      "name": "f_sw1_8",
+      "unit": "V",
+      "spice": ".meas tran f_sw1_8 FIND v(d_sw1_8) AT=3.4n"
+    },
+    {
+      "name": "e_sw1_9",
+      "unit": "V",
+      "spice": ".meas tran e_sw1_9 FIND v(d_sw1_9) AT=1.95n"
+    },
+    {
+      "name": "f_sw1_9",
+      "unit": "V",
+      "spice": ".meas tran f_sw1_9 FIND v(d_sw1_9) AT=3.4n"
+    },
+    {
+      "name": "e_sw1_10",
+      "unit": "V",
+      "spice": ".meas tran e_sw1_10 FIND v(d_sw1_10) AT=1.95n"
+    },
+    {
+      "name": "f_sw1_10",
+      "unit": "V",
+      "spice": ".meas tran f_sw1_10 FIND v(d_sw1_10) AT=3.4n"
+    },
+    {
+      "name": "e_sw1_11",
+      "unit": "V",
+      "spice": ".meas tran e_sw1_11 FIND v(d_sw1_11) AT=1.95n"
+    },
+    {
+      "name": "f_sw1_11",
+      "unit": "V",
+      "spice": ".meas tran f_sw1_11 FIND v(d_sw1_11) AT=3.4n"
+    },
+    {
+      "name": "e_sw1_12",
+      "unit": "V",
+      "spice": ".meas tran e_sw1_12 FIND v(d_sw1_12) AT=1.95n"
+    },
+    {
+      "name": "f_sw1_12",
+      "unit": "V",
+      "spice": ".meas tran f_sw1_12 FIND v(d_sw1_12) AT=3.4n"
+    },
+    {
+      "name": "e_sw1_13",
+      "unit": "V",
+      "spice": ".meas tran e_sw1_13 FIND v(d_sw1_13) AT=1.95n"
+    },
+    {
+      "name": "f_sw1_13",
+      "unit": "V",
+      "spice": ".meas tran f_sw1_13 FIND v(d_sw1_13) AT=3.4n"
+    },
+    {
+      "name": "e_sw1_14",
+      "unit": "V",
+      "spice": ".meas tran e_sw1_14 FIND v(d_sw1_14) AT=1.95n"
+    },
+    {
+      "name": "f_sw1_14",
+      "unit": "V",
+      "spice": ".meas tran f_sw1_14 FIND v(d_sw1_14) AT=3.4n"
+    },
+    {
+      "name": "e_sw1_15",
+      "unit": "V",
+      "spice": ".meas tran e_sw1_15 FIND v(d_sw1_15) AT=1.95n"
+    },
+    {
+      "name": "f_sw1_15",
+      "unit": "V",
+      "spice": ".meas tran f_sw1_15 FIND v(d_sw1_15) AT=3.4n"
+    },
+    {
+      "name": "e_sw1_16",
+      "unit": "V",
+      "spice": ".meas tran e_sw1_16 FIND v(d_sw1_16) AT=1.95n"
+    },
+    {
+      "name": "f_sw1_16",
+      "unit": "V",
+      "spice": ".meas tran f_sw1_16 FIND v(d_sw1_16) AT=3.4n"
+    },
+    {
+      "name": "e_sw1_17",
+      "unit": "V",
+      "spice": ".meas tran e_sw1_17 FIND v(d_sw1_17) AT=1.95n"
+    },
+    {
+      "name": "f_sw1_17",
+      "unit": "V",
+      "spice": ".meas tran f_sw1_17 FIND v(d_sw1_17) AT=3.4n"
+    },
+    {
+      "name": "e_sw1_18",
+      "unit": "V",
+      "spice": ".meas tran e_sw1_18 FIND v(d_sw1_18) AT=1.95n"
+    },
+    {
+      "name": "f_sw1_18",
+      "unit": "V",
+      "spice": ".meas tran f_sw1_18 FIND v(d_sw1_18) AT=3.4n"
+    },
+    {
+      "name": "e_sw1_19",
+      "unit": "V",
+      "spice": ".meas tran e_sw1_19 FIND v(d_sw1_19) AT=1.95n"
+    },
+    {
+      "name": "f_sw1_19",
+      "unit": "V",
+      "spice": ".meas tran f_sw1_19 FIND v(d_sw1_19) AT=3.4n"
+    },
+    {
+      "name": "e_sw1_20",
+      "unit": "V",
+      "spice": ".meas tran e_sw1_20 FIND v(d_sw1_20) AT=1.95n"
+    },
+    {
+      "name": "f_sw1_20",
+      "unit": "V",
+      "spice": ".meas tran f_sw1_20 FIND v(d_sw1_20) AT=3.4n"
+    },
+    {
+      "name": "pre_lw1_0",
+      "unit": "V",
+      "spice": ".meas tran pre_lw1_0 FIND v(d_lw1_0) AT=0.95n"
+    },
+    {
+      "name": "e_lw1_0",
+      "unit": "V",
+      "spice": ".meas tran e_lw1_0 FIND v(d_lw1_0) AT=1.95n"
+    },
+    {
+      "name": "f_lw1_0",
+      "unit": "V",
+      "spice": ".meas tran f_lw1_0 FIND v(d_lw1_0) AT=3.4n"
+    },
+    {
+      "name": "e_lw1_1",
+      "unit": "V",
+      "spice": ".meas tran e_lw1_1 FIND v(d_lw1_1) AT=1.95n"
+    },
+    {
+      "name": "f_lw1_1",
+      "unit": "V",
+      "spice": ".meas tran f_lw1_1 FIND v(d_lw1_1) AT=3.4n"
+    },
+    {
+      "name": "e_lw1_2",
+      "unit": "V",
+      "spice": ".meas tran e_lw1_2 FIND v(d_lw1_2) AT=1.95n"
+    },
+    {
+      "name": "f_lw1_2",
+      "unit": "V",
+      "spice": ".meas tran f_lw1_2 FIND v(d_lw1_2) AT=3.4n"
+    },
+    {
+      "name": "e_lw1_3",
+      "unit": "V",
+      "spice": ".meas tran e_lw1_3 FIND v(d_lw1_3) AT=1.95n"
+    },
+    {
+      "name": "f_lw1_3",
+      "unit": "V",
+      "spice": ".meas tran f_lw1_3 FIND v(d_lw1_3) AT=3.4n"
+    },
+    {
+      "name": "e_lw1_4",
+      "unit": "V",
+      "spice": ".meas tran e_lw1_4 FIND v(d_lw1_4) AT=1.95n"
+    },
+    {
+      "name": "f_lw1_4",
+      "unit": "V",
+      "spice": ".meas tran f_lw1_4 FIND v(d_lw1_4) AT=3.4n"
+    },
+    {
+      "name": "e_lw1_5",
+      "unit": "V",
+      "spice": ".meas tran e_lw1_5 FIND v(d_lw1_5) AT=1.95n"
+    },
+    {
+      "name": "f_lw1_5",
+      "unit": "V",
+      "spice": ".meas tran f_lw1_5 FIND v(d_lw1_5) AT=3.4n"
+    },
+    {
+      "name": "e_lw1_6",
+      "unit": "V",
+      "spice": ".meas tran e_lw1_6 FIND v(d_lw1_6) AT=1.95n"
+    },
+    {
+      "name": "f_lw1_6",
+      "unit": "V",
+      "spice": ".meas tran f_lw1_6 FIND v(d_lw1_6) AT=3.4n"
+    },
+    {
+      "name": "e_lw1_7",
+      "unit": "V",
+      "spice": ".meas tran e_lw1_7 FIND v(d_lw1_7) AT=1.95n"
+    },
+    {
+      "name": "f_lw1_7",
+      "unit": "V",
+      "spice": ".meas tran f_lw1_7 FIND v(d_lw1_7) AT=3.4n"
+    },
+    {
+      "name": "e_lw1_8",
+      "unit": "V",
+      "spice": ".meas tran e_lw1_8 FIND v(d_lw1_8) AT=1.95n"
+    },
+    {
+      "name": "f_lw1_8",
+      "unit": "V",
+      "spice": ".meas tran f_lw1_8 FIND v(d_lw1_8) AT=3.4n"
+    },
+    {
+      "name": "e_lw1_9",
+      "unit": "V",
+      "spice": ".meas tran e_lw1_9 FIND v(d_lw1_9) AT=1.95n"
+    },
+    {
+      "name": "f_lw1_9",
+      "unit": "V",
+      "spice": ".meas tran f_lw1_9 FIND v(d_lw1_9) AT=3.4n"
+    },
+    {
+      "name": "e_lw1_10",
+      "unit": "V",
+      "spice": ".meas tran e_lw1_10 FIND v(d_lw1_10) AT=1.95n"
+    },
+    {
+      "name": "f_lw1_10",
+      "unit": "V",
+      "spice": ".meas tran f_lw1_10 FIND v(d_lw1_10) AT=3.4n"
+    },
+    {
+      "name": "e_lw1_11",
+      "unit": "V",
+      "spice": ".meas tran e_lw1_11 FIND v(d_lw1_11) AT=1.95n"
+    },
+    {
+      "name": "f_lw1_11",
+      "unit": "V",
+      "spice": ".meas tran f_lw1_11 FIND v(d_lw1_11) AT=3.4n"
+    },
+    {
+      "name": "e_lw1_12",
+      "unit": "V",
+      "spice": ".meas tran e_lw1_12 FIND v(d_lw1_12) AT=1.95n"
+    },
+    {
+      "name": "f_lw1_12",
+      "unit": "V",
+      "spice": ".meas tran f_lw1_12 FIND v(d_lw1_12) AT=3.4n"
+    },
+    {
+      "name": "e_lw1_13",
+      "unit": "V",
+      "spice": ".meas tran e_lw1_13 FIND v(d_lw1_13) AT=1.95n"
+    },
+    {
+      "name": "f_lw1_13",
+      "unit": "V",
+      "spice": ".meas tran f_lw1_13 FIND v(d_lw1_13) AT=3.4n"
+    },
+    {
+      "name": "e_lw1_14",
+      "unit": "V",
+      "spice": ".meas tran e_lw1_14 FIND v(d_lw1_14) AT=1.95n"
+    },
+    {
+      "name": "f_lw1_14",
+      "unit": "V",
+      "spice": ".meas tran f_lw1_14 FIND v(d_lw1_14) AT=3.4n"
+    },
+    {
+      "name": "e_lw1_15",
+      "unit": "V",
+      "spice": ".meas tran e_lw1_15 FIND v(d_lw1_15) AT=1.95n"
+    },
+    {
+      "name": "f_lw1_15",
+      "unit": "V",
+      "spice": ".meas tran f_lw1_15 FIND v(d_lw1_15) AT=3.4n"
+    },
+    {
+      "name": "e_lw1_16",
+      "unit": "V",
+      "spice": ".meas tran e_lw1_16 FIND v(d_lw1_16) AT=1.95n"
+    },
+    {
+      "name": "f_lw1_16",
+      "unit": "V",
+      "spice": ".meas tran f_lw1_16 FIND v(d_lw1_16) AT=3.4n"
+    },
+    {
+      "name": "e_lw1_17",
+      "unit": "V",
+      "spice": ".meas tran e_lw1_17 FIND v(d_lw1_17) AT=1.95n"
+    },
+    {
+      "name": "f_lw1_17",
+      "unit": "V",
+      "spice": ".meas tran f_lw1_17 FIND v(d_lw1_17) AT=3.4n"
+    },
+    {
+      "name": "e_lw1_18",
+      "unit": "V",
+      "spice": ".meas tran e_lw1_18 FIND v(d_lw1_18) AT=1.95n"
+    },
+    {
+      "name": "f_lw1_18",
+      "unit": "V",
+      "spice": ".meas tran f_lw1_18 FIND v(d_lw1_18) AT=3.4n"
+    },
+    {
+      "name": "e_lw1_19",
+      "unit": "V",
+      "spice": ".meas tran e_lw1_19 FIND v(d_lw1_19) AT=1.95n"
+    },
+    {
+      "name": "f_lw1_19",
+      "unit": "V",
+      "spice": ".meas tran f_lw1_19 FIND v(d_lw1_19) AT=3.4n"
+    },
+    {
+      "name": "e_lw1_20",
+      "unit": "V",
+      "spice": ".meas tran e_lw1_20 FIND v(d_lw1_20) AT=1.95n"
+    },
+    {
+      "name": "f_lw1_20",
+      "unit": "V",
+      "spice": ".meas tran f_lw1_20 FIND v(d_lw1_20) AT=3.4n"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "pdk_revision": "v0.3.0",
+    "timeout_s": 600
+  },
+  "batch": {
+    "capacity_wait_s": 600
+  }
+}

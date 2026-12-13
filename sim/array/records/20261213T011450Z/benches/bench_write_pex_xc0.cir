@@ -1,0 +1,30 @@
+* Extracted-XC0 write-waveform bench (variant of sim/array/bench_write.cir; circuit body for `klt sim`).
+* Selected cell XC0 in Xc (write-0) and Xd (write-1) uses PDK-parasitic sg13g2_sram_bitcell_6t;
+* column driver, mux, precharge, half-selected XC1 and 127 unselected cells remain schematic.
+.include ./extracted_dut.spice
+.include ./column_pex_xc0.spice
+
+Vdd vdd 0 DC 1.2
+Vppre ppre 0 PULSE(1 0 0.1n 20p 20p 0.6n 100n)
+Bpre0 pre0b 0 V = v(ppre)*v(vdd)
+Vpre1 pre1b 0 DC 0
+Vpwl pwl 0 PULSE(0 1 1.0n 20p 20p 1n 100n)
+Bwl  wl  0 V = v(pwl)*v(vdd)
+Vpwe pwe 0 PULSE(0 1 0.9n 20p 20p 1.2n 100n)
+Bwe  we  0 V = v(pwe)*v(vdd)
+Bs0   sel0  0 V = v(vdd)
+Bs1b  sel1b 0 V = v(vdd)
+Bdind dind  0 V = v(vdd)
+Vs0b  sel0b 0 DC 0
+Vs1   sel1  0 DC 0
+Vsae  sae   0 DC 0
+Vwlu  wlu   0 DC 0
+Vdinc dinc  0 DC 0
+Xc pre0b pre1b sel0 sel0b sel1 sel1b sae we dinc wl wlu oc obc vdd 0 column
+Xd pre0b pre1b sel0 sel0b sel1 sel1b sae we dind wl wlu od obd vdd 0 column
+.ic v(xc.q0)=0.9 v(xc.qb0)=0.3 v(xc.uq0)=0.9 v(xc.uqb0)=0.3
+.ic v(xc.q1)=0.3 v(xc.qb1)=0.9 v(xc.uq1)=0.9 v(xc.uqb1)=0.3
+.ic v(xd.q0)=0.3 v(xd.qb0)=0.9 v(xd.uq0)=0.3 v(xd.uqb0)=0.9
+.ic v(xd.q1)=0.9 v(xd.qb1)=0.3 v(xd.uq1)=0.3 v(xd.uqb1)=0.9
+.ic v(xc.bl0)=0.3 v(xc.blb0)=0.3 v(xc.bl1)=0.3 v(xc.blb1)=0.3
+.ic v(xd.bl0)=0.3 v(xd.blb0)=0.3 v(xd.bl1)=0.3 v(xd.blb1)=0.3

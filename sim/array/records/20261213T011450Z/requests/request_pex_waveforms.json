@@ -1,0 +1,166 @@
+{
+  "engine": "ngspice",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "corners": {
+    "units": [
+      {
+        "process": "mos_tt",
+        "temperature_c": 27,
+        "supply_v": {
+          "vdd": 1.2
+        }
+      },
+      {
+        "process": "mos_fs",
+        "temperature_c": -40,
+        "supply_v": {
+          "vdd": 1.08
+        }
+      }
+    ]
+  },
+  "netlist": "../benches/bench_write_pex_xc0.cir",
+  "backend": "batch",
+  "analysis": {
+    "kind": "tran",
+    "args": "5p 3.6n 0 5p"
+  },
+  "measurements": [
+    {
+      "name": "fl_c",
+      "unit": "V",
+      "spice": ".meas tran fl_c FIND par('v(xc.q0)-v(xc.qb0)') AT=1.95n"
+    },
+    {
+      "name": "ff_c",
+      "unit": "V",
+      "spice": ".meas tran ff_c FIND par('v(xc.q0)-v(xc.qb0)') AT=3.4n"
+    },
+    {
+      "name": "hs_c",
+      "unit": "V",
+      "spice": ".meas tran hs_c FIND par('v(xc.q1)-v(xc.qb1)') AT=3.4n"
+    },
+    {
+      "name": "ldrv_pin_c",
+      "unit": "V",
+      "spice": ".meas tran ldrv_pin_c FIND v(xc.bl0) AT=1.95n"
+    },
+    {
+      "name": "ldrv_acc_c",
+      "unit": "V",
+      "spice": ".meas tran ldrv_acc_c FIND v(xc.xc0.bl__t0) AT=1.95n"
+    },
+    {
+      "name": "comp_pin_c_end",
+      "unit": "V",
+      "spice": ".meas tran comp_pin_c_end FIND v(xc.blb0) AT=1.95n"
+    },
+    {
+      "name": "comp_acc_c_end",
+      "unit": "V",
+      "spice": ".meas tran comp_acc_c_end FIND v(xc.xc0.blb__t0) AT=1.95n"
+    },
+    {
+      "name": "comp_pin_c_min",
+      "unit": "V",
+      "spice": ".meas tran comp_pin_c_min MIN v(xc.blb0) FROM=1.0n TO=2.04n"
+    },
+    {
+      "name": "comp_acc_c_min",
+      "unit": "V",
+      "spice": ".meas tran comp_acc_c_min MIN v(xc.xc0.blb__t0) FROM=1.0n TO=2.04n"
+    },
+    {
+      "name": "tf_c",
+      "unit": "s",
+      "on_unreached": "null",
+      "spice": ".meas tran tf_c WHEN v(xc.q0)=v(xc.qb0) CROSS=1 TD=0.9n"
+    },
+    {
+      "name": "fl_d",
+      "unit": "V",
+      "spice": ".meas tran fl_d FIND par('v(xd.q0)-v(xd.qb0)') AT=1.95n"
+    },
+    {
+      "name": "ff_d",
+      "unit": "V",
+      "spice": ".meas tran ff_d FIND par('v(xd.q0)-v(xd.qb0)') AT=3.4n"
+    },
+    {
+      "name": "hs_d",
+      "unit": "V",
+      "spice": ".meas tran hs_d FIND par('v(xd.q1)-v(xd.qb1)') AT=3.4n"
+    },
+    {
+      "name": "ldrv_pin_d",
+      "unit": "V",
+      "spice": ".meas tran ldrv_pin_d FIND v(xd.blb0) AT=1.95n"
+    },
+    {
+      "name": "ldrv_acc_d",
+      "unit": "V",
+      "spice": ".meas tran ldrv_acc_d FIND v(xd.xc0.blb__t0) AT=1.95n"
+    },
+    {
+      "name": "comp_pin_d_end",
+      "unit": "V",
+      "spice": ".meas tran comp_pin_d_end FIND v(xd.bl0) AT=1.95n"
+    },
+    {
+      "name": "comp_acc_d_end",
+      "unit": "V",
+      "spice": ".meas tran comp_acc_d_end FIND v(xd.xc0.bl__t0) AT=1.95n"
+    },
+    {
+      "name": "comp_pin_d_min",
+      "unit": "V",
+      "spice": ".meas tran comp_pin_d_min MIN v(xd.bl0) FROM=1.0n TO=2.04n"
+    },
+    {
+      "name": "comp_acc_d_min",
+      "unit": "V",
+      "spice": ".meas tran comp_acc_d_min MIN v(xd.xc0.bl__t0) FROM=1.0n TO=2.04n"
+    },
+    {
+      "name": "tf_d",
+      "unit": "s",
+      "on_unreached": "null",
+      "spice": ".meas tran tf_d WHEN v(xd.q0)=v(xd.qb0) CROSS=1 TD=0.9n"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "waveforms": true,
+    "keep_artifacts": true,
+    "waveform_vectors": [
+      "v(wl)",
+      "v(xc.bl0)",
+      "v(xc.blb0)",
+      "v(xc.xc0.bl__t0)",
+      "v(xc.xc0.blb__t0)",
+      "v(xc.q0)",
+      "v(xc.qb0)",
+      "v(xd.bl0)",
+      "v(xd.blb0)",
+      "v(xd.xc0.bl__t0)",
+      "v(xd.xc0.blb__t0)",
+      "v(xd.q0)",
+      "v(xd.qb0)"
+    ],
+    "stage_model_inputs": true,
+    "pdk_revision": "v0.3.0",
+    "timeout_s": 600
+  },
+  "batch": {
+    "capacity_wait_s": 600
+  }
+}
