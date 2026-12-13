@@ -5,7 +5,10 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import os
+import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -14,7 +17,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "lib" / "common"))
 
 import array_post as ap
-from post_common import base_request, flip_within, load_report
+from post_common import OSDI, base_request, flip_within, load_report
 from post_common import meas as _meas
 
 EXTRACTED_SUBCKT = "sg13g2_sram_bitcell_6t"
@@ -54,6 +57,10 @@ def _join_continuations(text: str) -> list[str]:
 
 def _num(v) -> bool:
     return ap._num(v)
+
+
+def _delta(a, b, digits=6):
+    return round(a - b, digits) if _num(a) and _num(b) else None
 
 
 def _pdk_pin(repo: Path = REPO) -> dict:
@@ -342,9 +349,9 @@ def summarize_pex_waveform_corner(corner_id: str, vdd_v: float, meas: dict, wf: 
                 "low_acc_v": _interp_at(times, low_acc_vec, t_cross_s),
                 "comp_pin_v": _interp_at(times, comp_pin_vec, t_cross_s),
                 "comp_acc_v": _interp_at(times, comp_acc_vec, t_cross_s),
-                "low_ir_drop_v": round((_interp_at(times, low_acc_vec, t_cross_s) or 0.0) - (_interp_at(times, low_pin_vec, t_cross_s) or 0.0), 9),
-                "comp_ir_drop_v": round((_interp_at(times, comp_pin_vec, t_cross_s) or 0.0) - (_interp_at(times, comp_acc_vec, t_cross_s) or 0.0), 9),
             }
+            at_cross["low_ir_drop_v"] = _delta(at_cross["low_acc_v"], at_cross["low_pin_v"], 9)
+            at_cross["comp_ir_drop_v"] = _delta(at_cross["comp_pin_v"], at_cross["comp_acc_v"], 9)
 
         wl_idx = [i for i, t in enumerate(times) if 1.0e-9 <= t <= 2.04e-9]
         max_low_ir = max((abs(low_acc_vec[i] - low_pin_vec[i]) for i in wl_idx), default=None)
@@ -465,7 +472,8 @@ def _grade_trip_leg(meas: dict, leg: str, sign: int, levels_v: list[float], bar_
     for k in range(n):
         ev, fv = meas.get(f"e_{leg}_{k}"), meas.get(f"f_{leg}_{k}")
         if not (_num(ev) and _num(fv)):
-            return {"error": f"missing or non-numeric measurement at level {k}"}
+            return {"error": f"missing or non-numeric measurement at level {k}", "bracket_v": [None, None],
+                    "trip_lo_v": None, "trip_hi_v": None, "margin_lo_v": None, "margin_hi_v": None}
         ends.append(float(ev))
         fins.append(float(fv))
     flips = [sign * ends[k] > bar_v and sign * fins[k] > bar_v for k in range(n)]
@@ -517,15 +525,15 @@ def reduce_paired_trip(meas: dict, levels_v: list[float], ldrv_pin: dict[str, fl
         loaded_05 = _grade_trip_leg(meas, l_leg, sign, levels_v, DIFF_BAR_V, ld)
         loaded_00 = _grade_trip_leg(meas, l_leg, sign, levels_v, 0.0, ld)
 
-        def _delta(a, b):
-            if _num(a) and _num(b):
-                return round(a - b, 6)
-            return None
-
         out[pol] = {
             "ldrv_pin_v": ld,
             "stiff": {"diff_0p5v": stiff_05, "zero_cross": stiff_00},
             "loaded": {"diff_0p5v": loaded_05, "zero_cross": loaded_00},
+            # For monotonic responses, the threshold is between the last pass and first fail.
+            "continuous_delta_bounds_v": [
+                _delta(loaded_05["trip_lo_v"], stiff_05["trip_hi_v"]),
+                _delta(loaded_05["trip_hi_v"], stiff_05["trip_lo_v"]),
+            ] if stiff_05.get("monotonic") and loaded_05.get("monotonic") else [None, None],
             "delta_trip_lo_v": _delta(loaded_05.get("trip_lo_v"), stiff_05.get("trip_lo_v")),
             "delta_margin_lo_v": _delta(loaded_05.get("margin_lo_v"), stiff_05.get("margin_lo_v")),
             "delta_trip_lo_zero_cross_v": _delta(loaded_00.get("trip_lo_v"), stiff_00.get("trip_lo_v")),
@@ -535,96 +543,83 @@ def reduce_paired_trip(meas: dict, levels_v: list[float], ldrv_pin: dict[str, fl
     return out
 
 
+def _file_digests(files: list[dict], digest_key: str) -> dict:
+    hashes = {}
+    for f in files:
+        name, digest = f.get("name"), f.get(digest_key)
+        if not name or name in hashes or not re.fullmatch(r"[0-9a-f]{64}", digest or ""):
+            return {}
+        hashes[name] = digest
+    return hashes
+
+
 def extract_provenance(report: dict, pdk_pin: dict) -> dict:
     env = report.get("environment") or {}
     prov = report.get("provenance") or {}
     remote = env.get("remote") or {}
-    fleet = remote.get("fleet") if isinstance(remote.get("fleet"), list) else ([remote] if remote else [])
-    pin_tag = pdk_pin.get("release_tag", "")
-    pin_ver = pin_tag.lstrip("v")
-
-    job_ids = [f.get("job_id") for f in fleet if f.get("job_id")]
-    runner_versions = sorted({f.get("runner_klt_version") for f in fleet if f.get("runner_klt_version")})
-    worker_banners = []
-    worker_bins = []
-    worker_pdk_versions = []
-    pdk_comparisons = []
-    engine_comparisons = []
-    runner_models_sets = []
-    runner_osdi_sets = []
-
-    for f in fleet:
-        we = f.get("worker_environment") or {}
-        sim = we.get("simulator") or {}
-        if sim.get("version_banner"):
-            worker_banners.append(sim["version_banner"].strip())
-        if sim.get("binary_sha256"):
-            worker_bins.append(sim["binary_sha256"])
-        wpdk = we.get("pdk") or {}
-        winst = wpdk.get("install") or {}
-        if winst.get("version"):
-            worker_pdk_versions.append(winst["version"])
-        pdk_comparisons.append(we.get("pdk_stamp_comparison"))
-        engine_comparisons.append(we.get("engine_build_comparison"))
-        if f.get("runner_model_inputs") is not None:
-            runner_models_sets.append(f["runner_model_inputs"])
-        if f.get("runner_osdi_preload") is not None:
-            runner_osdi_sets.append(f["runner_osdi_preload"])
-
-    sections = sorted({
-        c.get("process") or c["corner_id"].split("/")[0]
-        for c in report.get("corners", [])
-        if c.get("corner_id")
-    })
+    fleet = remote.get("fleet", [remote] if remote else [])
+    sources = pdk_pin["ngspice_model_sources"]
     staged = env.get("staged_model_inputs") or []
-    client_pdk = prov.get("pdk") or {}
-    client_ver = (client_pdk.get("install") or {}).get("version") or (client_pdk.get("version") or "").removeprefix("fetched:")
-
-    all_staged_match = bool(pdk_comparisons) and all(
-        isinstance(c, dict) and c.get("status") == "match" for c in pdk_comparisons
-    )
-    all_engine_match = bool(engine_comparisons) and all(
-        isinstance(c, dict) and c.get("status") == "match" for c in engine_comparisons
-    )
-    pdk_matches_pin = (
-        client_pdk.get("name") == pdk_pin.get("variant")
-        and client_ver == pin_ver
-        and bool(worker_pdk_versions)
-        and all(v == pin_ver for v in worker_pdk_versions)
-    )
+    source_match = bool(staged) and _file_digests(staged, "source_sha256") == sources["sha256"]
+    staged_hashes = _file_digests(staged, "sha256")
+    client = env.get("client_engine_build") or {}
+    client_banner = (client.get("version_banner") or "").strip()
+    client_digest = client.get("binary_sha256")
+    osdi = [{"name": Path(f["entry"]).name, "sha256": f.get("sha256")}
+            for f in env.get("osdi_preload_runner_resolved") or []]
+    osdi_hashes = _file_digests(osdi, "sha256")
+    shards = []
+    for f in fleet:
+        worker = f.get("worker_environment") or {}
+        sim = worker.get("simulator") or {}
+        banner = (sim.get("version_banner") or "").strip()
+        digest = sim.get("binary_sha256")
+        models = f.get("runner_model_inputs") or []
+        preload = f.get("runner_osdi_preload") or []
+        shards.append({
+            "job_id": f.get("job_id"),
+            "worker_pdk": worker.get("pdk"),
+            "worker_model_inputs": models,
+            "staged_models_match": bool(staged_hashes) and (
+                _file_digests(models, "sha256") == staged_hashes
+                and _file_digests(worker.get("model_inputs") or [], "sha256") == staged_hashes
+            ),
+            "worker_osdi_preload": preload,
+            "osdi_preload_matches": (set(osdi_hashes) == {f"{n}.osdi" for n in OSDI}
+                                     and _file_digests(preload, "sha256") == osdi_hashes),
+            "worker_engine_build": {"version_banner": banner, "binary_sha256": digest},
+            "banner_matches_client": bool(banner) and banner == client_banner,
+            "binary_matches_client": bool(re.fullmatch(r"[0-9a-f]{64}", digest or "")) and digest == client_digest,
+        })
     return {
-        "job_ids": job_ids,
-        "shard_count": len(fleet),
+        "job_ids": [f["job_id"] for f in shards],
+        "shard_count": len(shards),
         "client_klt_version": prov.get("klt_version"),
-        "runner_klt_versions": runner_versions,
-        "pdk_pin": {"release_tag": pin_tag, "tarball_sha256": pdk_pin.get("tarball_sha256"), "variant": pdk_pin.get("variant")},
-        "client_pdk": client_pdk,
-        "worker_pdk_versions": sorted(set(worker_pdk_versions)),
+        "runner_klt_versions": sorted({f["runner_klt_version"] for f in fleet if f.get("runner_klt_version")}),
+        "pdk_pin": {k: pdk_pin[k] for k in ("source", "release_tag", "tarball_sha256", "variant", "ngspice_model_sources")},
+        "client_pdk": prov.get("pdk"),
         "pdk_revision_asserted": env.get("pdk_revision_asserted"),
-        "pdk_stamp_comparisons": pdk_comparisons,
-        "pdk_matches_pin": pdk_matches_pin,
-        "all_shards_staged_models_match": all_staged_match,
-        "sections_loaded": sections,
+        "pdk_revision_comparison": env.get("pdk_revision_comparison"),
+        "model_sources_match_pin": source_match,
+        "all_shards_staged_models_match": bool(shards) and all(s["staged_models_match"] for s in shards),
+        "all_shards_osdi_preload_match": bool(shards) and all(s["osdi_preload_matches"] for s in shards),
+        "client_engine_build": client,
+        "all_shards_engine_banner_match": bool(shards) and all(s["banner_matches_client"] for s in shards),
+        "all_shards_engine_binary_match": bool(shards) and all(s["binary_matches_client"] for s in shards),
+        "shards": shards,
+        "sections_loaded": sorted({c["corner_id"].split("/")[0] for c in report.get("corners", [])}),
         "models_lib_sha256": env.get("models_lib_sha256"),
-        "staged_model_files": [
-            {"name": s.get("name"), "kind": s.get("kind"), "source_sha256": s.get("source_sha256"), "staged_sha256": s.get("sha256")}
-            for s in staged
-        ],
-        "runner_model_inputs": runner_models_sets[0] if runner_models_sets else None,
-        "runner_osdi_preload": runner_osdi_sets[0] if runner_osdi_sets else None,
-        "worker_ngspice_banners": sorted(set(worker_banners)),
-        "worker_ngspice_binary_sha256s": sorted(set(worker_bins)),
-        "engine_build_comparisons": engine_comparisons,
-        "all_shards_engine_banner_match": all_engine_match,
+        "staged_model_files": staged,
+        "osdi_preload_runner_resolved": osdi,
         "netlist_closure": env.get("netlist_closure"),
         "netlist_identity": env.get("netlist_identity"),
     }
 
 
-def write_grid_0p5v_audit(report: dict) -> dict:
+def write_grid_0p5v_audit(corners: list[dict]) -> dict:
     shifts = []
     worst_05 = None
-    for c in report.get("corners", []):
+    for c in corners:
         cid = c["corner_id"]
         m = {x["name"]: x["value"] for x in c.get("measurements", [])}
         try:
@@ -658,9 +653,9 @@ def write_grid_0p5v_audit(report: dict) -> dict:
 
 def compare_shared_preb_with_issue43(access_res: dict, ref43: dict) -> dict:
     corners = access_res.get("corners", [])
-    nominal = next((c for c in corners if c["corner_id"] == "mos_tt/1.200V/25C"), None)
-    valid = [c for c in corners if "error" not in c]
-    retained_all = bool(corners) and all(
+    valid = [c for c in corners if "error" not in c and c.get("klt_status", "pass") == "pass"]
+    nominal = next((c for c in valid if c["corner_id"] == "mos_tt/1.200V/25C"), None)
+    retained_all = bool(corners) and len(valid) == len(corners) and all(
         c.get("checks", {}).get("hs_retained_write1") and c.get("checks", {}).get("hs_retained_write0")
         for c in corners
     )
@@ -714,6 +709,7 @@ def compare_shared_preb_with_issue43(access_res: dict, ref43: dict) -> dict:
         },
         "summary": {
             "corners_total": len(corners),
+            "corners_measured": len(valid),
             "hs_retained_all_corners": retained_all,
             "hs_retention_failing_corners": sorted(
                 c["corner_id"] for c in corners
@@ -837,6 +833,9 @@ def cmd_make_grid_requests(rec_dir: str) -> None:
         raise SystemExit(f"weaken failed with rc={rc}")
     ap.negctl_bench(str(HERE / "bench_write.cir"), str(bdir / "bench_write_negctl.cir"), {"column.spice": "./column_weakdrv.spice"})
     req_nc = ap.make_request("write", typical=True, netlist="../benches/bench_write_negctl.cir")
+    for measurement in req_nc["measurements"]:
+        if measurement["name"] in ("tf_c", "tf_d"):
+            measurement["on_unreached"] = "null"
     req_nc["options"].update(_stage_options(pdk_rev))
     req_nc["batch"] = {"capacity_wait_s": 600}
     (rdir / "request_negctl_write.json").write_text(json.dumps(req_nc, indent=2) + "\n")
@@ -853,6 +852,8 @@ def _worst_write_polarity(write_res: dict) -> dict:
     w0, w1, overall = [], [], []
     for c in write_res.get("corners", []):
         cid = c["corner_id"]
+        if c["klt_status"] != "pass":
+            continue
         cases = c.get("cases") or {}
         m0 = (cases.get("c") or {}).get("margin_v")
         m1 = (cases.get("d") or {}).get("margin_v")
@@ -870,27 +871,112 @@ def _worst_write_polarity(write_res: dict) -> dict:
     }
 
 
-def _corner_issues(res: dict) -> list[dict]:
-    out = []
-    for c in res.get("corners", []):
-        if not c.get("pass") or c.get("klt_status") != "pass":
-            reason = c.get("error")
-            if not reason and "cases" in c:
-                bad_cases = [f"{k}:{v.get('error', 'failed check')}" for k, v in c["cases"].items() if not v.get("pass")]
-                reason = "; ".join(bad_cases)
-            if not reason and "checks" in c:
-                bad_checks = [k for k, ok in c["checks"].items() if not ok]
-                reason = "failed checks: " + ", ".join(bad_checks)
-            out.append({"corner_id": c["corner_id"], "klt_status": c.get("klt_status"), "reason": reason or "failed"})
-    return out
+def _requested_ids(request_path: Path) -> set[str]:
+    axes = json.loads(request_path.read_text())["corners"]
+    return {f"{p}/{v:.3f}V/{t}C" for p in axes["process"]
+            for v in axes["supply_v"]["vdd"] for t in axes["temperature_c"]}
+
+
+def reconcile_grid(result: dict, report: dict, expected: set[str]) -> dict:
+    """Keep one grade per requested ID. A duplicate supplies no unambiguous grade."""
+    rows = result["corners"]
+    counts = Counter(c["corner_id"] for c in rows)
+    by_id = {c["corner_id"]: c for c in rows}
+    raw = {c["corner_id"]: c for c in report["corners"]}
+    graded, issues = [], []
+    for cid in sorted(expected | counts.keys()):
+        reason = None
+        if cid not in expected:
+            reason = "unrequested corner"
+        elif not counts[cid]:
+            reason = "missing requested corner"
+        elif counts[cid] > 1:
+            reason = f"duplicate corner ({counts[cid]} rows)"
+        if reason:
+            row = {"corner_id": cid, "klt_status": None, "error": reason, "pass": False}
+        else:
+            row = by_id[cid]
+            if row["klt_status"] != "pass":
+                row["pass"] = False
+                reason = "; ".join(d["message"] for d in raw[cid].get("diagnostics", [])) or f"klt status {row['klt_status']}"
+            elif not row["pass"]:
+                bad = [k for k, ok in row.get("checks", {}).items() if not ok]
+                bad += [f"{k}: {v.get('error', 'failed write')}" for k, v in row.get("cases", {}).items() if not v["pass"]]
+                reason = row.get("error") or ", ".join(bad) or "failed measurement"
+        if reason:
+            issues.append({"corner_id": cid, "klt_status": row["klt_status"], "reason": reason})
+        graded.append(row)
+    all_pass = bool(expected) and not issues and report.get("status") == "pass"
+    result.update(corners=graded, corner_count=len(rows), expected_corner_count=len(expected),
+                  passing_corner_count=sum(c["pass"] for c in graded), report_status=report.get("status"),
+                  failing_corners=[i["corner_id"] for i in issues], missing_errored_or_failing=issues,
+                  all_pass=all_pass, any_fail=not all_pass)
+    return result
+
+
+def grade_weak_driver(report: dict, result: dict, expected: set[str]) -> dict:
+    """Distinguish a measured write failure from a missing result or execution error."""
+    raw = report["corners"]
+    if len(raw) != 1 or {c["corner_id"] for c in raw} != expected:
+        return {"status": "inconclusive", "detected": False, "reason": "expected one requested control corner"}
+    c = raw[0]
+    ms = c.get("measurements", [])
+    expected_names = {m["name"] for m in ap.write_measurements()}
+    if len(ms) != len(expected_names) or {m["name"] for m in ms} != expected_names:
+        return {"status": "inconclusive", "detected": False, "reason": "incomplete or duplicate control measurements"}
+
+    # Before the crossing probes were nullable, klt classified an out-of-interval
+    # crossing as a measurement error despite a successful simulator exit.
+    legacy = set()
+    for m in ms:
+        name = m["name"]
+        if name in ("tf_c", "tf_d") and m.get("value") is None:
+            if m.get("status") == "not_reached":
+                continue
+            if m.get("status") == "error":
+                legacy.add(name)
+                continue
+        if not _num(m.get("value")) or m.get("status") != "pass":
+            return {"status": "inconclusive", "detected": False, "reason": f"invalid measurement {name}"}
+    explained = set()
+    for d in c.get("diagnostics", []):
+        if d.get("severity") != "error":
+            continue
+        match = re.match(r"measurement '(tf_[cd])' produced no value -- ngspice reported: out of interval\b", d.get("message", ""))
+        if d.get("code") != "measurement" or not match:
+            return {"status": "inconclusive", "detected": False, "reason": d.get("message", "execution error")}
+        explained.add(match[1])
+    status = "error" if legacy else "pass"
+    if (explained != legacy or c.get("status") != status or report.get("status") != status
+            or c.get("engine_exit_code") != 0 or c.get("engine_killed_by_signal")):
+        return {"status": "inconclusive", "detected": False, "reason": "unexplained simulator or report status"}
+
+    remote = report.get("environment", {}).get("remote", {})
+    for job in remote.get("fleet", [remote] if remote else []):
+        expected_state, expected_code = ("failed", "4") if legacy else ("done", "0")
+        if job.get("state") != expected_state or str(job.get("exit_code")) != expected_code:
+            return {"status": "inconclusive", "detected": False, "reason": "unexpected worker exit"}
+
+    cases = result["corners"][0]["cases"]
+    detected = len(cases) == 2 and all(
+        _num(cs.get("margin_v")) and cs["margin_v"] < 0
+        and not cs["flipped_within_pulse"] and not cs["value_holds"]
+        and cs["half_selected_retained"] for cs in cases.values()
+    )
+    return {"status": "detected" if detected else "not_detected", "detected": detected,
+            "reason": ("both polarities have negative margin and fail to write" if detected
+                       else "measured control did not reproduce the weak-driver failure"),
+            "legacy_unreached_crossing_errors": sorted(legacy)}
 
 
 def _archived_fs_comparison(fresh_grid_rep: dict, paired_fs: dict, fine_fs: dict) -> dict:
     arch_rep = load_report(str(REPO / ARCHIVED_ARRAY_WRITE_REL))
 
     def _fs_row(rep: dict) -> dict:
-        c = next(x for x in rep["corners"] if x["corner_id"] == "mos_fs/1.080V/-40C")
-        m = {x["name"]: x["value"] for x in c["measurements"]}
+        rows = [c for c in rep["corners"] if c["corner_id"] == "mos_fs/1.080V/-40C"]
+        m = ap._meas_dict(rows[0]) if len(rows) == 1 and rows[0]["status"] == "pass" else {}
+        if not all(_num(m.get(f"d_{sample}_{k}")) for sample in ("end", "fin") for k in range(ap.N_LEVELS)):
+            return {"trip_zero_cross_v": None, "trip_diff_0p5v_v": None}
         f0 = [m[f"d_end_{k}"] < 0 and m[f"d_fin_{k}"] < 0 for k in range(ap.N_LEVELS)]
         f5 = [-m[f"d_end_{k}"] > DIFF_BAR_V and -m[f"d_fin_{k}"] > DIFF_BAR_V for k in range(ap.N_LEVELS)]
         t0 = max((k for k, f in enumerate(f0) if f), default=None)
@@ -940,23 +1026,23 @@ def _archived_fs_comparison(fresh_grid_rep: dict, paired_fs: dict, fine_fs: dict
         },
         "two_effects_separated": {
             "effect_1_grading_criterion_shift": (
-                f"Applying signed |Q-QB| > 0.5 V instead of > 0 V on the schematic stiff sweep shifts FS trip from "
+                f"Applying signed |Q-QB| > 0.5 V instead of > 0 V on the schematic stiff sweep moves the highest passing FS sample from "
                 f"{arch['trip_zero_cross_v']} V to {arch['trip_diff_0p5v_v']} V (archived) and "
                 f"{fresh_sch['trip_zero_cross_v']} V to {fresh_sch['trip_diff_0p5v_v']} V (fresh ngspice-47). "
-                f"On the 2 mV extracted stiff sweep, the grading-criterion shift alone is "
+                f"On the 2 mV extracted stiff sweep, the highest passing sampled level changes by "
                 f"{w0_2['grading_shift_stiff_v']} V (write-0) / {w1_2['grading_shift_stiff_v']} V (write-1)."
             ),
             "effect_2_complement_loading_bias": (
                 f"Replacing stiff VDD with the loaded cell-pin complement waveform on the same extracted cell under "
-                f"the > 0.5 V criterion shifts trip by {w0_25['delta_margin_lo_v']} V (write-0) and "
-                f"{w1_25['delta_margin_lo_v']} V (write-1) on the 25 mV grid, and by "
-                f"{w0_2['delta_margin_lo_v']} V (write-0) / {w1_2['delta_margin_lo_v']} V (write-1) on the 2 mV diagnostic grid."
+                f"the > 0.5 V criterion changes the highest passing sampled level by {w0_25['delta_trip_lo_v']} V (write-0) and "
+                f"{w1_25['delta_trip_lo_v']} V (write-1) on the 25 mV grid, and by "
+                f"{w0_2['delta_trip_lo_v']} V (write-0) / {w1_2['delta_trip_lo_v']} V (write-1) on the 2 mV diagnostic grid."
             ),
         },
     }
 
 
-def _render_summary_md(record: dict, paired: dict, write_grid: dict, negctl: dict, access_cmp: dict) -> str:
+def _render_summary_md(record: dict, paired: dict, access_cmp: dict) -> str:
     pw = record["extracted_xc0_waveforms"]
     wg = record["deterministic_write_grid"]
     nc = record["weak_driver_negative_control"]
@@ -965,7 +1051,7 @@ def _render_summary_md(record: dict, paired: dict, write_grid: dict, negctl: dic
     lines = [
         f"# Deterministic SRAM Write Signoff Evidence ({record['stamp']})",
         "",
-        "Everything below is **simulated**.",
+        f"Simulated. Input requests, benches and fleet reports are in the [source record]({record['source_record']}/).",
         "",
         "## 1. Extracted 6T Cell Substitution and Cell-End Waveforms",
         "",
@@ -985,6 +1071,10 @@ def _render_summary_md(record: dict, paired: dict, write_grid: dict, negctl: dic
         "| Corner | Polarity | Crossing (ns) | Flip delay (ns) | Sample after cross (ns) | L_drv pin (mV) | L_drv access (mV) | Comp droop pin (mV) | Pass |",
         "|---|---|---:|---:|---:|---:|---:|---:|---|",
     ]
+    def bracket(bounds):
+        lo, hi = bounds
+        return f"[{lo}, {hi})" if _num(lo) and _num(hi) else f"{lo} to {hi}"
+
     def _fmt_mv(v, digits: int = 4) -> str:
         return "null" if not _num(v) else f"{v * 1e3:.{digits}f}"
 
@@ -1006,6 +1096,8 @@ def _render_summary_md(record: dict, paired: dict, write_grid: dict, negctl: dic
         "",
         "## 2. Paired Stiff vs Loaded-Complement Trip Sweeps (> 0.5 V Criterion)",
         "",
+        "Each bracket runs from the highest passing sampled level (inclusive) to the next failing level (exclusive).",
+        "",
         "| Corner | Polarity | Grid | Stiff bracket (V) | Loaded bracket (V) | Stiff margin_lo (V) | Loaded margin_lo (V) | Delta margin_lo (mV) |",
         "|---|---|---|---|---|---:|---:|---:|",
     ]
@@ -1015,8 +1107,8 @@ def _render_summary_md(record: dict, paired: dict, write_grid: dict, negctl: dic
             g = paired["corners"][tag][key]
             for pol in ("write0", "write1"):
                 p = g[pol]
-                sb = p["stiff"]["diff_0p5v"]["bracket_v"]
-                lb = p["loaded"]["diff_0p5v"]["bracket_v"]
+                sb = bracket(p["stiff"]["diff_0p5v"]["bracket_v"])
+                lb = bracket(p["loaded"]["diff_0p5v"]["bracket_v"])
                 sm = p["stiff"]["diff_0p5v"]["margin_lo_v"]
                 lm = p["loaded"]["diff_0p5v"]["margin_lo_v"]
                 dm = p["delta_margin_lo_v"]
@@ -1026,6 +1118,29 @@ def _render_summary_md(record: dict, paired: dict, write_grid: dict, negctl: dic
                     f"{_fmt_v(sm)} | {_fmt_v(lm)} | {dm_str} |"
                 )
 
+    def coverage(grid):
+        return (f"- {grid['passing_corner_count']}/{grid['expected_corner_count']} requested corners passed "
+                f"({grid['corner_count']} returned rows, report status `{grid['report_status']}`, all_pass={grid['all_pass']}).")
+
+    provenance = []
+    for name, dataset in (("Write grid", wg), ("Weak-driver control", nc)):
+        pv = dataset["provenance"]
+        rev = pv["pdk_revision_comparison"] or {}
+        workers = sorted({s["worker_engine_build"]["binary_sha256"] or "unknown" for s in pv["shards"]})
+        provenance.extend([
+            (f"- {name} model sources match the {pv['pdk_pin']['release_tag']} pin: {pv['model_sources_match_pin']}. "
+            f"All {pv['shard_count']} shards match the staged model hashes: {pv['all_shards_staged_models_match']}. "
+            f"OSDI preload hashes match: {pv['all_shards_osdi_preload_match']}. "
+            f"Worker image revision comparison: `{rev.get('status', 'unknown')}` (`{rev.get('reason', 'reason unavailable')}`)."),
+            (f"- {name} ngspice client SHA-256 `{pv['client_engine_build'].get('binary_sha256', 'unknown')}`, "
+            f"worker SHA-256 `{', '.join(workers)}`. Banners match: {pv['all_shards_engine_banner_match']}. "
+            f"Binary digests match: {pv['all_shards_engine_binary_match']}."),
+        ])
+
+    nominal = access_cmp["nominal_corner"] or {}
+    comparison = (f"At nominal, the write-1 pulse lasted {nominal.get('write1_wl_pulse_ns')} ns "
+                  f"and the unselected line reached {_fmt_mv(nominal.get('hs_unselected_bl_min_write1_v'), 2)} mV."
+                  if nominal else "The nominal corner is unavailable.")
     lines += [
         "",
         "### Separation of FS (1.08 V, −40 °C) Grading Shift vs Complement Loading",
@@ -1033,28 +1148,23 @@ def _render_summary_md(record: dict, paired: dict, write_grid: dict, negctl: dic
         f"- **Effect 1 (grading criterion > 0 V → > 0.5 V)**: {fs_cmp['two_effects_separated']['effect_1_grading_criterion_shift']}",
         f"- **Effect 2 (loaded complement vs stiff VDD)**: {fs_cmp['two_effects_separated']['effect_2_complement_loading_bias']}",
         "",
-        "## 3. Verified 45-Corner Deterministic Write Grid & Weak-Driver Control",
+        "## 3. Deterministic Write Grid & Weak-Driver Control",
         "",
-        f"- Corners: {wg['corner_count']} total, {len(wg['failing_corners'])} failing (`all_pass={wg['all_pass']}`).",
+        coverage(wg),
         f"- Worst overall margin: `{wg['worst_overall_v']}`; worst write-0: `{wg['worst_write0_v']}`; worst write-1: `{wg['worst_write1_v']}`.",
         (
-            f"- 0.5 V differential bar audit across 45 corners: {wg['audit_0p5v']['shift_count']} corner(s) shifted "
+            f"- 0.5 V differential bar audit across measured corners: {wg['audit_0p5v']['shift_count']} corner(s) shifted "
             f"(worst under 0.5 V bar: `{wg['audit_0p5v']['worst_margin_under_0p5v_bar_v']}`)."
         ),
         (
-            f"- Weak-driver negative control (`0.15 um` stacks, `mos_tt/1.200V/25C`): detected=`{nc['detected']}`, "
+            f"- Weak-driver negative control (`0.15 um` stacks, `mos_tt/1.200V/25C`): {nc['status']} ({nc['reason']}). Report status `{nc['report_status']}`, corner status `{nc['corner_status']}`, "
             f"margin=`{nc['write_margin_v']}` V (write-0 L_drv=`{nc['write0_ldrv_v']}` V, write-1 L_drv=`{nc['write1_ldrv_v']}` V)."
         ),
-        (
-            f"- Provenance: PDK matches `sim/pdk.json` (`{wg['provenance']['pdk_pin']['release_tag']}`): "
-            f"`{wg['provenance']['pdk_matches_pin']}`; staged model closure verified by worker on all shards: "
-            f"`{wg['provenance']['all_shards_staged_models_match']}`; worker ngspice build match: "
-            f"`{wg['provenance']['all_shards_engine_banner_match']}`."
-        ),
+        *provenance,
         "",
-        "## 4. Shared-`PRE_B` Access Bench Half-Select Retention & Unselected BL Min (45 Corners)",
+        "## 4. Shared-`PRE_B` Access Bench Half-Select Retention & Unselected BL Min",
         "",
-        f"- Corners: {ac['corner_count']} total, {len(ac['failing_corners'])} failing (`all_pass={ac['all_pass']}`).",
+        coverage(ac),
         (
             f"- Half-selected retention (preloaded bit 0): `hs_retained_all_corners={access_cmp['summary']['hs_retained_all_corners']}`; "
             f"worst `Q-QB` while WL high: write-1 `{access_cmp['summary']['worst_during_write1_q_minus_qb_v']}`, "
@@ -1067,9 +1177,7 @@ def _render_summary_md(record: dict, paired: dict, write_grid: dict, negctl: dic
         ),
         (
             f"- Comparison with #43 (`71.1553 mV` vs `0.6 V` bar on 1.0 ns WL column bench): "
-            f"{access_cmp['summary']['corners_below_0p6v_bl_bar']}/{access_cmp['summary']['corners_total']} corners fall below 0.6 V. "
-            f"At nominal `mos_tt/1.200V/25C`, WL stays high for ~{access_cmp['nominal_corner']['write1_wl_pulse_ns']} ns (3x #43's 1.0 ns), "
-            f"discharging the floating unselected BL1 to {access_cmp['nominal_corner']['hs_unselected_bl_min_write1_v']*1e3:.2f} mV while retaining bit 0."
+            f"{access_cmp['summary']['corners_below_0p6v_bl_bar']}/{access_cmp['summary']['corners_measured']} measured corners fall below 0.6 V. {comparison}"
         ),
         "",
         "## 5. Assessment of the Provisional 25 mV Band & Macro-Port Coverage",
@@ -1081,14 +1189,32 @@ def _render_summary_md(record: dict, paired: dict, write_grid: dict, negctl: dic
     return "\n".join(lines)
 
 
-def cmd_assemble_record(rec_dir: str, stamp: str) -> None:
-    rec = Path(rec_dir)
+def cmd_assemble_record(rec_dir: str, stamp: str, output_dir: str | None = None) -> None:
+    source = Path(rec_dir)
+    rec = source if output_dir is None else Path(output_dir)
+    if output_dir is not None:
+        rec.mkdir()  # Replays append a new reduction alongside the original fleet evidence.
     pdk_pin = _pdk_pin()
-    rdir = rec / "reports"
-
-    pex_wf = json.loads((rec / "pex_waveforms.json").read_text())
+    rdir = source / "reports"
+    requests = source / "requests"
+    pex_wf = json.loads((source / "pex_waveforms.json").read_text())
+    pex_wf["provenance"] = extract_provenance(load_report(str(rdir / "pex_waveforms.json.gz")), pdk_pin)
+    if output_dir is not None:
+        for corner in pex_wf["corners"].values():
+            for pol in ("write0", "write1"):
+                path = source / corner[pol]["aligned_csv"]
+                corner[pol]["aligned_csv"] = os.path.relpath(path, rec)
+        (rec / "pex_waveforms.json").write_text(json.dumps(pex_wf, indent=2) + "\n")
     paired_corners = {}
     paired_provs = {}
+    def paired_result(report, cid, levels, ldrv_pin):
+        rows = report.get("corners", [])
+        if len(rows) == 1 and rows[0]["corner_id"] == cid and rows[0]["status"] == report["status"] == "pass":
+            return reduce_paired_trip(ap._meas_dict(rows[0]), levels, ldrv_pin)
+        result = reduce_paired_trip({}, levels, ldrv_pin)
+        result["error"] = f"expected one passing corner {cid}, received {[c['corner_id'] for c in rows]}"
+        return result
+
     for cspec in PEX_CORNERS:
         tag, cid = cspec["tag"], cspec["corner_id"]
         ldrv_pin = {
@@ -1096,14 +1222,12 @@ def cmd_assemble_record(rec_dir: str, stamp: str) -> None:
             "write1": pex_wf["corners"][tag]["write1"]["ldrv_pin_v"],
         }
         rep25 = load_report(str(rdir / f"paired_trip_{tag}.json.gz"))
-        m25 = {x["name"]: x["value"] for x in rep25["corners"][0].get("measurements", [])}
-        res25 = reduce_paired_trip(m25, PRIMARY_LEVELS, ldrv_pin)
+        res25 = paired_result(rep25, cid, PRIMARY_LEVELS, ldrv_pin)
 
         fine_lo = 0.340 if tag == "fs" else 0.390
         fine_levels = [round(fine_lo + FINE_STEP_V * k, 6) for k in range(21)]
         rep2 = load_report(str(rdir / f"paired_fine_{tag}.json.gz"))
-        m2 = {x["name"]: x["value"] for x in rep2["corners"][0].get("measurements", [])}
-        res2 = reduce_paired_trip(m2, fine_levels, ldrv_pin)
+        res2 = paired_result(rep2, cid, fine_levels, ldrv_pin)
 
         paired_corners[tag] = {
             "corner_id": cid,
@@ -1116,24 +1240,26 @@ def cmd_assemble_record(rec_dir: str, stamp: str) -> None:
     rep_wg = load_report(str(rdir / "write_grid.json.gz"))
     wg_res = ap.cmd_write(str(rdir / "write_grid.json.gz"), "grid")
     wg_prov = extract_provenance(rep_wg, pdk_pin)
-    wg_audit = write_grid_0p5v_audit(rep_wg)
+    reconcile_grid(wg_res, rep_wg, _requested_ids(requests / "request_write_grid.json"))
+    measured = {row["corner_id"] for row in wg_res["corners"] if row["klt_status"] == "pass" and not row.get("error")}
+    wg_audit = write_grid_0p5v_audit([c for c in rep_wg["corners"] if c["corner_id"] in measured])
     wg_worst = _worst_write_polarity(wg_res)
-    wg_issues = _corner_issues(wg_res)
     (rec / "write_grid.json").write_text(json.dumps({**wg_res, "provenance": wg_prov, "audit_0p5v": wg_audit}, indent=2) + "\n")
 
     rep_nc = load_report(str(rdir / "negctl_write.json.gz"))
     nc_res = ap.cmd_write(str(rdir / "negctl_write.json.gz"), "negctl_weak_driver")
     nc_prov = extract_provenance(rep_nc, pdk_pin)
-    nc_c0 = nc_res["corners"][0] if nc_res["corners"] else {}
+    control = grade_weak_driver(rep_nc, nc_res, _requested_ids(requests / "request_negctl_write.json"))
+    nc_c0 = nc_res["corners"][0] if len(nc_res["corners"]) == 1 else {}
     nc_cases = nc_c0.get("cases") or {}
-    (rec / "negctl_write.json").write_text(json.dumps({**nc_res, "provenance": nc_prov}, indent=2) + "\n")
+    (rec / "negctl_write.json").write_text(json.dumps({**nc_res, **control, "report_status": rep_nc["status"], "provenance": nc_prov}, indent=2) + "\n")
 
     rep_ac = load_report(str(rdir / "access_grid.json.gz"))
-    ac_res = ap.cmd_access(str(rdir / "access_grid.json.gz"), "grid")
+    ac_res = ap.cmd_access(str(rdir / "access_grid.json.gz"), "grid", half_select=True)
+    reconcile_grid(ac_res, rep_ac, _requested_ids(requests / "request_access_grid.json"))
     ac_prov = extract_provenance(rep_ac, pdk_pin)
     ref43 = json.loads((REPO / ISSUE43_WRITE_REL).read_text())
     ac_cmp = compare_shared_preb_with_issue43(ac_res, ref43)
-    ac_issues = _corner_issues(ac_res)
     (rec / "access_shared_preb.json").write_text(
         json.dumps({**ac_res, "provenance": ac_prov, "issue_43_comparison": ac_cmp}, indent=2) + "\n"
     )
@@ -1147,14 +1273,16 @@ def cmd_assemble_record(rec_dir: str, stamp: str) -> None:
     }
     (rec / "paired_trip.json").write_text(json.dumps(paired_doc, indent=2) + "\n")
 
-    max_comp_bias_2mv = max(
-        abs(paired_corners[t]["grid_2mV_diagnostic"][p]["delta_margin_lo_v"] or 0.0)
-        for t in ("tt", "fs") for p in ("write0", "write1")
-    )
-    max_comp_bias_25mv = max(
-        abs(paired_corners[t]["grid_25mV"][p]["delta_margin_lo_v"] or 0.0)
-        for t in ("tt", "fs") for p in ("write0", "write1")
-    )
+    def sampled_delta(grid: str) -> str:
+        deltas = [c[grid][p]["delta_trip_lo_v"] for c in paired_corners.values() for p in ("write0", "write1")]
+        return f"{max(abs(v) for v in deltas) * 1e3:.1f} mV" if all(_num(v) for v in deltas) else "unknown"
+
+    fs_bounds = [paired_corners["fs"]["grid_2mV_diagnostic"][p]["continuous_delta_bounds_v"]
+                 for p in ("write0", "write1")]
+    if all(_num(v) for bounds in fs_bounds for v in bounds):
+        fs_range = f"({min(lo for lo, _ in fs_bounds)*1e3:g}, {max(hi for _, hi in fs_bounds)*1e3:g}) mV"
+    else:
+        fs_range = "unknown"
     worst_grid_mv = wg_worst["worst_overall_v"][0] * 1e3 if wg_worst["worst_overall_v"] else None
     sample_lags = [
         pex_wf["corners"][t][p]["driver_sample_after_crossing_ns"]
@@ -1164,22 +1292,24 @@ def cmd_assemble_record(rec_dir: str, stamp: str) -> None:
     lag_str = f"{min(sample_lags):.3f}-{max(sample_lags):.3f} ns" if sample_lags else "unmeasured"
     worst_str = f"{worst_grid_mv:.2f} mV (worst at {wg_worst['worst_overall_v'][1]})" if worst_grid_mv is not None else "unmeasured"
     assessment = (
-        f"Across the 45 verified PVT corners, deterministic schematic write margin is >= {worst_str}, "
-        f"and the weak-driver negative control fails cleanly at {nc_c0.get('write_margin_v')} V. "
-        f"With the selected 6T cell PEX-extracted, loaded-complement replay shifts trip by at most "
-        f"{max_comp_bias_25mv*1e3:.1f} mV on the 25 mV grid and {max_comp_bias_2mv*1e3:.1f} mV on the "
-        f"2 mV diagnostic grid at TT and FS; the cell-local BL series resistance (1.9828 ohm) causes sub-mV IR drop at "
-        f"the 1.95 ns driver-low sample, while the 1.95 ns sample trails the cell zero crossing by {lag_str}. "
-        f"However, the 25 mV deterministic guard band must remain PROVISIONAL because: "
-        f"(1) applying the driven cell's > 0.5 V differential bar shifts the schematic stiff FS trip by -25 mV (one full guard band) on the 25 mV grid; "
-        f"(2) cell-local PEX covers only XC0 inside a schematic column — column bit-line/wordline wire RC and full macro PEX await #107, #108, and #30; "
-        f"(3) on the shared-PRE_B macro bench, the floating unselected bit line discharges below 0.6 V at {ac_cmp['summary']['corners_below_0p6v_bl_bar']}/{ac_cmp['summary']['corners_total']} corners (down to ~0 V during the ~3 ns WL pulse), even though the preloaded bit is retained; "
-        f"and (4) statistical mismatch signoff across PVT is tracked separately in #359."
+        f"The deterministic write grid passed {wg_res['passing_corner_count']}/{wg_res['expected_corner_count']} requested corners "
+        f"(all_pass={wg_res['all_pass']}). The minimum reported margin is {worst_str}. "
+        f"The weak-driver result is {control['status']} (measured margin {nc_c0.get('write_margin_v')} V). "
+        f"Across TT and FS, the maximum absolute difference between highest passing sampled levels is "
+        f"{sampled_delta('grid_25mV')} on the 25 mV grid and {sampled_delta('grid_2mV_diagnostic')} on the 2 mV grid. "
+        f"At FS the fine brackets bound the continuous loaded-minus-stiff threshold difference to {fs_range}. "
+        f"The driver-low sample follows the cell crossing by {lag_str}. "
+        f"The 25 mV guard band remains provisional. The archived schematic FS grading change spans one 25 mV step. "
+        f"The extracted cell covers XC0 in a schematic column. Macro routing and LVS are tracked in #107, #108 and #30. "
+        f"The access grid passed {ac_res['passing_corner_count']}/{ac_res['expected_corner_count']} requested corners "
+        f"(all_pass={ac_res['all_pass']}). At {ac_cmp['summary']['corners_below_0p6v_bl_bar']} measured corners the unselected "
+        f"bit line discharged below 0.6 V. Statistical mismatch across PVT is tracked in #359."
     )
 
     ver = pex_wf["verification"]
     record = {
         "stamp": stamp,
+        "source_record": os.path.relpath(source, rec),
         "kind": "simulated",
         "issue": "2AMLogic/sg13g2-sram#358",
         "pdk_release_tag": pdk_pin["release_tag"],
@@ -1228,7 +1358,7 @@ def cmd_assemble_record(rec_dir: str, stamp: str) -> None:
             "corner_count": wg_res["corner_count"],
             "all_pass": wg_res["all_pass"],
             "failing_corners": wg_res["failing_corners"],
-            "missing_errored_or_failing": wg_issues,
+            **{k: wg_res[k] for k in ("expected_corner_count", "passing_corner_count", "report_status", "missing_errored_or_failing")},
             **wg_worst,
             "audit_0p5v": wg_audit,
             "provenance": wg_prov,
@@ -1236,7 +1366,9 @@ def cmd_assemble_record(rec_dir: str, stamp: str) -> None:
         },
         "weak_driver_negative_control": {
             "corner_id": nc_c0.get("corner_id"),
-            "detected": bool(nc_res["any_fail"]),
+            **control,
+            "report_status": rep_nc["status"],
+            "corner_status": nc_c0.get("klt_status"),
             "pass": nc_c0.get("pass"),
             "trip_level_v": nc_c0.get("trip_level_v"),
             "write_margin_v": nc_c0.get("write_margin_v"),
@@ -1251,7 +1383,7 @@ def cmd_assemble_record(rec_dir: str, stamp: str) -> None:
             "corner_count": ac_res["corner_count"],
             "all_pass": ac_res["all_pass"],
             "failing_corners": ac_res["failing_corners"],
-            "missing_errored_or_failing": ac_issues,
+            **{k: ac_res[k] for k in ("expected_corner_count", "passing_corner_count", "report_status", "missing_errored_or_failing")},
             "issue_43_comparison": ac_cmp,
             "provenance": ac_prov,
             "detail_file": "access_shared_preb.json",
@@ -1276,13 +1408,13 @@ def cmd_assemble_record(rec_dir: str, stamp: str) -> None:
         ],
     }
     (rec / "record.json").write_text(json.dumps(record, indent=2) + "\n")
-    (rec / "SUMMARY.md").write_text(_render_summary_md(record, paired_doc, wg_res, nc_res, ac_cmp))
+    (rec / "SUMMARY.md").write_text(_render_summary_md(record, paired_doc, ac_cmp))
 
 
 def main() -> int:
     a = sys.argv[1:]
     if not a:
-        print("usage: write_signoff.py verify-pex | gen-pex-bench <rec> | process-pex-waveforms <rep> <rec> | make-grid-requests <rec> | assemble-record <rec> <stamp>", file=sys.stderr)
+        print("usage: write_signoff.py verify-pex | gen-pex-bench <rec> | process-pex-waveforms <rep> <rec> | make-grid-requests <rec> | assemble-record <rec> <stamp> [new-output-dir]", file=sys.stderr)
         return 2
     if a[0] == "verify-pex":
         print(json.dumps(verify_extracted_bitcell(
@@ -1295,8 +1427,8 @@ def main() -> int:
         cmd_process_pex_waveforms(a[1], a[2])
     elif a[0] == "make-grid-requests" and len(a) == 2:
         cmd_make_grid_requests(a[1])
-    elif a[0] == "assemble-record" and len(a) == 3:
-        cmd_assemble_record(a[1], a[2])
+    elif a[0] == "assemble-record" and len(a) in (3, 4):
+        cmd_assemble_record(*a[1:])
     else:
         return 2
     return 0

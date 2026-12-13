@@ -5,7 +5,9 @@ Run: python3 -I sim/array/test_write_signoff.py
 """
 from __future__ import annotations
 
+import gzip
 import json
+import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -16,6 +18,8 @@ sys.path.insert(0, str(HERE))
 import write_signoff as ws
 
 REPO = HERE.parent.parent
+CAMPAIGN = HERE / "records/20261213T011450Z"
+REPLAY = HERE / "records/20261213T023102Z"
 
 
 def test_verify_extracted_bitcell_traces_pins_and_access_resistors():
@@ -173,52 +177,82 @@ def test_gen_paired_trip_bench_and_reduce_with_0p5v_criterion():
     assert out["write1"]["delta_margin_lo_v"] == 0.0
 
 
-def test_extract_provenance_verifies_pdk_models_and_worker_build():
-    pdk_json = json.loads((REPO / "sim/pdk.json").read_text())
-    rep = {
-        "provenance": {
-            "klt_version": "0.10.3",
-            "pdk": {"name": "ihp-sg13g2", "version": "fetched:0.3.0", "install": {"version": "0.3.0", "sha256": "aaa"}},
-        },
-        "environment": {
-            "engine_version": "47",
-            "models_lib_sha256": "03d50584",
-            "staged_model_inputs": [
-                {"name": "cornerMOSlv.lib", "kind": "library", "sha256": "111", "source_sha256": "03d50584"},
-                {"name": "sg13g2_moslv_mod.lib", "kind": "dependency", "sha256": "222", "source_sha256": "333"},
-            ],
-            "pdk_revision_asserted": {"value": "v0.3.0", "scope": "caller-asserted"},
-            "remote": {
-                "fleet": [{
-                    "job_id": "klt-sim-abc",
-                    "runner_klt_version": "0.10.0",
-                    "runner_model_inputs": [
-                        {"name": "cornerMOSlv.lib", "sha256": "111"},
-                        {"name": "sg13g2_moslv_mod.lib", "sha256": "222"},
-                    ],
-                    "runner_osdi_preload": [{"name": "psp103.osdi", "sha256": "999"}],
-                    "worker_environment": {
-                        "capture": "ok",
-                        "simulator": {"version_banner": "** ngspice-47 **", "binary_sha256": "bbb"},
-                        "pdk": {"variant": "ihp-sg13g2", "models_staged": True, "install": {"version": "0.3.0", "sha256": "ccc"}},
-                        "pdk_stamp_comparison": {"basis": "staged_model_inputs", "status": "match"},
-                        "engine_build_comparison": {"status": "match"},
-                    },
-                }],
-            },
-        },
-        "corners": [
-            {"corner_id": "mos_tt/1.200V/25C", "process": "mos_tt"},
-            {"corner_id": "mos_fs/1.080V/-40C", "process": "mos_fs"},
-        ],
-    }
-    prov = ws.extract_provenance(rep, pdk_json)
-    assert prov["pdk_matches_pin"] is True
-    assert prov["all_shards_staged_models_match"] is True
-    assert prov["all_shards_engine_banner_match"] is True
-    assert prov["sections_loaded"] == ["mos_fs", "mos_tt"]
-    assert prov["job_ids"] == ["klt-sim-abc"]
-    assert len(prov["staged_model_files"]) == 2
+def test_provenance_checks_independent_digests_on_every_shard():
+    rep = ws.load_report(str(CAMPAIGN / "reports/write_grid.json.gz"))
+    pin = ws._pdk_pin()
+    pv = ws.extract_provenance(rep, pin)
+    assert pv["model_sources_match_pin"] and pv["all_shards_staged_models_match"]
+    assert pv["all_shards_engine_banner_match"] and not pv["all_shards_engine_binary_match"]
+    assert pv["pdk_revision_comparison"]["reason"] == "worker_stamp_unavailable"
+
+    env = rep["environment"]
+    env["staged_model_inputs"][0]["source_sha256"] = "0" * 64
+    last = env["remote"]["fleet"][-1]
+    last["runner_model_inputs"].pop()
+    last["runner_osdi_preload"][1]["sha256"] = "1" * 64
+    last["worker_environment"]["simulator"].pop("version_banner")
+    pv = ws.extract_provenance(rep, pin)
+    assert not pv["model_sources_match_pin"] and not pv["all_shards_staged_models_match"]
+    assert not pv["all_shards_engine_banner_match"] and not pv["all_shards_osdi_preload_match"]
+
+
+def test_assembly_reconciles_requested_corners_and_preserves_unknowns():
+    with tempfile.TemporaryDirectory() as tmp:
+        source = Path(tmp) / "input"
+        shutil.copytree(CAMPAIGN, source)
+        missing = "mos_fs/1.080V/-40C"
+        duplicate = "mos_tt/1.200V/25C"
+        for grid in ("access_grid", "write_grid", "negctl_write", "paired_fine_fs"):
+            path = source / "reports" / f"{grid}.json.gz"
+            report = ws.load_report(str(path))
+            if grid in ("access_grid", "write_grid"):
+                report["corners"] = [c for c in report["corners"] if c["corner_id"] != missing]
+                report["corners"].append(next(c for c in report["corners"] if c["corner_id"] == duplicate))
+            else:
+                report["corners"][0]["measurements"] = []
+            with gzip.open(path, "wt") as f:
+                json.dump(report, f)
+        ws.cmd_assemble_record(str(source), "test")
+        record = json.loads((source / "record.json").read_text())
+        for grid in ("deterministic_write_grid", "shared_preb_access_half_select"):
+            out = record[grid]
+            assert out["all_pass"] is False and out["passing_corner_count"] == 43
+            issues = {i["corner_id"]: i["reason"] for i in out["missing_errored_or_failing"]}
+            assert issues == {missing: "missing requested corner", duplicate: "duplicate corner (2 rows)"}
+        control = record["weak_driver_negative_control"]
+        assert control["status"] == "inconclusive" and control["detected"] is False
+        assert control["write_margin_v"] is None
+        assessment = record["provisional_25mv_band_assessment"]
+        assert "43/45" in assessment and "unknown on the 2 mV grid" in assessment
+        assert record["paired_trip_sweeps"]["corners"]["fs"]["grid_2mV_summary"]["write0"]["delta_margin_lo_v"] is None
+
+
+def test_control_requires_electrical_failure_and_successful_execution():
+    path = str(CAMPAIGN / "reports/negctl_write.json.gz")
+    req = ws._requested_ids(CAMPAIGN / "requests/request_negctl_write.json")
+    result = ws.ap.cmd_write(path, "weak driver")
+    report = ws.load_report(path)
+    row = report["corners"][0]
+    assert ws.grade_weak_driver(report, result, req)["detected"]
+    row["diagnostics"].append({"severity": "error", "code": "engine", "message": "worker error"})
+    assert ws.grade_weak_driver(report, result, req)["status"] == "inconclusive"
+    row["diagnostics"] = []
+    assert ws.grade_weak_driver(report, result, req)["status"] == "inconclusive"
+    row["status"] = report["status"] = "pass"
+    for m in row["measurements"]:
+        if m["name"] in ("tf_c", "tf_d"):
+            m["status"] = "not_reached"
+    assert ws.grade_weak_driver(report, result, req)["status"] == "inconclusive"
+    report["environment"]["remote"].update(state="done", exit_code="0")
+    assert ws.grade_weak_driver(report, result, req)["detected"]
+    row["engine_exit_code"] = 124
+    assert ws.grade_weak_driver(report, result, req)["status"] == "inconclusive"
+
+    with tempfile.TemporaryDirectory() as tmp:
+        ws.cmd_make_grid_requests(tmp)
+        for name, nullable in (("negctl_write", {"tf_c", "tf_d"}), ("write_grid", set())):
+            request = json.loads((Path(tmp) / "requests" / f"request_{name}.json").read_text())
+            assert {m["name"] for m in request["measurements"] if m.get("on_unreached") == "null"} == nullable
 
 
 def test_compare_shared_preb_with_issue43():
@@ -251,19 +285,38 @@ def test_compare_shared_preb_with_issue43():
 
 
 def test_committed_write_signoff_record_integrity():
-    rec_dir = REPO / "sim/array/records/20261213T011450Z"
+    rec_dir = REPLAY
+    with tempfile.TemporaryDirectory() as tmp:
+        source = Path(tmp) / CAMPAIGN.name
+        source.symlink_to(CAMPAIGN, target_is_directory=True)
+        output = Path(tmp) / REPLAY.name
+        ws.cmd_assemble_record(str(source), REPLAY.name, str(output))
+        assert {p.name for p in output.iterdir()} == {p.name for p in REPLAY.iterdir()}
+        for artifact in output.iterdir():
+            assert artifact.read_bytes() == (REPLAY / artifact.name).read_bytes(), artifact.name
     record = json.loads((rec_dir / "record.json").read_text())
     text = json.dumps(record, allow_nan=False)
     assert "Infinity" not in text and "NaN" not in text
     assert record["deterministic_write_grid"]["corner_count"] == 45
     assert record["deterministic_write_grid"]["all_pass"] is True
-    assert record["deterministic_write_grid"]["provenance"]["pdk_matches_pin"] is True
+    assert record["deterministic_write_grid"]["provenance"]["model_sources_match_pin"] is True
     assert record["deterministic_write_grid"]["provenance"]["all_shards_staged_models_match"] is True
     assert record["deterministic_write_grid"]["provenance"]["all_shards_engine_banner_match"] is True
     assert record["weak_driver_negative_control"]["detected"] is True
     assert record["shared_preb_access_half_select"]["corner_count"] == 45
     assert record["shared_preb_access_half_select"]["all_pass"] is True
     assert record["macro_port_coverage"]["claimed"] is False
+    paired = json.loads((rec_dir / "paired_trip.json").read_text())
+    provenances = [record[key]["provenance"] for key in ("deterministic_write_grid", "weak_driver_negative_control",
+                                                         "shared_preb_access_half_select", "extracted_xc0_waveforms")]
+    provenances.extend(paired["provenance"].values())
+    assert sum(p["shard_count"] for p in provenances) == 12
+    for p in provenances:
+        assert p["model_sources_match_pin"] and p["all_shards_staged_models_match"] and p["all_shards_osdi_preload_match"]
+        assert p["all_shards_engine_banner_match"] and not p["all_shards_engine_binary_match"]
+        assert p["pdk_revision_comparison"]["reason"] == "worker_stamp_unavailable"
+    for pol in ("write0", "write1"):
+        assert paired["corners"]["fs"]["grid_2mV_diagnostic"][pol]["continuous_delta_bounds_v"] == [-0.004, 0.0]
     for tag in ("tt", "fs"):
         for pol in ("write0", "write1"):
             csv_path = rec_dir / record["extracted_xc0_waveforms"]["corners"][tag][pol]["aligned_csv"]

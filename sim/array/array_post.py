@@ -395,18 +395,22 @@ def cmd_write(report: str, label: str) -> dict:
     return _finish(out)
 
 
-def verdict_access(m: dict) -> dict:
+def verdict_access(m: dict, *, half_select: bool = True) -> dict:
     row: dict = {}
     error = {"error": "missing or non-numeric measurement", "checks": {}, "pass": False}
     try:
         vdd = m["vdd_check"]
         voltages = (
             "vdd_check", "qend_read1", "qend_read0", "qend_read1b", "cell_after_write1", "cell_after_write0",
-            "hs_during_max_write1", "hs_during_min_write1", "hs_after_write1",
-            "hs_bl_min_write1", "hs_bl1_min_write1", "hs_blb1_min_write1",
-            "hs_during_max_write0", "hs_during_min_write0", "hs_after_write0",
-            "hs_bl_min_write0", "hs_bl1_min_write0", "hs_blb1_min_write0",
         )
+        if half_select:
+            voltages += (
+                "twl_fall_write1", "twl_fall_write0",
+                "hs_during_max_write1", "hs_during_min_write1", "hs_after_write1",
+                "hs_bl_min_write1", "hs_bl1_min_write1", "hs_blb1_min_write1",
+                "hs_during_max_write0", "hs_during_min_write0", "hs_after_write0",
+                "hs_bl_min_write0", "hs_bl1_min_write0", "hs_blb1_min_write0",
+            )
         if not all(_num(m[k]) for k in voltages):
             return error
         for cyc, edge_name in (("read1", "tq_read1b"), ("read0", "tq_read0")):
@@ -414,11 +418,13 @@ def verdict_access(m: dict) -> dict:
             row[f"{cyc}_access_ns"] = round((t - tc) * 1e9, 4) if _num(t) and _num(tc) else None
         row["q_final_read1_first_v"], row["q_final_read0_v"], row["q_final_read1_v"] = \
             m["qend_read1"], m["qend_read0"], m["qend_read1b"]
-        row["hs_preloaded_bit"] = 0
         for cyc in ("write1", "write0"):
             t, tw, tfw, tc = m[f"tflip_{cyc}"], m[f"twl_rise_{cyc}"], m.get(f"twl_fall_{cyc}"), m[f"tclk_{cyc}"]
             row[f"{cyc}_flip_after_clk_ns"] = round((t - tc) * 1e9, 4) if _num(t) and _num(tc) else None
             row[f"{cyc}_flip_after_wl_ns"] = round((t - tw) * 1e9, 4) if _num(t) and _num(tw) else None
+            if not half_select:
+                continue
+            row["hs_preloaded_bit"] = 0
             row[f"{cyc}_wl_pulse_ns"] = round((tfw - tw) * 1e9, 4) if _num(tfw) and _num(tw) else None
             row[f"hs_q_minus_qb_during_max_{cyc}_v"] = m[f"hs_during_max_{cyc}"]
             row[f"hs_q_minus_qb_during_min_{cyc}_v"] = m[f"hs_during_min_{cyc}"]
@@ -434,19 +440,26 @@ def verdict_access(m: dict) -> dict:
             "read0_valid": row["read0_access_ns"] is not None and row["q_final_read0_v"] < 0.1 * vdd,
             "write1_completed": row["write1_flip_after_clk_ns"] is not None and row["cell_after_write1_v"] > 0.9 * vdd,
             "write0_completed": row["write0_flip_after_clk_ns"] is not None and row["cell_after_write0_v"] < -0.9 * vdd,
-            "hs_retained_write1": bool(-row["hs_q_minus_qb_during_max_write1_v"] > 0.0
-                                       and -row["hs_q_minus_qb_after_write1_v"] > HS_RETAIN_V),
-            "hs_retained_write0": bool(-row["hs_q_minus_qb_during_max_write0_v"] > 0.0
-                                       and -row["hs_q_minus_qb_after_write0_v"] > HS_RETAIN_V),
         }
+        if half_select:
+            for cyc in ("write1", "write0"):
+                row["checks"][f"hs_retained_{cyc}"] = (
+                    row[f"hs_q_minus_qb_during_max_{cyc}_v"] < 0
+                    and row[f"hs_q_minus_qb_after_{cyc}_v"] < -HS_RETAIN_V
+                )
     except (KeyError, TypeError):
         return error
     row["pass"] = all(row["checks"].values())
     return row
 
 
-def cmd_access(report: str, label: str) -> dict:
+def cmd_access(report: str, label: str, *, half_select: bool | None = None) -> dict:
     rep = load_report(report)
+    if half_select is None:
+        # Only the October measurement contract predates half-select monitoring.
+        legacy = {m["name"] for m in access_measurements()
+                  if not m["name"].startswith(("hs_", "twl_fall_"))}
+        half_select = {m["name"] for m in rep.get("measurements", [])} != legacy
     out = {"label": label, "kind": "simulated",
            "definition": "access = CLK 50 % rise to Q[0] crossing 90 % (read of 1) or 10 % (read of 0) of VDD; "
                          "write completion = CLK 50 % rise to the cell's Q = QB crossing, and the cell beyond 90 % of VDD "
@@ -458,7 +471,7 @@ def cmd_access(report: str, label: str) -> dict:
         if not m:
             entry.update(error=_err(c), **{"pass": False})
         else:
-            entry.update(verdict_access(m))
+            entry.update(verdict_access(m, half_select=half_select))
         out["corners"].append(entry)
     return _finish(out)
 

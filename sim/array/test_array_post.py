@@ -124,6 +124,26 @@ def test_access_half_select_retention_failure_fails_corner():
     assert not v["checks"]["hs_retained_write0"] and not v["pass"]
 
 
+def test_archived_access_replays_preserve_grid_and_control():
+    for stamp in ("20261028T135153Z", "20261028T144609Z"):
+        rec = HERE / "records" / stamp
+        for run in ("access", "negctl_access"):
+            saved = json.loads((rec / f"{run}.json").read_text())
+            replay = ap.cmd_access(str(rec / "reports" / f"{run}.json.gz"), saved["label"])
+            assert replay["corners"] == saved["corners"]
+
+
+def test_declared_half_select_requires_measurements():
+    legacy = ap.load_report(str(HERE / "records/20261028T144609Z/reports/access.json.gz"))
+    legacy["measurements"] = ap.access_measurements()
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "access.json"
+        path.write_text(json.dumps(legacy))
+        replay = ap.cmd_access(str(path), "grid")
+    assert len(replay["failing_corners"]) == 45
+    assert all(c["error"] == "missing or non-numeric measurement" for c in replay["corners"])
+
+
 def test_access_failing_cases_are_counted():
     v = ap.verdict_access(access_meas(tq_read1b=None, qend_read1b=0.0))   # Q never reaches 90 %
     assert not v["pass"] and not v["checks"]["read1_valid"] and v["checks"]["read0_valid"]
