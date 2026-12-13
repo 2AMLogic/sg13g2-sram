@@ -6,7 +6,7 @@ refreshes this file. Date the snapshot with `git log -1 -- WORK_PLAN.md`.
 Only the region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-11T18:12:21Z (snapshot; compare against live labels)_
+_Generated: 2026-12-13T05:00:49Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -30,12 +30,13 @@ _None._
 - **#95**: layout: macro periphery signal nets and pin connection *(held)*
 - **#108**: layout: connect macro pins, signals record, verify and README *(held)*
 - **#230**: T1 item 6, pilot: size the write-margin Monte Carlo cost at small n and move the level search onto klt's built-in bisection (feeds the #68 budget decision) *(held)*
+- **#359**: Measure worst-polarity write margin on one mismatched SRAM column
 
 ## Ready
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-_None._
+- **#361**: T1 item 8 — separate measured bitcell margins from macro-level requirements
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -47,7 +48,6 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#71**: spec: write-margin definition under-specified
 - **#107**: layout: route global control fan-out and per-slice DL/DOUT
 - **#126**: netlist: scalar WEN vs the origin's per-bit WEN[31:0]; Views row ratified by #79 assumes the per-bit interface
 - **#345**: Measure min clock pulse, read/write energy and standby leakage for the ratified sram record
@@ -62,7 +62,7 @@ PRs waiting on Judge (`loom:review-requested`).
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-_None._
+- **#357**: chore(loom): resync installed Loom to v0.20.125
 
 ## Proposed
 
@@ -70,12 +70,12 @@ Issues carrying `loom:curated`.
 
 - **#30**: T1 item 4 (LVS clean): klt lvs of the full macro vs the item-1 netlist *(curated)* *(held)*
 - **#68**: spec: margins row has no Monte Carlo evidence *(curated)* *(held)*
-- **#71**: spec: write-margin definition under-specified *(curated)*
 - **#88**: Macro layout: route periphery, array-to-column-path and pins so the macro is extractable *(curated)*
 - **#107**: layout: route global control fan-out and per-slice DL/DOUT *(curated)*
 - **#126**: netlist: scalar WEN vs the origin's per-bit WEN[31:0]; Views row ratified by #79 assumes the per-bit interface *(curated)*
 - **#230**: T1 item 6, pilot: size the write-margin Monte Carlo cost at small n and move the level search onto klt's built-in bisection (feeds the #68 budget decision) *(curated)* *(held)*
 - **#345**: Measure min clock pulse, read/write energy and standby leakage for the ratified sram record *(curated)*
+- **#361**: T1 item 8 — separate measured bitcell margins from macro-level requirements *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -91,12 +91,12 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 1 |
-| Important | 7 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 4 |
+| Important | 8 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
+| In Progress (`loom:building`) | 3 |
 | Held, no other bucket | 2 |
 | PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 0 |
+| Approved PRs awaiting merge | 1 |
 | Curated | 8 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
