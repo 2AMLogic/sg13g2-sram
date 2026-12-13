@@ -333,6 +333,11 @@ Eq0 q0m 0 Q[0] 0 1
 Ewl wl45m 0 WL[45] 0 1
 Ecq cq 0 xs[0].xa0.q[45] 0 1
 Ecqb cqb 0 xs[0].xa0.qb[45] 0 1
+Ehsq hsq 0 xs[0].xa1.q[45] 0 1
+Ehsqb hsqb 0 xs[0].xa1.qb[45] 0 1
+Ehsbl1 hsbl1 0 xs[0].bl1 0 1
+Ehsblb1 hsblb1 0 xs[0].blb1 0 1
+Bhsd hsd 0 V = v(hsq)-v(hsqb)
 * every cell starts holding 0 (rail-independent levels, as sim/bitcell): no metastable start for the
 * operating point. The selected cell is one of them; the first write puts a 1 into it.
 .ic v(xs[0].xa0.q[0])=0.3 v(xs[0].xa0.qb[0])=0.9

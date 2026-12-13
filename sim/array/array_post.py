@@ -54,6 +54,8 @@ PULSE_NS = 1.0
 T_WL_RISE_NS = 1.01          # bench_write.cir: 50 % point of the WL rise
 T_END_NS = 1.95              # bench_write.cir: the fixed in-pulse sample, 0.94 ns after the WL rise midpoint (1.01) and 80 ps before the WL fall midpoint (2.03)
 T_FINAL_NS = 3.4
+HS_RETAIN_V = 0.5
+HS_BL_MIN_V = 0.6
 
 # bench_access.cir: six cycles of 8 ns, CLK high 3 ns; the CLK rising edges (ns) of each cycle.
 # read1 comes first only to put a 1 into the output latch; read1b follows a read of 0, so its Q
@@ -109,11 +111,26 @@ def access_measurements() -> list[dict]:
           _meas("qend_read1", "v(q0m)", end("read1")),
           _meas("qend_read0", "v(q0m)", end("read0")),
           _meas("qend_read1b", "v(q0m)", f"{ACCESS_T_STOP_NS - 1.0:g}n")]
-    # write: the cell's storage nodes cross, then settle; wordline timing for reference
+    # write: the cell's storage nodes cross, then settle; wordline timing and half-select disturbance for reference
     for cyc in ("write1", "write0"):
+        wfrom = f"{e[cyc]:g}n"
+        wto = end(cyc)
         m += [_when(f"tflip_{cyc}", "cq", "cqb", "CROSS", pre(cyc)),
               _when(f"twl_rise_{cyc}", "wl45m", "thr5", "RISE", pre(cyc)),
-              _meas(f"cell_after_{cyc}", "v(cq)-v(cqb)", end(cyc))]
+              _when(f"twl_fall_{cyc}", "wl45m", "thr5", "FALL", pre(cyc)),
+              _meas(f"cell_after_{cyc}", "v(cq)-v(cqb)", wto),
+              {"name": f"hs_during_max_{cyc}", "unit": "V",
+               "spice": f".meas tran hs_during_max_{cyc} MAX par('v(hsd)-u(v(thr5)-v(wl45m))*2*v(vdd)') FROM={wfrom} TO={wto}"},
+              {"name": f"hs_during_min_{cyc}", "unit": "V",
+               "spice": f".meas tran hs_during_min_{cyc} MIN par('v(hsd)+u(v(thr5)-v(wl45m))*2*v(vdd)') FROM={wfrom} TO={wto}"},
+              {"name": f"hs_after_{cyc}", "unit": "V",
+               "spice": f".meas tran hs_after_{cyc} FIND v(hsd) AT={wto}"},
+              {"name": f"hs_bl_min_{cyc}", "unit": "V",
+               "spice": f".meas tran hs_bl_min_{cyc} MIN par('min(v(hsbl1),v(hsblb1))+u(v(thr5)-v(wl45m))*v(vdd)') FROM={wfrom} TO={wto}"},
+              {"name": f"hs_bl1_min_{cyc}", "unit": "V",
+               "spice": f".meas tran hs_bl1_min_{cyc} MIN par('v(hsbl1)+u(v(thr5)-v(wl45m))*v(vdd)') FROM={wfrom} TO={wto}"},
+              {"name": f"hs_blb1_min_{cyc}", "unit": "V",
+               "spice": f".meas tran hs_blb1_min_{cyc} MIN par('v(hsblb1)+u(v(thr5)-v(wl45m))*v(vdd)') FROM={wfrom} TO={wto}"}]
     return m
 
 
@@ -123,9 +140,11 @@ def make_request(kind: str, typical: bool = False, netlist: str | None = None) -
                 "access": {"kind": "tran", "args": f"50p {ACCESS_T_STOP_NS:g}n 0 50p"}}[kind]
     meas = {"snm": [{"name": "vdd_check", "unit": "V", "expr": "v(vdd)[0]"}],
             "write": write_measurements(), "access": access_measurements()}[kind]
-    return base_request(_corners(typical), netlist or f"bench_{kind}.cir", analysis, meas,
-                        timeout_s=1800 if kind == "access" else 600,
-                        waveforms=kind == "snm", keep_artifacts=kind == "snm")
+    req = base_request(_corners(typical), netlist or f"bench_{kind}.cir", analysis, meas,
+                       timeout_s=1800 if kind == "access" else 600,
+                       waveforms=kind == "snm", keep_artifacts=kind == "snm")
+    req["batch"] = {"capacity_wait_s": 600}
+    return req
 
 
 # --- bench generation / negative-control netlists ---------------------------------------------
@@ -256,6 +275,11 @@ def gen_access(macro_spice: str) -> str:
     a(f"Ewl wl45m 0 WL[{ACCESS_ROW}] 0 1")
     a(f"Ecq cq 0 xs[0].xa0.q[{ACCESS_ROW}] 0 1")
     a(f"Ecqb cqb 0 xs[0].xa0.qb[{ACCESS_ROW}] 0 1")
+    a(f"Ehsq hsq 0 xs[0].xa1.q[{ACCESS_ROW}] 0 1")
+    a(f"Ehsqb hsqb 0 xs[0].xa1.qb[{ACCESS_ROW}] 0 1")
+    a("Ehsbl1 hsbl1 0 xs[0].bl1 0 1")
+    a("Ehsblb1 hsblb1 0 xs[0].blb1 0 1")
+    a("Bhsd hsd 0 V = v(hsq)-v(hsqb)")
     a("* every cell starts holding 0 (rail-independent levels, as sim/bitcell): no metastable start for the")
     a("* operating point. The selected cell is one of them; the first write puts a 1 into it.")
     for pair in ("xa0", "xa1"):
@@ -401,12 +425,22 @@ def cmd_write(report: str, label: str) -> dict:
     return _finish(out)
 
 
-def verdict_access(m: dict) -> dict:
+def verdict_access(m: dict, *, half_select: bool = True) -> dict:
     row: dict = {}
     error = {"error": "missing or non-numeric measurement", "checks": {}, "pass": False}
     try:
         vdd = m["vdd_check"]
-        voltages = ("vdd_check", "qend_read1", "qend_read0", "qend_read1b", "cell_after_write1", "cell_after_write0")
+        voltages = (
+            "vdd_check", "qend_read1", "qend_read0", "qend_read1b", "cell_after_write1", "cell_after_write0",
+        )
+        if half_select:
+            voltages += (
+                "twl_fall_write1", "twl_fall_write0",
+                "hs_during_max_write1", "hs_during_min_write1", "hs_after_write1",
+                "hs_bl_min_write1", "hs_bl1_min_write1", "hs_blb1_min_write1",
+                "hs_during_max_write0", "hs_during_min_write0", "hs_after_write0",
+                "hs_bl_min_write0", "hs_bl1_min_write0", "hs_blb1_min_write0",
+            )
         if not all(_num(m[k]) for k in voltages):
             return error
         for cyc, edge_name in (("read1", "tq_read1b"), ("read0", "tq_read0")):
@@ -415,9 +449,20 @@ def verdict_access(m: dict) -> dict:
         row["q_final_read1_first_v"], row["q_final_read0_v"], row["q_final_read1_v"] = \
             m["qend_read1"], m["qend_read0"], m["qend_read1b"]
         for cyc in ("write1", "write0"):
-            t, tw, tc = m[f"tflip_{cyc}"], m[f"twl_rise_{cyc}"], m[f"tclk_{cyc}"]
+            t, tw, tfw, tc = m[f"tflip_{cyc}"], m[f"twl_rise_{cyc}"], m.get(f"twl_fall_{cyc}"), m[f"tclk_{cyc}"]
             row[f"{cyc}_flip_after_clk_ns"] = round((t - tc) * 1e9, 4) if _num(t) and _num(tc) else None
             row[f"{cyc}_flip_after_wl_ns"] = round((t - tw) * 1e9, 4) if _num(t) and _num(tw) else None
+            if not half_select:
+                continue
+            row["hs_preloaded_bit"] = 0
+            row[f"{cyc}_wl_pulse_ns"] = round((tfw - tw) * 1e9, 4) if _num(tfw) and _num(tw) else None
+            row[f"hs_q_minus_qb_during_max_{cyc}_v"] = m[f"hs_during_max_{cyc}"]
+            row[f"hs_q_minus_qb_during_min_{cyc}_v"] = m[f"hs_during_min_{cyc}"]
+            row[f"hs_q_minus_qb_after_{cyc}_v"] = m[f"hs_after_{cyc}"]
+            row[f"hs_unselected_bl_min_{cyc}_v"] = m[f"hs_bl_min_{cyc}"]
+            row[f"hs_unselected_bl1_min_{cyc}_v"] = m[f"hs_bl1_min_{cyc}"]
+            row[f"hs_unselected_blb1_min_{cyc}_v"] = m[f"hs_blb1_min_{cyc}"]
+            row[f"hs_unselected_bl_holds_0p6v_{cyc}"] = bool(m[f"hs_bl_min_{cyc}"] > HS_BL_MIN_V)
         row["cell_after_write1_v"], row["cell_after_write0_v"] = m["cell_after_write1"], m["cell_after_write0"]
         row["checks"] = {
             "read1_valid": row["read1_access_ns"] is not None and row["q_final_read1_v"] > 0.9 * vdd
@@ -426,14 +471,25 @@ def verdict_access(m: dict) -> dict:
             "write1_completed": row["write1_flip_after_clk_ns"] is not None and row["cell_after_write1_v"] > 0.9 * vdd,
             "write0_completed": row["write0_flip_after_clk_ns"] is not None and row["cell_after_write0_v"] < -0.9 * vdd,
         }
+        if half_select:
+            for cyc in ("write1", "write0"):
+                row["checks"][f"hs_retained_{cyc}"] = (
+                    row[f"hs_q_minus_qb_during_max_{cyc}_v"] < 0
+                    and row[f"hs_q_minus_qb_after_{cyc}_v"] < -HS_RETAIN_V
+                )
     except (KeyError, TypeError):
         return error
     row["pass"] = all(row["checks"].values())
     return row
 
 
-def cmd_access(report: str, label: str) -> dict:
+def cmd_access(report: str, label: str, *, half_select: bool | None = None) -> dict:
     rep = load_report(report)
+    if half_select is None:
+        # Only the October measurement contract predates half-select monitoring.
+        legacy = {m["name"] for m in access_measurements()
+                  if not m["name"].startswith(("hs_", "twl_fall_"))}
+        half_select = {m["name"] for m in rep.get("measurements", [])} != legacy
     out = {"label": label, "kind": "simulated",
            "definition": "access = CLK 50 % rise to Q[0] crossing 90 % (read of 1) or 10 % (read of 0) of VDD; "
                          "write completion = CLK 50 % rise to the cell's Q = QB crossing, and the cell beyond 90 % of VDD "
@@ -445,7 +501,7 @@ def cmd_access(report: str, label: str) -> dict:
         if not m:
             entry.update(error=_err(c), **{"pass": False})
         else:
-            entry.update(verdict_access(m))
+            entry.update(verdict_access(m, half_select=half_select))
         out["corners"].append(entry)
     return _finish(out)
 

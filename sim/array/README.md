@@ -54,6 +54,40 @@ this is a cost and plumbing pilot, not a yield claim. The driven low level barel
 -88 mV) through the same code path; the repeat reproduced the samples. Wall time of the pilot: about 37 min
 for 16 samples on the fleet, roughly 6 min of engine time per sample.
 
+## Deterministic write signoff evidence (#358)
+
+`write_signoff.py` and `run_write_signoff.sh` collect deterministic write evidence across PVT on the batch fleet
+with staged model inputs verified on every worker shard (`sim/pdk.json` `v0.3.0`, `ngspice-47`):
+
+- Extracted-`XC0` write waveforms: substitutes the LVS-matched PDK-parasitic `sg13g2_sram_bitcell_6t` for `XC0`
+  in `Xc` and `Xd` inside schematic `column.spice`, traces `BL`/`BLB` through `RBL_t0`/`RBLB_t0` (`1.9828 ohm`)
+  to `BL__t0`/`BLB__t0`, and aligns cell-pin and access-device waveforms to the selected cell's `Q - QB` crossing
+  at `mos_tt/1.200V/27C` and `mos_fs/1.080V/-40C`.
+- Paired stiff- vs loaded-complement trip sweeps at TT and FS for both write polarities (25 mV grid plus 2 mV
+  diagnostic grid), graded under `|Q - QB| > 0.5 V` at pulse end and hold, separating the FS grading shift from
+  loaded-complement bias.
+- Verified 45-corner deterministic write grid (`bench_write.cir`) and `0.15 um` weak-driver negative control, plus
+  the 45-corner shared-`PRE_B` access bench (`bench_access.cir`) extended with half-selected `Q - QB` (during and
+  after each write) and unselected BL/BLB minimum while `WL[45]` is high.
+
+The corrected [write-signoff summary](records/20261213T023102Z/SUMMARY.md) replays the
+[original fleet campaign](records/20261213T011450Z/). The six source model hashes match the pinned release
+and the staged hashes match all 12 workers' shard reports. The worker image PDK stamp was unavailable.
+The client and workers reported the same ngspice-47 banner and different binary SHA-256 hashes.
+The archived control reported two unreached crossing errors with a successful simulator exit. New control
+requests mark those crossings nullable. At FS, loading lowers the highest passing sampled level by 2 mV
+on the 2 mV grid. The continuous threshold reduction can approach 4 mV.
+
+To replay the original measurements into a new directory, run
+`python3 -I sim/array/write_signoff.py assemble-record sim/array/records/20261213T011450Z <stamp> sim/array/records/<stamp>`
+from the repository root. All 45 deterministic write
+corners pass (worst `249.80 mV` at `mos_sf/1.080V/-40C`), weak-driver control is detected (`-64.21 mV`), and all
+45 shared-`PRE_B` access corners retain the half-selected bit (`0`) while the floating unselected bit line discharges
+below `0.6 V` (to `-3.28..+23.67 mV`) during the ~3 ns wordline pulse. The 25 mV deterministic guard band remains
+provisional pending full-macro PEX (#107, #108, #30), shared-precharge resolution, and PVT mismatch signoff (#359).
+No macro-port coverage is claimed: `bench_access.cir` exercises one real data slice (`XS[0]`); macro-port coverage
+requires complementary 32-bit writes and readback of addressed and neighboring words through `design/macro/macro.spice`.
+
 ## Backend
 
 Batch only (`klt sim --backend batch`). A failed submit exits 6 and does not fall back to a
