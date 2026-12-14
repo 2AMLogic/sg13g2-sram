@@ -13,7 +13,7 @@
 #   2. One `klt sim --batch-set` of three requests, all with the same seed (batch.capacity_wait_s 600 in each request):
 #        main     N samples per PVT corner (45 corners by default; 1 typical corner with --typical)
 #        negctl   M samples at mos_tt_mismatch / 1.20 V / 25 C, write-driver stacks at 0.15 um, same bench and code path
-#        repeat   2 samples at mos_tt_mismatch / 1.20 V / 25 C: must reproduce main's typical mc0..1 bit for bit
+#        repeat   2 samples at mos_tt_mismatch / 1.20 V / 25 C: reproduce main's typical mc0..1 with usable measurements
 #   3. Validate coverage against each submitted request, then run `klt yield` on main and negctl.
 #   4. records/<UTC>/ (append-only): reports, reductions, yield reports, record.json, SUMMARY.md.
 #
@@ -104,11 +104,7 @@ raw = lambda n: json.load(gzip.open(f"{rec}/reports/{n}.json.gz", "rt"))
 raw_main, raw_rep = raw("main"), raw("repeat")
 env = raw_main["environment"]
 
-def values_by_id(report):
-    return {c["corner_id"]: {x["name"]: x["value"] for x in c.get("measurements", [])} for c in report["corners"]}
-
-vm, vr = values_by_id(raw_main), values_by_id(raw_rep)
-reproduced = bool(vr) and all(vr[cid] == vm.get(cid) for cid in vr)
+reproduced = wm.same_seed_reproduced(raw_main, raw_rep)
 
 # Cross-verify our exact Clopper-Pearson bounds against klt yield's native Rust output.
 cp_checks = []
@@ -147,7 +143,8 @@ n_justification = (
     f"n={n_per_corner} per PVT corner ({main['sample_count']} paired realizations across "
     f"{main['corner_count']} corners): at 0 failures, exact 95% Clopper-Pearson lower bound is "
     f"{cp_zero['confidence_interval']['low']:.4f} (CI half-width +/-{cp_zero['ci_halfwidth']*100:.2f}%), "
-    f"and Bissell 95% CI relative half-width on Cpk / sigma-to-spec is +/-{bissell_rel_hw*100:.1f}%."
+    f"and the Bissell 95% CI relative half-width on Cpk / sigma-to-spec approaches "
+    f"+/-{bissell_rel_hw*100:.1f}% as the magnitude of sigma-to-spec increases."
 )
 
 corner_summaries = []

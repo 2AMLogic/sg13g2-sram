@@ -845,6 +845,30 @@ def _validate_coverage(rows: list[dict], mc: dict, request: dict) -> None:
             raise ValueError(f"incomplete campaign coverage: corner metadata or sample index disagrees with {cid}")
 
 
+def same_seed_reproduced(main: dict, repeat: dict) -> bool:
+    """Compare measured values for the two repeat draws after coverage validation."""
+    repeats = repeat["corners"]
+    if len(repeats) != 2:
+        return False
+    main_by_id = {row["corner_id"]: row for row in main["corners"]}
+    probes = {probe["name"]: probe.get("on_unreached") == "null" for probe in write_mc_measurements()}
+
+    def measured_values(row: dict | None) -> dict | None:
+        if row is None or row["status"] == "error":
+            return None
+        values = ap._meas_dict(row)
+        for name, nullable in probes.items():
+            if name not in values or not (_num(values[name]) or (nullable and values[name] is None)):
+                return None
+        return values
+
+    for row in repeats:
+        values = measured_values(row)
+        if values is None or values != measured_values(main_by_id.get(row["corner_id"])):
+            return False
+    return True
+
+
 def reduce_report(report: str, label: str, request: dict | None = None) -> dict:
     rep = load_report(report)
     mc = rep.get("environment", {}).get("monte_carlo", {})

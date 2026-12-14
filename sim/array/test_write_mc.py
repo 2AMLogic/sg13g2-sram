@@ -230,6 +230,28 @@ def _report(path: Path, per_corner: dict[str, list[dict | None]], seed: int = 7)
     return path
 
 
+def test_same_seed_repeat_requires_two_matching_measured_draws():
+    typical = "mos_tt_mismatch/1.200V/25C"
+    samples = [meas(12, 12), meas(11, 12, tf_c=None)]
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        main = wm.load_report(_report(root / "main.json.gz", {typical: samples}))
+        repeat = wm.load_report(_report(root / "repeat.json.gz", {typical: samples}))
+        assert wm.same_seed_reproduced(main, repeat)
+        assert not wm.same_seed_reproduced(main, {"corners": repeat["corners"][:1]})
+
+        changed = wm.load_report(_report(root / "changed.json.gz", {typical: [meas(11, 12), samples[1]]}))
+        assert not wm.same_seed_reproduced(main, changed)
+
+        aborted = wm.load_report(_report(root / "aborted.json.gz", {typical: [samples[0], None]}))
+        assert not wm.same_seed_reproduced(aborted, aborted)
+        assert not wm.same_seed_reproduced(main, aborted)
+        assert not wm.same_seed_reproduced(aborted, repeat)
+
+        incomplete = wm.load_report(_report(root / "incomplete.json.gz", {typical: [meas(12, 12, ldrv_c=None), samples[1]]}))
+        assert not wm.same_seed_reproduced(incomplete, incomplete)
+
+
 def test_reduce_report_multi_corner_functional_failures_and_sample_set():
     with tempfile.TemporaryDirectory() as d:
         # Corner 1: 1 certain pass, 1 ambiguous (lo=10 mV, hi=35 mV), 1 functional fail with high margin, 1 sim error
