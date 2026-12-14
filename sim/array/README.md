@@ -22,9 +22,10 @@ Everything is **simulated** (schematic netlists, no parasitics).
 
 ## Write-margin Monte Carlo (paired single-column across PVT, #359)
 
-`bench_write_mc.cir` (generated from `bench_write.cir` by `write_mc.py gen-bench`; `test_write_mc.py` checks it
-is current) exercises both write polarities on **one** loaded column instance `Xc` (128 cells per bit line; no
-independent `Xd` column and no standalone `Xw` trip cell):
+`write_mc.py gen-bench` generates `bench_write_mc.cir` from `bench_write.cir` and
+`column_write_mc.spice` from `design/column/column.spice`. The bench exercises both write polarities
+on **one** loaded column instance `Xc`. Each bit-line pair has 127 unselected cells with independent
+storage nodes. Each cell is initialized and reset through its own nodes.
 
 - Period 0 (`0..4 ns`): driven write-0 on `Xc`.
 - `3.50..3.95 ns`: inter-phase reset sets `Xc` to the write-1 initial state (matching `bench_write.cir`'s `Xd`) so
@@ -35,19 +36,20 @@ independent `Xd` column and no standalone `Xw` trip cell):
   selected-cell mismatch draw across both driven writes and both trip sweeps.
 
 Each sample is reduced to the smaller driver-inclusive margin bracket `[margin_lo_v, margin_hi_v)` across
-write-0 and write-1, graded against the adopted `spec/sram.md` lower specification limit of **25 mV inclusive**
-(`>= 25,000 uV`, rounded half-up to integer microvolts; `exclusive_min: false`).
+write-0 and write-1. Yield uses the attainable half-up rounded endpoints in integer microvolts against the
+`spec/sram.md` lower limit of **25 mV inclusive**. A margin strictly below 24,999.5 µV cannot count as a
+possible pass. Capability propagates the continuous trip brackets through the Bissell interval.
 
 - `write_mc.py`: `gen-bench`, `request` (all 45 PVT mismatch corners of `spec/sram.md`: 5 process `*_mismatch`
   x 3 supply x 3 temperature, `--typical` for `mos_tt_mismatch / 1.20 V / 25 C`, default `n = 40` per corner,
   `batch.capacity_wait_s` 600), `reduce` (per-corner and per-sample trip brackets, `L_drv`, paired margins,
   same-column correlations, exact Clopper-Pearson 95% empirical yield bounds for both certain-pass and
   possible-pass counts with functional failures counted in both, and exact bracket-propagated `Cpk` and
-  `sigma_to_spec` 95% confidence intervals; `--samples-out` writes the `klt yield` sample set). `test_write_mc.py`
-  tests bench generation, single-column pairing, LSL rounding, Clopper-Pearson bounds and bracket propagation
-  without a simulator.
-- `run_write_mc.sh [--n N] [--negctl-n M] [--typical] [--skip-netlist-check]`: checks `bench_write_mc.cir` and
-  `design/column/column.spice` freshness, submits one `klt sim --batch-set` of `main` (default 45 PVT corners x
+  `sigma_to_spec` 95% confidence intervals). `reduce --request PATH` validates the requested PVT grid and every
+  sample index before producing yield. Explicit simulator errors count as failures. `--samples-out` writes
+  the `klt yield` sample set using the same attainable rounding limits.
+- `run_write_mc.sh [--n N] [--negctl-n M] [--typical] [--skip-netlist-check]` checks both generated files and
+  `design/column/column.spice` freshness. It submits one `klt sim --batch-set` of `main` (default 45 PVT corners x
   40 samples = 1,800 paired realizations), `negctl` (default 16 samples at `mos_tt_mismatch / 1.20 V / 25 C` with
   0.15 um write-driver stacks through the exact same bench and code path) and `repeat` (2 typical-corner samples
   at the same seed, verified bit-for-bit against `main`), cross-checks Clopper-Pearson intervals against
@@ -58,8 +60,9 @@ write-0 and write-1, graded against the adopted `spec/sram.md` lower specificati
   reset) are rejected. Measurements read `FIND v(node)` from difference nodes (`dsel`, `dhs`): ngspice allows 99
   `par()` calls per input file.
 
-PVT campaign record `records/20261214T082911Z/` (`n = 40` per corner x 45 PVT corners = 1,800 paired realizations,
-seed `20261029`, LSL `25 mV` inclusive, column netlist freshness verified):
+The independent-node bench awaits a full batch campaign. The archived shared-node PVT run
+`records/20261214T082911Z/` used `n = 40` per corner across 45 PVT corners (1,800 paired realizations,
+seed `20261029`, LSL `25 mV` inclusive):
 - Sample-size justification: at `n = 40` per corner, zero failures gives an exact 95% Clopper-Pearson lower bound
   of `0.9119` (`+/-4.40%` half-width, 3.5x tighter than the pilot's `+/-15.4%`) and a Bissell 95% CI relative
   half-width of `+/-22.2%` on `Cpk` and `sigma_to_spec`.
@@ -131,10 +134,6 @@ negative controls were detected.
 
 The deterministic write check requires a margin of at least 25 mV at each of the 45 corners
 after rounding half-up to integer microvolts.
-The paired single-column PVT mismatch campaign (`records/20261214T082911Z/`, #359) exercises both
-driven writes and both trip sweeps on one column realization (`Xc`) across all 45 PVT corners (`n = 40`
-per corner, 25 mV inclusive LSL, bracket-propagated `Cpk`/`sigma_to_spec` CIs and exact Clopper-Pearson
-certain/possible yield bounds).
 Parasitic-extracted timing and wordline and bit-line wire RC remain open.
 
 ## Status

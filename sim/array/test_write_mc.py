@@ -51,10 +51,22 @@ def test_25mv_lsl_is_inclusive_with_half_up_microvolt_rounding():
     v_exact = wm.sample_verdict(meas(12, 12, ldrv_c=0.275, ldrv_d=0.05))
     assert v_exact["margin_lo_v"] == 0.025 and v_exact["certain_pass"] and not v_exact["ambiguous"]
     v_half_up = wm.sample_verdict(meas(12, 12, ldrv_c=0.2750005, ldrv_d=0.05))
-    assert v_half_up["margin_lo_v"] == 0.025 and v_half_up["certain_pass"]
+    assert v_half_up["margin_lo_v"] == 0.0249995 and v_half_up["certain_limit_v"] == 0.025
+    assert v_half_up["certain_pass"]
     v_below = wm.sample_verdict(meas(12, 12, ldrv_c=0.2750006, ldrv_d=0.05))
-    assert v_below["margin_lo_v"] == 0.024999 and not v_below["certain_pass"] and v_below["possible_pass"]
+    assert v_below["certain_limit_v"] == 0.024999 and not v_below["certain_pass"] and v_below["possible_pass"]
     assert v_below["ambiguous"]
+
+
+def test_open_upper_endpoint_at_half_up_tie():
+    rows = [wm.sample_verdict(meas(12, 12, ldrv_c=driven))
+            for driven in (0.3000004, 0.3000005, 0.3000006)]
+    assert rows[1]["margin_hi_v"] == 0.0249995
+    assert [r["possible_pass"] for r in rows] == [True, False, False]
+    assert [r["certain_pass"] for r in rows] == [False, False, False]
+    ss = wm.sample_set({"samples": rows})
+    possible = next(m for m in ss["measurements"] if m["name"] == "write_margin_possible_v")
+    assert possible["samples"] == [0.025, 0.024999, 0.024999]
 
 
 def test_trip_resolution_ambiguous_at_25mv_boundary():
@@ -174,6 +186,22 @@ def test_bracket_capability_negative_control_below_lsl():
     assert cap["cpk_confidence_interval"]["high"] < 0
 
 
+def test_two_overlapping_draws_propagate_unbounded_sigma_to_both_confidence_limits():
+    for sign in (1, -1):
+        brackets = [(min(sign * lo, sign * hi), max(sign * lo, sign * hi))
+                    for lo, hi in ((0.35, 0.375), (0.36, 0.385))]
+        cap = wm.bracket_capability(brackets)
+        assert cap["unbounded_above"] is (sign > 0)
+        assert cap["unbounded_below"] is (sign < 0)
+        assert cap["confidence_unbounded_below"] and cap["confidence_unbounded_above"]
+        for metric in ("cpk", "sigma_to_spec"):
+            assert cap[f"{metric}_confidence_interval"] == {"low": None, "high": None}
+        assert wm._worst_corner(
+            [{"corner_id": "overlapping", "capability": cap}],
+            lambda c: c["capability"]["cpk_confidence_interval"]["low"], capability=True,
+        ) == {"corner_id": "overlapping", "value": None, "unbounded_below": True}
+
+
 def test_pearson():
     assert wm.pearson([1, 2, 3, 4], [2, 4, 6, 8]) == 1.0
     assert wm.pearson([1, 2, 3, 4], [8, 6, 4, 2]) == -1.0
@@ -215,9 +243,12 @@ def test_reduce_report_multi_corner_functional_failures_and_sample_set():
         c2 = [meas(10 + (i % 3), 10 + ((i + 1) % 3), ldrv_c=0.05, ldrv_d=0.05) for i in range(4)]
         r = _report(Path(d) / "r.json.gz", {
             "mos_sf_mismatch/1.080V/-40C": c1,
-            "mos_tt_mismatch/1.200V/25C": c2,
+            "mos_tt_mismatch/1.080V/-40C": c2,
         })
-        red = wm.reduce_report(str(r), "pvt")
+        req = wm.make_request(n=4, seed=7)
+        req["corners"] = {"process": ["mos_sf_mismatch", "mos_tt_mismatch"],
+                          "supply_v": {"vdd": [1.08]}, "temperature_c": [-40]}
+        red = wm.reduce_report(str(r), "pvt", req)
         assert red["corner_count"] == 2 and red["sample_count"] == 8 and red["indices_complete"]
         assert red["spec_limit"]["lsl_v"] == 0.025 and red["spec_limit"]["inclusive"] is True
         g1, g2 = red["corners"]
@@ -243,8 +274,52 @@ def test_reduce_report_multi_corner_functional_failures_and_sample_set():
         json.dumps(ss, allow_nan=False)
 
 
+def test_reduce_rejects_incomplete_or_unexpected_request_coverage():
+    with tempfile.TemporaryDirectory() as d:
+        typical = "mos_tt_mismatch/1.200V/25C"
+        r = _report(Path(d) / "r.json.gz", {typical: [meas(12, 12), None]})
+        original = wm.load_report(r)
+        req = wm.make_request(n=2, seed=7, typical=True)
+        assert wm.reduce_report(str(r), "main", req)["errored_count"] == 1
+
+        first, second = original["corners"]
+        for rows, request, diagnostic in (
+            ([first], req, "missing"),
+            ([first, second], wm.make_request(n=2, seed=7), "missing"),
+            ([first, second, second], req, "duplicate"),
+            ([first, {**second, "corner_id": f"{typical}/mc2"}], req, "unexpected"),
+            ([first, {**second, "monte_carlo": {"sample_index": 0}}], req, "sample index"),
+            ([first, second], wm.make_request(n=3, seed=7, typical=True), "Monte Carlo n"),
+        ):
+            with gzip.open(r, "wt") as f:
+                json.dump({**original, "corners": rows}, f)
+            try:
+                wm.reduce_report(str(r), "main", request)
+            except ValueError as exc:
+                assert diagnostic in str(exc)
+            else:
+                raise AssertionError(f"expected rejection for {diagnostic}")
+
+
 def test_committed_bench_matches_its_source():
-    assert (HERE / "bench_write_mc.cir").read_text() == wm.gen_bench(str(HERE / "bench_write.cir"))
+    source = (HERE / "../../design/column/column.spice").read_text()
+    column, nodes = wm.independent_column(source)
+    assert (HERE / wm.MC_COLUMN).read_text() == column
+    assert (HERE / "bench_write_mc.cir").read_text() == wm.gen_bench(str(HERE / "bench_write.cir"), nodes)
+
+
+def test_all_unselected_storage_nodes_are_independent_and_initialized():
+    column = (HERE / wm.MC_COLUMN).read_text()
+    bench = (HERE / "bench_write_mc.cir").read_text()
+    cells = re.findall(r"(?m)^XU([01])\[(\d+)\] (BL\1 BLB\1 WLU VDD VSS) (\S+) (\S+) bitcell$", column)
+    assert len(cells) == 254
+    assert len({node for _, _, _, q, qb in cells for node in (q, qb)}) == 508
+    assert ".include ./column_write_mc.spice" in bench
+    for pair, row, _, q, qb in cells:
+        assert (q, qb) == (f"UQ{pair}_{row}", f"UQB{pair}_{row}")
+        assert f".ic v(xc.{q.lower()})=0.9 v(xc.{qb.lower()})=0.3" in bench
+        assert f"S{q.lower()}r xc.{q.lower()} 0 rpre1 0 sw_arr" in bench
+        assert f"S{qb.lower()}r vdd xc.{qb.lower()} rpre1 0 sw_arr" in bench
 
 
 def test_paired_single_column_no_independent_xd_or_xw():

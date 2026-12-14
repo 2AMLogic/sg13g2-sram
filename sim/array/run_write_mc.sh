@@ -8,17 +8,18 @@
 #                   M=16 weak-driver negative-control samples at the typical point.
 #
 # Steps:
-#   1. bench_write_mc.cir matches what write_mc.py generates from bench_write.cir; column.spice matches its schematic.
+#   1. The paired bench and its independent-node column match their generated forms.
+#      The source column.spice matches its schematic.
 #   2. One `klt sim --batch-set` of three requests, all with the same seed (batch.capacity_wait_s 600 in each request):
 #        main     N samples per PVT corner (45 corners by default; 1 typical corner with --typical)
 #        negctl   M samples at mos_tt_mismatch / 1.20 V / 25 C, write-driver stacks at 0.15 um, same bench and code path
 #        repeat   2 samples at mos_tt_mismatch / 1.20 V / 25 C: must reproduce main's typical mc0..1 bit for bit
-#   3. write_mc.py reduce on each; `klt yield` on main and negctl sample sets (25 mV inclusive LSL).
+#   3. Validate coverage against each submitted request, then run `klt yield` on main and negctl.
 #   4. records/<UTC>/ (append-only): reports, reductions, yield reports, record.json, SUMMARY.md.
 #
 # Backend: batch only; a failed submit exits 6 and never falls back to a local run. `klt yield` needs the native
 # extension: run through a throwaway environment (`uvx --from "klayout-tools[yield]"`), never a host tool install.
-# Exit 0 iff the run completed, the negative control failed as expected, the repeat reproduced the samples, and
+# Exit 0 iff coverage is complete, the negative control failed as expected, the repeat reproduced the samples, and
 # `klt yield` Clopper-Pearson bounds matched the reducer; failing samples are RECORDED, not hidden.
 set -euo pipefail
 
@@ -45,9 +46,9 @@ APOST=(python3 -I "${HERE}/array_post.py")
 
 new_record --scratch .req_wmc_main.json --scratch .req_wmc_repeat.json "${HERE}/records" reports negctl yield
 
-"${APOST[@]}" weaken "${REPO}/design/column/column.spice" "${REC}/negctl/column_weakdrv.spice" write \
+"${APOST[@]}" weaken "${HERE}/column_write_mc.spice" "${REC}/negctl/column_weakdrv.spice" write \
   || { echo "run_write_mc.sh: write-driver weakening matched nothing" >&2; exit 7; }
-"${APOST[@]}" negctl-bench "${HERE}/bench_write_mc.cir" "${REC}/negctl/bench_write_mc.cir" --replace column.spice=./column_weakdrv.spice
+"${APOST[@]}" negctl-bench "${HERE}/bench_write_mc.cir" "${REC}/negctl/bench_write_mc.cir" --replace column_write_mc.spice=./column_weakdrv.spice
 MAIN_FLAGS=(--n "${N}")
 [[ "${TYPICAL}" == 1 ]] && MAIN_FLAGS+=(--typical)
 "${POST[@]}" request "${HERE}/.req_wmc_main.json" "${MAIN_FLAGS[@]}"
@@ -71,12 +72,13 @@ PY
 
 for k in main negctl repeat; do
   [[ -s "${REC}/reports/${k}.json.gz" ]] || { echo "run_write_mc.sh: no ${k} report in the batch set" >&2; exit 6; }
+  request="${HERE}/.req_wmc_${k}.json"
+  [[ "${k}" != "negctl" ]] || request="${REC}/negctl/request.json"
+  REDUCE_ARGS=("${REC}/reports/${k}.json.gz" "${k}" --request "${request}" --samples-out "${REC}/yield/${k}_samples.json")
   if [[ "${k}" == "main" ]]; then
-    "${POST[@]}" reduce "${REC}/reports/${k}.json.gz" "${k}" --samples-out "${REC}/yield/${k}_samples.json" \
-      | gzip -c > "${REC}/${k}.json.gz"
+    "${POST[@]}" reduce "${REDUCE_ARGS[@]}" | gzip -c > "${REC}/${k}.json.gz"
   else
-    "${POST[@]}" reduce "${REC}/reports/${k}.json.gz" "${k}" --samples-out "${REC}/yield/${k}_samples.json" \
-      > "${REC}/${k}.json"
+    "${POST[@]}" reduce "${REDUCE_ARGS[@]}" > "${REC}/${k}.json"
   fi
 done
 
@@ -109,20 +111,21 @@ vm, vr = values_by_id(raw_main), values_by_id(raw_rep)
 reproduced = bool(vr) and all(vr[cid] == vm.get(cid) for cid in vr)
 
 # Cross-verify our exact Clopper-Pearson bounds against klt yield's native Rust output.
-yl_main = json.load(open(f"{rec}/yield/main_yield.json"))
-yl_by_name = {m["name"]: m for m in yl_main["measurements"]}
 cp_checks = []
-for c in main["corners"]:
-    tag = c["corner_id"].replace("/", "_").replace("-", "m")
-    for kind, key in (("certain", "yield_certain"), ("possible", "yield_possible")):
-        mname = f"write_margin_{kind}__{tag}" if main["corner_count"] > 1 else f"write_margin_{kind}_v"
-        ym = yl_by_name.get(mname)
-        if ym is None:
-            cp_checks.append(False)
-            continue
-        emp = ym["yield"]["empirical"]["confidence_interval"]
-        ours = c[key]["confidence_interval"]
-        cp_checks.append(abs(emp["low"] - ours["low"]) < 1e-9 and abs(emp["high"] - ours["high"]) < 1e-9)
+for reduction in (main, neg):
+    yl = json.load(open(f"{rec}/yield/{reduction['label']}_yield.json"))
+    yl_by_name = {m["name"]: m for m in yl["measurements"]}
+    for c in reduction["corners"]:
+        tag = c["corner_id"].replace("/", "_").replace("-", "m")
+        for kind, key in (("certain", "yield_certain"), ("possible", "yield_possible")):
+            mname = f"write_margin_{kind}__{tag}" if reduction["corner_count"] > 1 else f"write_margin_{kind}_v"
+            ym = yl_by_name.get(mname)
+            if ym is None:
+                cp_checks.append(False)
+                continue
+            emp = ym["yield"]["empirical"]["confidence_interval"]
+            ours = c[key]["confidence_interval"]
+            cp_checks.append(abs(emp["low"] - ours["low"]) < 1e-9 and abs(emp["high"] - ours["high"]) < 1e-9)
 cp_verified = bool(cp_checks) and all(cp_checks)
 
 neg_c0 = neg["corners"][0]
@@ -175,8 +178,9 @@ out = {
         "paired single-column write-margin Monte Carlo (typical corner only)"
     ),
     "bench": (
-        "sim/array/bench_write_mc.cir (single loaded column Xc: period 0 driven write-0, period 1 driven write-1, "
-        "periods 2..34 write-0 trip sweep on Xc.XC0, periods 35..67 write-1 trip sweep on Xc.XC0; no Xd, no Xw)"
+        "sim/array/bench_write_mc.cir (single loaded column Xc with independent unselected storage nodes; "
+        "period 0 driven write-0, period 1 driven write-1, periods 2..34 write-0 trip sweep on Xc.XC0, "
+        "periods 35..67 write-1 trip sweep on Xc.XC0)"
     ),
     "spec_limit": main["spec_limit"],
     "sample_size_justification": n_justification,
@@ -237,6 +241,16 @@ out = {
 
 Path(f"{rec}/record.json").write_text(json.dumps(out, indent=2, allow_nan=False) + "\n")
 
+def _fmt_value(value, digits=3, scale=1):
+    return "unavailable" if value is None else f"{value*scale:.{digits}f}"
+
+def _fmt_worst(key, digits=3, scale=1, unit=""):
+    worst = out["summary"][key]
+    if worst is None:
+        return "unavailable"
+    value = "-∞" if worst.get("unbounded_below") else _fmt_value(worst["value"], digits, scale) + unit
+    return f"`{worst['corner_id']}` ({value})"
+
 lines = [
     f"# Paired Single-Column Write-Margin Monte Carlo ({stamp})",
     "",
@@ -245,26 +259,27 @@ lines = [
     f"- **Adopted LSL**: `{wm.LSL_V*1000:.0f} mV` (`{wm.LSL_UV} uV`), inclusive (`>= 25 mV`, half-up integer microvolt rounding); source: {wm.LSL_SOURCE}.",
     f"- **Seed / Samples**: seed `{main['monte_carlo']['seed']}`, `n = {n_per_corner}` per corner across `{main['corner_count']}` PVT corners (`{main['sample_count']}` total paired column realizations).",
     f"- **Sample-size justification**: {n_justification}",
-    f"- **Negative control (0.15 um write driver)**: `{neg_c0['certain_pass_count']}/{neg_c0['sample_count']}` certain pass, `{neg_c0['possible_pass_count']}/{neg_c0['sample_count']}` possible pass, `{neg_c0['functional_fail_count']}` functional fails, mean lower-bracket margin `{nm:.6f} V`, `detected = {detected}`.",
+    f"- **Negative control (0.15 um write driver)**: `{neg_c0['certain_pass_count']}/{neg_c0['sample_count']}` certain pass, `{neg_c0['possible_pass_count']}/{neg_c0['sample_count']}` possible pass, `{neg_c0['functional_fail_count']}` functional fails, mean lower-bracket margin `{_fmt_value(nm, 6)} V`, `detected = {detected}`.",
     f"- **Same-seed repeat (`mos_tt_mismatch/1.200V/25C/mc0..1`)**: `reproduced = {reproduced}`.",
     f"- **`klt yield` Clopper-Pearson cross-check**: `matched = {cp_verified}`.",
     "",
     "## Worst corners across PVT",
     "",
-    f"- Smallest observed lower-bracket margin: `{out['summary']['worst_corner_by_min_margin_lo']['corner_id']}` (`{out['summary']['worst_corner_by_min_margin_lo']['value']*1000:.3f} mV`)",
-    f"- Smallest mean lower-bracket margin: `{out['summary']['worst_corner_by_mean_margin_lo']['corner_id']}` (`{out['summary']['worst_corner_by_mean_margin_lo']['value']*1000:.3f} mV`)",
-    f"- Smallest bracket-propagated sigma-to-spec 95% CI low: `{out['summary']['worst_corner_by_sigma_to_spec_ci_low']['corner_id']}` (`{out['summary']['worst_corner_by_sigma_to_spec_ci_low']['value']:.3f}`)",
-    f"- Smallest bracket-propagated Cpk 95% CI low: `{out['summary']['worst_corner_by_cpk_ci_low']['corner_id']}` (`{out['summary']['worst_corner_by_cpk_ci_low']['value']:.3f}`)",
-    f"- Smallest certain-pass empirical yield 95% CI low: `{out['summary']['worst_corner_by_certain_yield_ci_low']['corner_id']}` (`{out['summary']['worst_corner_by_certain_yield_ci_low']['value']:.4f}`)",
+    f"- Smallest observed lower-bracket margin: {_fmt_worst('worst_corner_by_min_margin_lo', scale=1000, unit=' mV')}",
+    f"- Smallest mean lower-bracket margin: {_fmt_worst('worst_corner_by_mean_margin_lo', scale=1000, unit=' mV')}",
+    f"- Smallest bracket-propagated sigma-to-spec 95% CI low: {_fmt_worst('worst_corner_by_sigma_to_spec_ci_low')}",
+    f"- Smallest bracket-propagated Cpk 95% CI low: {_fmt_worst('worst_corner_by_cpk_ci_low')}",
+    f"- Smallest certain-pass empirical yield 95% CI low: {_fmt_worst('worst_corner_by_certain_yield_ci_low', 4)}",
     "",
     "## Per-corner results (95% confidence)",
     "",
     "| Corner | Certain / Possible | Func fail | Errored | Min lo (mV) | Mean lo (mV) | Certain yield 95% CI | Possible yield 95% CI | Cpk 95% CI (bracket) | Sigma-to-spec 95% CI (bracket) |",
     "|---|---|---:|---:|---:|---:|---|---|---|---|",
 ]
-def _fmt_ci(ci, digits=3):
-    lo = "unbounded" if ci["low"] is None else f"{ci['low']:.{digits}f}"
-    hi = "unbounded" if ci["high"] is None else f"{ci['high']:.{digits}f}"
+def _fmt_ci(ci, digits=3, cap=None):
+    cap = cap or {}
+    lo = "-∞" if cap.get("confidence_unbounded_below") else _fmt_value(ci["low"], digits)
+    hi = "+∞" if cap.get("confidence_unbounded_above") else _fmt_value(ci["high"], digits)
     return f"[{lo}, {hi}]"
 
 for c in corner_summaries:
@@ -274,9 +289,10 @@ for c in corner_summaries:
     mlo = c["margin_lo_v"]
     lines.append(
         f"| `{c['corner_id']}` | {c['certain_pass_count']}/{c['sample_count']} / {c['possible_pass_count']}/{c['sample_count']} | "
-        f"{c['functional_fail_count']} | {c['errored_count']} | {mlo['min']*1000:.2f} | {mlo['mean']*1000:.2f} | "
+        f"{c['functional_fail_count']} | {c['errored_count']} | {_fmt_value(mlo.get('min'), 2, 1000)} | "
+        f"{_fmt_value(mlo.get('mean'), 2, 1000)} | "
         f"{_fmt_ci(yc, 4)} | {_fmt_ci(yp, 4)} | "
-        f"{_fmt_ci(cap['cpk_confidence_interval'], 3)} | {_fmt_ci(cap['sigma_to_spec_confidence_interval'], 3)} |"
+        f"{_fmt_ci(cap['cpk_confidence_interval'], cap=cap)} | {_fmt_ci(cap['sigma_to_spec_confidence_interval'], cap=cap)} |"
     )
 Path(f"{rec}/SUMMARY.md").write_text("\n".join(lines) + "\n")
 
@@ -286,5 +302,6 @@ print(json.dumps({
     "same_seed_reproduces_samples": reproduced,
     "klt_yield_clopper_pearson_cross_check": cp_verified,
 }, indent=2))
-sys.exit(0 if detected and reproduced and cp_verified else 1)
+coverage_complete = all(reduction["indices_complete"] for reduction in (main, neg, rep))
+sys.exit(0 if coverage_complete and detected and reproduced and cp_verified else 1)
 PY
