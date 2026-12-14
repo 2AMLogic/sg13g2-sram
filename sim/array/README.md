@@ -20,39 +20,66 @@ Everything is **simulated** (schematic netlists, no parasitics).
   (beta 0.25 cell must read a lower SNM; a 0.15 um write driver must fail the write bench and
   the access bench), the three grids, then `records/<UTC>/` (append-only).
 
-## Write-margin Monte Carlo (driven column, both polarities)
+## Write-margin Monte Carlo (paired single-column across PVT, #359)
 
 `bench_write_mc.cir` (generated from `bench_write.cir` by `write_mc.py gen-bench`; `test_write_mc.py` checks it
-is current) replaces the 33 standalone trip cells with one cell, `Xw`, which runs the 33 bit-line
-levels back to back for both polarities. Each sample uses an independent driven column for each
-low-level measurement: `Xc` for write-0 over 1 and `Xd` for write-1 over 0 (128 cells per bit line).
-The reducer calculates the smaller `L_trip - L_drv` per sample using those three instances.
-The pilot grades its margin against an exclusive 0 V lower limit. The proposed 25 mV guard band
-applies to the [deterministic corner check](../../spec/write-margin-definition-decision.md#guard-band-and-net-bias).
+is current) exercises both write polarities on **one** loaded column instance `Xc` (128 cells per bit line; no
+independent `Xd` column and no standalone `Xw` trip cell):
 
-- `write_mc.py`: `gen-bench`, `request` (mos_tt_mismatch, 1.20 V, 27 C, `batch.capacity_wait_s` 600),
-  `reduce` (per-sample trip bracket, `L_drv`, margins, driver/cell correlation; `--samples-out` writes the
-  `klt yield` sample set). `test_write_mc.py` tests it without a simulator.
-- `run_write_mc.sh [--n N] [--negctl-n M] [--skip-netlist-check]`: one `klt sim --batch-set` of the run, a
-  negative control (write-driver stacks at 0.15 um, same bench, request, seed and reducer) and a 2-sample repeat
-  at the same seed (must reproduce samples 0 and 1 bit for bit), then `klt yield`, into `records/<UTC>/`.
-- Trip resolution: the trip level is read off the 25 mV grid, so the true level lies in
-  `[top, top + 25 mV)`. The yield grade uses the lower end; `ambiguous_count` / `pass_if_upper_end` in the record
-  show how many samples the resolution could change.
-- The trip cell and the column's selected cells are separate instances, so their draws are independent; the
-  record reports the correlation of `L_drv` with `L_trip` instead of assuming one. Mismatch is on for every
-  device of both column copies and the trip cell.
-- `tf_*` flip-time probes carry `on_unreached: "null"`: a driver too weak to flip the cell is a graded failure,
-  not an errored run. Measurements read `FIND v(node)` from difference nodes: ngspice allows 99 `par()` calls
-  per input file.
+- Period 0 (`0..4 ns`): driven write-0 on `Xc`.
+- `3.50..3.95 ns`: inter-phase reset sets `Xc` to the write-1 initial state (matching `bench_write.cir`'s `Xd`) so
+  a failed write-0 cannot corrupt the write-1 starting state.
+- Period 1 (`4..8 ns`): driven write-1 on the same `Xc` column, write driver and selected cell `Xc.XC0`.
+- Periods 2..34 (`8..140 ns`) and 35..67 (`140..272 ns`): mux and precharge disconnect, and the 33-level write-0
+  and write-1 trip sweeps run directly on `Xc.XC0` through low-resistance bit-line switches, preserving the exact
+  selected-cell mismatch draw across both driven writes and both trip sweeps.
 
-Pilot record `records/20261208T102955Z/` (n = 10, seed 20261029, typical point only): 10/10 samples pass, no
-ambiguous sample; mean combined margin 397 mV (min 375 mV); `klt yield` 95 % Clopper-Pearson lower bound 0.69, so
-this is a cost and plumbing pilot, not a yield claim. The driven low level barely moves with mismatch
-(mean 0.19 / 0.17 mV, sd 3 uV), so the margin spread is the trip cell's. Correlations at n = 10 are noise
-(`L_drv`-`L_trip`: 0.06 write-0, -0.72 write-1). The negative control (weak driver) fails all 4 samples (mean margin
--88 mV) through the same code path; the repeat reproduced the samples. Wall time of the pilot: about 37 min
-for 16 samples on the fleet, roughly 6 min of engine time per sample.
+Each sample is reduced to the smaller driver-inclusive margin bracket `[margin_lo_v, margin_hi_v)` across
+write-0 and write-1, graded against the adopted `spec/sram.md` lower specification limit of **25 mV inclusive**
+(`>= 25,000 uV`, rounded half-up to integer microvolts; `exclusive_min: false`).
+
+- `write_mc.py`: `gen-bench`, `request` (all 45 PVT mismatch corners of `spec/sram.md`: 5 process `*_mismatch`
+  x 3 supply x 3 temperature, `--typical` for `mos_tt_mismatch / 1.20 V / 25 C`, default `n = 40` per corner,
+  `batch.capacity_wait_s` 600), `reduce` (per-corner and per-sample trip brackets, `L_drv`, paired margins,
+  same-column correlations, exact Clopper-Pearson 95% empirical yield bounds for both certain-pass and
+  possible-pass counts with functional failures counted in both, and exact bracket-propagated `Cpk` and
+  `sigma_to_spec` 95% confidence intervals; `--samples-out` writes the `klt yield` sample set). `test_write_mc.py`
+  tests bench generation, single-column pairing, LSL rounding, Clopper-Pearson bounds and bracket propagation
+  without a simulator.
+- `run_write_mc.sh [--n N] [--negctl-n M] [--typical] [--skip-netlist-check]`: checks `bench_write_mc.cir` and
+  `design/column/column.spice` freshness, submits one `klt sim --batch-set` of `main` (default 45 PVT corners x
+  40 samples = 1,800 paired realizations), `negctl` (default 16 samples at `mos_tt_mismatch / 1.20 V / 25 C` with
+  0.15 um write-driver stacks through the exact same bench and code path) and `repeat` (2 typical-corner samples
+  at the same seed, verified bit-for-bit against `main`), cross-checks Clopper-Pearson intervals against
+  `klt yield`, and writes `records/<UTC>/` (`record.json`, `SUMMARY.md`, compressed reports/reductions, yield
+  reports).
+- `tf_*` flip-time probes carry `on_unreached: "null"`: a driver too weak to flip the cell is a graded functional
+  failure, not an errored run; crossings at or after the driven period's final sample (`3.4` / `7.4 ns`, during
+  reset) are rejected. Measurements read `FIND v(node)` from difference nodes (`dsel`, `dhs`): ngspice allows 99
+  `par()` calls per input file.
+
+PVT campaign record `records/20261214T082911Z/` (`n = 40` per corner x 45 PVT corners = 1,800 paired realizations,
+seed `20261029`, LSL `25 mV` inclusive, column netlist freshness verified):
+- Sample-size justification: at `n = 40` per corner, zero failures gives an exact 95% Clopper-Pearson lower bound
+  of `0.9119` (`+/-4.40%` half-width, 3.5x tighter than the pilot's `+/-15.4%`) and a Bissell 95% CI relative
+  half-width of `+/-22.2%` on `Cpk` and `sigma_to_spec`.
+- Results: `1,799 / 1,800` certain and possible pass (`0` functional failures, `0` ambiguous samples, `1`
+  simulator abort: ngspice `timestep_too_small` at `mos_ff_mismatch/1.320V/25C/mc1` at `t = 85.12 ns`, counted
+  conservatively as a failure in both certain-pass and possible-pass yield: `39/40`, 95% CP CI `[0.8684, 0.9994]`;
+  all other 44 corners `40/40`, 95% CP CI `[0.9119, 1.0000]`).
+- Worst corner by margin and capability: `mos_sf_mismatch/1.080V/-40C` (`min margin_lo_v = 200.03 mV`,
+  `mean = 248.77 mV`, bracket-propagated 95% `Cpk` CI `[2.032, 7.556]`, `sigma_to_spec` CI `[6.095, 22.667]`).
+- Negative control (0.15 um write driver, `n = 16` at `mos_tt_mismatch/1.200V/25C`): `0/16` certain pass, `0/16`
+  possible pass, `16/16` functional fails, `0` errored, mean lower-bracket margin `-72.85 mV`, bracket-propagated
+  95% `Cpk` CI `[-1.835, -0.362]`, `detected = true`. Same-seed repeat reproduced `mc0..1` bit for bit; all 90
+  per-corner Clopper-Pearson intervals matched `klt yield`.
+- Limitations: schematic pre-layout column (no bit-line/wordline wire RC or resistive VSS return), stiff-VDD
+  complement during trip sweeps, fixed 1.95 ns `L_drv` sample timing, no numeric `target_yield`. Standalone
+  bitcell mismatch remains tracked in #68.
+
+Historical pilot record `records/20261208T102955Z/` (#349, preserved untouched; `n = 10`, seed `20261029`,
+`mos_tt_mismatch / 1.20 V / 27 C` only, exclusive `0 V` limit, independent `Xc`/`Xd`/`Xw` instances): 10/10
+samples passed (mean margin 397 mV, 95% CP lower bound 0.69), negative control failed 4/4 samples (-88 mV).
 
 ## Deterministic write signoff evidence (#358)
 
@@ -104,9 +131,11 @@ negative controls were detected.
 
 The deterministic write check requires a margin of at least 25 mV at each of the 45 corners
 after rounding half-up to integer microvolts.
-Statistical signoff still requires both writes on one column and driver realization, trip sweeps
-that preserve that selected cell's mismatch, PVT coverage and a yield-grade sample count.
-Parasitic-extracted timing and wordline and bit-line wire RC also remain open.
+The paired single-column PVT mismatch campaign (`records/20261214T082911Z/`, #359) exercises both
+driven writes and both trip sweeps on one column realization (`Xc`) across all 45 PVT corners (`n = 40`
+per corner, 25 mV inclusive LSL, bracket-propagated `Cpk`/`sigma_to_spec` CIs and exact Clopper-Pearson
+certain/possible yield bounds).
+Parasitic-extracted timing and wordline and bit-line wire RC remain open.
 
 ## Status
 
