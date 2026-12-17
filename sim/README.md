@@ -28,10 +28,12 @@ Spec values (bitcell device, supply, swing, corners) live in `spec/`, not here.
 - `column/`: nominal read/write bench of the I/O column (`column/README.md`).
 - `array/`: in-situ read SNM, write margin through the real write driver, access time and
   write completion over the 45 corners (`array/README.md`).
-- `array/write_mc.py`, `array/run_write_mc.sh`: typical-point write-margin Monte Carlo pilot (n = 10)
-  with negative control and seed reproduction. Each sample measures both trips on one cell and the
-  driven lows on two independently mismatched columns. The [array README](array/README.md) describes
-  the measurements still needed for statistical signoff.
+- `array/write_mc.py`, `array/run_write_mc.sh`: paired single-column write-margin Monte Carlo across
+  all 45 PVT mismatch corners of `spec/sram.md` (default `n = 40` per corner, 25 mV inclusive LSL,
+  bracket-propagated `Cpk`/`sigma_to_spec` CIs, exact Clopper-Pearson certain/possible yield bounds,
+  0.15 um weak-driver negative control and bit-for-bit seed reproduction). The current
+  bench uses independent storage nodes for each unselected cell. The shared-node PVT
+  run and #349 pilot are archived under `array/records/`. See the [array README](array/README.md).
 - `run_all.sh`: the cold-start invocation of every claimed measurement (T1 item 9,
   `attest/item9.json`).
 

@@ -1,0 +1,583 @@
+{
+  "label": "repeat",
+  "kind": "simulated",
+  "margin_definition": "paired single-column write margin on Xc: per polarity L_trip - L_drv using Xc.XC0 and Xc.XWD in the same mismatch draw; graded value = min(write-0, write-1) per sample (spec/write-margin-definition-decision.md, #359)",
+  "spec_limit": {
+    "lsl_v": 0.025,
+    "lsl_uv": 25000,
+    "inclusive": true,
+    "exclusive_min": false,
+    "rounding": "half-up to integer microvolts from decimal inputs",
+    "source": "spec/sram.md (Margins table and Corner pass criteria) and spec/write-margin-definition-decision.md (Column write checks): write margin >= 25 mV (one 25 mV trip-grid step, provisional guard band) after rounding half-up to integer microvolts"
+  },
+  "confidence": 0.95,
+  "trip_resolution_v": 0.025,
+  "resolution_treatment": "each resolved sample carries the exact trip bracket [margin_lo_v, margin_hi_v); certain_pass requires completes and margin_lo_uv >= 25000, possible_pass requires completes and margin_hi_uv >= 25000 (functional failures fail both); Cpk and sigma-to-spec CIs propagate the full per-sample bracket box through Bissell's CI",
+  "monte_carlo": {
+    "n": 2,
+    "seed": 20261029,
+    "vary": "mismatch",
+    "corner_count": 1,
+    "processes": [
+      "mos_tt_mismatch"
+    ],
+    "supply_v": [
+      1.2
+    ],
+    "temperature_c": [
+      25
+    ]
+  },
+  "corner_count": 1,
+  "sample_count": 2,
+  "indices_complete": true,
+  "certain_pass_count": 2,
+  "possible_pass_count": 2,
+  "pass_count": 2,
+  "fail_count": 0,
+  "ambiguous_count": 0,
+  "pass_if_upper_end": 2,
+  "errored_count": 0,
+  "functional_fail_count": 0,
+  "worst_corner_by_min_margin_lo": {
+    "corner_id": "mos_tt_mismatch/1.200V/25C",
+    "value": 0.37478
+  },
+  "worst_corner_by_mean_margin_lo": {
+    "corner_id": "mos_tt_mismatch/1.200V/25C",
+    "value": 0.387292
+  },
+  "worst_corner_by_sigma_to_spec_ci_low": {
+    "corner_id": "mos_tt_mismatch/1.200V/25C",
+    "value": -8893.157418845734
+  },
+  "worst_corner_by_cpk_ci_low": {
+    "corner_id": "mos_tt_mismatch/1.200V/25C",
+    "value": -2964.3858062819113
+  },
+  "worst_corner_by_certain_yield_ci_low": {
+    "corner_id": "mos_tt_mismatch/1.200V/25C",
+    "value": 0.15811388300841903
+  },
+  "worst_corner_by_possible_yield_ci_low": {
+    "corner_id": "mos_tt_mismatch/1.200V/25C",
+    "value": 0.15811388300841903
+  },
+  "corners": [
+    {
+      "corner_id": "mos_tt_mismatch/1.200V/25C",
+      "process": "mos_tt_mismatch",
+      "supply_v": 1.2,
+      "temperature_c": 25,
+      "sample_count": 2,
+      "indices_complete": true,
+      "errored_count": 0,
+      "functional_fail_count": 0,
+      "unresolved_trip_count": 0,
+      "certain_pass_count": 2,
+      "possible_pass_count": 2,
+      "pass_count": 2,
+      "fail_count": 0,
+      "ambiguous_count": 0,
+      "pass_if_upper_end": 2,
+      "yield_certain": {
+        "method": "clopper-pearson",
+        "passes": 2,
+        "n": 2,
+        "estimate": 1.0,
+        "confidence": 0.95,
+        "confidence_interval": {
+          "low": 0.15811388300841903,
+          "high": 1.0
+        },
+        "ci_halfwidth": 0.4209430584957905
+      },
+      "yield_possible": {
+        "method": "clopper-pearson",
+        "passes": 2,
+        "n": 2,
+        "estimate": 1.0,
+        "confidence": 0.95,
+        "confidence_interval": {
+          "low": 0.15811388300841903,
+          "high": 1.0
+        },
+        "ci_halfwidth": 0.4209430584957905
+      },
+      "capability": {
+        "n": 2,
+        "lsl_v": 0.025,
+        "confidence": 0.95,
+        "method": "exact-bracket-envelope-over-bissell-ci",
+        "mean_bracket_v": {
+          "low": 0.387292,
+          "high": 0.412292
+        },
+        "cpk_bracket_range": {
+          "low": 3.5319434550916973,
+          "high": 7681.669889308193
+        },
+        "cpk_confidence_interval": {
+          "low": -2964.3858062819113,
+          "high": 18327.7255848983
+        },
+        "sigma_to_spec_bracket_range": {
+          "low": 10.595830365275091,
+          "high": 23045.00966792458
+        },
+        "sigma_to_spec_confidence_interval": {
+          "low": -8893.157418845734,
+          "high": 54983.1767546949
+        },
+        "unbounded_below": false,
+        "unbounded_above": false,
+        "lower_endpoint": {
+          "n": 2,
+          "cpk": 6.825154895262916,
+          "cpk_confidence_interval": {
+            "low": -2.6451276769060725,
+            "high": 16.295437467431906
+          },
+          "sigma_to_spec": 20.475464685788747,
+          "sigma_to_spec_confidence_interval": {
+            "low": -7.935383030718217,
+            "high": 48.886312402295715
+          }
+        },
+        "upper_endpoint": {
+          "n": 2,
+          "cpk": 7.296126122524883,
+          "cpk_confidence_interval": {
+            "low": -2.826150294267851,
+            "high": 17.418402539317615
+          },
+          "sigma_to_spec": 21.88837836757465,
+          "sigma_to_spec_confidence_interval": {
+            "low": -8.478450882803553,
+            "high": 52.25520761795285
+          }
+        }
+      },
+      "margin_lo_v": {
+        "n": 2,
+        "mean": 0.387292,
+        "sd": 0.017694,
+        "min": 0.37478,
+        "max": 0.399803
+      },
+      "margin_hi_v": {
+        "n": 2,
+        "mean": 0.412292,
+        "sd": 0.017694,
+        "min": 0.39978,
+        "max": 0.424803
+      },
+      "margin_write0_lo_v": {
+        "n": 2,
+        "mean": 0.412162,
+        "sd": 0.017674,
+        "min": 0.399665,
+        "max": 0.42466
+      },
+      "margin_write1_lo_v": {
+        "n": 2,
+        "mean": 0.387292,
+        "sd": 0.017694,
+        "min": 0.37478,
+        "max": 0.399803
+      },
+      "l_drv_write0_v": {
+        "n": 2,
+        "mean": 0.000337,
+        "sd": 4e-06,
+        "min": 0.000334773,
+        "max": 0.000339887
+      },
+      "l_drv_write1_v": {
+        "n": 2,
+        "mean": 0.000209,
+        "sd": 1.6e-05,
+        "min": 0.000197082,
+        "max": 0.000220102
+      },
+      "l_trip_write0_lo_v": {
+        "n": 2,
+        "mean": 0.4125,
+        "sd": 0.017678,
+        "min": 0.4,
+        "max": 0.425
+      },
+      "l_trip_write1_lo_v": {
+        "n": 2,
+        "mean": 0.3875,
+        "sd": 0.017678,
+        "min": 0.375,
+        "max": 0.4
+      },
+      "correlation": {
+        "l_drv_write0_vs_l_trip_write0": null,
+        "l_drv_write1_vs_l_trip_write1": null,
+        "l_trip_write0_vs_l_trip_write1": null,
+        "l_drv_write0_vs_l_drv_write1": null,
+        "margin_write0_vs_margin_write1": null
+      },
+      "non_monotonic_trip_samples": 0,
+      "saturated_trip_samples": 0,
+      "samples": [
+        {
+          "sample_index": 0,
+          "corner_id": "mos_tt_mismatch/1.200V/25C/mc0",
+          "base_corner_id": "mos_tt_mismatch/1.200V/25C",
+          "klt_status": "pass",
+          "polarity": {
+            "a": {
+              "written": 0,
+              "flips": "111111111111111110000000000000000",
+              "monotonic": true,
+              "saturated": false,
+              "resolved": true,
+              "trip_lo_v": 0.4,
+              "trip_hi_v": 0.425,
+              "flip_time_ns": 0.0871,
+              "l_drv_v": 0.000334773,
+              "checks": {
+                "flipped_within_pulse": true,
+                "value_holds": true,
+                "half_selected_retained": true
+              },
+              "margin_lo_v": 0.399665,
+              "margin_hi_v": 0.424665
+            },
+            "b": {
+              "written": 1,
+              "flips": "111111111111111100000000000000000",
+              "monotonic": true,
+              "saturated": false,
+              "resolved": true,
+              "trip_lo_v": 0.375,
+              "trip_hi_v": 0.4,
+              "flip_time_ns": 0.0699,
+              "l_drv_v": 0.000220102,
+              "checks": {
+                "flipped_within_pulse": true,
+                "value_holds": true,
+                "half_selected_retained": true
+              },
+              "margin_lo_v": 0.37478,
+              "margin_hi_v": 0.39978
+            }
+          },
+          "margin_lo_v": 0.37478,
+          "margin_hi_v": 0.39978,
+          "trips_resolved": true,
+          "completes": true,
+          "certain_pass": true,
+          "possible_pass": true,
+          "pass": true,
+          "ambiguous": false
+        },
+        {
+          "sample_index": 1,
+          "corner_id": "mos_tt_mismatch/1.200V/25C/mc1",
+          "base_corner_id": "mos_tt_mismatch/1.200V/25C",
+          "klt_status": "pass",
+          "polarity": {
+            "a": {
+              "written": 0,
+              "flips": "111111111111111111000000000000000",
+              "monotonic": true,
+              "saturated": false,
+              "resolved": true,
+              "trip_lo_v": 0.425,
+              "trip_hi_v": 0.45,
+              "flip_time_ns": 0.0878,
+              "l_drv_v": 0.000339887,
+              "checks": {
+                "flipped_within_pulse": true,
+                "value_holds": true,
+                "half_selected_retained": true
+              },
+              "margin_lo_v": 0.42466,
+              "margin_hi_v": 0.44966
+            },
+            "b": {
+              "written": 1,
+              "flips": "111111111111111110000000000000000",
+              "monotonic": true,
+              "saturated": false,
+              "resolved": true,
+              "trip_lo_v": 0.4,
+              "trip_hi_v": 0.425,
+              "flip_time_ns": 0.067,
+              "l_drv_v": 0.000197082,
+              "checks": {
+                "flipped_within_pulse": true,
+                "value_holds": true,
+                "half_selected_retained": true
+              },
+              "margin_lo_v": 0.399803,
+              "margin_hi_v": 0.424803
+            }
+          },
+          "margin_lo_v": 0.399803,
+          "margin_hi_v": 0.424803,
+          "trips_resolved": true,
+          "completes": true,
+          "certain_pass": true,
+          "possible_pass": true,
+          "pass": true,
+          "ambiguous": false
+        }
+      ]
+    }
+  ],
+  "yield_certain": {
+    "method": "clopper-pearson",
+    "passes": 2,
+    "n": 2,
+    "estimate": 1.0,
+    "confidence": 0.95,
+    "confidence_interval": {
+      "low": 0.15811388300841903,
+      "high": 1.0
+    },
+    "ci_halfwidth": 0.4209430584957905
+  },
+  "yield_possible": {
+    "method": "clopper-pearson",
+    "passes": 2,
+    "n": 2,
+    "estimate": 1.0,
+    "confidence": 0.95,
+    "confidence_interval": {
+      "low": 0.15811388300841903,
+      "high": 1.0
+    },
+    "ci_halfwidth": 0.4209430584957905
+  },
+  "capability": {
+    "n": 2,
+    "lsl_v": 0.025,
+    "confidence": 0.95,
+    "method": "exact-bracket-envelope-over-bissell-ci",
+    "mean_bracket_v": {
+      "low": 0.387292,
+      "high": 0.412292
+    },
+    "cpk_bracket_range": {
+      "low": 3.5319434550916973,
+      "high": 7681.669889308193
+    },
+    "cpk_confidence_interval": {
+      "low": -2964.3858062819113,
+      "high": 18327.7255848983
+    },
+    "sigma_to_spec_bracket_range": {
+      "low": 10.595830365275091,
+      "high": 23045.00966792458
+    },
+    "sigma_to_spec_confidence_interval": {
+      "low": -8893.157418845734,
+      "high": 54983.1767546949
+    },
+    "unbounded_below": false,
+    "unbounded_above": false,
+    "lower_endpoint": {
+      "n": 2,
+      "cpk": 6.825154895262916,
+      "cpk_confidence_interval": {
+        "low": -2.6451276769060725,
+        "high": 16.295437467431906
+      },
+      "sigma_to_spec": 20.475464685788747,
+      "sigma_to_spec_confidence_interval": {
+        "low": -7.935383030718217,
+        "high": 48.886312402295715
+      }
+    },
+    "upper_endpoint": {
+      "n": 2,
+      "cpk": 7.296126122524883,
+      "cpk_confidence_interval": {
+        "low": -2.826150294267851,
+        "high": 17.418402539317615
+      },
+      "sigma_to_spec": 21.88837836757465,
+      "sigma_to_spec_confidence_interval": {
+        "low": -8.478450882803553,
+        "high": 52.25520761795285
+      }
+    }
+  },
+  "margin_lo_v": {
+    "n": 2,
+    "mean": 0.387292,
+    "sd": 0.017694,
+    "min": 0.37478,
+    "max": 0.399803
+  },
+  "margin_hi_v": {
+    "n": 2,
+    "mean": 0.412292,
+    "sd": 0.017694,
+    "min": 0.39978,
+    "max": 0.424803
+  },
+  "margin_write0_lo_v": {
+    "n": 2,
+    "mean": 0.412162,
+    "sd": 0.017674,
+    "min": 0.399665,
+    "max": 0.42466
+  },
+  "margin_write1_lo_v": {
+    "n": 2,
+    "mean": 0.387292,
+    "sd": 0.017694,
+    "min": 0.37478,
+    "max": 0.399803
+  },
+  "l_drv_write0_v": {
+    "n": 2,
+    "mean": 0.000337,
+    "sd": 4e-06,
+    "min": 0.000334773,
+    "max": 0.000339887
+  },
+  "l_drv_write1_v": {
+    "n": 2,
+    "mean": 0.000209,
+    "sd": 1.6e-05,
+    "min": 0.000197082,
+    "max": 0.000220102
+  },
+  "l_trip_write0_lo_v": {
+    "n": 2,
+    "mean": 0.4125,
+    "sd": 0.017678,
+    "min": 0.4,
+    "max": 0.425
+  },
+  "l_trip_write1_lo_v": {
+    "n": 2,
+    "mean": 0.3875,
+    "sd": 0.017678,
+    "min": 0.375,
+    "max": 0.4
+  },
+  "correlation": {
+    "l_drv_write0_vs_l_trip_write0": null,
+    "l_drv_write1_vs_l_trip_write1": null,
+    "l_trip_write0_vs_l_trip_write1": null,
+    "l_drv_write0_vs_l_drv_write1": null,
+    "margin_write0_vs_margin_write1": null
+  },
+  "non_monotonic_trip_samples": 0,
+  "saturated_trip_samples": 0,
+  "samples": [
+    {
+      "sample_index": 0,
+      "corner_id": "mos_tt_mismatch/1.200V/25C/mc0",
+      "base_corner_id": "mos_tt_mismatch/1.200V/25C",
+      "klt_status": "pass",
+      "polarity": {
+        "a": {
+          "written": 0,
+          "flips": "111111111111111110000000000000000",
+          "monotonic": true,
+          "saturated": false,
+          "resolved": true,
+          "trip_lo_v": 0.4,
+          "trip_hi_v": 0.425,
+          "flip_time_ns": 0.0871,
+          "l_drv_v": 0.000334773,
+          "checks": {
+            "flipped_within_pulse": true,
+            "value_holds": true,
+            "half_selected_retained": true
+          },
+          "margin_lo_v": 0.399665,
+          "margin_hi_v": 0.424665
+        },
+        "b": {
+          "written": 1,
+          "flips": "111111111111111100000000000000000",
+          "monotonic": true,
+          "saturated": false,
+          "resolved": true,
+          "trip_lo_v": 0.375,
+          "trip_hi_v": 0.4,
+          "flip_time_ns": 0.0699,
+          "l_drv_v": 0.000220102,
+          "checks": {
+            "flipped_within_pulse": true,
+            "value_holds": true,
+            "half_selected_retained": true
+          },
+          "margin_lo_v": 0.37478,
+          "margin_hi_v": 0.39978
+        }
+      },
+      "margin_lo_v": 0.37478,
+      "margin_hi_v": 0.39978,
+      "trips_resolved": true,
+      "completes": true,
+      "certain_pass": true,
+      "possible_pass": true,
+      "pass": true,
+      "ambiguous": false
+    },
+    {
+      "sample_index": 1,
+      "corner_id": "mos_tt_mismatch/1.200V/25C/mc1",
+      "base_corner_id": "mos_tt_mismatch/1.200V/25C",
+      "klt_status": "pass",
+      "polarity": {
+        "a": {
+          "written": 0,
+          "flips": "111111111111111111000000000000000",
+          "monotonic": true,
+          "saturated": false,
+          "resolved": true,
+          "trip_lo_v": 0.425,
+          "trip_hi_v": 0.45,
+          "flip_time_ns": 0.0878,
+          "l_drv_v": 0.000339887,
+          "checks": {
+            "flipped_within_pulse": true,
+            "value_holds": true,
+            "half_selected_retained": true
+          },
+          "margin_lo_v": 0.42466,
+          "margin_hi_v": 0.44966
+        },
+        "b": {
+          "written": 1,
+          "flips": "111111111111111110000000000000000",
+          "monotonic": true,
+          "saturated": false,
+          "resolved": true,
+          "trip_lo_v": 0.4,
+          "trip_hi_v": 0.425,
+          "flip_time_ns": 0.067,
+          "l_drv_v": 0.000197082,
+          "checks": {
+            "flipped_within_pulse": true,
+            "value_holds": true,
+            "half_selected_retained": true
+          },
+          "margin_lo_v": 0.399803,
+          "margin_hi_v": 0.424803
+        }
+      },
+      "margin_lo_v": 0.399803,
+      "margin_hi_v": 0.424803,
+      "trips_resolved": true,
+      "completes": true,
+      "certain_pass": true,
+      "possible_pass": true,
+      "pass": true,
+      "ambiguous": false
+    }
+  ]
+}
