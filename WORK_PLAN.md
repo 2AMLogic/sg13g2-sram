@@ -6,7 +6,7 @@ refreshes this file. Date the snapshot with `git log -1 -- WORK_PLAN.md`.
 Only the region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-13T05:00:49Z (snapshot; compare against live labels)_
+_Generated: 2026-12-17T17:13:20Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -36,7 +36,7 @@ _None._
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#361**: T1 item 8 — separate measured bitcell margins from macro-level requirements
+_None._
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -51,18 +51,20 @@ Issues currently being built (`loom:building`).
 - **#107**: layout: route global control fan-out and per-slice DL/DOUT
 - **#126**: netlist: scalar WEN vs the origin's per-bit WEN[31:0]; Views row ratified by #79 assumes the per-bit interface
 - **#345**: Measure min clock pulse, read/write energy and standby leakage for the ratified sram record
+- **#359**: Measure worst-polarity write margin on one mismatched SRAM column
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
 - **#355**: feat(sim/macro): record minimum clock pulse, energy per access and standby leakage at 45 corners *(held)*
+- **#364**: feat: pair single-column write-margin Monte Carlo across PVT *(held)*
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#357**: chore(loom): resync installed Loom to v0.20.125
+_None._
 
 ## Proposed
 
@@ -75,7 +77,7 @@ Issues carrying `loom:curated`.
 - **#126**: netlist: scalar WEN vs the origin's per-bit WEN[31:0]; Views row ratified by #79 assumes the per-bit interface *(curated)*
 - **#230**: T1 item 6, pilot: size the write-margin Monte Carlo cost at small n and move the level search onto klt's built-in bisection (feeds the #68 budget decision) *(curated)* *(held)*
 - **#345**: Measure min clock pulse, read/write energy and standby leakage for the ratified sram record *(curated)*
-- **#361**: T1 item 8 — separate measured bitcell margins from macro-level requirements *(curated)*
+- **#359**: Measure worst-polarity write margin on one mismatched SRAM column *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -92,11 +94,11 @@ _None._
 | Operator merge-risk holds | 0 |
 | Very important | 1 |
 | Important | 8 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
-| In Progress (`loom:building`) | 3 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| In Progress (`loom:building`) | 4 |
 | Held, no other bucket | 2 |
-| PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 1 |
+| PRs awaiting review | 2 |
+| Approved PRs awaiting merge | 0 |
 | Curated | 8 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |

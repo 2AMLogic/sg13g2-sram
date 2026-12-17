@@ -3,11 +3,27 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage agent. Newest first.
 
+## Archives
+
+- [2026-10](work_log/WORK_LOG_2026-10.md)
+
 ## Entries
+
+### 2026-12-17
+
+- **PR #367**: Bump Repo Skills 0.26.1 -> 0.29.20
+
+### 2026-12-16
+
+- **PR #366**: chore(loom): resync installed Loom to v0.20.144
+- **PR #365**: chore(loom): resync installed Loom to v0.20.136
 
 ### 2026-12-13
 
+- **PR #363**: feat(sim): generate SRAM characterization table by measurement scope
 - **PR #360**: feat(sim/array): add deterministic PVT write signoff evidence
+- **Issue #361** (closed): T1 item 8 — separate measured bitcell margins from macro-level requirements
+- **Issue #71** (closed): spec: write-margin definition under-specified
 - **Issue #358** (closed): Collect deterministic SRAM write signoff evidence across PVT
 
 ### 2026-12-08
@@ -329,11 +345,3 @@ triage agent. Newest first.
 
 - **PR #10**: refactor(sim): take OpenVAF tag from build-osdi.sh and drop duplicate pins in pdk.json
 - **Issue #9** (closed): Remove duplicated osdi_toolchain block from sim/pdk.json: false 'not consumed' claim, second copy of vendored pins
-
-### 2026-10-17
-
-- **PR #8**: feat(sim): pin IHP-Open-PDK, vendor OSDI build, add four-device smoke record
-- **PR #7**: docs(spec): propose SG13G2 SRAM spec, porting plan and bitcell decision
-- **PR #1**: chore(loom): Install Loom 0.19.1181
-- **Issue #5** (closed): T1 item 9: pin IHP-Open-PDK, adopt the sibling OSDI model build by pinned reference, and commit a smoke simulation
-- **Issue #2** (closed): Draft and ratify the target spec
