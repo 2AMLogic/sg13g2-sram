@@ -6,7 +6,7 @@ refreshes this file. Date the snapshot with `git log -1 -- WORK_PLAN.md`.
 Only the region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-17T17:13:20Z (snapshot; compare against live labels)_
+_Generated: 2026-12-19T17:59:23Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -57,7 +57,6 @@ Issues currently being built (`loom:building`).
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#355**: feat(sim/macro): record minimum clock pulse, energy per access and standby leakage at 45 corners *(held)*
 - **#364**: feat: pair single-column write-margin Monte Carlo across PVT *(held)*
 
 ## Approved (Awaiting Merge)
@@ -96,8 +95,8 @@ _None._
 | Important | 8 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 4 |
-| Held, no other bucket | 2 |
-| PRs awaiting review | 2 |
+| Held, no other bucket | 1 |
+| PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 0 |
 | Curated | 8 |
 | Architect / Hermit proposals | 0 |
