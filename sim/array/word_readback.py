@@ -424,7 +424,7 @@ def cmd_reduce(report: str, label: str) -> dict:
 
 
 def weak_driver_detected(negctl: dict, nominal_pass: bool) -> dict:
-    """Credit target failures only against a passing grid and a complete control capture."""
+    """Credit target failures only after a passing grid and verified control preloads."""
     corners = negctl["corners"]
     inconclusive = {"status": "inconclusive", "corners": []}
     if not nominal_pass or negctl["report_status"] != "pass" or not corners:
@@ -432,6 +432,8 @@ def weak_driver_detected(negctl: dict, nominal_pass: bool) -> dict:
     failed = []
     for c in corners:
         if c["klt_status"] != "pass" or c.get("error") or any(f["absent_pins"] for f in c["failures"]):
+            return inconclusive
+        if c["checks"]["preload_verified"] is not True:
             return inconclusive
         if False in (c["stages"]["a"]["target_ok"], c["stages"]["b"]["target_ok"]):
             failed.append(c["corner_id"])
@@ -476,7 +478,7 @@ def submission_path(request_path: Path) -> Path:
 
 
 def _repo_name(path: Path) -> str:
-    """Repo-relative path, as a report's netlist closure names it; absolute outside the repo."""
+    """Name a submitted file relative to the checkout, or by its absolute path outside it."""
     path = path.resolve()
     return path.relative_to(REPO).as_posix() if path.is_relative_to(REPO) else str(path)
 
@@ -525,6 +527,12 @@ def write_request(out: Path, request: dict) -> None:
     submission_path(out).write_text(json.dumps(submission, indent=2) + "\n")
 
 
+def _matches_report_path(submitted: str, entry: dict) -> bool:
+    if Path(submitted).is_absolute():
+        return entry.get("scope") == "external" and "path" in entry and entry["path"] is None
+    return entry.get("scope", "repo") == "repo" and entry.get("path") == submitted
+
+
 def verified_request(path: Path, report: dict) -> tuple[dict, dict]:
     submission = json.loads(submission_path(path).read_text())
     payload = path.read_bytes()
@@ -534,11 +542,17 @@ def verified_request(path: Path, report: dict) -> tuple[dict, dict]:
     if stimulus(request) != submission.get("stimulus"):
         raise SystemExit(f"word_readback.py: {path.name} stimulus is incompatible with this reducer")
     closure = (report.get("environment") or {}).get("netlist_closure") or []
-    ran = {e.get("path"): e.get("sha256") for e in closure}
-    if ran != submission["files"]:
-        differs = sorted(str(f) for f in set(ran) | set(submission["files"]) if ran.get(f) != submission["files"].get(f))
-        raise SystemExit(f"word_readback.py: {path.name} report does not match its submission: {', '.join(differs) or 'no netlist closure'}")
-    if (report.get("netlist") or {}).get("path") != submission["netlist"]:
+    bench = submission["netlist"]
+    files = submission["files"]
+    # KLT lists the top-level bench first, followed by its one macro include.
+    # Match each digest in that role even when KLT redacts both external paths.
+    names = [bench, *(name for name in files if name != bench)]
+    if bench not in files or len(closure) != len(names) or any(
+        not _matches_report_path(name, entry) or entry.get("sha256") != files[name]
+        for name, entry in zip(names, closure)
+    ):
+        raise SystemExit(f"word_readback.py: {path.name} report does not match its submission: {closure}")
+    if not _matches_report_path(bench, report.get("netlist") or {}):
         raise SystemExit(f"word_readback.py: {path.name} report names a different top-level bench")
     return request, submission
 
@@ -576,13 +590,13 @@ def schematic_revision(grid: dict, control: dict) -> dict:
     weak_macro, count = weaken(nominal_macro.decode(), "write")
     control_bench = control["netlist"]
     include = control["include"]
-    weak_path = os.path.normpath(Path(control_bench).parent / include)
     source = b".include ../../design/macro/macro.spice\n"
     weak_bench = nominal_bench.replace(source, f".include {include}\n".encode())
-    expected = {control_bench: hashlib.sha256(weak_bench).hexdigest(),
-                weak_path: hashlib.sha256(weak_macro.encode()).hexdigest()}
+    # The verified closure identifies the included file even if it crossed the checkout boundary.
+    included = [digest for path, digest in control["files"].items() if path != control_bench]
     if (control["commit"] != commit or count != 4 or nominal_bench.count(source) != 1
-            or control["files"] != expected):
+            or control["files"].get(control_bench) != hashlib.sha256(weak_bench).hexdigest()
+            or included != [hashlib.sha256(weak_macro.encode()).hexdigest()]):
         raise SystemExit(f"word_readback.py: control is not the 0.15 um weak-driver variant of {commit}")
     return {"commit": commit, "macro_spice": MACRO_SPICE, "macro_spice_sha256": files[MACRO_SPICE],
             "bench_sha256": files[bench]}

@@ -128,10 +128,15 @@ def test_rail_only_failure_names_the_lane_even_in_a_partial_word():
         assert failure["absent_pins"] == missing
 
 
-def _report(bench: Path, values: dict) -> dict:
-    return {"status": "pass", "netlist": {"path": wr._repo_name(bench)},
-            "environment": {"netlist_closure": [{"path": p, "sha256": h}
-                                                 for p, h in wr.netlist_closure(bench).items()]},
+def _report(bench: Path, values: dict, macro: Path = REPO / wr.MACRO_SPICE) -> dict:
+    # KLT records the bench first, then its include. External names are redacted.
+    closure = []
+    for path in (bench.resolve(), macro.resolve()):
+        location = ({"scope": "repo", "path": path.relative_to(REPO).as_posix()}
+                    if path.is_relative_to(REPO) else {"scope": "external", "path": None})
+        closure.append({**location, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+    return {"status": "pass", "netlist": {k: closure[0][k] for k in ("scope", "path")},
+            "environment": {"netlist_closure": closure},
             "corners": [{"corner_id": "mos_tt/1.200V/25C", "supply_v": {"vdd": VDD}, "status": "pass",
                          "measurements": [{"name": n, "value": v} for n, v in values.items()]}]}
 
@@ -155,17 +160,17 @@ def test_public_reducer_gates_execution_and_keeps_observations():
 
 
 def _record(tmp: Path, *, nominal_twice=False, grid_closure=None, step=wr.MAX_STEP_PS,
-            typical=True, alter_control=False) -> Path:
+            typical=True, alter_control=False, macro_dir=None) -> Path:
     """Run the submission writer on real decks and pair the requests with synthetic captures."""
     (tmp / "requests").mkdir()
     (tmp / "reports").mkdir()
     nominal = HERE / "bench_word.cir"
     weak = tmp / "weak.cir"
-    macro = tmp / "macro_weakdrv.spice"
+    macro = (macro_dir or tmp) / "macro_weakdrv.spice"
     text, count = wr.weaken((REPO / wr.MACRO_SPICE).read_text(), "write")
     assert count == 4
     macro.write_text(text)
-    wr.negctl_bench(str(nominal), str(weak), {"macro.spice": "./macro_weakdrv.spice"})
+    wr.negctl_bench(str(nominal), str(weak), {"macro.spice": str(macro)})
     if alter_control:
         weak.write_text(weak.read_text().replace("Bcen CEN 0 V = 0", "Bcen CEN 0 V = 1"))
     for is_control, name, bench, report in (
@@ -178,7 +183,7 @@ def _record(tmp: Path, *, nominal_twice=False, grid_closure=None, step=wr.MAX_ST
         values = _good()
         if is_control:
             _flip(values, "wa_t", 7)
-        body = _report(bench, values)
+        body = _report(bench, values, macro if bench == weak else REPO / wr.MACRO_SPICE)
         if grid_closure is not None and not is_control:
             body["environment"]["netlist_closure"] = grid_closure
         with gzip.open(tmp / "reports" / f"{report}.json.gz", "wt") as f:
@@ -267,6 +272,53 @@ def test_control_requires_the_requested_supply_and_complete_evidence():
             assert record["word_readback"]["all_pass"]
             assert ctl["status"] == expected and not ctl["control_detected"]
             assert f"(0.15 um stacks): {expected}." in (rec / "SUMMARY.md").read_text()
+
+
+def test_stuck_low_control_is_inconclusive_and_keeps_preload_reads():
+    with tempfile.TemporaryDirectory(dir=REPO) as tmp:
+        rec = _record(Path(tmp))
+        report = _read_capture(rec, "negctl_word")
+        for m in report["corners"][0]["measurements"]:
+            if m["name"] != "vdd_check":
+                m["value"] = 0.0
+        _write_capture(rec, "negctl_word", report)
+        record = wr.cmd_assemble_record(rec, "stamp")
+        assert record["word_readback"]["all_pass"]
+        ctl = record["weak_driver_negative_control"]
+        assert ctl["status"] == "inconclusive" and not ctl["control_detected"] and not ctl["corners"]
+        assert "(0.15 um stacks): inconclusive." in (rec / "SUMMARY.md").read_text()
+        [corner] = json.loads((rec / ctl["detail_file"]).read_text())["corners"]
+        assert corner["checks"]["preload_verified"] is False
+        for cycle in ("vfy0", "vfy1"):
+            assert corner["reads"][cycle]["observed_word"] == 0
+            assert corner["reads"][cycle]["lanes_off"]
+
+
+def test_external_control_requires_the_bench_and_macro_hashes_in_their_roles():
+    with tempfile.TemporaryDirectory() as tmp:
+        rec = _record(Path(tmp))
+        report = _read_capture(rec, "negctl_word")
+        bench, macro = report["environment"]["netlist_closure"]
+        assert report["netlist"] == {"path": None, "scope": "external"}
+        assert bench["path"] is macro["path"] is None and bench["sha256"] != macro["sha256"]
+        assert wr.cmd_assemble_record(rec, "stamp")["weak_driver_negative_control"]["control_detected"]
+        for invalid in ([macro, bench], [bench, bench], [macro, macro], [bench], [bench, macro, macro],
+                        [bench, {**macro, "scope": "absent"}]):
+            report["environment"]["netlist_closure"] = invalid
+            _write_capture(rec, "negctl_word", report)
+            assert "report does not match its submission" in _refused(wr.cmd_assemble_record, rec, "stamp")
+        report["environment"]["netlist_closure"] = [bench, macro]
+        report["netlist"]["scope"] = "absent"
+        _write_capture(rec, "negctl_word", report)
+        assert "different top-level bench" in _refused(wr.cmd_assemble_record, rec, "stamp")
+
+
+def test_control_include_can_cross_the_checkout_boundary():
+    with tempfile.TemporaryDirectory(dir=REPO) as inside, tempfile.TemporaryDirectory() as outside:
+        for bench_dir, macro_dir in ((inside, outside), (outside, inside)):
+            rec = _record(Path(bench_dir), macro_dir=Path(macro_dir))
+            ctl = wr.cmd_assemble_record(rec, "stamp")["weak_driver_negative_control"]
+            assert ctl["control_detected"]
 
 
 def test_partial_word_updates_rail_extrema_and_disqualifies_control():
