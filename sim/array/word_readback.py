@@ -12,7 +12,7 @@ Subcommands (reports are `klt sim` envelopes, plain or .json.gz):
   request <out.json> [--netlist PATH] [--typical]
       The `klt sim` request: the spec's 45-corner grid, or the single point mos_tt / 1.20 V / 25 C.
       Also writes <out>.submission.json: the revision and the hash of the netlist and every file it
-      includes, as submitted. Refuses a tracked file that differs from HEAD.
+      includes, the request digest and the submitted stimulus. Refuses a tracked file that differs from HEAD.
   reduce <report> <label>
       Per corner, the expected and observed word of every read, named by its address.
   assemble-record <record-dir> <stamp>
@@ -42,7 +42,7 @@ sys.path.insert(0, str(HERE.parent / "lib" / "common"))
 
 import array_post as ap  # noqa: E402
 import write_signoff as ws  # noqa: E402
-from post_common import base_request, load_report, negctl_bench, parse_negctl_args  # noqa: E402
+from post_common import base_request, load_report, negctl_bench, parse_negctl_args, weaken  # noqa: E402
 
 # bench_word.cir: cycles of 8 ns, CLK high 3 ns (the control timing bench_access.cir verified).
 # Address, data and write controls change in the CLK-low phase (latches transparent), 3 ns before an edge.
@@ -311,23 +311,24 @@ def _read(m: dict, kind: str, addr: int, word: int, slug: str, vdd: float) -> di
     row = {"cycle": slug, "address": f"0x{addr:02X}", "stage": stage_of(slug),
            "role": "target" if addr == TARGET_ADDR else "neighbor",
            "expected_word": word, "expected_hex": _hex(word), "sample_ns": sample_ns(slug)}
+    sampled = [(k, v) for k, v in enumerate(pins) if ap._num(v)]
+    bad = [k for k, v in sampled if (v > 0.5 * vdd) != _bit(word, k)]
+    short = [k for k, v in sampled
+             if not (v > RAIL_FRACTION * vdd if _bit(word, k) else v < (1 - RAIL_FRACTION) * vdd)]
+    row.update(lanes_off=bad, pins_outside_rail=short, absent_pins=absent)
     if absent:
         # Pins that were sampled still count: a lane already wrong stays a failure next to the omission.
-        bad = [k for k, v in enumerate(pins) if ap._num(v) and (v > 0.5 * vdd) != _bit(word, k)]
-        short = [k for k, v in enumerate(pins) if ap._num(v)
-                 and not (v > RAIL_FRACTION * vdd if _bit(word, k) else v < (1 - RAIL_FRACTION) * vdd)]
         error = "word mismatch; absent sample" if bad else "pin short of its rail; absent sample" if short else "absent sample"
         return {**row, "observed_word": None, "observed_hex": None, "word_match": False if bad else None,
                 "rails_ok": False if short else None, "ok": False if short else None, "pass": False,
-                "lanes_off": bad, "absent_pins": absent, "error": error}
+                "error": error}
     observed = sum((v > 0.5 * vdd) << k for k, v in enumerate(pins))
     min_high = min(v for k, v in enumerate(pins) if _bit(word, k))
     max_low = max(v for k, v in enumerate(pins) if not _bit(word, k))
-    rails = min_high > RAIL_FRACTION * vdd and max_low < (1 - RAIL_FRACTION) * vdd
+    rails = not short
     match = observed == word
     return {**row, "observed_word": observed, "observed_hex": _hex(observed), "word_match": match, "rails_ok": rails,
             "min_high_v": min_high, "max_low_v": max_low,
-            "lanes_off": [k for k in range(N_BITS) if _bit(observed, k) != _bit(word, k)], "absent_pins": [],
             "ok": match and rails, "pass": match and rails,
             "error": None if match and rails else "word mismatch" if not match else "pin short of its rail"}
 
@@ -355,15 +356,15 @@ def verdict_word(m: dict) -> dict:
     checks = {"preload_verified": _aggregate([reads[c[3]] for c in READS if c[0] == VERIFY])[1]}
     for tag in "ab":
         checks[f"after_{tag}_target"], checks[f"after_{tag}_neighbors"] = stages[tag]["target_ok"], stages[tag]["neighbors_ok"]
-    failures = [{k: r[k] for k in ("cycle", "address", "stage", "expected_hex", "observed_hex", "lanes_off", "absent_pins", "error")}
-                for r in reads.values() if not r["pass"]]
+    failure_fields = ("cycle", "address", "stage", "expected_hex", "observed_hex",
+                      "lanes_off", "pins_outside_rail", "absent_pins", "error")
+    failures = [{k: r[k] for k in failure_fields} for r in reads.values() if not r["pass"]]
     return {"vdd_v": vdd, "reads": reads, "stages": stages, "checks": checks, "failures": failures,
             "pass": all(v is True for v in checks.values())}
 
 
-def cmd_reduce(report: str, label: str) -> dict:
-    rep = load_report(report)
-    out = {"label": label, "kind": "simulated",
+def reduce_report(rep: dict, label: str) -> dict:
+    out = {"label": label, "kind": "simulated", "report_status": rep.get("status"),
            "definition": "a word is read back through Q[31:0]; bit k is Q[k] above 50 % of VDD; a read passes when the "
                          "word equals the expected one and every pin is within 10 % of its rail; an absent sample never "
                          "passes and is reported as absent, not as a mismatch",
@@ -375,12 +376,26 @@ def cmd_reduce(report: str, label: str) -> dict:
             entry.update(error=ap._err(c), **{"pass": False})
         else:
             entry.update(verdict_word(m))
+        if c["status"] != "pass" or c.get("engine_exit_code", 0) != 0 or c.get("engine_killed_by_signal"):
+            entry["pass"] = False
+            entry["error"] = (ap._err(c) if c.get("diagnostics") else
+                              f"klt status {c['status']}, simulator exit {c.get('engine_exit_code')}, "
+                              f"signal {c.get('engine_killed_by_signal')}")
         out["corners"].append(entry)
-    return ap._finish(out)
+    ap._finish(out)
+    if out["report_status"] != "pass":
+        out.update(all_pass=False, any_fail=True)
+    return out
+
+
+def cmd_reduce(report: str, label: str) -> dict:
+    return reduce_report(load_report(report), label)
 
 
 def weak_driver_detected(negctl: dict) -> dict:
     """The control counts only when a target read failed in an executed corner, never on a missing run."""
+    if negctl["report_status"] != "pass":
+        return {"status": "inconclusive", "corners": []}
     measured = [c for c in negctl["corners"] if c["klt_status"] == "pass" and not c.get("error")]
     failed = [c["corner_id"] for c in measured if False in (c["stages"]["a"]["target_ok"], c["stages"]["b"]["target_ok"])]
     return {"status": "detected" if failed else "not detected", "corners": failed}
@@ -388,7 +403,11 @@ def weak_driver_detected(negctl: dict) -> dict:
 
 # --- record ----------------------------------------------------------------------------------
 
-def stimulus() -> dict:
+def stimulus(request: dict) -> dict:
+    analysis = request["analysis"]
+    step = re.fullmatch(rf"([1-9][0-9]*)p {T_STOP_NS:g}n 0 \1p uic", analysis["args"])
+    if analysis["kind"] != "tran" or not step or request["measurements"] != measurements():
+        raise SystemExit("word_readback.py: unsupported readback analysis or measurement definitions")
     return {
         "bench": "sim/array/bench_word.cir", "macro_instance": MACRO_INSTANCE,
         "clock": {"period_ns": PERIOD_NS, "high_ns": HIGH_NS, "first_edge_ns": FIRST_EDGE_NS},
@@ -402,7 +421,7 @@ def stimulus() -> dict:
                     "expected_hex": None if kind == WRITE else _hex(word),
                     "clk_edge_ns": EDGES_NS[slug], "sample_ns": sample_ns(slug) if kind != WRITE else None}
                    for kind, addr, word, slug in CYCLES],
-        "t_stop_ns": T_STOP_NS, "max_step_ps": MAX_STEP_PS,
+        "t_stop_ns": T_STOP_NS, "max_step_ps": int(step[1]), "analysis": analysis,
         "solver": "KLU (.option klu); operating point skipped with uic, every cell starts from its .ic state",
     }
 
@@ -440,39 +459,74 @@ def netlist_closure(netlist: Path) -> dict[str, str]:
     return out
 
 
-def _committed_sha256(commit: str, path: str) -> str | None:
-    """Hash of `path` as committed at `commit`; None if that revision does not have it."""
-    got = subprocess.run(["git", "show", f"{commit}:{path}"], cwd=REPO, capture_output=True)
-    return hashlib.sha256(got.stdout).hexdigest() if got.returncode == 0 else None
+def _committed(commit: str, path: str) -> bytes:
+    got = subprocess.run(["git", "cat-file", "blob", f"{commit}:{path}"], cwd=REPO, capture_output=True)
+    if got.returncode:
+        raise SystemExit(f"word_readback.py: cannot read {path} at submitted revision {commit}")
+    return got.stdout
 
 
-def capture_submission(netlist: Path) -> dict:
-    """The revision and file hashes of what is about to be submitted."""
+def write_request(out: Path, request: dict) -> None:
+    """Archive the settings alongside the identity of the deck about to be submitted."""
+    netlist = out.parent / request["netlist"]
     commit = _git("rev-parse", "HEAD")
     files = netlist_closure(netlist)
-    tracked = set(_git("ls-files", "--", *[f for f in files if not Path(f).is_absolute()]).splitlines())
-    dirty = sorted(f for f in tracked if _committed_sha256(commit, f) != files[f])
+    repo_paths = [f for f in files if not Path(f).is_absolute()]
+    tracked = _git("ls-files", "--", *repo_paths).splitlines() if repo_paths else []
+    dirty = sorted(f for f in tracked if hashlib.sha256(_committed(commit, f)).hexdigest() != files[f])
     if dirty:
         raise SystemExit(f"word_readback.py: commit before submitting, differs from HEAD: {', '.join(dirty)}")
-    return {"commit": commit, "netlist": _repo_name(netlist), "files": files}
+    # Keep the include spelling so replay can reconstruct the control bench byte for byte,
+    # even if the generated control files are no longer in the checkout.
+    includes = re.findall(r"(?mi)^\.include\s+(\S+)[ \t]*$", netlist.read_text())
+    if len(includes) != 1:
+        raise SystemExit("word_readback.py: expected one macro include in the readback bench")
+    payload = (json.dumps(request, indent=2) + "\n").encode()
+    submission = {"commit": commit, "netlist": _repo_name(netlist), "files": files, "include": includes[0],
+                  "request_sha256": hashlib.sha256(payload).hexdigest(), "stimulus": stimulus(request)}
+    out.write_bytes(payload)
+    submission_path(out).write_text(json.dumps(submission, indent=2) + "\n")
 
 
-def verify_submission(report: dict, submission: dict, label: str) -> None:
-    """The report must have simulated exactly the files captured at submission."""
+def verified_request(path: Path, report: dict) -> tuple[dict, dict]:
+    submission = json.loads(submission_path(path).read_text())
+    payload = path.read_bytes()
+    if hashlib.sha256(payload).hexdigest() != submission.get("request_sha256"):
+        raise SystemExit(f"word_readback.py: {path.name} does not match a captured request digest")
+    request = json.loads(payload)
+    if stimulus(request) != submission.get("stimulus"):
+        raise SystemExit(f"word_readback.py: {path.name} stimulus is incompatible with this reducer")
     closure = (report.get("environment") or {}).get("netlist_closure") or []
     ran = {e.get("path"): e.get("sha256") for e in closure}
     if ran != submission["files"]:
         differs = sorted(str(f) for f in set(ran) | set(submission["files"]) if ran.get(f) != submission["files"].get(f))
-        raise SystemExit(f"word_readback.py: {label} report does not match its submission: {', '.join(differs) or 'no netlist closure'}")
+        raise SystemExit(f"word_readback.py: {path.name} report does not match its submission: {', '.join(differs) or 'no netlist closure'}")
+    if (report.get("netlist") or {}).get("path") != submission["netlist"]:
+        raise SystemExit(f"word_readback.py: {path.name} report names a different top-level bench")
+    return request, submission
 
 
-def schematic_revision(submission: dict) -> dict:
-    """The simulated schematic, from the submission (never from the checkout doing the reduction)."""
-    commit, files = submission["commit"], submission["files"]
-    bench = _repo_name(HERE / "bench_word.cir")
-    for path in (MACRO_SPICE, bench):
-        if path not in files or _committed_sha256(commit, path) != files[path]:
-            raise SystemExit(f"word_readback.py: the submitted {path} is not the one committed at {commit}")
+def schematic_revision(grid: dict, control: dict) -> dict:
+    """Prove both reported decks from the same nominal revision and the four-device rewrite."""
+    commit = grid["commit"]
+    bench = "sim/array/bench_word.cir"
+    nominal_bench = _committed(commit, bench)
+    nominal_macro = _committed(commit, MACRO_SPICE)
+    files = {bench: hashlib.sha256(nominal_bench).hexdigest(), MACRO_SPICE: hashlib.sha256(nominal_macro).hexdigest()}
+    if grid["netlist"] != bench or grid["files"] != files:
+        raise SystemExit(f"word_readback.py: nominal bench or {MACRO_SPICE} differs from {commit}")
+
+    weak_macro, count = weaken(nominal_macro.decode(), "write")
+    control_bench = control["netlist"]
+    include = control["include"]
+    weak_path = os.path.normpath(Path(control_bench).parent / include)
+    source = b".include ../../design/macro/macro.spice\n"
+    weak_bench = nominal_bench.replace(source, f".include {include}\n".encode())
+    expected = {control_bench: hashlib.sha256(weak_bench).hexdigest(),
+                weak_path: hashlib.sha256(weak_macro.encode()).hexdigest()}
+    if (control["commit"] != commit or count != 4 or nominal_bench.count(source) != 1
+            or control["files"] != expected):
+        raise SystemExit(f"word_readback.py: control is not the 0.15 um weak-driver variant of {commit}")
     return {"commit": commit, "macro_spice": MACRO_SPICE, "macro_spice_sha256": files[MACRO_SPICE],
             "bench_sha256": files[bench]}
 
@@ -495,34 +549,45 @@ def _rail_extremes(result: dict) -> dict:
 def cmd_assemble_record(rec_dir: str, stamp: str) -> dict:
     rec = Path(rec_dir)
     rdir, requests = rec / "reports", rec / "requests"
-    pdk_pin = ws._pdk_pin()
-    sub_grid = json.loads(submission_path(requests / "request_word_grid.json").read_text())
-    sub_nc = json.loads(submission_path(requests / "request_word_negctl.json").read_text())
+    grid_path = requests / "request_word_grid.json"
+    control_path = requests / "request_word_negctl.json"
     rep = load_report(str(rdir / "word_grid.json.gz"))
     rep_nc = load_report(str(rdir / "negctl_word.json.gz"))
-    # Both are checked before anything is written.
-    verify_submission(rep, sub_grid, "word_grid")
-    verify_submission(rep_nc, sub_nc, "negctl_word")
-    rev = schematic_revision(sub_grid)
+    grid, sub_grid = verified_request(grid_path, rep)
+    negctl, sub_nc = verified_request(control_path, rep_nc)
+    rev = schematic_revision(sub_grid, sub_nc)
+    pdk_pin = json.loads(_committed(rev["commit"], "sim/pdk.json"))
+    if any(req["options"]["pdk_revision"] != pdk_pin["release_tag"] for req in (grid, negctl)):
+        raise SystemExit("word_readback.py: request PDK revision differs from the submitted schematic's pin")
+    for key in ("analysis", "engine", "models"):
+        if negctl[key] != grid[key]:
+            raise SystemExit(f"word_readback.py: grid and control requests differ in {key}")
+    grid_ids = ws.requested_corner_ids(grid["corners"])
+    control_ids = ws.requested_corner_ids(negctl["corners"])
+    if not control_ids or not control_ids <= grid_ids:
+        raise SystemExit("word_readback.py: control requires a matching nominal corner")
+    axes = grid["corners"]
+    count = len(grid_ids)
+    scope = (f"{count} requested corner{'s' if count != 1 else ''} "
+             f"({len(axes['process'])} process x {len(axes['supply_v']['vdd'])} supply x "
+             f"{len(axes['temperature_c'])} temperature), schematic, shared PRE_B")
 
-    res = cmd_reduce(str(rdir / "word_grid.json.gz"), "grid")
-    ws.reconcile_grid(res, rep, ws._requested_ids(requests / "request_word_grid.json"))
+    res = reduce_report(rep, "grid")
+    ws.reconcile_grid(res, rep, grid_ids)
     res["provenance"] = ws.extract_provenance(rep, pdk_pin)
-    res["schematic_revision"], res["mask_interface"], res["stimulus"] = rev, mask_interface(pdk_pin, rep), stimulus()
-    (rec / "word_readback.json").write_text(json.dumps(res, indent=2) + "\n")
+    res["schematic_revision"], res["mask_interface"], res["stimulus"] = rev, mask_interface(pdk_pin, rep), sub_grid["stimulus"]
 
-    nc = cmd_reduce(str(rdir / "negctl_word.json.gz"), "negctl_weak_driver")
-    ws.reconcile_grid(nc, rep_nc, ws._requested_ids(requests / "request_word_negctl.json"))
+    nc = reduce_report(rep_nc, "negctl_weak_driver")
+    ws.reconcile_grid(nc, rep_nc, control_ids)
     control = weak_driver_detected(nc)
     nc["provenance"] = ws.extract_provenance(rep_nc, pdk_pin)
-    (rec / "negctl_word.json").write_text(json.dumps(nc, indent=2) + "\n")
 
     prov, nc_prov = res["provenance"], nc["provenance"]
     wr = res
     record = {
         "stamp": stamp, "kind": "simulated", "issue": 373, "pdk_release_tag": pdk_pin["release_tag"],
-        "scope": "45 corners: 5 process x 3 supply x 3 temperature (spec/sram.md); schematic, shared PRE_B",
-        "schematic_revision": rev, "mask_interface": res["mask_interface"], "stimulus": stimulus(),
+        "scope": scope, "requested_corners": axes,
+        "schematic_revision": rev, "mask_interface": res["mask_interface"], "stimulus": sub_grid["stimulus"],
         "pdk_identity": {**prov["pdk_pin"], "model_sources_match_pin": prov["model_sources_match_pin"],
                          "all_shards_staged_models_match": prov["all_shards_staged_models_match"],
                          "all_shards_osdi_preload_match": prov["all_shards_osdi_preload_match"],
@@ -551,6 +616,8 @@ def cmd_assemble_record(rec_dir: str, stamp: str) -> dict:
             "per-bit WEN[31:0]: the netlist exposes a scalar WEN (PR #130)",
         ],
     }
+    (rec / "word_readback.json").write_text(json.dumps(res, indent=2) + "\n")
+    (rec / "negctl_word.json").write_text(json.dumps(nc, indent=2) + "\n")
     (rec / "record.json").write_text(json.dumps(record, indent=2) + "\n")
     (rec / "SUMMARY.md").write_text(render_summary(record))
     return record
@@ -599,9 +666,7 @@ def main() -> int:
         out = Path(a[1])
         # A relative netlist resolves from the request file's directory.
         net = opts[opts.index("--netlist") + 1] if "--netlist" in opts else os.path.relpath(HERE / "bench_word.cir", out.parent.resolve())
-        submission = capture_submission(out.parent / net)
-        out.write_text(json.dumps(make_request("--typical" in opts, net), indent=2) + "\n")
-        submission_path(out).write_text(json.dumps(submission, indent=2) + "\n")
+        write_request(out, make_request("--typical" in opts, net))
     elif a[0] == "negctl-bench" and len(a) >= 3:
         negctl_bench(a[1], a[2], parse_negctl_args(a, 3)[0])
     elif a[0] == "reduce" and len(a) == 3:
