@@ -177,8 +177,11 @@ Records are append-only: each run writes a new `records/<UTC>/` directory.
    host `klt` is a newer, unreleased build: minting with it stamps an
    unreproducible `provenance.klt_version` into the committed envelope, and its
    `--format json > …` form also emits a `manifest_entry` block the pinned
-   `--check` rejects. Items 1, 2 and 9 cannot be minted at the pin and the
-   script refuses them with the measured reason.
+   `--check` rejects. Items 1 and 9 mint at the pin as a refresh
+   (`--skip-local-only` carries the committed outcomes of the inventory's
+   `local_only` commands), and item 2 mints at the pin from the committed
+   `layout/sram_256x32/macro.gds`: `./attest/mint.sh 2 sha256:<hash>`, where
+   the hash is the one your own run of the generator produced.
 
 ## License
 
