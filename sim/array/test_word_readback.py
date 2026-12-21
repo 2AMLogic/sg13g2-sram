@@ -6,6 +6,7 @@ Run: python3 -I sim/array/test_word_readback.py
 from __future__ import annotations
 
 import gzip
+import hashlib
 import json
 import os
 import re
@@ -131,7 +132,7 @@ def _report(bench: Path, values: dict) -> dict:
     return {"status": "pass", "netlist": {"path": wr._repo_name(bench)},
             "environment": {"netlist_closure": [{"path": p, "sha256": h}
                                                  for p, h in wr.netlist_closure(bench).items()]},
-            "corners": [{"corner_id": "mos_tt/1.200V/25C", "status": "pass",
+            "corners": [{"corner_id": "mos_tt/1.200V/25C", "supply_v": {"vdd": VDD}, "status": "pass",
                          "measurements": [{"name": n, "value": v} for n, v in values.items()]}]}
 
 
@@ -195,7 +196,9 @@ def test_record_describes_the_submitted_pilot_and_weakened_control():
     assert record["word_readback"]["all_pass"] and record["weak_driver_negative_control"]["control_detected"]
     assert record["scope"].startswith("1 requested corner (")
     assert record["requested_corners"] == wr.ap._corners(True)
-    assert record["stimulus"]["max_step_ps"] == 50 and record["stimulus"]["analysis"]["args"] == "50p 84n 0 50p uic"
+    stim = record["requested_stimulus"]
+    assert stim["max_step_ps"] == 50 and stim["analysis"]["args"] == "50p 84n 0 50p uic"
+    assert all(link["status"] == "unverified" for link in record["request_to_run"].values())
 
 
 def test_record_keeps_full_grid_coverage_and_missing_results():
@@ -206,6 +209,80 @@ def test_record_keeps_full_grid_coverage_and_missing_results():
     assert record["word_readback"]["passing_corner_count"] == 1
     assert len(record["word_readback"]["failing_corners"]) == 44
     assert not record["word_readback"]["all_pass"]
+
+
+def _read_capture(rec: Path, label: str) -> dict:
+    with gzip.open(rec / "reports" / f"{label}.json.gz", "rt") as f:
+        return json.load(f)
+
+
+def _write_capture(rec: Path, label: str, report: dict) -> None:
+    with gzip.open(rec / "reports" / f"{label}.json.gz", "wt") as f:
+        json.dump(report, f)
+
+
+def test_copied_typical_capture_fails_at_other_requested_voltages():
+    with tempfile.TemporaryDirectory() as tmp:
+        rec = _record(Path(tmp), typical=False)
+        report = _read_capture(rec, "word_grid")
+        [typical] = report["corners"]
+        report["corners"] = [{**typical, "corner_id": f"{p}/{v:.3f}V/{t}C", "supply_v": {"vdd": v}}
+                             for p in wr.ap.PROCESS for v in wr.ap.SUPPLY_V for t in wr.ap.TEMP_C]
+        _write_capture(rec, "word_grid", report)
+        result = wr.cmd_assemble_record(rec, "stamp")["word_readback"]
+        assert result["passing_corner_count"] == 15 and len(result["failing_corners"]) == 30 and not result["all_pass"]
+        detail = json.loads((rec / "word_readback.json").read_text())
+        assert detail["vdd_tolerance_v"] == 0.001
+        for row in detail["corners"]:
+            assert row["reads"]["wa_t"]["observed_word"] == wr.PATTERN_A
+            assert row["vdd_v"] == VDD and row["requested_vdd_v"] == row["reported_vdd_v"]
+            assert row["pass"] == (row["requested_vdd_v"] == VDD)
+
+
+def test_supply_tolerance_and_inconsistent_report_metadata():
+    report = _report(HERE / "bench_word.cir", _good())
+    [corner] = report["corners"]
+    vdd = next(m for m in corner["measurements"] if m["name"] == "vdd_check")
+    for measured, expected in ((1.199, True), (1.201, True), (1.19899, False), (1.20101, False), (None, False)):
+        vdd["value"] = measured
+        assert wr.reduce_report(report, "grid")["all_pass"] == expected
+    vdd["value"] = 1.08
+    corner["supply_v"]["vdd"] = 1.08
+    [row] = wr.reduce_report(report, "grid")["corners"]
+    assert not row["pass"] and (row["requested_vdd_v"], row["reported_vdd_v"], row["vdd_v"]) == (VDD, 1.08, 1.08)
+
+
+def test_control_requires_the_requested_supply_and_complete_evidence():
+    with tempfile.TemporaryDirectory() as tmp:
+        rec = _record(Path(tmp))
+        report = _read_capture(rec, "negctl_word")
+        [corner] = report["corners"]
+        for measurements, expected in (({**_good(), "vdd_check": 1.08, "wa_t_q07": VDD}, "inconclusive"),
+                                       ({}, "inconclusive"), ({"vdd_check": VDD}, "inconclusive"),
+                                       (_good(), "not detected")):
+            corner["measurements"] = [{"name": k, "value": v} for k, v in measurements.items()]
+            _write_capture(rec, "negctl_word", report)
+            record = wr.cmd_assemble_record(rec, "stamp")
+            ctl = record["weak_driver_negative_control"]
+            assert record["word_readback"]["all_pass"]
+            assert ctl["status"] == expected and not ctl["control_detected"]
+            assert f"(0.15 um stacks): {expected}." in (rec / "SUMMARY.md").read_text()
+
+
+def test_partial_word_updates_rail_extrema_and_disqualifies_control():
+    with tempfile.TemporaryDirectory() as tmp:
+        rec = _record(Path(tmp))
+        report = _read_capture(rec, "word_grid")
+        values = _good()
+        values.update(wa_t_q01=0.95, wa_t_q00=0.18)
+        del values["wa_t_q03"]
+        report["corners"][0]["measurements"] = [{"name": k, "value": v} for k, v in values.items()]
+        _write_capture(rec, "word_grid", report)
+        record = wr.cmd_assemble_record(rec, "stamp")
+        assert record["word_readback"]["q_rail_extremes_v"] == {"min_high_v": 0.95, "max_low_v": 0.18}
+        ctl = record["weak_driver_negative_control"]
+        assert ctl["status"] == "inconclusive" and not ctl["control_detected"]
+        assert "(0.15 um stacks): inconclusive." in (rec / "SUMMARY.md").read_text()
 
 
 def test_nominal_deck_submitted_twice_is_refused():
@@ -242,6 +319,64 @@ def test_replay_refuses_changed_archived_requests():
             assert "request digest" in _refused(wr.cmd_assemble_record, rec, "stamp")
             assert not (rec / "word_readback.json").exists()
             path.write_bytes(original)
+
+
+def _batch_receipts(rec: Path, label: str, request_path: Path, job_ids: list[str]) -> list[Path]:
+    """Archive the synchronous KLT receipt format and the IDs returned by its report."""
+    request = json.loads(request_path.read_text())
+    digest = hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
+    report = _read_capture(rec, label)
+    jobs = [{"job_id": job} for job in job_ids]
+    report["environment"]["remote"] = jobs[0] if len(jobs) == 1 else {"fleet": jobs, "job_ids": job_ids}
+    _write_capture(rec, label, report)
+    dest = rec / "receipts" / label
+    dest.mkdir(parents=True)
+    paths = []
+    for job in job_ids:
+        path = dest / ("batch-receipt.json" if len(jobs) == 1 else f"batch-receipt-{job}.json")
+        path.write_text(json.dumps({"job_id": job, "request_sha256": digest}))
+        paths.append(path)
+    return paths
+
+
+def test_retry_with_valid_new_submissions_cannot_verify_old_reports():
+    with tempfile.TemporaryDirectory() as tmp:
+        rec = _record(Path(tmp))
+        paths = {label: rec / "requests" / f"request_word_{suffix}.json"
+                 for label, suffix in (("word_grid", "grid"), ("negctl_word", "negctl"))}
+        receipts = {label: _batch_receipts(rec, label, path, [f"job-{label}"])[0] for label, path in paths.items()}
+        reports = {label: (rec / "reports" / f"{label}.json.gz").read_bytes() for label in paths}
+        record = wr.cmd_assemble_record(rec, "original")
+        assert all(link["status"] == "verified" for link in record["request_to_run"].values())
+        assert record["requested_stimulus"]["max_step_ps"] == 500
+        for path in paths.values():
+            net = json.loads(path.read_text())["netlist"]
+            wr.write_request(path, wr.make_request(typical=True, netlist=net, max_step_ps=50))
+        for label, receipt in receipts.items():
+            error = _refused(wr.cmd_assemble_record, rec, "retry")
+            assert label in error and "request digest" in error
+            receipt.unlink()
+        record = wr.cmd_assemble_record(rec, "retry")
+        assert record["requested_stimulus"]["max_step_ps"] == 50
+        assert all(link["status"] == "unverified" for link in record["request_to_run"].values())
+        assert "unverified for the grid and unverified for the control" in (rec / "SUMMARY.md").read_text()
+        assert all((rec / "reports" / f"{label}.json.gz").read_bytes() == content for label, content in reports.items())
+
+
+def test_receipts_must_cover_the_reported_jobs():
+    with tempfile.TemporaryDirectory() as tmp:
+        rec = _record(Path(tmp), typical=False)
+        grid = rec / "requests/request_word_grid.json"
+        first, second = _batch_receipts(rec, "word_grid", grid, ["job-a", "job-b"])
+        record = wr.cmd_assemble_record(rec, "stamp")
+        assert record["request_to_run"]["word_grid"]["status"] == "verified"
+        assert record["request_to_run"]["negctl_word"]["status"] == "unverified"
+        second.unlink()
+        link = wr.cmd_assemble_record(rec, "stamp")["request_to_run"]["word_grid"]
+        assert link["status"] == "unverified" and link["matched_job_ids"] == ["job-a"]
+        receipt = json.loads(first.read_text())
+        first.write_text(json.dumps({**receipt, "job_id": "another-run"}))
+        assert "job outside the report" in _refused(wr.cmd_assemble_record, rec, "stamp")
 
 
 def test_submitted_files_must_match_the_submitted_revision():

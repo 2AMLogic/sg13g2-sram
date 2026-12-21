@@ -18,6 +18,9 @@ Subcommands (reports are `klt sim` envelopes, plain or .json.gz):
   assemble-record <record-dir> <stamp>
       word_readback.json, negctl_word.json, record.json and SUMMARY.md from the record's reports.
       The revision comes from the submission files, and each report's netlist closure must match them.
+      Archive the synchronous klt batch-receipt*.json files under receipts/word_grid/ and
+      receipts/negctl_word/ to link each request to its reported jobs. Without receipts for
+      every job, the integration cap is recorded as requested and its execution is unverified.
 
 A word is read back through all 32 Q pins; bit k is Q[k] above half the supply. During every read D
 is driven to the complement of the expected word, so a D-to-Q feedthrough cannot pass. Every read is graded
@@ -33,6 +36,7 @@ import os
 import re
 import subprocess
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -66,6 +70,7 @@ PATTERN_B = PATTERN_A ^ 0xFFFF_FFFF
 NEIGHBORS = ((0x5B, 0x3C3CC3C3), (0x58, 0x96966969))
 CELL_LOW_V, CELL_HIGH_V = 0.3, 0.9
 RAIL_FRACTION = 0.9
+VDD_TOLERANCE_V = 0.001  # Absolute tolerance on the ideal supply sampled by vdd_check.
 TIMEOUT_S = 3480
 VERIFY, WRITE, READ = "verify", "write", "read"
 STAGE = {"v": "preload verify", "a": "after pattern A", "b": "after complement of A"}
@@ -315,7 +320,9 @@ def _read(m: dict, kind: str, addr: int, word: int, slug: str, vdd: float) -> di
     bad = [k for k, v in sampled if (v > 0.5 * vdd) != _bit(word, k)]
     short = [k for k, v in sampled
              if not (v > RAIL_FRACTION * vdd if _bit(word, k) else v < (1 - RAIL_FRACTION) * vdd)]
-    row.update(lanes_off=bad, pins_outside_rail=short, absent_pins=absent)
+    row.update(lanes_off=bad, pins_outside_rail=short, absent_pins=absent,
+               min_high_v=min((v for k, v in sampled if _bit(word, k)), default=None),
+               max_low_v=max((v for k, v in sampled if not _bit(word, k)), default=None))
     if absent:
         # Pins that were sampled still count: a lane already wrong stays a failure next to the omission.
         error = "word mismatch; absent sample" if bad else "pin short of its rail; absent sample" if short else "absent sample"
@@ -323,12 +330,9 @@ def _read(m: dict, kind: str, addr: int, word: int, slug: str, vdd: float) -> di
                 "rails_ok": False if short else None, "ok": False if short else None, "pass": False,
                 "error": error}
     observed = sum((v > 0.5 * vdd) << k for k, v in enumerate(pins))
-    min_high = min(v for k, v in enumerate(pins) if _bit(word, k))
-    max_low = max(v for k, v in enumerate(pins) if not _bit(word, k))
     rails = not short
     match = observed == word
     return {**row, "observed_word": observed, "observed_hex": _hex(observed), "word_match": match, "rails_ok": rails,
-            "min_high_v": min_high, "max_low_v": max_low,
             "ok": match and rails, "pass": match and rails,
             "error": None if match and rails else "word mismatch" if not match else "pin short of its rail"}
 
@@ -363,24 +367,51 @@ def verdict_word(m: dict) -> dict:
             "pass": all(v is True for v in checks.values())}
 
 
-def reduce_report(rep: dict, label: str) -> dict:
+def requested_supplies(axes: dict) -> dict[str, float]:
+    supplies = {}
+    for vdd in axes["supply_v"]["vdd"]:
+        corners = ws.requested_corner_ids({**axes, "supply_v": {"vdd": [vdd]}})
+        supplies.update(dict.fromkeys(corners, vdd))
+    return supplies
+
+
+def reduce_report(rep: dict, label: str, supplies: dict[str, float] | None = None) -> dict:
     out = {"label": label, "kind": "simulated", "report_status": rep.get("status"),
+           "vdd_tolerance_v": VDD_TOLERANCE_V,
            "definition": "a word is read back through Q[31:0]; bit k is Q[k] above 50 % of VDD; a read passes when the "
                          "word equals the expected one and every pin is within 10 % of its rail; an absent sample never "
                          "passes and is reported as absent, not as a mismatch",
            "corners": []}
     for c in rep["corners"]:
-        entry = {"corner_id": c["corner_id"], "klt_status": c["status"]}
+        cid = c["corner_id"]
+        if supplies is None:  # Standalone reduce has only the KLT process/voltage/temperature ID.
+            match = re.fullmatch(r"[^/]+/(\d+(?:\.\d+)?)V/[^/]+", cid)
+            requested = float(match[1]) if match else None
+        else:
+            requested = supplies.get(cid)
+        declared = (c.get("supply_v") or {}).get("vdd")
         m = ap._meas_dict(c)
+        measured = m.get("vdd_check")
+        entry = {"corner_id": cid, "klt_status": c["status"], "requested_vdd_v": requested,
+                 "reported_vdd_v": declared, "vdd_v": measured if ap._num(measured) else None}
         if not m:
             entry.update(error=ap._err(c), **{"pass": False})
         else:
             entry.update(verdict_word(m))
+        if not ap._num(requested) or requested <= 0:
+            entry["error"] = "unknown requested supply"
+        elif "supply_v" in c and (not ap._num(declared) or f"{declared:.3f}" != f"{requested:.3f}"):
+            entry["error"] = "report supply disagrees with requested corner"
+        elif ap._num(measured):
+            delta = abs(Decimal(str(measured)) - Decimal(str(requested)))
+            if delta > Decimal(str(VDD_TOLERANCE_V)):
+                entry["error"] = "measured VDD outside requested supply tolerance"
         if c["status"] != "pass" or c.get("engine_exit_code", 0) != 0 or c.get("engine_killed_by_signal"):
-            entry["pass"] = False
             entry["error"] = (ap._err(c) if c.get("diagnostics") else
                               f"klt status {c['status']}, simulator exit {c.get('engine_exit_code')}, "
                               f"signal {c.get('engine_killed_by_signal')}")
+        if entry.get("error"):
+            entry["pass"] = False
         out["corners"].append(entry)
     ap._finish(out)
     if out["report_status"] != "pass":
@@ -392,12 +423,18 @@ def cmd_reduce(report: str, label: str) -> dict:
     return reduce_report(load_report(report), label)
 
 
-def weak_driver_detected(negctl: dict) -> dict:
-    """The control counts only when a target read failed in an executed corner, never on a missing run."""
-    if negctl["report_status"] != "pass":
-        return {"status": "inconclusive", "corners": []}
-    measured = [c for c in negctl["corners"] if c["klt_status"] == "pass" and not c.get("error")]
-    failed = [c["corner_id"] for c in measured if False in (c["stages"]["a"]["target_ok"], c["stages"]["b"]["target_ok"])]
+def weak_driver_detected(negctl: dict, nominal_pass: bool) -> dict:
+    """Credit target failures only against a passing grid and a complete control capture."""
+    corners = negctl["corners"]
+    inconclusive = {"status": "inconclusive", "corners": []}
+    if not nominal_pass or negctl["report_status"] != "pass" or not corners:
+        return inconclusive
+    failed = []
+    for c in corners:
+        if c["klt_status"] != "pass" or c.get("error") or any(f["absent_pins"] for f in c["failures"]):
+            return inconclusive
+        if False in (c["stages"]["a"]["target_ok"], c["stages"]["b"]["target_ok"]):
+            failed.append(c["corner_id"])
     return {"status": "detected" if failed else "not detected", "corners": failed}
 
 
@@ -506,6 +543,26 @@ def verified_request(path: Path, report: dict) -> tuple[dict, dict]:
     return request, submission
 
 
+def request_run_link(receipts: Path, request: dict, job_ids: list) -> dict:
+    """Match synchronous KLT launch receipts to this request and every job in the report."""
+    # KLT's synchronous receipt hashes the parsed request as sorted JSON, while the
+    # submission sidecar binds the exact bytes written to the request file.
+    digest = hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
+    matched = set()
+    for path in sorted(receipts.rglob("batch-receipt*.json")):
+        receipt = json.loads(path.read_text())
+        job = receipt.get("job_id")
+        if not job or job not in job_ids:
+            raise SystemExit(f"word_readback.py: {path} names a job outside the report")
+        if receipt.get("request_sha256") is None:  # Older receipts may identify only the job.
+            continue
+        if receipt["request_sha256"] != digest:
+            raise SystemExit(f"word_readback.py: {path} request digest differs from the archived request")
+        matched.add(job)
+    return {"status": "verified" if matched and matched == set(job_ids) else "unverified",
+            "request_sha256": digest, "matched_job_ids": sorted(matched)}
+
+
 def schematic_revision(grid: dict, control: dict) -> dict:
     """Prove both reported decks from the same nominal revision and the four-device rewrite."""
     commit = grid["commit"]
@@ -562,32 +619,37 @@ def cmd_assemble_record(rec_dir: str, stamp: str) -> dict:
     for key in ("analysis", "engine", "models"):
         if negctl[key] != grid[key]:
             raise SystemExit(f"word_readback.py: grid and control requests differ in {key}")
-    grid_ids = ws.requested_corner_ids(grid["corners"])
-    control_ids = ws.requested_corner_ids(negctl["corners"])
-    if not control_ids or not control_ids <= grid_ids:
+    grid_supplies = requested_supplies(grid["corners"])
+    control_supplies = requested_supplies(negctl["corners"])
+    if not control_supplies or not control_supplies.keys() <= grid_supplies.keys():
         raise SystemExit("word_readback.py: control requires a matching nominal corner")
     axes = grid["corners"]
-    count = len(grid_ids)
+    count = len(grid_supplies)
     scope = (f"{count} requested corner{'s' if count != 1 else ''} "
              f"({len(axes['process'])} process x {len(axes['supply_v']['vdd'])} supply x "
              f"{len(axes['temperature_c'])} temperature), schematic, shared PRE_B")
 
-    res = reduce_report(rep, "grid")
-    ws.reconcile_grid(res, rep, grid_ids)
+    res = reduce_report(rep, "grid", grid_supplies)
+    ws.reconcile_grid(res, rep, set(grid_supplies))
     res["provenance"] = ws.extract_provenance(rep, pdk_pin)
-    res["schematic_revision"], res["mask_interface"], res["stimulus"] = rev, mask_interface(pdk_pin, rep), sub_grid["stimulus"]
+    res["schematic_revision"], res["mask_interface"] = rev, mask_interface(pdk_pin, rep)
+    res["requested_stimulus"] = sub_grid["stimulus"]
 
-    nc = reduce_report(rep_nc, "negctl_weak_driver")
-    ws.reconcile_grid(nc, rep_nc, control_ids)
-    control = weak_driver_detected(nc)
+    nc = reduce_report(rep_nc, "negctl_weak_driver", control_supplies)
+    ws.reconcile_grid(nc, rep_nc, set(control_supplies))
+    control = weak_driver_detected(nc, res["all_pass"])
     nc["provenance"] = ws.extract_provenance(rep_nc, pdk_pin)
+    nc["requested_stimulus"] = sub_nc["stimulus"]
 
     prov, nc_prov = res["provenance"], nc["provenance"]
+    res["request_to_run"] = request_run_link(rec / "receipts/word_grid", grid, prov["job_ids"])
+    nc["request_to_run"] = request_run_link(rec / "receipts/negctl_word", negctl, nc_prov["job_ids"])
     wr = res
     record = {
         "stamp": stamp, "kind": "simulated", "issue": 373, "pdk_release_tag": pdk_pin["release_tag"],
         "scope": scope, "requested_corners": axes,
-        "schematic_revision": rev, "mask_interface": res["mask_interface"], "stimulus": sub_grid["stimulus"],
+        "schematic_revision": rev, "mask_interface": res["mask_interface"], "requested_stimulus": res["requested_stimulus"],
+        "request_to_run": {"word_grid": res["request_to_run"], "negctl_word": nc["request_to_run"]},
         "pdk_identity": {**prov["pdk_pin"], "model_sources_match_pin": prov["model_sources_match_pin"],
                          "all_shards_staged_models_match": prov["all_shards_staged_models_match"],
                          "all_shards_osdi_preload_match": prov["all_shards_osdi_preload_match"],
@@ -606,7 +668,7 @@ def cmd_assemble_record(rec_dir: str, stamp: str) -> dict:
                           "missing_errored_or_failing": wr["missing_errored_or_failing"],
                           "q_rail_extremes_v": _rail_extremes(wr), "detail_file": "word_readback.json"},
         "weak_driver_negative_control": {"status": control["status"], "corners": control["corners"],
-                                         "control_detected": control["status"] == "detected" and wr["all_pass"],
+                                         "control_detected": control["status"] == "detected",
                                          "detail_file": "negctl_word.json"},
         "not_established": [
             "analog voltage margin: functional readback alone establishes none (spec/write-margin-definition-decision.md)",
@@ -624,8 +686,9 @@ def cmd_assemble_record(rec_dir: str, stamp: str) -> dict:
 
 
 def render_summary(record: dict) -> str:
-    wr, ctl, stim = record["word_readback"], record["weak_driver_negative_control"], record["stimulus"]
+    wr, ctl, stim = record["word_readback"], record["weak_driver_negative_control"], record["requested_stimulus"]
     rails = wr["q_rail_extremes_v"]
+    links = record["request_to_run"]
     return "\n".join([
         "# Full-word write and neighbor readback through the macro port", "",
         f"Schematic record `{record['stamp']}`: all 32 slices of `design/macro/macro.spice` at its synchronous port,",
@@ -636,7 +699,10 @@ def render_summary(record: dict) -> str:
         f"- Corners passing every read: {wr['passing_corner_count']} of {wr['expected_corner_count']} requested (`all_pass` {wr['all_pass']}).",
         f"- Failing, errored or missing corners: {wr['failing_corners'] or 'none'}.",
         f"- Q rail extremes over every sampled pin and corner: high {rails['min_high_v']} V, low {rails['max_low_v']} V.",
-        f"- Weak-driver negative control (0.15 um stacks): {ctl['status']} at {ctl['corners'] or 'no corner'}.",
+        f"- Weak-driver negative control (0.15 um stacks): {ctl['status']}"
+        + (f" at {', '.join(ctl['corners'])}" if ctl['corners'] else "") + ".",
+        f"- Requested integration cap {stim['max_step_ps']} ps. Request-to-run association is "
+        f"{links['word_grid']['status']} for the grid and {links['negctl_word']['status']} for the control.",
         f"- Batch job ids: {record['batch_job_ids']}.",
         f"- Schematic revision {record['schematic_revision']['commit'][:12]} (macro.spice sha256 "
         f"{record['schematic_revision']['macro_spice_sha256'][:12]}), mask interface {record['mask_interface']['pdk_variant']} "
