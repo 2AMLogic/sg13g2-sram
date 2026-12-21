@@ -1,164 +1,170 @@
 # Roadmap
 
-A 1 kB (256 x 32) single-port SRAM macro on IHP SG13G2, ported from `gf180-sram`
-with the PDK as the variable; the array, macro LVS and view generation are the
-tool surface under test.
+A fixed 1 kB (256 x 32) single-port 1RW SRAM macro on IHP SG13G2 at 1.2 V, ported
+from `gf180-sram` with the PDK as the variable; the array, macro LVS and view
+generation are the klayout-tools surface under test. The deliverable is T1
+(sim-validated) on the klayout-tools evidence tiers (#3): all 11 items graded
+`met` in `manifests/sg13g2-sram.signoff.json`, which needs a fully routed macro
+that is DRC and LVS clean and a ratified spec met at all 45 PVT corners with
+Monte Carlo and post-layout evidence. Every tool gap found on the way is filed on
+klayout-tools ([`CLAUDE.md`](CLAUDE.md), friction protocol).
 
-Status as of 2026-11-13, `main` @ `4e5fd29`. Issue and PR states are as read from
-the tracker on that date. `WORK_PLAN.md` is the generated label view; this file
-says what the work is and what holds it.
+Status as of 2026-12-21, `main` @ `d9a7c12`. Issue and PR states are as read from
+the tracker on that date. This file orders the work and names what holds it; the
+evidence of record is the signoff record, `layout/reports/`, `sim/*/records/` and
+`spec/`. `WORK_PLAN.md` is the generated label view, not direction.
 
 ## Where it stands
 
-`manifests/sg13g2-sram.signoff.json` is the verdict of
-record: **5 of 11 T1 items met, `tier: null`.**
+`manifests/sg13g2-sram.signoff.json` is the verdict of record: **5 of 11 T1 items
+met, `tier: null`**, unchanged in count since the last revision of this file.
 
 | T1 item | Grade | Evidence or gap |
 |---|---|---|
-| 1 Design sources | met | `design/` schematics and netlists up to `design/macro/macro.spice`; `attest/item1.envelope.json` (#24) |
-| 2 Layout | met | generated `layout/sram_256x32/macro.gds`, LEF, socket; `attest/item2.envelope.json` (#27, #28) |
-| 3 DRC clean | met | `layout/reports/drc-macro.json`: clean, 43 rules checked, 20 skipped for lack of geometry, coverage gaps listed in `layout/README.md` (#29) |
+| 1 Design sources | met | `design/` up to `design/macro/macro.spice`; `attest/item1.envelope.json` |
+| 2 Layout | met | generated `layout/sram_256x32/macro.gds`, LEF, socket; `attest/item2.envelope.json` |
+| 3 DRC clean | met | `layout/reports/drc-macro.json`: clean at the 0.9.2 signoff pin, 43 rules checked, 20 inapplicable; coverage gaps in [`layout/README.md`](layout/README.md) |
 | 4 LVS clean | unmet | macro is partly routed, so not LVS-able (#30) |
-| 5 Corners vs a ratified spec | unmet | 45-corner records exist (`sim/bitcell/records/`, `sim/array/records/`) but `spec/sram.md` is Proposed, not ratified |
-| 6 Monte Carlo | unmet | no campaign recorded (#68) |
-| 7 Post-layout verification | unmet | needs item 4 |
-| 8 Characterization report | unmet | needs items 5 to 7 |
-| 9 Testbenches shipped | met | `attest/item9.envelope.json`, cold start `sim/run_all.sh` (#26) |
-| 10 Repo hygiene | met | `attest/item10.envelope.json` (#25) |
-| 11 Power delivery | unmet | needs item 4 and a `klt erc` supply spec (#31) |
+| 5 Corners vs a ratified spec | unmet | 45-corner records exist; [`spec/sram.md`](spec/sram.md) is Proposed, not ratified |
+| 6 Monte Carlo | unmet | one ten-sample typical pilot only (#349); campaign open (#68, #359) |
+| 7 Post-layout verification | unmet | bitcell half done (#228); the macro run needs item 4 |
+| 8 Characterization report | unmet | table exists ([`sim/characterization/`](sim/characterization/README.md), #361) with its gaps listed; needs items 5 to 7 |
+| 9 Testbenches shipped | met | `attest/item9.envelope.json`, cold start `sim/run_all.sh` |
+| 10 Repo hygiene | met | `attest/item10.envelope.json` |
+| 11 Power delivery | unmet | supply spec and as-built `klt erc` report committed (#229); needs item 4 (#31) |
 
-Schematic-level results (no parasitics, `sim/array/README.md`): all 45 corners
-pass; worst in-situ read SNM 145 mV, worst write margin 250 mV, slowest
-read-of-1 access 3.2241 ns.
+**Layout**, per `layout/reports/macro-record-supply-terminals.json`: array
+interface, body ties, supply rails, every leaf-cell and in-block signal net
+(`column_mux` `BLBM` joined, #159) and all 1,038 VDD and 620 VSS periphery supply
+pads (#231) are routed. `not_drawn`: signal nets between the blocks, inter-block
+fan-out, signal pin routing, and the VDD/VSS pin connection to the rails. As
+built, `layout/reports/erc-macro.json` carries two `erc.unconnected_net` findings
+(VDD, VSS), the detached pin squares that #108 owns. `klt array-check` has been
+run (#160, `layout/reports/array-check-macro.json`). Size 417.88 x 616.395 um
+(257,579 um2, 5.20x the shipped macro; recorded, no threshold,
+[`spec/area-pulse-power-decision.md`](spec/area-pulse-power-decision.md)).
 
-Layout, per `layout/reports/macro-record-decoder.json`: wordlines and bit lines
-wired to the periphery (#94), per-device body ties and Metal4/Metal5 supply rails
-(#92, #102), leaf-cell nets (#104), latch and control nets (#106) and decoder
-nets (PR #121): 114 hierarchical nets routed, none undrawn. `not_drawn`: signal
-nets between blocks, inter-block fan-out, signal pin routing, VDD/VSS pin
-connection to the rails, and `column_mux` `BLBM`. Size 417.88 x 616.395 um
-(257,579 um2, about 5.2x the shipped macro's 49,488.5 um2; recorded, no
-threshold).
+**Simulation**, all schematic-level ([`sim/array/README.md`](sim/array/README.md)):
+the October 45-corner grid passes with worst in-situ read SNM 145 mV, worst write
+margin 250 mV and slowest read-of-1 access 3.2241 ns. The December write grid
+(#358, `sim/array/records/20261213T040704Z/`) passes all 45 corners under the
+provisional 25 mV guard band, worst 249.80 mV, weak-driver control detected.
 
-On the README's maturity ladder the repo is past "array assembled" in layout
-terms but formally still at "spec proposed": the two-key review on #37 returned
-EE `request-changes` and market `uncompetitive`, and the findings are the spec
-issues below.
+**Spec**: the findings of the two-key review (#37: EE `request-changes`, market
+`uncompetitive`) were worked through and their PRs merged (#77, #78, #80, #81,
+#84; issues #37, #69, #71, #72, #74 closed 2026-12-07 to 2026-12-13).
+`spec/sram.md` still reads Proposed and
+[`spec/ratification-review-decision.md`](spec/ratification-review-decision.md)
+still reads "Awaiting operator disposition". On the README's maturity ladder the
+repo is past "array assembled" in layout terms and formally at "spec proposed".
+
+The item 9 re-attestation block recorded here on 2026-11-13 is discharged at the
+klayout-tools 0.9.2 pin (#172, #219), and the PRs it held, bar #130, have merged.
 
 ## Now
 
-Can start today. None of these touches a file in `attest/item9.json` (see
-Blocked and waiting for why that mattered; per the 2026-11-19 update there,
-an item 9 edit on `main` is now a refresh at the 0.9.2 pin, not a block).
+Each of these has an open PR. None is moving without the step named.
 
-1. **Route global control fan-out and per-slice DL/DOUT** (#107). Done when the
-   nets named in #107 are each one connected net with no short under
-   `klt extract`, a slice-0-to-slice-31 net has a test with teeth, and
-   `./layout/verify.sh` passes. Its cited blockers are cleared in the tree
-   (#104 and #106 closed; #105's decoder routing landed as PR #121), but the
-   issue still carries `loom:blocked` because #105 is open.
-2. **Join `column_mux` `BLBM`**, the one undrawn leaf net
-   (`test_macro.py` asserts it as the known gap). Done when the undrawn set is
-   empty in a new append-only macro record and macro DRC is still clean. No
-   issue yet (seed 1). Same file as #107: land one, rebase the other.
-3. **Run `klt array-check` on the macro.** `layout/README.md` lists it as unrun.
-   Done when a report is committed under `layout/reports/` and the README
-   sentence is corrected, or the tool gap is filed on klayout-tools. No issue
-   yet (seed 2).
-4. **Bring `README.md` status up to date.** It still says "No layout, array or
-   periphery exists yet". Done when the Status paragraph and ladder position
-   match the signoff record and `attest/item10.envelope.json` is regenerated
-   (README is a hashed hygiene file; the item 10 checks are PDK-free). No issue
-   yet (seed 3).
+1. **Route global control fan-out and per-slice DL/DOUT** (#107, PR #354,
+   `loom:very-important`). Operator ruling on the PR, 2026-12-21: widen the slice
+   margin or pitch so the escape routes its ports with the body-tie pads
+   honoured; the area cost is accepted; do not touch the signoff evidence or
+   relax the body-tie rule. Done when the nets named in #107 are each one
+   connected net with no short under `klt extract` and `./layout/verify.sh`
+   passes. The PR's generator tests are red and it carries `loom:operator`.
+2. **Paired write-margin Monte Carlo across PVT** (#359, PR #364). Both write
+   polarities on one mismatched column realization, with bracket-aware confidence
+   intervals; the statistical write-margin row stays unratified until it lands
+   (`spec/sram.md`, Statistical treatment). Remaining: a batch record of the
+   corrected bench (45 corners x 40 draws, 16 weak-driver controls, two same-seed
+   repeats), which needs a batch-enabled submitter.
+3. **Minimum clock pulse, energy per access and standby leakage at 45 corners**
+   (#345, PR #355). Recorded, no pass threshold
+   (`spec/area-pulse-power-decision.md`); closes the open pulse-and-power item in
+   `spec/sram.md` and a gap in the characterization table. The PR conflicts with `main` and
+   carries `loom:operator`.
+4. **Per-bit `WEN[31:0]` in the macro netlist** (#126, PR #130). The Views row
+   assumes the per-bit interface; the netlist exposes a scalar `WEN`. Held on an
+   operator ruling whose premise has changed (see Open direction questions).
 
 ## Next
 
-- **Connect macro pins, signals record, verify, README** (#108): after #107.
-  Done when every pin square is on its labelled net, VDD/VSS reach the rails,
-  and a signals record lists expected vs connected nets. Closes #95 and #88.
-- **Layout pins for per-bit `WEN[31:0]`**: after PR #130 (netlist) merges; the
-  generator and LEF draw one `WEN` pin today. Needs an issue, or #108 rescoped.
-- **Macro LVS, T1 item 4** (#30): after #108. Done when `klt lvs` of the
-  extracted macro against `design/macro/macro.spice` reports `status: match`
-  with `power_connectivity` not `mismatch`, and item 4 grades `met`.
-- **Power delivery, T1 item 11** (#31): after #30. Done when the `klt erc`
-  supply spec runs with zero blocking findings and item 11 grades `met`.
-- **Monte Carlo for the margin rows, T1 item 6** (#68): harness is on branch
-  `feature/issue-68`; needs the batch backend (below) and `klt yield`. Done when
-  a seeded campaign with a negative control and a yield report is recorded.
-- **Bitcell and macro post-layout re-run, T1 item 7**: the bitcell half is
-  done (#228): `klt pex --measure-command` on the LVS-matched 6T cell
-  (`sim/bitcell/run_pex.sh`, record `sim/bitcell/records/20261120T230551Z/`)
-  -- 12 schematic-vs-extracted delta rows (read SNM, hold SNM, write margin at
-  the bounding corners and typical), all `pass`, deltas within ±0.004%,
-  `body_bias: biased`, `model_mismatch: null`; the PDK-free extraction digest
-  is re-checked by `layout/verify.sh` step 11. What remains is the macro run,
-  after #30. Done when the spec benches are re-run on the extracted macro
-  netlist and recorded beside the schematic results; the item itself stays
-  uncited in the manifest until then (the spec's signoff row is on the full
-  array).
-- **Wordline and bit-line wire-RC check** (`spec/wordline-rc-decision.md`, open
-  item in `spec/sram.md`): after extraction with parasitics is available on the
-  routed macro.
+In dependency order after #107:
+
+- **Connect macro pins, signals record, verify, README** (#108). Done when every
+  pin square is on its labelled net, VDD/VSS reach the rails, and a signals
+  record lists expected vs connected nets. Closes #95 and #88.
+- **Layout pins for per-bit `WEN[31:0]`**: after PR #130; the generator and LEF
+  draw one `WEN` pin today. Needs an issue, or #108 rescoped.
+- **Macro LVS, T1 item 4** (#30): `klt lvs` of the extracted macro against
+  `design/macro/macro.spice` reports `status: match` with `power_connectivity`
+  not `mismatch`.
+- **Power delivery, T1 item 11** (#31): the clean `klt erc` re-run on the
+  LVS-matched layout and the item 4 supply pairing. One known input: the as-built
+  `erc.supply_short` through `substrate` noted on #31 is a tool modeling artifact
+  to resolve or file on klayout-tools first.
+- **Macro post-layout re-run, T1 item 7**: the spec benches on the extracted
+  macro netlist, recorded beside the schematic results
+  (`sim/bitcell/records/20261120T230551Z/record.json`, `not_established`).
+- **Wordline and bit-line wire-RC check**
+  ([`spec/wordline-rc-decision.md`](spec/wordline-rc-decision.md)), and the
+  cell-end write measurements with column wire resistance, capacitance and the
+  VSS return that the 25 mV guard band still needs (`spec/sram.md`): both need
+  parasitic extraction of the routed macro.
+- **Full-word macro benches**: complementary 32-bit writes and readback through
+  the full macro at each claimed corner
+  ([`sim/characterization/README.md`](sim/characterization/README.md), gaps).
+- **Generator cleanup** (#277): recheck once the fan-out PR resolves, since it
+  edits the same file.
 
 ## Later
 
-- **Spec ratification (an operator step), then T1 items 5 and 8.** Question
-  first: do the open spec PRs resolve the EE and market findings on #37?
+- **Spec ratification (an operator step), then T1 items 5 and 8.**
+- **Monte Carlo campaign for the margin rows, T1 item 6** (#68): budget from the
+  cost pilot (#230), then a seeded campaign with a negative control and a
+  `klt yield` report, on the paired bench from #359.
 - **Liberty at all 45 corners, CDL and Verilog views.** Question first: can the
-  klt Liberty flow emit more than one corner per run, and can it characterize a
-  sequential macro (`spec/views-and-liberty-corners-decision.md`, #126)?
-- **PDK-native DRC against the curated deck.** Question first: where can
-  KLayout >= 0.29.11 run for this repo (`layout/README.md`, coverage gaps)?
-- **Area.** The macro is about 5.2x the shipped one and the bitcell 2.96x the
-  reference cell. Question first: is an area target adopted (#74, PR #80)?
+  klt Liberty flow emit more than one corner per run, and characterize a
+  sequential macro
+  ([`spec/views-and-liberty-corners-decision.md`](spec/views-and-liberty-corners-decision.md))?
+  A gap is filed on klayout-tools, not worked around here.
+- **PDK-native DRC against the curated deck** (`layout/README.md`, coverage
+  gaps; needs KLayout >= 0.29.11).
+- **The remaining ladder rungs** in [`README.md`](README.md): abstract and
+  Liberty views generated and checked, shuttle seat, measured silicon.
 
 ## Blocked and waiting
 
-- **Item 9 re-attestation is not possible under the current pin.** CI pins
-  klayout-tools 0.8.0; the batch backend's runners now carry 0.9.0 and the
-  0.8.0 client refuses the version skew (operator note on PR #130, 2026-11-06,
-  which lists three ways out). Until one is chosen, any change to a file in
-  `attest/item9.json` leaves `signoff` red. Held on this: PR #64 (#56),
-  PR #84 (#69), PR #130 (#126).
-  - **Update 2026-11-19, `main` @ `2973285` (issue #219): the block above is
-    discharged on `main`.** Both pins moved to 0.9.2 (`428f330`, 2026-11-15),
-    which ships `--skip-local-only` (klayout-tools#5209, resolving the release
-    gap tracked as 2AMLogic/klayout-tools#5694): `bash attest/mint.sh 9` is a
-    refresh, not a cold mint — it re-signs drifted inventory hashes and
-    carries the cold start's committed outcome (`committed outcome: pass`)
-    without submitting the fleet run. Measured in a disposable checkout of
-    this revision: unchanged tree grades `match`; a blank line appended to an
-    inventoried file grades `drifted` (exit 3); `bash attest/mint.sh 9`
-    returns `match` with the envelope byte-identical and the cold start
-    skipped. CI and signoff are green on `main` at 0.9.2. The three held PRs
-    stay held; each head's checks predate the bump and none has run at 0.9.2:
-    - **PR #64, `70fb920`**: item 9 drift check red and signoff record
-      comparison red (2026-10-28 runs); its last re-attestation retry
-      (2026-11-05) was a 0.8.0 cold mint, exit 6. Mergeable, carries
-      `loom:ci-failure` + `loom:operator`.
-    - **PR #84, `9dd9603`**: item 9 drift check red, signoff record green
-      (2026-10-30 run); conflicting with `main`. Its 2026-11-03 hold asks a
-      human-launched fleet cold start to re-mint — the ask the 0.9.2 refresh
-      path replaces, still untested at the new pin. Carries `loom:operator`.
-    - **PR #130, `808b3ce`**: item 9 drift check red, signoff record green
-      (2026-11-01 run); mergeable. `loom:blocked` on the standing operator
-      ruling of 2026-11-06 (item 9 not regenerable under 0.8.0 on any lane),
-      a premise the refresh path supersedes; the label waits on an operator
-      re-rule, not a roadmap edit.
-- **Spec PRs parked since 2026-10-29**: #77 (#37), #78 (#72), #80 (#74),
-  #81 (#71, now conflicting with `main`). They were parked because CI could not
-  start; CI on `main` is green as of 2026-11-13, so they need a re-run and a
-  review, not new work.
-- **Tracker state to clear by hand**: PR #116 is superseded by merged PR #121
-  and awaits closing; #105 stays open and `loom:building` behind it, which is
-  what keeps #107 labelled blocked. Tracker #3's checklist body predates the
-  signoff record and still reads all items unmet.
+| Item | Blocker |
+|---|---|
+| PR #354 (#107) | `loom:operator` hold; red generator tests at its head |
+| PR #355 (#345) | `loom:operator` hold; merge conflict; a stale dirty worktree of its branch (PR comment, 2026-12-19) |
+| PR #364 (#359), #230 | a batch record from a batch-enabled submitter with the pinned PDK |
+| PR #130 (#126) | operator re-rule of the 2026-11-06 item 9 ruling |
+| #108, #95, #88 | #107 |
+| #30 | #108 |
+| #31, macro post-layout, wire-RC | #30 |
+| #68 | #230 (budget) and #359 (paired bench) |
+| T1 items 5 and 8 | spec ratification by the operator |
+
+#150 is an auto-maintained digest, not a work item.
 
 ## Not planned
 
 - Wrapping or copying the shipped `sg13g2_sram` macro or its `BITKIT_*` cells;
-  it is the comparison point only.
-- BIST and the foundry macro's pin interface.
+  it is the comparison point only ([`README.md`](README.md)).
+- BIST and the foundry macro's pin interface (`spec/sram.md`, Ports).
 - Reimplementing a free SRAM generator; a parameterized generator and a 1RW1R
   port are stretch rows, after the fixed instance is DRC/LVS clean.
+- A numeric area, clock-pulse or power pass threshold: recorded only
+  (`spec/area-pulse-power-decision.md`).
+- Porting the origin's sign-off envelope and table tooling
+  ([`spec/signoff-tooling-decision.md`](spec/signoff-tooling-decision.md)).
+
+## Open direction questions
+
+1. The two-key review's findings are merged and #37 is closed, but `spec/sram.md` is still Proposed. Is the spec ready for the operator's ratify-or-reject now, or does ratification wait for the open evidence (#359 paired Monte Carlo, #345 pulse and power)?
+2. PR #130 stays `loom:blocked` on the 2026-11-06 ruling that item 9 could not be regenerated under the 0.8.0 pin; at 0.9.2 `attest/mint.sh 9` is a refresh. Is the block lifted so the per-bit `WEN[31:0]` netlist can be rebased and reviewed?
+3. The Monte Carlo records for #230 and PR #364 need a submitter with batch-fleet access, which the workers that picked them up did not have. Where should those runs be launched?
+4. The README's maturity ladder ends at "shuttle seat" and "measured silicon", and nothing else in the repository plans for either. Is a tapeout in scope for this macro after T1, or is T1 the end state?
+5. Tracker #3 is `loom:triage` with a checklist that predates the signoff record. Should it be rewritten from the signoff record, or closed in favour of the record and this file?
