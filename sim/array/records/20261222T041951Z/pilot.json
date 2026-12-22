@@ -43,17 +43,40 @@
   "definition": "two runs are validated against each other when both have verified model provenance, complete, read every word back and every sampled Q pin agrees within 0.01 V; a comparison is inconclusive when model provenance is unverified or a run did not complete (an incomplete run's runtime is a lower bound only)",
   "variants": {
     "d500": {
-      "label": "d500",
       "corner_id": "mos_tt/1.200V/25C",
-      "klt_status": null,
-      "error": "report absent",
+      "klt_status": "error",
+      "requested_vdd_v": 1.2,
+      "reported_vdd_v": 1.2,
+      "vdd_v": null,
+      "runtime_s": 7080.141,
+      "error": "ngspice did not complete within 7080s, killed; measurement 'vdd_check' produced no value; measurement 'vfy0_q00' produced no value; measurement 'vfy0_q01' produced no value; measurement 'vfy0_q02' produced no value; measurement 'vfy0_q03' produced no value; measurement 'vfy0_q04' produced no value; ",
+      "reads": {},
+      "stages": {},
+      "checks": {},
+      "failures": [],
+      "sampled_pins": 0,
       "pass": false,
       "unobserved": true,
-      "failures": [],
+      "diagnostic_codes": [
+        "measurement",
+        "timeout"
+      ],
+      "failure_kind": "incomplete",
+      "label": "d500",
+      "model_evidence": {
+        "model_sources_match_pin": true,
+        "all_shards_staged_models_match": true,
+        "all_shards_osdi_preload_match": true
+      },
       "pins": {},
-      "runtime_s": null,
       "job_ids": [
         "klt-sim-b6ab0f19080a"
+      ],
+      "klt_diagnostics": [
+        {
+          "code": "timeout",
+          "message": "ngspice did not complete within 7080s, killed"
+        }
       ]
     },
     "d50": {
@@ -610,13 +633,13 @@
     {
       "candidate": "d500",
       "reference": "d50",
-      "candidate_runtime_s": null,
+      "candidate_runtime_s": 7080.141,
       "reference_runtime_s": null,
       "max_abs_delta_v": null,
       "pins_compared": 0,
       "status": "inconclusive",
       "reasons": [
-        "d500: report absent (job klt-sim-b6ab0f19080a)",
+        "d500: did not complete (ngspice did not complete within 7080s, killed; measurement 'vdd_check' produced no value; measurement 'vfy0_q00' produced no value; measurement 'vfy0_q01' produced no value; measurement 'vfy0_q02' produced no value; measurement 'vfy0_q03' produced no value; measurement 'vfy0_q04' produced no value; ; 7080.141 s is a lower bound on its runtime)",
         "d50: report absent (job klt-sim-06b9a6eb2314)"
       ]
     },
@@ -636,7 +659,7 @@
       "candidate": "r500",
       "reference": "d500",
       "candidate_runtime_s": 505.489,
-      "reference_runtime_s": null,
+      "reference_runtime_s": 7080.141,
       "max_abs_delta_v": null,
       "pins_compared": 0,
       "status": "refuted",
