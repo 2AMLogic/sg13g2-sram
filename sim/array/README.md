@@ -129,10 +129,11 @@ digest equals the 0.9.2 fixture's, runner klt 0.10.0). Each variant is one job o
 |---|---|---|---|
 | `r500` | `reltol` 1e-2, `abstol` 1e-9, `vntol` 1e-4; 500 ps cap | `klt-sim-c156567f2ab2` | Engine abort: `timestep too small` at 21.38 ns (node `qm0`, the first write cycle) after 505.5 s. The relaxed set is refuted for this bench. |
 | `d500` | ngspice defaults; 500 ps cap | `klt-sim-b6ab0f19080a` | Did not finish: `ngspice did not complete within 7080s, killed` (7080 s of engine time, job 7101 s, peak 5.2 GB). 7080 s is a lower bound on its runtime. |
-| `d50` | ngspice defaults; 50 ps cap | `klt-sim-06b9a6eb2314` | Lost to a Spot reclamation at 6955 s (06:17:44Z), 23 s before its unit timeout; no report. |
+| `d50` | ngspice defaults; 50 ps cap | `klt-sim-06b9a6eb2314` | Spot reclaimed the job after 6955 s of job elapsed time (06:17:44Z). No engine report was available. |
 | `r50` | relaxed; 50 ps cap | `klt-sim-48db773816b9` | Complete: 84 ns in 2314 s of engine time (job 2325 s, peak 7.2 GB), every read correct, every `Q` pin at its rail. |
 
-`collect` writes `pilot.json` once every job is terminal. Each report must name the job whose receipt
+`collect` writes `pilot.json` once every job is terminal or its status confirms a Spot reclamation.
+A reclaimed job with no report is recorded as unobserved. Each report must name the job whose receipt
 matches the request for that variant. Pilot comparisons and campaign assembly require matching pinned
 model source hashes, staged model hashes on every worker and OSDI preload hashes. The 500 ps and 50 ps
 runs at the chosen tolerances must both complete, read every word back and agree within 10 mV on every sampled `Q` pin. A relaxed candidate

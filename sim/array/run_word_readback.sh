@@ -13,8 +13,8 @@
 #                      variants without a launch receipt after checking saved inputs.
 #                      Exit 7 unless every job was submitted.
 #   collect <record>  --job-status every pilot job (saved under receipts/). Exit 7 while one is
-#                      still pending or running. When all are terminal, --attach to each, reduce,
-#                      and write pilot.json: the campaign configuration the pilot validated, or
+#                      still pending or running. Once all jobs are terminal or confirmed reclaimed,
+#                      attach to the available jobs and write pilot.json with a validated configuration or
 #                      `decision: needed`.
 #   grid <record>     request_word_grid.json (45 corners) and request_word_negctl.json (the 0.15 um
 #                      weak-driver control) at the validated configuration, one `klt sim
@@ -49,7 +49,7 @@ PILOT_LABELS=(d500 d50 r500 r50)
 GRID_IN_FLIGHT="${KLT_GRID_IN_FLIGHT:-2}"
 
 new_scratch() {
-  WORK="$(mktemp -d)"
+  WORK="$(mktemp -d "$@")"
   trap 'rm -rf "${WORK}"' EXIT
 }
 
@@ -139,19 +139,44 @@ case "${phase}" in
       [[ -n "${job}" ]] || { echo "${0##*/}: pilot ${label} has no submitted job; rerun pilot ${REC}" >&2; exit 7; }
       jobs["${label}"]="${job}"
     done
+    # Stage on the record filesystem so publishing a checked status is an atomic rename.
+    new_scratch "${REC}/.collect.XXXXXXXX"
     running=0
+    attach=()
     for label in "${PILOT_LABELS[@]}"; do
       rdir="${REC}/receipts/pilot_${label}"
       job="${jobs[${label}]}"
-      klt sim --job-status "${job}" --format json | klt_redact_json > "${rdir}/status.json"
-      state="$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["state"] if d["terminal"] else "running:" + d["state"])' "${rdir}/status.json")"
-      echo "${0##*/}: pilot ${label}: job ${job} ${state}, $(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["elapsed_seconds"])' "${rdir}/status.json") s"
-      [[ "${state}" == running:* ]] && running=1
+      klt sim --job-status "${job}" --format json | klt_redact_json > "${WORK}/status.json"
+      observation="$(python3 -I - "${WORK}/status.json" "${job}" "${label}" <<'PY_STATUS'
+import json, sys
+
+path, job, label = sys.argv[1:]
+with open(path) as saved:
+    status = json.load(saved)
+if status.get("job_id") != job:
+    sys.exit(f"pilot {label}: status response does not identify job {job}")
+state, terminal = status["state"], status["terminal"]
+if not isinstance(state, str) or not state or not isinstance(terminal, bool):
+    sys.exit(f"pilot {label}: invalid state or terminal flag for job {job}")
+# KLT leaves terminal=false on a Spot reclamation even after the worker is gone.
+if state == "interrupted" and (status.get("detail") or "").startswith("spot reclamation notice received"):
+    action = "reclaimed"
+else:
+    action = "attach" if terminal else "pending"
+print(action, f"{state}, {status['elapsed_seconds']} s")
+PY_STATUS
+)"
+      mv "${WORK}/status.json" "${rdir}/status.json"
+      read -r action summary <<< "${observation}"
+      echo "${0##*/}: pilot ${label}: job ${job} ${summary} (${action})"
+      case "${action}" in
+        attach) attach+=("${label}") ;;
+        pending) running=1 ;;
+      esac
     done
     [[ "${running}" -eq 0 ]] || { echo "${0##*/}: a pilot job is still running; collect again later" >&2; exit 7; }
-    new_scratch
     mkdir -p "${REC}/reports"
-    for label in "${PILOT_LABELS[@]}"; do
+    for label in "${attach[@]}"; do
       rdir="${REC}/receipts/pilot_${label}"
       job="${jobs[${label}]}"
       mkdir -p "${WORK}/pilot_${label}"

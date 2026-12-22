@@ -960,6 +960,80 @@ def test_pending_pilot_checks_saved_inputs_before_submission():
             assert "PDK pin differs" in _refused(wr.cmd_check_pilot_requests, rec)
 
 
+def test_collect_replays_archived_spot_loss_and_preserves_status_on_refresh_failure():
+    archive = ARCHIVED_PILOT.parent.parent
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        rec, fleet = root / "record", root / "fleet"
+        # Give the copied submissions their recorded PDK inputs even in a shallow CI clone.
+        subprocess.run(["git", "init", "--quiet", root], check=True)
+        pin = json.loads((archive / "pilot.json").read_text())["model_configuration"]["pdk_pin"]
+        (root / "sim").mkdir()
+        (root / "sim/pdk.json").write_text(json.dumps(pin))
+        _commit(root, "Archived pilot PDK inputs")
+        revision = subprocess.check_output(["git", "-C", root, "rev-parse", "HEAD"], text=True).strip()
+        shutil.copytree(archive / "requests", rec / "requests")
+        shutil.copytree(archive / "receipts", rec / "receipts")
+        fleet.mkdir()
+        for sidecar in (rec / "requests").glob("*.submission.json"):
+            sidecar.write_text(json.dumps({**json.loads(sidecar.read_text()), "commit": revision}))
+
+        for label, _, _ in wr.PILOT_VARIANTS:
+            status = rec / f"receipts/pilot_{label}/status.json"
+            observed = json.loads(status.read_bytes())
+            job = observed["job_id"]
+            shutil.copyfile(status, fleet / f"{job}.json")
+            report = archive / f"reports/pilot_{label}.json.gz"
+            if report.exists():
+                shutil.copyfile(report, fleet / f"{job}.json.gz")
+                (fleet / f"{job}.exit").write_text(observed["exit_code"])
+
+        stub = root / "klt"
+        stub.write_text("""#!/usr/bin/env bash
+set -eu
+if [[ "$1 $2" == "sim --job-status" ]]; then
+    [[ ! -e "$FLEET/$3.fail" ]] || exit 5
+    cat "$FLEET/$3.json"
+else
+    [[ "$1" == sim && "$5" == --attach && "$9" == --report-out ]]
+    cp "$FLEET/$6.json.gz" "${10}"
+    exit "$(cat "$FLEET/$6.exit")"
+fi
+""")
+        stub.chmod(0o755)
+        env = {**os.environ, "PATH": f"{root}:{os.environ['PATH']}", "PDK_ROOT": tmp,
+               "FLEET": str(fleet), "GIT_DIR": str(root / ".git")}
+
+        def collect():
+            return subprocess.run([HERE / "run_word_readback.sh", "collect", rec], env=env,
+                                  text=True, capture_output=True)
+
+        saved = rec / "receipts/pilot_d50/status.json"
+        original = saved.read_bytes()
+        reclaimed = json.loads(original)
+        response = fleet / (reclaimed["job_id"] + ".json")
+        failed = response.with_suffix(".fail")
+        failed.touch()
+        assert collect().returncode == 5
+        assert saved.read_bytes() == original
+        failed.unlink()
+        for invalid in (b"", b"{", json.dumps({**reclaimed, "job_id": "another-job"}).encode()):
+            response.write_bytes(invalid)
+            assert collect().returncode != 0
+            assert saved.read_bytes() == original
+
+        for state in ("running", "interrupted"):
+            response.write_text(json.dumps({**reclaimed, "state": state, "detail": ""}))
+            assert collect().returncode == 7
+            assert not (rec / "pilot.json").exists()
+        response.write_bytes(original)
+        result = collect()
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert saved.read_bytes() == original
+        assert {p.name for p in (rec / "reports").iterdir()} == {p.name for p in (archive / "reports").iterdir()}
+        assert (rec / "pilot.json").read_bytes() == (archive / "pilot.json").read_bytes()
+
+
 def test_runner_collects_then_assembles_fresh_and_resumed_batch_sets():
     with tempfile.TemporaryDirectory(dir=REPO) as tmp:
         root = Path(tmp)
@@ -982,7 +1056,7 @@ set -eu
 [[ "$1" == sim ]]
 shift
 case "$1" in
-  --job-status) echo '{"terminal":true,"state":"completed","elapsed_seconds":100}';;
+  --job-status) printf '{"job_id":"%s","terminal":true,"state":"completed","elapsed_seconds":100}\\n' "$2";;
   --batch-set)
     [[ ! -e "$FLEET/refuse-submit" ]] || { echo "unexpected submission" >&2; exit 5; }
     [[ "$2" == */request_word_grid.json && "$3" == */request_word_negctl.json ]]
