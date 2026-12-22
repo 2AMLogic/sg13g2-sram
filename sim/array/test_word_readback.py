@@ -574,7 +574,8 @@ def test_pilot_verdict_validates_each_pair_and_prefers_default_tolerances():
     assert campaign["validated_variants"] == ["d50", "d500", "r50", "r500"] and campaign["decision"] is None
     # d500 (6000 s x 1.6) fits no profile; d50 fits simlong and, at the default tolerances, wins
     # over the faster relaxed runs that fit the default profile.
-    assert [f["label"] for f in campaign["fitting"]] == ["d50", "r50", "r500"]
+    assert [(f["label"], f["image_profile"], f["timeout_s"]) for f in campaign["fitting"]] == [
+        ("d50", "simlong", wr.SIMLONG_TIMEOUT_S), ("r50", "sim", wr.TIMEOUT_S), ("r500", "sim", wr.TIMEOUT_S)]
     selected = campaign["selected"]
     assert (selected["label"], selected["max_step_ps"], selected["ngspice_options"], selected["image_profile"],
             selected["timeout_s"]) == ("d50", 50, None, "simlong", wr.SIMLONG_TIMEOUT_S)
@@ -600,6 +601,23 @@ def test_pilot_verdict_refutes_a_disagreement_and_an_engine_abort():
         assert "the engine aborted on this deck at these settings" in reason and "505.5 s" in reason
         assert pilot["campaign"]["decision"] == "needed" and pilot["campaign"]["selected"] is None
         assert pilot["campaign"]["fitting"] == []
+
+
+def test_short_campaign_uses_sim_and_can_resume_an_older_simlong_selection():
+    with tempfile.TemporaryDirectory() as tmp:
+        rec = _pilot_record(Path(tmp), d500=lambda r: r["corners"][0].update(runtime_s=2000))
+        pilot = wr.cmd_pilot_verdict(rec)
+        selected = pilot["campaign"]["selected"]
+        assert (selected["label"], selected["image_profile"], selected["timeout_s"]) == ("d500", "sim", wr.TIMEOUT_S)
+        # Before shorter jobs used sim, the identical evidence selected this longer ceiling.
+        selected.update(image_profile=wr.SIMLONG, timeout_s=wr.SIMLONG_TIMEOUT_S)
+        (rec / "pilot.json").write_text(json.dumps(pilot))
+        assert wr.cmd_grid_requests(rec) == selected
+        assert wr.cmd_pilot_verdict(rec)["campaign"]["selected"] == selected
+        assert wr.cmd_grid_requests(rec, resume=True) == selected
+        selected["timeout_s"] += 1
+        (rec / "pilot.json").write_text(json.dumps(pilot))
+        assert "do not validate" in _refused(wr.cmd_grid_requests, rec, True)
 
 
 def test_pilot_verdict_is_inconclusive_when_a_run_did_not_finish():
@@ -637,14 +655,18 @@ def test_pilot_requires_the_reported_job_and_its_request_receipt():
         wr.cmd_pilot_verdict(rec)
         original = _read_capture(rec, "pilot_d50")
         _write_capture(rec, "pilot_d50", _read_capture(rec, "pilot_d500"))
-        assert "job outside the report" in _refused(wr.cmd_pilot_verdict, rec)
-        assert "job outside the report" in _refused(wr.cmd_grid_requests, rec)  # stale pilot.json
+        assert "matching request receipt" in _refused(wr.cmd_pilot_verdict, rec)
+        assert "matching request receipt" in _refused(wr.cmd_grid_requests, rec)  # stale pilot.json
         _write_capture(rec, "pilot_d50", original)
         receipt = rec / "receipts/pilot_d50/batch-receipt.json"
         body = json.loads(receipt.read_text())
         receipt.write_text(json.dumps({**body, "request_sha256": "0" * 64}))
         assert "request digest" in _refused(wr.cmd_pilot_verdict, rec)
+        receipt.write_text(json.dumps({**body, "job_id": "different-job"}))
+        assert "conflicting pilot jobs" in _refused(wr.cmd_pilot_verdict, rec)
         receipt.unlink()
+        assert wr.cmd_pilot_verdict(rec)["variants"]["d50"]["job_ids"] == ["job-d50"]
+        receipt.with_name("submit.json").unlink()
         assert "matching request receipt" in _refused(wr.cmd_pilot_verdict, rec)
 
 
@@ -655,7 +677,9 @@ def test_pilot_checks_named_variant_even_when_its_job_and_digest_match():
         netlist = json.loads(path.read_text())["netlist"]
         for variant in ("d500", "r50"):
             wr.write_request(path, wr.pilot_request(variant, netlist))
-            _receipt(rec / "receipts/pilot_d50", path, "job-d50")
+            directory = rec / "receipts/pilot_d50"
+            receipt = _receipt(directory, path, "job-d50")
+            (directory / "submit.json").write_text(json.dumps(receipt))
             assert "differs from pilot variant d50" in _refused(wr.cmd_pilot_verdict, rec)
 
 
@@ -673,6 +697,49 @@ def _grid_captures(rec: Path, control_values: dict) -> None:
     weak = (rec / "requests" / control["netlist"]).resolve()
     negative = _report(weak, control_values, weak.parent / "macro_weakdrv.spice")
     _write_capture(rec, "negctl_word", _with_model_evidence(negative, "job-negctl_word"))
+    for member, suffix in (("word_grid", "grid"), ("negctl_word", "negctl")):
+        _receipt(rec / "receipts" / member, rec / "requests" / f"request_word_{suffix}.json", f"job-{member}")
+
+
+def test_grid_refuses_to_publish_either_member_without_a_verified_receipt():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        rec = root / "record"
+        rec.mkdir()
+        _pilot_record(rec)
+        assert wr.cmd_pilot_verdict(rec)["campaign"]["selected"]["ngspice_options"] is None
+        wr.cmd_grid_requests(rec)
+        _grid_captures(rec, _good())
+        # Return same-circuit reports through the public batch-set entry point.
+        members = []
+        for name, suffix in (("word_grid", "grid"), ("negctl_word", "negctl")):
+            report_path = root / f"{name}.json"
+            report_path.write_text(json.dumps(_read_capture(rec, name)))
+            members.append({"request": str(rec / "requests" / f"request_word_{suffix}.json"), "report": str(report_path)})
+        batch = root / "batch.json"
+        batch.write_text(json.dumps({"requests": members}))
+        stub = root / "klt"
+        stub.write_text('#!/bin/sh\ncat "$BATCH_RESULT"\n')
+        stub.chmod(0o755)
+        env = {**os.environ, "PATH": f"{root}:{os.environ['PATH']}", "PDK_ROOT": tmp, "BATCH_RESULT": str(batch)}
+        for name in ("word_grid", "negctl_word"):
+            receipt = rec / "receipts" / name / "batch-receipt.json"
+            saved = receipt.read_bytes()
+            receipt.unlink()
+            report_path = root / f"{name}.json"
+            original = report_path.read_bytes()
+            other = json.loads(original)
+            other["environment"]["remote"]["job_id"] = "job-at-relaxed-tolerances"
+            other["environment"]["ngspice_options"] = wr.RELAXED_OPTIONS
+            report_path.write_text(json.dumps(other))
+            result = subprocess.run([HERE / "run_word_readback.sh", "grid", rec], env=env, text=True, capture_output=True)
+            assert result.returncode != 0 and "unverified request-to-run link" in result.stderr, result.stdout + result.stderr
+            assert not any((rec / p).exists() for p in ("record.json", "SUMMARY.md", "word_readback.json", "negctl_word.json"))
+            receipt.write_bytes(saved)
+            report_path.write_bytes(original)
+        (rec / "pilot.json").unlink()
+        assert "collect the pilot" in _refused(wr.cmd_assemble_record, rec, "incomplete-pilot")
+        assert not (rec / "record.json").exists()
 
 
 def _wrong_model_source(report: dict) -> None:
@@ -1028,6 +1095,9 @@ fi
             assert collect().returncode == 7
             assert not (rec / "pilot.json").exists()
         response.write_bytes(original)
+        # The submit response can be the sole surviving receipt for both a lost job and a completed one.
+        for label in ("d50", "r50"):
+            (rec / f"receipts/pilot_{label}/batch-receipt.json").unlink()
         result = collect()
         assert result.returncode == 0, result.stdout + result.stderr
         assert saved.read_bytes() == original
@@ -1166,8 +1236,9 @@ esac
             (directory / "report.json").write_text(json.dumps(report))
             members.append({"request": str(path), "report": str(work / stem / "report.json")})
             (rec / "reports" / f"{name}.json.gz").unlink()
+            shutil.rmtree(rec / "receipts" / name)
         (fleet / "aggregate.json").write_text(json.dumps({"requests": members}))
-        for state in ("fresh", "control receipt", "shard map"):
+        for submissions, state in enumerate(("fresh", "control receipt", "shard map"), start=1):
             if state != "fresh":
                 # Model a session interrupted before assembly finalized the record.
                 (rec / "record.json").unlink()
@@ -1180,8 +1251,10 @@ esac
                 else:
                     (work / "request_word_grid").mkdir(parents=True)
                     (work / "request_word_grid/batch-shards.json").write_text("{}")
-            if state == "fresh":
-                # Hold the first session at submission, before KLT writes any receipt.
+            if state in ("fresh", "control receipt"):
+                # Race a second grid on a fresh record, then standalone assembly on a
+                # resume with enough archived evidence to finalize if the lock is missed.
+                competing_phase = "grid" if state == "fresh" else "assemble"
                 (fleet / "hold").touch()
                 first = subprocess.Popen([HERE / "run_word_readback.sh", "grid", rec], cwd=root, env=env,
                                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
@@ -1190,14 +1263,16 @@ esac
                     while not (fleet / "held").exists():
                         assert first.poll() is None and time.monotonic() < deadline
                         time.sleep(0.05)
-                    second = subprocess.run([HERE / "run_word_readback.sh", "grid", rec], cwd=root, env=env,
+                    second = subprocess.run([HERE / "run_word_readback.sh", competing_phase, rec], cwd=root, env=env,
                                             capture_output=True, text=True, timeout=60)
+                    assert not (rec / "record.json").exists()
                 finally:
                     (fleet / "hold").unlink()
                     output = first.communicate(timeout=120)
+                    (fleet / "held").unlink(missing_ok=True)
                 assert second.returncode == 7 and "could not lock record" in second.stderr, second.stderr
                 assert first.returncode == 0, output
-                assert (fleet / "submissions").read_text().splitlines() == ["batch"]
+                assert (fleet / "submissions").read_text().splitlines() == ["batch"] * submissions
                 assert not list(scratch.iterdir()) and not list(rec.glob(".grid.*"))
             else:
                 run("grid")

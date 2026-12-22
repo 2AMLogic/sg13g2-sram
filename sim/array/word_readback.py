@@ -555,7 +555,9 @@ def cmd_check_pilot_requests(rec_dir: str) -> None:
 def pilot_job(rec: Path, label: str) -> str:
     """Recover the job even if KLT was interrupted before its submit response."""
     receipts = rec / "receipts" / f"pilot_{label}"
-    documents = [path for path in (receipts / "batch-receipt.json", receipts / "submit.json") if path.exists()]
+    documents = sorted(receipts.rglob("batch-receipt*.json"))
+    if (receipts / "submit.json").is_file():
+        documents.append(receipts / "submit.json")
     if not documents:
         return ""
     request, _ = read_submission(rec / "requests" / f"request_pilot_{label}.json")
@@ -635,22 +637,17 @@ def campaign_configuration(runs: dict[str, dict], comparisons: list[dict]) -> di
         if label not in validated or not ap._num(runtime):
             continue
         bound = runtime * GRID_RUNTIME_MARGIN
-        profile = SIMLONG if bound <= SIMLONG_TIMEOUT_S else "sim" if bound <= TIMEOUT_S else None
-        if profile:
-            fitting.append({"label": label, "max_step_ps": step, "ngspice_options": options, "image_profile": profile,
-                            "timeout_s": SIMLONG_TIMEOUT_S if profile == SIMLONG else TIMEOUT_S,
-                            "pilot_runtime_s": runtime, "bound_s": bound})
+        if bound > SIMLONG_TIMEOUT_S:
+            continue
+        profile, timeout = ("sim", TIMEOUT_S) if bound <= TIMEOUT_S else (SIMLONG, SIMLONG_TIMEOUT_S)
+        fitting.append({"label": label, "max_step_ps": step, "ngspice_options": options, "image_profile": profile,
+                        "timeout_s": timeout, "pilot_runtime_s": runtime, "bound_s": bound})
     fitting.sort(key=lambda f: (f["ngspice_options"] is not None, f["pilot_runtime_s"]))
     return {"rule": "agreement across steps at the chosen tolerances, and with defaults at the chosen step if relaxed; "
                     f"runtime x {GRID_RUNTIME_MARGIN:g} fits a profile's unit timeout; "
                     "default tolerances before RELAXED_OPTIONS, then the faster run",
             "validated_variants": sorted(validated), "fitting": fitting,
             "selected": fitting[0] if fitting else None, "decision": None if fitting else "needed"}
-
-
-def pilot_job_ids(receipts: Path) -> list[str]:
-    return sorted({json.loads(p.read_text())["job_id"] for p in sorted(receipts.rglob("batch-receipt*.json"))
-                   if json.loads(p.read_text()).get("job_id")})
 
 
 def submitted_configuration(submission: dict) -> dict:
@@ -684,18 +681,18 @@ def model_evidence(provenance: dict) -> dict[str, bool]:
                                              "all_shards_osdi_preload_match")}
 
 
-def pilot_verdict(rec: Path, reports: Path | None = None) -> dict:
+def pilot_verdict(rec: Path, reports: Path | None = None, *, previous_selection: dict | None = None) -> dict:
     reports = reports or rec / "reports"
     runs = {}
     nominal_files = None
     models = None
     for label, options, step in PILOT_VARIANTS:
         report, request = reports / f"pilot_{label}.json.gz", rec / "requests" / f"request_pilot_{label}.json"
-        receipts = rec / "receipts" / f"pilot_{label}"
+        job = pilot_job(rec, label)
         if not report.is_file():
             runs[label] = {"label": label, "corner_id": PILOT_CORNER, "klt_status": None, "error": "report absent",
                            "pass": False, "unobserved": True, "failures": [], "pins": {}, "runtime_s": None,
-                           "job_ids": pilot_job_ids(receipts)}
+                           "job_ids": [job] if job else []}
             continue
         rep = load_report(str(report))
         req, sub = verified_request(request, rep)
@@ -716,8 +713,7 @@ def pilot_verdict(rec: Path, reports: Path | None = None) -> dict:
         models = variant_models
         provenance = ws.extract_provenance(rep, pin)
         jobs = provenance["job_ids"]
-        link = request_run_link(receipts, req, jobs)
-        if len(jobs) != 1 or link["status"] != "verified":
+        if not job or jobs != [job]:
             raise SystemExit(f"word_readback.py: pilot {label} needs a matching request receipt for its reported job")
         if [c["corner_id"] for c in rep["corners"]] != [PILOT_CORNER]:
             raise SystemExit(f"word_readback.py: pilot {label} report must contain the single typical corner")
@@ -734,6 +730,14 @@ def pilot_verdict(rec: Path, reports: Path | None = None) -> dict:
                                      if d.get("code") != "measurement"]
         runs[label] = corner
     comparisons = [compare_pilot(runs[c], runs[r]) for c, r in PILOT_COMPARISONS]
+    campaign = campaign_configuration(runs, comparisons)
+    preferred = campaign["selected"]
+    # Older selectors used simlong even when sim fit. Honor that longer ceiling on replay
+    # only if the reports independently reproduce every other field of the selection.
+    if preferred and preferred["image_profile"] == "sim":
+        long_profile = {**preferred, "image_profile": SIMLONG, "timeout_s": SIMLONG_TIMEOUT_S}
+        if previous_selection == long_profile:
+            preferred.update(long_profile)
     return {"corner": PILOT_CORNER, "bench": "sim/array/bench_word.cir", "nominal_files": nominal_files,
             "model_configuration": models,
             "definition": "two runs are validated against each other when both have verified model provenance, "
@@ -741,7 +745,7 @@ def pilot_verdict(rec: Path, reports: Path | None = None) -> dict:
                           f"every sampled Q pin agrees within {PILOT_AGREEMENT_V:g} V; a comparison is inconclusive "
                           "when model provenance is unverified or a run did not complete "
                           "(an incomplete run's runtime is a lower bound only)",
-            "variants": runs, "comparisons": comparisons, "campaign": campaign_configuration(runs, comparisons)}
+            "variants": runs, "comparisons": comparisons, "campaign": campaign}
 
 
 def publish(stage: Path, rec: Path, last: str) -> None:
@@ -757,7 +761,10 @@ def cmd_pilot_verdict(rec_dir: str, stage_dir: str | None = None) -> dict:
     """With a stage directory, judge its reports and publish only when they verify."""
     rec = Path(rec_dir)
     out = Path(stage_dir) if stage_dir else rec
-    pilot = pilot_verdict(rec, out / "reports")
+    previous = None
+    if (rec / "requests/request_word_grid.json").is_file() and (rec / "pilot.json").is_file():
+        previous = json.loads((rec / "pilot.json").read_text())["campaign"]["selected"]
+    pilot = pilot_verdict(rec, out / "reports", previous_selection=previous)
     (out / "pilot.json").write_text(json.dumps(pilot, indent=2) + "\n")
     if out != rec:
         publish(out, rec, "pilot.json")
@@ -773,7 +780,7 @@ def validated_pilot(rec: Path, nominal_files: dict[str, str]) -> dict:
     if not selected:
         raise SystemExit("word_readback.py: the pilot validated no configuration that fits a job ceiling; "
                          "the grid is not launched: record the pilot's job ids and runtimes on #373 and stop")
-    replayed = pilot_verdict(rec)
+    replayed = pilot_verdict(rec, previous_selection=selected)
     if selected != replayed["campaign"]["selected"]:
         raise SystemExit("word_readback.py: the collected reports do not validate the recorded campaign configuration")
     if "nominal_files" in pilot and pilot["nominal_files"] != replayed["nominal_files"]:
@@ -1063,7 +1070,7 @@ def cmd_assemble_record(rec_dir: str, stamp: str, stage_dir: str | None = None) 
     if grid["options"].get("ngspice_options") != negctl["options"].get("ngspice_options"):
         raise SystemExit("word_readback.py: grid and control requests differ in their solver tolerances")
     pilot = {"status": "absent"}
-    if (rec / "pilot.json").is_file():
+    if (rec / "pilot.json").is_file() or any(requests.glob("request_pilot_*.json")):
         pilot = validated_pilot(rec, sub_grid["files"])
         selected = pilot["campaign"]["selected"]
         for member, request, sub in (("grid", grid, sub_grid), ("control", negctl, sub_nc)):
@@ -1093,13 +1100,15 @@ def cmd_assemble_record(rec_dir: str, stamp: str, stage_dir: str | None = None) 
     nc["requested_stimulus"] = sub_nc["stimulus"]
 
     prov, nc_prov = res["provenance"], nc["provenance"]
-    if pilot.get("status") != "absent":
-        for member, provenance in (("grid", prov), ("control", nc_prov)):
-            unverified = [key for key, checked in model_evidence(provenance).items() if not checked]
-            if unverified:
-                raise SystemExit(f"word_readback.py: {member} has unverified model provenance ({', '.join(unverified)})")
     res["request_to_run"] = request_run_link(out / "receipts/word_grid", grid, prov["job_ids"])
     nc["request_to_run"] = request_run_link(out / "receipts/negctl_word", negctl, nc_prov["job_ids"])
+    if pilot.get("status") != "absent":
+        for member, result in (("grid", res), ("control", nc)):
+            if result["request_to_run"]["status"] != "verified":
+                raise SystemExit(f"word_readback.py: {member} has an unverified request-to-run link")
+            unverified = [key for key, checked in model_evidence(result["provenance"]).items() if not checked]
+            if unverified:
+                raise SystemExit(f"word_readback.py: {member} has unverified model provenance ({', '.join(unverified)})")
     wr = res
     record = {
         "stamp": stamp, "kind": "simulated", "issue": 373, "pdk_release_tag": pdk_pin["release_tag"],

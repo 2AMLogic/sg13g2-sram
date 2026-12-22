@@ -23,7 +23,8 @@
 #                      wait; the shard jobs keep running and the next `grid` resumes.
 #                      A finalized record needs no further submission. Holds the record lock (exit 7
 #                      if another session has it).
-#   assemble <record> word_readback.json, negctl_word.json, record.json, SUMMARY.md.
+#   assemble <record> Write word_readback.json, negctl_word.json, record.json and SUMMARY.md
+#                      under the same record lock as grid (exit 7 if busy).
 #
 # Usage:  sim/array/run_word_readback.sh pilot [<record>] [--wait]
 #         sim/array/run_word_readback.sh <collect|grid|assemble> <record-dir>
@@ -43,12 +44,13 @@ lock_record() {
   }
 }
 
-# Lock before reading finalization or resume state: a second `grid` must not submit again.
+# Lock before reading campaign evidence or checking finalization.
 # A finalized record is a no-op even on a host without the simulator or PDK.
-if [[ "${phase}" == grid && $# -eq 1 && -d "${1}" ]]; then
+if [[ ( "${phase}" == grid || "${phase}" == assemble ) && $# -eq 1 ]]; then
   REC="$1"
+  [[ -d "${REC}" ]] || { echo "${0##*/}: no record directory at ${REC}" >&2; exit 2; }
   lock_record
-  if [[ -s "${REC}/record.json" ]]; then
+  if [[ "${phase}" == grid && -s "${REC}/record.json" ]]; then
     echo "${0##*/}: ${REC} already has a finalized record"
     exit 0
   fi
