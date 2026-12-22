@@ -6,7 +6,7 @@ refreshes this file. Date the snapshot with `git log -1 -- WORK_PLAN.md`.
 Only the region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-20T18:14:29Z (snapshot; compare against live labels)_
+_Generated: 2026-12-22T00:44:33Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -17,7 +17,7 @@ _None._
 
 `loom:very-important` (one counts per workspace); every stage takes these first.
 
-- **#107**: layout: route global control fan-out and per-slice DL/DOUT
+- **#107**: layout: route global control fan-out and per-slice DL/DOUT *(held)*
 
 ## Important
 
@@ -48,10 +48,10 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#107**: layout: route global control fan-out and per-slice DL/DOUT
 - **#126**: netlist: scalar WEN vs the origin's per-bit WEN[31:0]; Views row ratified by #79 assumes the per-bit interface
 - **#345**: Measure min clock pulse, read/write energy and standby leakage for the ratified sram record
 - **#359**: Measure worst-polarity write margin on one mismatched SRAM column
+- **#373**: Measure full-word write and neighbor readback at all 45 PVT corners
 
 ## PRs Awaiting Review
 
@@ -72,15 +72,17 @@ Issues carrying `loom:curated`.
 - **#30**: T1 item 4 (LVS clean): klt lvs of the full macro vs the item-1 netlist *(curated)* *(held)*
 - **#68**: spec: margins row has no Monte Carlo evidence *(curated)* *(held)*
 - **#88**: Macro layout: route periphery, array-to-column-path and pins so the macro is extractable *(curated)*
-- **#107**: layout: route global control fan-out and per-slice DL/DOUT *(curated)*
+- **#107**: layout: route global control fan-out and per-slice DL/DOUT *(curated)* *(held)*
 - **#126**: netlist: scalar WEN vs the origin's per-bit WEN[31:0]; Views row ratified by #79 assumes the per-bit interface *(curated)*
 - **#230**: T1 item 6, pilot: size the write-margin Monte Carlo cost at small n and move the level search onto klt's built-in bisection (feeds the #68 budget decision) *(curated)* *(held)*
 - **#345**: Measure min clock pulse, read/write energy and standby leakage for the ratified sram record *(curated)*
 - **#359**: Measure worst-polarity write margin on one mismatched SRAM column *(curated)*
+- **#373**: Measure full-word write and neighbor readback at all 45 PVT corners *(curated)*
 
 ## Proposed (Architect / Hermit)
 
-_None._
+- **#372**: Expose all 32 write-mask pins in the generated GDS, socket and LEF *(architect)* *(held)*
+- **#374**: Compare schematic and extracted macro measurements for T1 item 7 *(architect)* *(held)*
 
 ## Epics
 
@@ -98,7 +100,7 @@ _None._
 | Held, no other bucket | 2 |
 | PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 8 |
-| Architect / Hermit proposals | 0 |
+| Curated | 9 |
+| Architect / Hermit proposals | 2 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->

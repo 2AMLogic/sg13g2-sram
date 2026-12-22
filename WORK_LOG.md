@@ -9,6 +9,16 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-22
+
+- **PR #377**: feat(sim/array): add full-word macro readback bench generator
+
+### 2026-12-21
+
+- **PR #376**: fix: mint item 2 at the signoff pin instead of refusing it
+- **PR #371**: docs: refresh the roadmap to 2026-12-21
+- **Issue #375** (closed): Remove attest/mint.sh's item 2 refusal: the 0.9.2 pin mints item 2, and the recipe it prints pins 0.9.1
+
 ### 2026-12-17
 
 - **PR #367**: Bump Repo Skills 0.26.1 -> 0.29.20
@@ -20,6 +30,8 @@ triage agent. Newest first.
 
 ### 2026-12-13
 
+- **PR #357**: chore(loom): resync installed Loom to v0.20.125
+- **PR #81**: docs(spec): pin the write-margin definition in a decision record
 - **PR #363**: feat(sim): generate SRAM characterization table by measurement scope
 - **PR #360**: feat(sim/array): add deterministic PVT write signoff evidence
 - **Issue #361** (closed): T1 item 8 — separate measured bitcell margins from macro-level requirements
@@ -337,6 +349,3 @@ triage agent. Newest first.
 - **Issue #4** (closed): Port of gf180-sram: take the PDK-independent sim harness and CI checkers by pinned reference (reuse.lock.json)
 - **Issue #17** (closed): T1 item 10: commit a klt signoff block manifest, vendored checklist and a signoff CI job as the verdict of record
 
-### 2026-10-21
-
-- **PR #12**: Bump Repo Skills 0.24.3 -> 0.24.7
