@@ -684,12 +684,13 @@ def model_evidence(provenance: dict) -> dict[str, bool]:
                                              "all_shards_osdi_preload_match")}
 
 
-def pilot_verdict(rec: Path) -> dict:
+def pilot_verdict(rec: Path, reports: Path | None = None) -> dict:
+    reports = reports or rec / "reports"
     runs = {}
     nominal_files = None
     models = None
     for label, options, step in PILOT_VARIANTS:
-        report, request = rec / "reports" / f"pilot_{label}.json.gz", rec / "requests" / f"request_pilot_{label}.json"
+        report, request = reports / f"pilot_{label}.json.gz", rec / "requests" / f"request_pilot_{label}.json"
         receipts = rec / "receipts" / f"pilot_{label}"
         if not report.is_file():
             runs[label] = {"label": label, "corner_id": PILOT_CORNER, "klt_status": None, "error": "report absent",
@@ -743,10 +744,23 @@ def pilot_verdict(rec: Path) -> dict:
             "variants": runs, "comparisons": comparisons, "campaign": campaign_configuration(runs, comparisons)}
 
 
-def cmd_pilot_verdict(rec_dir: str) -> dict:
+def publish(stage: Path, rec: Path, last: str) -> None:
+    """Move verified staged evidence into the record, the file that summarizes it last."""
+    staged = sorted((p for p in stage.rglob("*") if p.is_file()), key=lambda p: (p == stage / last, p))
+    for path in staged:
+        destination = rec / path.relative_to(stage)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        path.replace(destination)
+
+
+def cmd_pilot_verdict(rec_dir: str, stage_dir: str | None = None) -> dict:
+    """With a stage directory, judge its reports and publish only when they verify."""
     rec = Path(rec_dir)
-    pilot = pilot_verdict(rec)
-    (rec / "pilot.json").write_text(json.dumps(pilot, indent=2) + "\n")
+    out = Path(stage_dir) if stage_dir else rec
+    pilot = pilot_verdict(rec, out / "reports")
+    (out / "pilot.json").write_text(json.dumps(pilot, indent=2) + "\n")
+    if out != rec:
+        publish(out, rec, "pilot.json")
     return pilot
 
 
@@ -1028,9 +1042,11 @@ def _rail_extremes(result: dict) -> dict:
     return {"min_high_v": min(high) if high else None, "max_low_v": max(low) if low else None}
 
 
-def cmd_assemble_record(rec_dir: str, stamp: str) -> dict:
+def cmd_assemble_record(rec_dir: str, stamp: str, stage_dir: str | None = None) -> dict:
+    """With a stage directory, take reports and receipts from it and publish only when they verify."""
     rec = Path(rec_dir)
-    rdir, requests = rec / "reports", rec / "requests"
+    out = Path(stage_dir) if stage_dir else rec
+    rdir, requests = out / "reports", rec / "requests"
     grid_path = requests / "request_word_grid.json"
     control_path = requests / "request_word_negctl.json"
     rep = load_report(str(rdir / "word_grid.json.gz"))
@@ -1082,8 +1098,8 @@ def cmd_assemble_record(rec_dir: str, stamp: str) -> dict:
             unverified = [key for key, checked in model_evidence(provenance).items() if not checked]
             if unverified:
                 raise SystemExit(f"word_readback.py: {member} has unverified model provenance ({', '.join(unverified)})")
-    res["request_to_run"] = request_run_link(rec / "receipts/word_grid", grid, prov["job_ids"])
-    nc["request_to_run"] = request_run_link(rec / "receipts/negctl_word", negctl, nc_prov["job_ids"])
+    res["request_to_run"] = request_run_link(out / "receipts/word_grid", grid, prov["job_ids"])
+    nc["request_to_run"] = request_run_link(out / "receipts/negctl_word", negctl, nc_prov["job_ids"])
     wr = res
     record = {
         "stamp": stamp, "kind": "simulated", "issue": 373, "pdk_release_tag": pdk_pin["release_tag"],
@@ -1119,13 +1135,15 @@ def cmd_assemble_record(rec_dir: str, stamp: str) -> dict:
             "per-bit WEN[31:0]: the netlist exposes a scalar WEN (PR #130)",
         ],
     }
-    (rec / "word_readback.json").write_text(json.dumps(res, indent=2) + "\n")
-    (rec / "negctl_word.json").write_text(json.dumps(nc, indent=2) + "\n")
-    (rec / "SUMMARY.md").write_text(render_summary(record))
+    (out / "word_readback.json").write_text(json.dumps(res, indent=2) + "\n")
+    (out / "negctl_word.json").write_text(json.dumps(nc, indent=2) + "\n")
+    (out / "SUMMARY.md").write_text(render_summary(record))
     # Publish the finalization marker only after all derived files are written.
-    final = rec / "record.json.tmp"
+    final = out / "record.json.tmp"
     final.write_text(json.dumps(record, indent=2) + "\n")
-    final.replace(rec / "record.json")
+    final.replace(out / "record.json")
+    if out != rec:
+        publish(out, rec, "record.json")
     return record
 
 
@@ -1207,14 +1225,14 @@ def main() -> int:
         cmd_check_pilot_requests(a[1])
     elif a[0] == "pilot-job" and len(a) == 3 and any(a[2] == label for label, _, _ in PILOT_VARIANTS):
         print(pilot_job(Path(a[1]), a[2]))
-    elif a[0] == "pilot-verdict" and len(a) == 2:
-        cmd_pilot_verdict(a[1])
+    elif a[0] == "pilot-verdict" and len(a) in (2, 3):
+        cmd_pilot_verdict(*a[1:])
     elif a[0] == "grid-requests" and (len(a) == 2 or (len(a) == 3 and a[2] == "--resume")):
         cmd_grid_requests(a[1], resume=len(a) == 3)
     elif a[0] == "reduce" and len(a) == 3:
         print(json.dumps(cmd_reduce(a[1], a[2]), indent=2))
-    elif a[0] == "assemble-record" and len(a) == 3:
-        cmd_assemble_record(a[1], a[2])
+    elif a[0] == "assemble-record" and len(a) in (3, 4):
+        cmd_assemble_record(*a[1:])
     else:
         print(__doc__, file=sys.stderr)
         return 2

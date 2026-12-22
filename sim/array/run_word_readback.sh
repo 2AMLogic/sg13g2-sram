@@ -21,7 +21,8 @@
 #                      --batch-set`, resumed from the record's work/ when a session was cut off.
 #                      Refuses without a validated pilot.json. Set KLT_WALL_S to bound this session's
 #                      wait; the shard jobs keep running and the next `grid` resumes.
-#                      A finalized record needs no further submission.
+#                      A finalized record needs no further submission. Holds the record lock (exit 7
+#                      if another session has it).
 #   assemble <record> word_readback.json, negctl_word.json, record.json, SUMMARY.md.
 #
 # Usage:  sim/array/run_word_readback.sh pilot [<record>] [--wait]
@@ -33,10 +34,24 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${HERE}/../harness/common/setup.sh"
 phase="${1:-}"
 shift || true
+lock_record() {
+  # Lock the directory itself so the lock follows the record without an archive file.
+  exec {record_lock}<"${REC}"
+  flock -n "${record_lock}" || {
+    echo "${0##*/}: could not lock record ${REC}" >&2
+    exit 7
+  }
+}
+
+# Lock before reading finalization or resume state: a second `grid` must not submit again.
 # A finalized record is a no-op even on a host without the simulator or PDK.
-if [[ "${phase}" == grid && $# -eq 1 && -s "${1}/record.json" ]]; then
-  echo "${0##*/}: ${1} already has a finalized record"
-  exit 0
+if [[ "${phase}" == grid && $# -eq 1 && -d "${1}" ]]; then
+  REC="$1"
+  lock_record
+  if [[ -s "${REC}/record.json" ]]; then
+    echo "${0##*/}: ${REC} already has a finalized record"
+    exit 0
+  fi
 fi
 sim_setup --post word_readback.py
 
@@ -53,15 +68,6 @@ new_scratch() {
   trap 'rm -rf "${WORK}"' EXIT
 }
 
-lock_pilot_record() {
-  # Lock the directory itself so the lock follows the record without an archive file.
-  exec {pilot_lock}<"${REC}"
-  flock -n "${pilot_lock}" || {
-    echo "${0##*/}: could not lock pilot record ${REC}" >&2
-    exit 7
-  }
-}
-
 usage() {
   echo "usage: ${0##*/} pilot | <collect|grid|assemble> <record-dir>" >&2
   exit 2
@@ -73,7 +79,7 @@ case "${phase}" in
       [[ -f "${1}/requests/request_pilot_d500.json" ]] || { echo "${0##*/}: ${1} is not a readback record" >&2; exit 2; }
       REC="$1"
       shift
-      lock_pilot_record
+      lock_record
       new_scratch
     else
       "${REPO}/design/netlist.sh" --check bitcell/bitcell column/column >/dev/null \
@@ -81,7 +87,7 @@ case "${phase}" in
       "${POST[@]}" gen-bench "${REPO}/design/macro/macro.spice" "${HERE}/bench_word.cir" --check \
         || { echo "${0##*/}: bench_word.cir is stale (regenerate: word_readback.py gen-bench)" >&2; exit 5; }
       new_record "${HERE}/records" requests reports receipts
-      lock_pilot_record
+      lock_record
       "${POST[@]}" pilot-requests "${REC}"
       echo "${0##*/}: record ${REC}"
     fi
@@ -125,14 +131,14 @@ case "${phase}" in
       echo "${0##*/}: pilot ${label}: job ${job}"
     done
     [[ "${incomplete}" -eq 0 ]] || exit 7
-    exec {pilot_lock}<&-
+    exec {record_lock}<&-
     if [[ "${1:-}" == "--wait" ]]; then "$0" collect "${REC}"; fi
     ;;
   collect)
     [[ $# -eq 1 ]] || usage
     REC="$1"
     [[ -f "${REC}/requests/request_pilot_d500.json" ]] || { echo "${0##*/}: ${REC} is not a readback record" >&2; exit 2; }
-    lock_pilot_record
+    lock_record
     declare -A jobs
     for label in "${PILOT_LABELS[@]}"; do
       job="$("${POST[@]}" pilot-job "${REC}" "${label}")"
@@ -175,7 +181,13 @@ PY_STATUS
       esac
     done
     [[ "${running}" -eq 0 ]] || { echo "${0##*/}: a pilot job is still running; collect again later" >&2; exit 7; }
-    mkdir -p "${REC}/reports"
+    # Stage the reports: pilot-verdict publishes them only once all of them verify.
+    stage="${WORK}/stage"
+    mkdir -p "${stage}/reports"
+    for label in "${PILOT_LABELS[@]}"; do
+      report="${REC}/reports/pilot_${label}.json.gz"
+      if [[ -f "${report}" ]]; then cp "${report}" "${stage}/reports/"; fi
+    done
     for label in "${attach[@]}"; do
       rdir="${REC}/receipts/pilot_${label}"
       job="${jobs[${label}]}"
@@ -192,9 +204,9 @@ PY_STATUS
         tail -5 "${rdir}/attach.stderr" >&2
         exit 6
       fi
-      mv "${WORK}/pilot_${label}.json.gz" "${REC}/reports/"
+      mv "${WORK}/pilot_${label}.json.gz" "${stage}/reports/"
     done
-    "${POST[@]}" pilot-verdict "${REC}"
+    "${POST[@]}" pilot-verdict "${REC}" "${stage}"
     python3 -I - "${REC}/pilot.json" <<'PY'
 import json, sys
 p = json.load(open(sys.argv[1]))
@@ -218,10 +230,15 @@ PY
     "${POST[@]}" grid-requests "${REC}" "${RESUME[@]}"
     capacity_retries="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["batch"]["capacity_retries"])' \
       "${REC}/requests/request_word_grid.json")"
-    new_scratch
+    # Staged on the record filesystem so publishing is a rename.
+    new_scratch "${REC}/.grid.XXXXXXXX"
+    stage="${WORK}/stage"
     WAIT=()
     [[ -n "${KLT_WALL_S:-}" ]] && WAIT=(timeout --signal=INT "--kill-after=60" "${KLT_WALL_S}")
-    mkdir -p "${REC}/work" "${REC}/receipts" "${REC}/reports"
+    mkdir -p "${REC}/work" "${REC}/reports" "${stage}/reports" "${stage}/receipts"
+    for member in word_grid negctl_word; do
+      if [[ -d "${REC}/receipts/${member}" ]]; then cp -R "${REC}/receipts/${member}" "${stage}/receipts/"; fi
+    done
     rc=0
     "${WAIT[@]}" klt sim --batch-set \
       "${REC}/requests/request_word_grid.json" \
@@ -237,11 +254,12 @@ PY
       [[ "${rc}" -eq 124 || "${rc}" -eq 130 ]] && echo "${0##*/}: rerun \`$0 grid ${REC}\` to resume" >&2
       exit 6
     fi
-    python3 -I - "${REC}" "${WORK}/campaign.json" <<'PY'
+    python3 -I - "${REC}" "${WORK}/campaign.json" "${stage}" <<'PY'
 import gzip, json, shutil, sys
 from pathlib import Path
 rec = Path(sys.argv[1])
 campaign_path = Path(sys.argv[2])
+stage = Path(sys.argv[3])
 campaign = json.loads(campaign_path.read_text())
 reports = {Path(m["request"]).stem: m.get("report") for m in campaign["requests"]}
 members = {"request_word_grid": "word_grid", "request_word_negctl": "negctl_word"}
@@ -249,16 +267,18 @@ for stem in members:
     if not reports.get(stem) or not Path(reports[stem]).is_file():
         sys.exit(f"run_word_readback.sh: missing batch report for {stem}.json")
 for stem, member in members.items():
-    with open(reports[stem], "rb") as src, gzip.open(rec / "reports" / f"{member}.json.gz", "wb") as dst:
+    with open(reports[stem], "rb") as src, gzip.open(stage / "reports" / f"{member}.json.gz", "wb") as dst:
         shutil.copyfileobj(src, dst)
     member_dir = rec / "work/campaign" / stem
     for path in member_dir.rglob("batch-receipt*.json"):
-        dest = rec / "receipts" / member / path.relative_to(member_dir)
+        dest = stage / "receipts" / member / path.relative_to(member_dir)
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, dest)
-shutil.copyfile(campaign_path, rec / "reports/campaign.json")
+shutil.copyfile(campaign_path, stage / "reports/campaign.json")
 PY
-    "$0" assemble "${REC}"
+    # Assembly verifies the staged evidence and publishes it only on success.
+    "${POST[@]}" assemble-record "${REC}" "$(basename "${REC}")" "${stage}"
+    echo "${0##*/}: wrote ${REC}/record.json and ${REC}/SUMMARY.md"
     ;;
   assemble)
     [[ $# -eq 1 ]] || usage

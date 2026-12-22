@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from fcntl import LOCK_EX, flock
 from pathlib import Path
 from unittest.mock import patch
@@ -1033,6 +1034,20 @@ fi
         assert {p.name for p in (rec / "reports").iterdir()} == {p.name for p in (archive / "reports").iterdir()}
         assert (rec / "pilot.json").read_bytes() == (archive / "pilot.json").read_bytes()
 
+        def published():
+            paths = [rec / "pilot.json", *sorted((rec / "reports").iterdir())]
+            return {path: path.read_bytes() for path in paths}
+
+        evidence = published()
+        jobs = {label: json.loads((rec / f"receipts/pilot_{label}/status.json").read_bytes())["job_id"]
+                for label in ("r500", "r50")}
+        shutil.copyfile(fleet / f"{jobs['r500']}.json.gz", fleet / f"{jobs['r50']}.json.gz")
+        (fleet / f"{jobs['r50']}.exit").write_text("4")
+        rejected = collect()
+        assert rejected.returncode == 1 and "word_readback.py" in rejected.stderr, rejected.stderr
+        assert published() == evidence
+        assert not list(rec.glob(".collect.*"))
+
 
 def test_runner_collects_then_assembles_fresh_and_resumed_batch_sets():
     with tempfile.TemporaryDirectory(dir=REPO) as tmp:
@@ -1059,6 +1074,11 @@ case "$1" in
   --job-status) printf '{"job_id":"%s","terminal":true,"state":"completed","elapsed_seconds":100}\\n' "$2";;
   --batch-set)
     [[ ! -e "$FLEET/refuse-submit" ]] || { echo "unexpected submission" >&2; exit 5; }
+    echo batch >> "$FLEET/submissions"
+    if [[ -e "$FLEET/hold" ]]; then
+      touch "$FLEET/held"
+      while [[ -e "$FLEET/hold" ]]; do sleep 0.05; done
+    fi
     [[ "$2" == */request_word_grid.json && "$3" == */request_word_negctl.json ]]
     if [[ -e "$FLEET/expect-resume" ]]; then [[ "$4" == --resume ]]; else [[ "$4" == --max-in-flight ]]; fi
     while [[ "$1" != --capacity-retries ]]; do shift; done
@@ -1099,7 +1119,7 @@ esac
         locked = os.open(rec, os.O_RDONLY)
         try:
             flock(locked, LOCK_EX)
-            assert "could not lock pilot record" in run("pilot", expected=7).stderr
+            assert "could not lock record" in run("pilot", expected=7).stderr
             assert not (fleet / "launches").exists()
         finally:
             os.close(locked)
@@ -1160,13 +1180,49 @@ esac
                 else:
                     (work / "request_word_grid").mkdir(parents=True)
                     (work / "request_word_grid/batch-shards.json").write_text("{}")
-            run("grid")
+            if state == "fresh":
+                # Hold the first session at submission, before KLT writes any receipt.
+                (fleet / "hold").touch()
+                first = subprocess.Popen([HERE / "run_word_readback.sh", "grid", rec], cwd=root, env=env,
+                                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                try:
+                    deadline = time.monotonic() + 60
+                    while not (fleet / "held").exists():
+                        assert first.poll() is None and time.monotonic() < deadline
+                        time.sleep(0.05)
+                    second = subprocess.run([HERE / "run_word_readback.sh", "grid", rec], cwd=root, env=env,
+                                            capture_output=True, text=True, timeout=60)
+                finally:
+                    (fleet / "hold").unlink()
+                    output = first.communicate(timeout=120)
+                assert second.returncode == 7 and "could not lock record" in second.stderr, second.stderr
+                assert first.returncode == 0, output
+                assert (fleet / "submissions").read_text().splitlines() == ["batch"]
+                assert not list(scratch.iterdir()) and not list(rec.glob(".grid.*"))
+            else:
+                run("grid")
             record = json.loads((rec / "record.json").read_text())
             assert record["word_readback"]["all_pass"] and record["weak_driver_negative_control"]["control_detected"]
             for name in ("word_grid", "negctl_word"):
                 jobs = ["job-replacement", "job-word_grid"] if name == "word_grid" else ["job-negctl_word"]
                 assert record["request_to_run"][name]["matched_job_ids"] == jobs
                 assert record["request_to_run"][name]["status"] == "verified"
+        def published():
+            return {p: p.read_bytes() for p in rec.rglob("*") if p.is_file()
+                    and p.relative_to(rec).parts[0] != "work" and p.name != "campaign.stderr"}
+
+        evidence = published()
+        control = fleet / "request_word_negctl/report.json"
+        control_report = control.read_bytes()
+        shutil.copyfile(fleet / "request_word_grid/report.json", control)
+        (rec / "record.json").unlink()
+        rejected = run("grid", expected=1)
+        assert "word_readback.py" in rejected.stderr, rejected.stderr
+        del evidence[rec / "record.json"]
+        assert published() == evidence
+        control.write_bytes(control_report)
+        run("grid")
+
         shutil.rmtree(work)
         evidence = {p: p.read_bytes() for p in rec.rglob("*") if p.is_file()}
         (fleet / "refuse-submit").touch()
