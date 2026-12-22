@@ -1,6 +1,7 @@
 """Exercise the same CSV generator used from a clean checkout."""
 
 import csv
+import hashlib
 import io
 import json
 import shutil
@@ -11,6 +12,9 @@ import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import table  # noqa: E402
+
 ROOT = HERE.parents[1]
 CELL = "sim/bitcell/records/20261029T225412Z/grid_snm.json"
 SLICE = "sim/array/records/20261213T023102Z/access_shared_preb.json"
@@ -135,6 +139,107 @@ class CharacterizationTest(unittest.TestCase):
             self.assertTrue(
                 all(not r["source"] and not r["field"] and not r["design_revision"] for r in readbacks)
             )
+
+
+WORD = "sim/array/records/20261222T000000Z/word_readback.json"
+WORD_CONTROL = WORD.replace("word_readback", "negctl_word")
+
+
+def readback_record(flip=None, absent=None, unobserved=()):
+    """A word_readback.json as sim/array/word_readback.py reduce writes it: every corner reads its
+    words back at full rail, scaled to its supply, except the corners `flip`, `absent` and
+    `unobserved` name."""
+    import word_readback as wr
+
+    report = {"status": "pass", "corners": []}
+    for cid in table.GRID:
+        vdd = float(cid.split("/")[1][:-1])
+        values = {"vdd_check": vdd}
+        for _, _, word, slug in wr.READS:
+            values.update({f"{slug}_q{k:02d}": vdd * wr._bit(word, k) for k in range(32)})
+        if cid == flip:
+            values["wa_t_q06"] = 0.0  # lane 6 of pattern A reads 0 instead of 1
+        if cid == absent:
+            del values["wb_n0_q03"]
+        if cid in unobserved:
+            values = {}
+        report["corners"].append({"corner_id": cid, "supply_v": {"vdd": vdd}, "status": "pass",
+                                  "measurements": [{"name": n, "value": v} for n, v in values.items()]})
+    return wr.reduce_report(report, "grid")
+
+
+class WordReadbackBindingTest(unittest.TestCase):
+    def test_observed_words_mismatches_absent_and_unrun(self):
+        # A flipped lane is a failed observation that keeps the wrong word; an absent neighbor
+        # sample and an unrun corner are missing, never failures.
+        import word_readback as wr
+
+        flip, absent, unrun = table.GRID[0], table.GRID[7], table.GRID[13]
+        nominal = readback_record(flip, absent, (unrun,))
+        control = readback_record(flip="mos_tt/1.200V/25C")
+        control["corners"] = [c for c in control["corners"] if c["corner_id"] == "mos_tt/1.200V/25C"]
+        self.assertTrue(nominal["corners"][0]["pass"] is False and nominal["corners"][13]["unobserved"])
+        self.assertTrue(nominal["corners"][7]["stages"]["b"]["neighbors_absent"] == ["wb_n0"])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with (HERE / "sources.csv").open() as catalog:
+                rows = list(csv.DictReader(catalog))
+                for source in rows:
+                    path = source["source"]
+                    (root / path).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(ROOT / path, root / path)
+            fields = rows[0].keys()
+            for source, data in ((WORD, nominal), (WORD_CONTROL, control)):
+                path = root / source
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps(data))
+                rows.append({"configuration": "weak-driver control" if source == WORD_CONTROL else "schematic",
+                             "bench": "word_readback", "corner_set": "grid" if source == WORD else "tt25",
+                             "design_revision": "0" * 40, "source": source,
+                             "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+            catalog_dir = Path(tmp) / "catalog"
+            catalog_dir.mkdir()
+            with (catalog_dir / "sources.csv").open("w", newline="") as f:
+                writer = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
+                writer.writeheader()
+                writer.writerows(rows)
+            saved, table.HERE = table.HERE, catalog_dir
+            try:
+                out = io.StringIO()
+                complete = table.write_table(root, out)
+            finally:
+                table.HERE = saved
+            # Missing observations keep the generator's exit non-zero, as the gaps they replace did.
+            self.assertFalse(complete)
+            result = list(csv.DictReader(io.StringIO(out.getvalue())))
+            full = [r for r in result if r["hierarchy"] == "macro" and r["dimensions"] == "256x32"]
+            # The 180 readback gaps are gone: every corner now carries the four observations.
+            readbacks = [r for r in full if r["metric"] in ("addressed_word_readback", "preloaded_neighbor_readback")]
+            self.assertEqual(len(readbacks), 45 * 4 + 4)
+            self.assertFalse(any(r["source"] == "" and r["metric"].endswith("readback") for r in readbacks))
+            self.assertTrue(all(r["status"] == "missing" and r["source"] == "" for r in full if r["metric"] not in (
+                "addressed_word_readback", "preloaded_neighbor_readback") and r["configuration"] == "direct"))
+            measured = [r for r in readbacks if r["status"] == "measured" and r["source"] == WORD]
+            # 42 clean corners and 3 observations each at the flipped and the absent corner.
+            self.assertEqual(len(measured), 42 * 4 + 3 + 3)
+            self.assertTrue(all(r["source"] == WORD and r["design_revision"] == "0" * 40 for r in measured))
+            by_key = {(r["source"], r["corner"], r["polarity"], r["metric"]): r for r in readbacks}
+            good = by_key[WORD, "mos_tt/1.200V/25C", "pattern A", "addressed_word_readback"]
+            self.assertEqual((int(good["value"]), good["unit"], good["field"]), (0xA5A55A5A, "word", "reads.wa_t.observed_word"))
+            self.assertEqual(by_key[WORD, "mos_tt/1.200V/25C", "pattern A", "preloaded_neighbor_readback"]["value"], "2")
+            bad = by_key[WORD, flip, "pattern A", "addressed_word_readback"]
+            self.assertEqual((bad["status"], int(bad["value"]), bad["detail"]), ("failed", 0xA5A55A5A & ~(1 << 6), "stages.a.target_ok"))
+            self.assertEqual(by_key[WORD, flip, "pattern A", "preloaded_neighbor_readback"]["status"], "measured")
+            missing = by_key[WORD, absent, "complement of A", "preloaded_neighbor_readback"]
+            self.assertEqual((missing["status"], missing["value"], missing["detail"]), ("missing", "1", "sample absent"))
+            self.assertEqual(by_key[WORD, absent, "complement of A", "addressed_word_readback"]["status"], "measured")
+            for pattern in ("pattern A", "complement of A"):
+                row = by_key[WORD, unrun, pattern, "addressed_word_readback"]
+                self.assertEqual((row["status"], row["value"], row["detail"]), ("missing", "", "sample absent"))
+                self.assertEqual(by_key[WORD, unrun, pattern, "preloaded_neighbor_readback"]["status"], "missing")
+            control_row = by_key[WORD_CONTROL, "mos_tt/1.200V/25C", "pattern A", "addressed_word_readback"]
+            self.assertEqual((control_row["configuration"], control_row["status"]), ("weak-driver control", "failed"))
+            self.assertEqual(by_key[WORD_CONTROL, "mos_tt/1.200V/25C", "complement of A", "addressed_word_readback"]["status"], "measured")
 
 
 if __name__ == "__main__":

@@ -13,6 +13,20 @@ Subcommands (reports are `klt sim` envelopes, plain or .json.gz):
       The `klt sim` request: the spec's 45-corner grid, or the single point mos_tt / 1.20 V / 25 C.
       Also writes <out>.submission.json: the revision and the hash of the netlist and every file it
       includes, the request digest and the submitted stimulus. Refuses a tracked file that differs from HEAD.
+  pilot-requests <record-dir>
+      The integration pilot of the campaign at mos_tt / 1.20 V / 25 C on the fleet's simlong profile:
+      the 500 ps cap against a 50 ps cap at the default tolerances (d500, d50), and the same two caps
+      with RELAXED_OPTIONS (r500, r50). Writes requests/request_pilot_<label>.json and its submission.
+  pilot-verdict <record-dir>
+      pilot.json from reports/pilot_<label>.json.gz: each variant's verdict and runtime, and for each
+      pair (candidate, reference) in PILOT_COMPARISONS whether both read every word back and every
+      sampled Q pin agrees within PILOT_AGREEMENT_V. The campaign configuration is a validated
+      variant whose runtime, with a 25 % margin, fits a profile's unit timeout (default tolerances
+      before the relaxed set, then the faster run); without one the verdict is `decision: needed`
+      and run_word_readback.sh grid refuses to launch.
+  grid-requests <record-dir>
+      requests/request_word_grid.json (45 corners) and request_word_negctl.json (the 0.15 um
+      weak-driver control at the typical corner) at the validated campaign configuration.
   reduce <report> <label>
       Per corner, the expected and observed word of every read, named by its address.
   assemble-record <record-dir> <stamp>
@@ -56,9 +70,32 @@ FIRST_EDGE_NS = 4.0
 SETUP_NS = 3.0
 SETUP_EDGE_NS = 0.1
 SAMPLE_BEFORE_NEXT_NS = 1.0
-# Integration cap. Functional readback only: no timing is measured. Not yet validated against a
-# tighter cap: the campaign has not run.
+# Integration cap. Functional readback only: no timing is measured. Validated by the pilot
+# (pilot-requests / pilot-verdict) before any campaign uses it: run_word_readback.sh grid refuses
+# a record whose pilot.json names no validated configuration.
 MAX_STEP_PS = 500
+TIGHT_STEP_PS = 50
+# Unit timeouts against the fleet's whole-job ceiling (job bound = timeout_s x units + 120 s):
+# the default sim profile (3600 s) and the opt-in simlong profile (7200 s, 2AMLogic/2am#8381).
+TIMEOUT_S = 3480
+SIMLONG = "simlong"
+SIMLONG_TIMEOUT_S = 7080
+# The pilot's relaxed-tolerance candidate for this functional bench (ngspice defaults: reltol 1e-3,
+# abstol 1e-12, vntol 1e-6). It is a candidate until pilot-verdict validates it against the
+# default tolerances at the same cap.
+RELAXED_OPTIONS = {"reltol": 1e-2, "abstol": 1e-9, "vntol": 1e-4}
+# Two runs of one comparison agree when every sampled Q pin is within this voltage of the other.
+PILOT_AGREEMENT_V = 0.010
+# A validated variant whose runtime, grown by this margin for the slower corners, still fits a
+# profile's unit timeout can carry the grid on that profile.
+GRID_RUNTIME_MARGIN = 1.25
+# (label, ngspice_options or None for the defaults, max step ps)
+PILOT_VARIANTS = (("d500", None, MAX_STEP_PS), ("d50", None, TIGHT_STEP_PS),
+                  ("r500", RELAXED_OPTIONS, MAX_STEP_PS), ("r50", RELAXED_OPTIONS, TIGHT_STEP_PS))
+# (candidate, reference): the step cap against the tighter cap, a relaxed tolerance against the
+# default one at the same cap.
+PILOT_COMPARISONS = (("d500", "d50"), ("r500", "d500"), ("r50", "d50"))
+PILOT_CORNER = "mos_tt/1.200V/25C"
 N_BITS = 32
 N_ROWS = 128
 N_SLICES = 32
@@ -298,13 +335,21 @@ def measurements() -> list[dict]:
 
 
 def make_request(typical: bool = False, netlist: str = "bench_word.cir", max_step_ps: int = MAX_STEP_PS,
-                 corners: dict | None = None) -> dict:
+                 corners: dict | None = None, *, profile: str | None = None,
+                 ngspice_options: dict | None = None) -> dict:
     # uic: every cell has a known state (.ic) and the first access is 4 ns away, while the operating
     # point of 8192 latches needs about 45 min of gmin stepping (measured: one slice takes 135 s).
     req = base_request(corners or ap._corners(typical), netlist,
                        {"kind": "tran", "args": f"{max_step_ps}p {T_STOP_NS:g}n 0 {max_step_ps}p uic"},
                        measurements(), timeout_s=TIMEOUT_S, **ws._stage_options(ws._pdk_pin()["release_tag"]))
     req["batch"] = {"capacity_wait_s": 600, "max_units_per_job": 1, "max_concurrent_jobs": 3}
+    if profile:
+        # simlong raises the whole-job ceiling to 7200 s; the unit timeout rises with it.
+        req["batch"]["image_profile"] = profile
+        req["options"]["timeout_s"] = SIMLONG_TIMEOUT_S if profile == SIMLONG else TIMEOUT_S
+    if ngspice_options:
+        # Solver tolerances travel in the request, so the report's environment names them.
+        req["options"]["ngspice_options"] = dict(ngspice_options)
     return req
 
 
@@ -317,6 +362,7 @@ def _read(m: dict, kind: str, addr: int, word: int, slug: str, vdd: float) -> di
            "role": "target" if addr == TARGET_ADDR else "neighbor",
            "expected_word": word, "expected_hex": _hex(word), "sample_ns": sample_ns(slug)}
     sampled = [(k, v) for k, v in enumerate(pins) if ap._num(v)]
+    row["pins_sampled"] = len(sampled)
     bad = [k for k, v in sampled if (v > 0.5 * vdd) != _bit(word, k)]
     short = [k for k, v in sampled
              if not (v > RAIL_FRACTION * vdd if _bit(word, k) else v < (1 - RAIL_FRACTION) * vdd)]
@@ -349,14 +395,18 @@ def _aggregate(reads: list[dict]) -> tuple[int, bool | None]:
 def verdict_word(m: dict) -> dict:
     vdd = m.get("vdd_check")
     if not ap._num(vdd):
-        return {"error": "missing or non-numeric measurement", "reads": {}, "stages": {}, "checks": {}, "failures": [], "pass": False}
+        return {"error": "missing or non-numeric measurement", "reads": {}, "stages": {}, "checks": {}, "failures": [],
+                "sampled_pins": 0, "pass": False}
     reads = {slug: _read(m, kind, addr, word, slug, vdd) for kind, addr, word, slug in READS}
     stages = {}
     for tag, name in (("a", "pattern A"), ("b", "complement of A")):
         target, neighbors = reads[f"w{tag}_t"], [reads[f"w{tag}_n{i}"] for i in range(len(NEIGHBORS))]
         matched, ok = _aggregate(neighbors)
+        # *_absent: the check is unresolved because a sample is missing and nothing else is wrong.
         stages[tag] = {"pattern": name, "target": target["cycle"], "target_ok": target["ok"],
-                       "neighbors": [r["cycle"] for r in neighbors], "neighbors_matched": matched, "neighbors_ok": ok}
+                       "target_absent": target["ok"] is None,
+                       "neighbors": [r["cycle"] for r in neighbors], "neighbors_matched": matched, "neighbors_ok": ok,
+                       "neighbors_absent": [r["cycle"] for r in neighbors if r["ok"] is None] if ok is None else []}
     checks = {"preload_verified": _aggregate([reads[c[3]] for c in READS if c[0] == VERIFY])[1]}
     for tag in "ab":
         checks[f"after_{tag}_target"], checks[f"after_{tag}_neighbors"] = stages[tag]["target_ok"], stages[tag]["neighbors_ok"]
@@ -364,6 +414,7 @@ def verdict_word(m: dict) -> dict:
                       "lanes_off", "pins_outside_rail", "absent_pins", "error")
     failures = [{k: r[k] for k in failure_fields} for r in reads.values() if not r["pass"]]
     return {"vdd_v": vdd, "reads": reads, "stages": stages, "checks": checks, "failures": failures,
+            "sampled_pins": sum(r["pins_sampled"] for r in reads.values()),
             "pass": all(v is True for v in checks.values())}
 
 
@@ -393,11 +444,15 @@ def reduce_report(rep: dict, label: str, supplies: dict[str, float] | None = Non
         m = ap._meas_dict(c)
         measured = m.get("vdd_check")
         entry = {"corner_id": cid, "klt_status": c["status"], "requested_vdd_v": requested,
-                 "reported_vdd_v": declared, "vdd_v": measured if ap._num(measured) else None}
+                 "reported_vdd_v": declared, "vdd_v": measured if ap._num(measured) else None,
+                 "runtime_s": c.get("runtime_s")}
         if not m:
             entry.update(error=ap._err(c), **{"pass": False})
         else:
             entry.update(verdict_word(m))
+        # unobserved: no Q pin was sampled (an unrun, interrupted or timed-out unit) -- nothing
+        # was read back, which the characterization table reports as missing, never as a failure.
+        entry["unobserved"] = not entry.get("sampled_pins")
         if not ap._num(requested) or requested <= 0:
             entry["error"] = "unknown requested supply"
         elif "supply_v" in c and (not ap._num(declared) or f"{declared:.3f}" != f"{requested:.3f}"):
@@ -406,10 +461,17 @@ def reduce_report(rep: dict, label: str, supplies: dict[str, float] | None = Non
             delta = abs(Decimal(str(measured)) - Decimal(str(requested)))
             if delta > Decimal(str(VDD_TOLERANCE_V)):
                 entry["error"] = "measured VDD outside requested supply tolerance"
+        codes = sorted({str(d.get("code")) for d in c.get("diagnostics") or [] if d.get("code")})
+        if codes:
+            entry["diagnostic_codes"] = codes
         if c["status"] != "pass" or c.get("engine_exit_code", 0) != 0 or c.get("engine_killed_by_signal"):
             entry["error"] = (ap._err(c) if c.get("diagnostics") else
                               f"klt status {c['status']}, simulator exit {c.get('engine_exit_code')}, "
                               f"signal {c.get('engine_killed_by_signal')}")
+            # engine_abort: the solver gave up on this deck at these settings, so the settings are
+            # refuted. incomplete: the unit never got to finish (ceiling, Spot, capacity); the only
+            # thing measured is a lower bound on its runtime.
+            entry["failure_kind"] = "engine_abort" if set(codes) & ENGINE_ABORTS else "incomplete"
         if entry.get("error"):
             entry["pass"] = False
         out["corners"].append(entry)
@@ -440,6 +502,153 @@ def weak_driver_detected(negctl: dict, nominal_pass: bool) -> dict:
     return {"status": "detected" if failed else "not detected", "corners": failed}
 
 
+# --- pilot: the integration settings the campaign may use ---------------------------------------------------
+
+PIN_NAME = r"(?:vfy\d|w[ab]_[tn]\d*)_q\d\d"
+ENGINE_ABORTS = frozenset(("timestep_too_small", "analysis_aborted", "singular_matrix"))
+
+
+def pilot_request(label: str, netlist: str) -> dict:
+    _, options, step = next(v for v in PILOT_VARIANTS if v[0] == label)
+    return make_request(True, netlist, step, profile=SIMLONG, ngspice_options=options)
+
+
+def cmd_pilot_requests(rec_dir: str) -> list[str]:
+    rec = Path(rec_dir)
+    (rec / "requests").mkdir(parents=True, exist_ok=True)
+    for label, _, _ in PILOT_VARIANTS:
+        out = rec / "requests" / f"request_pilot_{label}.json"
+        write_request(out, pilot_request(label, os.path.relpath(HERE / "bench_word.cir", out.parent)))
+    return [label for label, _, _ in PILOT_VARIANTS]
+
+
+def compare_pilot(candidate: dict, reference: dict) -> dict:
+    """One reduced corner per run of the same deck. `validated`: both completed, read every word
+    back, and every sampled Q pin agrees within PILOT_AGREEMENT_V. `refuted`: both completed and
+    one of that is false. `inconclusive`: a run did not complete (timeout, lost, unobserved), so
+    nothing was learned about the settings."""
+    out = {"candidate": candidate["label"], "reference": reference["label"],
+           "candidate_runtime_s": candidate.get("runtime_s"), "reference_runtime_s": reference.get("runtime_s"),
+           "max_abs_delta_v": None, "pins_compared": 0}
+    aborted = [f"{run['label']}: the engine aborted on this deck at these settings ({run.get('error')}; "
+               f"{run.get('runtime_s')} s)" for run in (candidate, reference) if run.get("failure_kind") == "engine_abort"]
+    if aborted:
+        return {**out, "status": "refuted", "reasons": aborted}
+    incomplete = []
+    for run in (candidate, reference):
+        if run["klt_status"] is None:  # no report collected: the job may still be running
+            incomplete.append(f"{run['label']}: {run['error']} (job {', '.join(run['job_ids']) or 'id unknown'})")
+        elif run["klt_status"] != "pass" or run.get("unobserved") or run.get("error"):
+            incomplete.append(f"{run['label']}: did not complete ({run.get('error') or run['klt_status']}; "
+                              f"{run.get('runtime_s') or 0} s is a lower bound on its runtime)")
+    if incomplete:
+        return {**out, "status": "inconclusive", "reasons": incomplete}
+    failed = []
+    for run in (candidate, reference):
+        if not run["pass"]:
+            failed.append(f"{run['label']}: " + "; ".join(f"{f['address']} {f['stage']} ({f['error']})"
+                                                         for f in run["failures"]))
+    if failed:
+        return {**out, "status": "refuted", "reasons": failed}
+    deltas = [(name, abs(Decimal(str(a)) - Decimal(str(reference["pins"][name])))) for name, a in candidate["pins"].items()
+              if ap._num(reference["pins"].get(name))]
+    worst = max((d for _, d in deltas), default=None)
+    limit = Decimal(str(PILOT_AGREEMENT_V))
+    out.update(max_abs_delta_v=float(worst) if worst is not None else None, pins_compared=len(deltas))
+    if len(deltas) != len(candidate["pins"]) or len(deltas) != len(reference["pins"]):
+        return {**out, "status": "refuted", "reasons": ["the two runs sampled different pins"]}
+    agreed = worst <= limit
+    return {**out, "status": "validated" if agreed else "refuted",
+            "reasons": [] if agreed else [f"sampled Q pins differ by more than {PILOT_AGREEMENT_V:g} V"]}
+
+
+def campaign_configuration(runs: dict[str, dict], comparisons: list[dict]) -> dict:
+    """The grid's settings: a validated variant whose typical-corner runtime, grown by
+    GRID_RUNTIME_MARGIN for the slower corners, fits a profile's unit timeout. Default tolerances
+    are preferred over RELAXED_OPTIONS; then the faster run. Without one, `decision: needed`."""
+    validated = sorted({label for c in comparisons if c["status"] == "validated"
+                        for label in (c["candidate"], c["reference"])})
+    fitting = []
+    for label, options, step in PILOT_VARIANTS:
+        runtime = runs[label].get("runtime_s")
+        if label not in validated or not ap._num(runtime):
+            continue
+        bound = runtime * GRID_RUNTIME_MARGIN
+        profile = SIMLONG if bound <= SIMLONG_TIMEOUT_S else "sim" if bound <= TIMEOUT_S else None
+        if profile:
+            fitting.append({"label": label, "max_step_ps": step, "ngspice_options": options, "image_profile": profile,
+                            "timeout_s": SIMLONG_TIMEOUT_S if profile == SIMLONG else TIMEOUT_S,
+                            "pilot_runtime_s": runtime, "bound_s": bound})
+    fitting.sort(key=lambda f: (f["ngspice_options"] is not None, f["pilot_runtime_s"]))
+    return {"rule": f"a validated variant whose runtime x {GRID_RUNTIME_MARGIN:g} fits a profile's unit timeout; "
+                    "default tolerances before RELAXED_OPTIONS, then the faster run",
+            "validated_variants": validated, "fitting": fitting,
+            "selected": fitting[0] if fitting else None, "decision": None if fitting else "needed"}
+
+
+def pilot_job_ids(receipts: Path) -> list[str]:
+    return sorted({json.loads(p.read_text())["job_id"] for p in sorted(receipts.rglob("batch-receipt*.json"))
+                   if json.loads(p.read_text()).get("job_id")})
+
+
+def cmd_pilot_verdict(rec_dir: str) -> dict:
+    rec = Path(rec_dir)
+    runs = {}
+    for label, _, _ in PILOT_VARIANTS:
+        report, request = rec / "reports" / f"pilot_{label}.json.gz", rec / "requests" / f"request_pilot_{label}.json"
+        if not report.is_file():
+            runs[label] = {"label": label, "corner_id": PILOT_CORNER, "klt_status": None, "error": "report absent",
+                           "pass": False, "unobserved": True, "failures": [], "pins": {}, "runtime_s": None,
+                           "job_ids": pilot_job_ids(rec / "receipts" / f"pilot_{label}")}
+            continue
+        rep = load_report(str(report))
+        req, _ = verified_request(request, rep)
+        if req["corners"] != ap._corners(True):
+            raise SystemExit(f"word_readback.py: pilot {label} is not the single typical-corner request")
+        [corner] = reduce_report(rep, label, requested_supplies(req["corners"]))["corners"]
+        corner["label"] = label
+        corner["pins"] = {name: v for name, v in ap._meas_dict(rep["corners"][0]).items()
+                          if re.fullmatch(PIN_NAME, name) and ap._num(v)}
+        corner["job_ids"] = pilot_job_ids(rec / "receipts" / f"pilot_{label}")
+        corner["klt_diagnostics"] = [{k: d.get(k) for k in ("code", "message")} for d in rep["corners"][0].get("diagnostics") or []
+                                     if d.get("code") != "measurement"]
+        runs[label] = corner
+    comparisons = [compare_pilot(runs[c], runs[r]) for c, r in PILOT_COMPARISONS]
+    pilot = {"corner": PILOT_CORNER, "bench": "sim/array/bench_word.cir",
+             "definition": f"two runs are validated against each other when both complete, read every word back and "
+                           f"every sampled Q pin agrees within {PILOT_AGREEMENT_V:g} V; a comparison is inconclusive "
+                           "when a run did not complete, so its runtime is a lower bound only",
+             "variants": runs, "comparisons": comparisons, "campaign": campaign_configuration(runs, comparisons)}
+    (rec / "pilot.json").write_text(json.dumps(pilot, indent=2) + "\n")
+    return pilot
+
+
+def cmd_grid_requests(rec_dir: str) -> dict:
+    """The 45-corner grid and the weak-driver control at the pilot's validated configuration."""
+    rec = Path(rec_dir)
+    pilot_path = rec / "pilot.json"
+    if not pilot_path.is_file():
+        raise SystemExit(f"word_readback.py: {pilot_path} is absent; collect the pilot before the grid")
+    selected = (json.loads(pilot_path.read_text()).get("campaign") or {}).get("selected")
+    if not selected:
+        raise SystemExit("word_readback.py: the pilot validated no configuration that fits a job ceiling; "
+                         "the grid is not launched: record the pilot's job ids and runtimes on #373 and stop")
+    common = dict(profile=selected["image_profile"], ngspice_options=selected["ngspice_options"])
+    rdir, bdir = rec / "requests", rec / "benches"
+    rdir.mkdir(parents=True, exist_ok=True)
+    bdir.mkdir(parents=True, exist_ok=True)
+    write_request(rdir / "request_word_grid.json",
+                  make_request(False, os.path.relpath(HERE / "bench_word.cir", rdir), selected["max_step_ps"], **common))
+    weak, count = weaken((REPO / MACRO_SPICE).read_text(), "write")
+    if count != 4:
+        raise SystemExit(f"word_readback.py: the write-driver weakening matched {count} devices in {MACRO_SPICE}")
+    (bdir / "macro_weakdrv.spice").write_text(weak)
+    negctl_bench(str(HERE / "bench_word.cir"), str(bdir / "bench_word_negctl.cir"), {"macro.spice": "./macro_weakdrv.spice"})
+    write_request(rdir / "request_word_negctl.json",
+                  make_request(True, os.path.relpath(bdir / "bench_word_negctl.cir", rdir), selected["max_step_ps"], **common))
+    return selected
+
+
 # --- record ----------------------------------------------------------------------------------
 
 def stimulus(request: dict) -> dict:
@@ -462,6 +671,9 @@ def stimulus(request: dict) -> dict:
                    for kind, addr, word, slug in CYCLES],
         "t_stop_ns": T_STOP_NS, "max_step_ps": int(step[1]), "analysis": analysis,
         "solver": "KLU (.option klu); operating point skipped with uic, every cell starts from its .ic state",
+        "ngspice_options": request["options"].get("ngspice_options"),
+        "unit_timeout_s": request["options"]["timeout_s"],
+        "job_profile": request.get("batch", {}).get("image_profile", "sim"),
     }
 
 
@@ -643,6 +855,15 @@ def cmd_assemble_record(rec_dir: str, stamp: str) -> dict:
     for key in ("analysis", "engine", "models"):
         if negctl[key] != grid[key]:
             raise SystemExit(f"word_readback.py: grid and control requests differ in {key}")
+    if grid["options"].get("ngspice_options") != negctl["options"].get("ngspice_options"):
+        raise SystemExit("word_readback.py: grid and control requests differ in their solver tolerances")
+    pilot_path = rec / "pilot.json"
+    if pilot_path.is_file():
+        pilot = json.loads(pilot_path.read_text())
+        selected = (pilot.get("campaign") or {}).get("selected") or {}
+        if (selected.get("max_step_ps"), selected.get("ngspice_options")) != (sub_grid["stimulus"]["max_step_ps"],
+                                                                              grid["options"].get("ngspice_options")):
+            raise SystemExit("word_readback.py: the grid was not submitted at the pilot's validated configuration")
     grid_supplies = requested_supplies(grid["corners"])
     control_supplies = requested_supplies(negctl["corners"])
     if not control_supplies or not control_supplies.keys() <= grid_supplies.keys():
@@ -672,6 +893,7 @@ def cmd_assemble_record(rec_dir: str, stamp: str) -> dict:
     record = {
         "stamp": stamp, "kind": "simulated", "issue": 373, "pdk_release_tag": pdk_pin["release_tag"],
         "scope": scope, "requested_corners": axes,
+        "integration_pilot": json.loads(pilot_path.read_text()) if pilot_path.is_file() else {"status": "absent"},
         "schematic_revision": rev, "mask_interface": res["mask_interface"], "requested_stimulus": res["requested_stimulus"],
         "request_to_run": {"word_grid": res["request_to_run"], "negctl_word": nc["request_to_run"]},
         "pdk_identity": {**prov["pdk_pin"], "model_sources_match_pin": prov["model_sources_match_pin"],
@@ -709,6 +931,25 @@ def cmd_assemble_record(rec_dir: str, stamp: str) -> dict:
     return record
 
 
+def _pilot_lines(pilot: dict) -> list[str]:
+    """The integration pilot as summary lines: one per comparison and the configuration it selected."""
+    if pilot.get("status") == "absent":
+        return ["- Integration pilot: absent (the cap and tolerances above are unvalidated)."]
+    lines = [f"- Integration pilot at {pilot['corner']} (simlong, `pilot.json`):"]
+    for c in pilot["comparisons"]:
+        runs = pilot["variants"]
+        times = ", ".join(f"{label} {runs[label].get('runtime_s') or 'not completed'} s" for label in (c["candidate"], c["reference"]))
+        lines.append(f"  - {c['candidate']} against {c['reference']}: {c['status']} ({times}"
+                     + (f", max |dQ| {c['max_abs_delta_v']:.3g} V" if c["max_abs_delta_v"] is not None else "") + ")"
+                     + (f": {'; '.join(c['reasons'])}" if c["reasons"] else "") + ".")
+    selected = pilot["campaign"]["selected"]
+    lines.append("  - Campaign configuration: " + (f"{selected['label']}: {selected['max_step_ps']} ps, "
+                 f"{selected['ngspice_options'] or 'ngspice defaults'}, profile {selected['image_profile']}, "
+                 f"unit timeout {selected['timeout_s']} s (pilot {selected['pilot_runtime_s']} s x "
+                 f"{GRID_RUNTIME_MARGIN:g})." if selected else "none validated that fits a job ceiling; decision needed."))
+    return lines
+
+
 def render_summary(record: dict) -> str:
     wr, ctl, stim = record["word_readback"], record["weak_driver_negative_control"], record["requested_stimulus"]
     rails = wr["q_rail_extremes_v"]
@@ -725,8 +966,11 @@ def render_summary(record: dict) -> str:
         f"- Q rail extremes over every sampled pin and corner: high {rails['min_high_v']} V, low {rails['max_low_v']} V.",
         f"- Weak-driver negative control (0.15 um stacks): {ctl['status']}"
         + (f" at {', '.join(ctl['corners'])}" if ctl['corners'] else "") + ".",
-        f"- Requested integration cap {stim['max_step_ps']} ps. Request-to-run association is "
-        f"{links['word_grid']['status']} for the grid and {links['negctl_word']['status']} for the control.",
+        f"- Integration cap {stim['max_step_ps']} ps, solver options {stim['ngspice_options'] or 'ngspice defaults'}, "
+        f"fleet profile {stim['job_profile']}, unit timeout {stim['unit_timeout_s']} s.",
+        *_pilot_lines(record["integration_pilot"]),
+        f"- Request-to-run association is {links['word_grid']['status']} for the grid and "
+        f"{links['negctl_word']['status']} for the control.",
         f"- Batch job ids: {record['batch_job_ids']}.",
         f"- Schematic revision {record['schematic_revision']['commit'][:12]} (macro.spice sha256 "
         f"{record['schematic_revision']['macro_spice_sha256'][:12]}), mask interface {record['mask_interface']['pdk_variant']} "
@@ -759,6 +1003,12 @@ def main() -> int:
         write_request(out, make_request("--typical" in opts, net))
     elif a[0] == "negctl-bench" and len(a) >= 3:
         negctl_bench(a[1], a[2], parse_negctl_args(a, 3)[0])
+    elif a[0] == "pilot-requests" and len(a) == 2:
+        print("\n".join(cmd_pilot_requests(a[1])))
+    elif a[0] == "pilot-verdict" and len(a) == 2:
+        cmd_pilot_verdict(a[1])
+    elif a[0] == "grid-requests" and len(a) == 2:
+        cmd_grid_requests(a[1])
     elif a[0] == "reduce" and len(a) == 3:
         print(json.dumps(cmd_reduce(a[1], a[2]), indent=2))
     elif a[0] == "assemble-record" and len(a) == 3:

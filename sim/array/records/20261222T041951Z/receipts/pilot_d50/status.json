@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "job_id": "klt-sim-06b9a6eb2314",
+  "bucket": "<bucket>",
+  "region": "us-east-1",
+  "job_uri": "s3://<bucket>/jobs/klt-sim-06b9a6eb2314",
+  "state": "running",
+  "terminal": false,
+  "known_state": true,
+  "detail": "executing",
+  "started_at": "2026-12-22T04:21:49Z",
+  "updated_at": "2026-12-22T04:21:52Z",
+  "elapsed_seconds": 3,
+  "exit_code": "",
+  "tool": "ngspice",
+  "instance": {
+    "instance_type": "m7i.4xlarge",
+    "region": "us-east-1",
+    "lifecycle": "spot",
+    "spot": true,
+    "concurrency": "1",
+    "physical_cores": "8",
+    "vcpus": "16"
+  }
+}

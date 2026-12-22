@@ -1,6 +1,6 @@
 # SRAM characterization evidence
 
-The [table](table.csv) lists deterministic simulated measurements and gaps for tracker #3 item 8. The 45-corner write-margin grid measures a loaded column. The access grid measures one real data slice. Direct 256-word × 32-bit measurements remain open.
+The [table](table.csv) lists deterministic simulated measurements and gaps for tracker #3 item 8. The 45-corner write-margin grid measures a loaded column. The access grid measures one real data slice. The full-word readback rows are bound to their record and stay `missing` until that record exists.
 
 From the repository root, regenerate the CSV with Python’s standard library. The command reads checked-in records and writes only the table.
 
@@ -19,7 +19,7 @@ Filter by hierarchy, logical dimensions (words × active data bits), configurati
 | Bitcell, 1×1 | Standalone 6T cell. Hold and read SNM are the smaller butterfly eye. Write-0 is the highest passing bit-line level on the 25 mV grid. The cell PEX configuration covers four points. |
 | Column, 256×1 | Two bit-line pairs with 128 cells each. The in-situ SNM bench measures read stability. The write grid includes the loaded driver. Nominal functional results distinguish the historical shared-precharge circuit from the per-pair revision. |
 | Macro, 256×1 | Control, decoder, latches and one real slice at address 0x5A. The other 31 slices supply dummy loads. Read access is clock to Q[0] at 90% rising or 10% falling. Write completion is clock to the selected cell’s crossing. |
-| Macro, 256×32 | Requirements for the full word. Each missing direct observation has a row for its own corner and polarity. |
+| Macro, 256×32 | Full-word write and neighbor readback through the macro port ([bench](../array/README.md#full-word-write-and-neighbor-readback-through-the-macro-port-373)). `addressed_word_readback` carries the word observed on `Q[31:0]` after each write; `preloaded_neighbor_readback` carries how many of the two preloaded neighbors read back (their words are in the record's `reads`). A mismatch is `failed` with the wrong word kept; an absent sample or an unrun corner is `missing`. Without a campaign record every row is a `missing` gap with no source. The other full-word requirements have a row for their own corner and polarity. |
 
 `measured` means the named quantity was observed and its applicable bench check succeeded. Each check stands on its own. For example, the one-slice run retained the preloaded zero for both writes at every corner, while the unselected line fell below the bench’s 0.6 V check for both writes at every corner. The table preserves both observations. All proposed spec thresholds, including the 25 mV deterministic write guard band, are provisional. [Shared-precharge results](../array/records/20261213T023102Z/SUMMARY.md)
 
@@ -42,6 +42,6 @@ The 1.95 ns sample is inside the 1 ns wordline pulse. It follows the cell crossi
 ## Gaps before item 8 signoff
 
 - Ratify the applicable margins and timing criteria and establish which representative-column measurements satisfy them. Direct hold SNM on the loaded column is missing. [Target spec](../../spec/sram.md)
-- Exercise complementary 32-bit writes through the full macro and read back the addressed word and preloaded neighbors at each claimed corner. The CSV lists both readback gaps for each corner and labels the writes `pattern A` and `complement of A`. Full-macro timing and extracted wordline, bit-line and return-path effects are open. [Macro-port comparison](../../spec/write-margin-definition-decision.md#macro-port-comparison)
+- Exercise complementary 32-bit writes through the full macro and read back the addressed word and preloaded neighbors at each claimed corner. The bench, reducer and binding exist (PR #377, this change); the campaign has not run, so the CSV lists both readback gaps for each corner and labels the writes `pattern A` and `complement of A`. The integration pilot of `records/20261222T041951Z` decides the configuration; add a `schematic,word_readback,grid` row to `sources.csv` for its `word_readback.json` (and a `weak-driver control` row for `negctl_word.json`) and regenerate. Full-macro timing and extracted wordline, bit-line and return-path effects are open. [Macro-port comparison](../../spec/write-margin-definition-decision.md#macro-port-comparison)
 - Measure clock pulse widths, energy per access and standby leakage with their operating conditions. [Measurement issue #345](https://github.com/2AMLogic/sg13g2-sram/issues/345)
 - Complete the PVT mismatch measurements. The ten-sample typical pilot uses a standalone trip cell and two independently mismatched driven columns. Statistical signoff needs paired polarities on the same loaded realization. [Pilot record](../array/records/20261208T102955Z/record.json) · [Measurement issue #359](https://github.com/2AMLogic/sg13g2-sram/issues/359)

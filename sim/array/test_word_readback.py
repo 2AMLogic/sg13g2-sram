@@ -470,6 +470,200 @@ def test_submitted_files_must_match_the_submitted_revision():
     assert "macro.spice" in _refused(wr.schematic_revision, grid, {})
 
 
+# --- the integration pilot and the grid it gates ------------------------------------------------------------
+RUNTIMES = {"d500": 6000.0, "d50": 4000.0, "r500": 2000.0, "r50": 1500.0}
+
+
+def _pilot_record(tmp: Path, **overrides) -> Path:
+    """The four pilot requests paired with synthetic captures; overrides[label] edits its report."""
+    (tmp / "requests").mkdir()
+    (tmp / "reports").mkdir()
+    for label, _, _ in wr.PILOT_VARIANTS:
+        path = tmp / "requests" / f"request_pilot_{label}.json"
+        wr.write_request(path, wr.pilot_request(label, os.path.relpath(HERE / "bench_word.cir", path.parent)))
+        report = _report(HERE / "bench_word.cir", _good())
+        report["corners"][0]["runtime_s"] = RUNTIMES[label]
+        if label in overrides:
+            overrides[label](report)
+        _write_capture(tmp, f"pilot_{label}", report)
+    return tmp
+
+
+def _shift(report: dict, slug: str, k: int, delta: float) -> None:
+    m = next(m for m in report["corners"][0]["measurements"] if m["name"] == f"{slug}_q{k:02d}")
+    m["value"] += delta
+
+
+def _abort(report: dict, diagnostics=(("timestep_too_small", "ngspice aborted the transient"),
+                                      ("analysis_aborted", "tran simulation(s) aborted")), runtime_s=505.5) -> None:
+    corner = report["corners"][0]
+    corner.update(status="error", runtime_s=runtime_s, measurements=[],
+                  diagnostics=[{"code": code, "message": message} for code, message in diagnostics])
+
+
+def test_pilot_requests_probe_both_levers_on_the_simlong_profile():
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        (tmp / "requests").mkdir()
+        assert wr.cmd_pilot_requests(str(tmp)) == ["d500", "d50", "r500", "r50"]
+        for label, options, step in wr.PILOT_VARIANTS:
+            path = tmp / "requests" / f"request_pilot_{label}.json"
+            request = json.loads(path.read_text())
+            assert request["corners"] == wr.ap._corners(True)
+            assert request["analysis"]["args"] == f"{step}p {wr.T_STOP_NS:g}n 0 {step}p uic"
+            assert request["options"].get("ngspice_options") == options
+            assert request["batch"] == {"capacity_wait_s": 600, "max_units_per_job": 1, "max_concurrent_jobs": 3,
+                                        "image_profile": "simlong"}
+            assert request["options"]["timeout_s"] == wr.SIMLONG_TIMEOUT_S == 7200 - 120
+            stim = json.loads(wr.submission_path(path).read_text())["stimulus"]
+            assert (stim["max_step_ps"], stim["ngspice_options"], stim["job_profile"], stim["unit_timeout_s"]) == (
+                step, options, "simlong", wr.SIMLONG_TIMEOUT_S)
+            assert path.is_file() and wr.submission_path(path).is_file()
+    assert wr.make_request()["options"]["timeout_s"] == wr.TIMEOUT_S == 3600 - 120
+    assert "image_profile" not in wr.make_request()["batch"] and "ngspice_options" not in wr.make_request()["options"]
+
+
+def test_pilot_verdict_validates_each_pair_and_prefers_default_tolerances():
+    with tempfile.TemporaryDirectory() as tmp:
+        rec = _pilot_record(Path(tmp), r500=lambda r: _shift(r, "wa_t", 3, 0.005), r50=lambda r: _shift(r, "wb_n0", 9, -0.005))
+        pilot = wr.cmd_pilot_verdict(str(rec))
+        assert json.loads((rec / "pilot.json").read_text()) == pilot
+    by_pair = {(c["candidate"], c["reference"]): c for c in pilot["comparisons"]}
+    assert all(c["status"] == "validated" for c in by_pair.values())
+    assert by_pair["d500", "d50"]["max_abs_delta_v"] == 0 and by_pair["d500", "d50"]["pins_compared"] == 8 * 32
+    assert abs(by_pair["r500", "d500"]["max_abs_delta_v"] - 0.005) < 1e-12
+    campaign = pilot["campaign"]
+    assert campaign["validated_variants"] == ["d50", "d500", "r50", "r500"] and campaign["decision"] is None
+    # d500 (6000 s x 1.25) fits no profile; d50 fits simlong and, at the default tolerances, wins
+    # over the faster relaxed runs that fit the default profile.
+    assert [f["label"] for f in campaign["fitting"]] == ["d50", "r50", "r500"]
+    selected = campaign["selected"]
+    assert (selected["label"], selected["max_step_ps"], selected["ngspice_options"], selected["image_profile"],
+            selected["timeout_s"]) == ("d50", 50, None, "simlong", wr.SIMLONG_TIMEOUT_S)
+    assert pilot["variants"]["d500"]["runtime_s"] == 6000.0 and pilot["variants"]["r50"]["job_ids"] == []
+
+
+def test_pilot_verdict_refutes_a_disagreement_and_an_engine_abort():
+    with tempfile.TemporaryDirectory() as tmp:
+        # 50 mV off a rail, still inside the 10 % rail window: both runs pass, the pins disagree.
+        rec = _pilot_record(Path(tmp), d500=lambda r: _shift(r, "wa_t", 1, -0.05))
+        pilot = wr.cmd_pilot_verdict(str(rec))
+        by_pair = {(c["candidate"], c["reference"]): c for c in pilot["comparisons"]}
+        assert by_pair["d500", "d50"]["status"] == "refuted" and "differ by more than 0.01 V" in by_pair["d500", "d50"]["reasons"][0]
+        assert by_pair["d500", "d50"]["max_abs_delta_v"] == 0.05 and pilot["variants"]["d500"]["pass"]
+        assert by_pair["r500", "d500"]["status"] == "refuted" and by_pair["r50", "d50"]["status"] == "validated"
+        assert pilot["campaign"]["validated_variants"] == ["d50", "r50"]
+        assert pilot["campaign"]["selected"]["label"] == "d50"
+        report = _read_capture(rec, "pilot_r50")
+        _abort(report)
+        _write_capture(rec, "pilot_r50", report)
+        pilot = wr.cmd_pilot_verdict(str(rec))
+        [reason] = next(c for c in pilot["comparisons"] if c["candidate"] == "r50")["reasons"]
+        assert "the engine aborted on this deck at these settings" in reason and "505.5 s" in reason
+        assert pilot["campaign"]["decision"] == "needed" and pilot["campaign"]["selected"] is None
+        assert pilot["campaign"]["fitting"] == []
+
+
+def test_pilot_verdict_is_inconclusive_when_a_run_did_not_finish():
+    with tempfile.TemporaryDirectory() as tmp:
+        rec = _pilot_record(Path(tmp), d500=lambda r: _abort(r, (("batch_job_timeout", "killed at the job ceiling"),), None))
+        pilot = wr.cmd_pilot_verdict(str(rec))
+        by_pair = {(c["candidate"], c["reference"]): c for c in pilot["comparisons"]}
+        assert by_pair["d500", "d50"]["status"] == by_pair["r500", "d500"]["status"] == "inconclusive"
+        assert "lower bound" in by_pair["d500", "d50"]["reasons"][0]
+        assert by_pair["r50", "d50"]["status"] == "validated"
+        assert pilot["campaign"]["selected"]["label"] == "d50" and pilot["variants"]["d500"]["failure_kind"] == "incomplete"
+        report = _read_capture(rec, "pilot_r50")
+        report["corners"][0]["measurements"] = [m for m in report["corners"][0]["measurements"] if m["name"] != "wb_n1_q03"]
+        _write_capture(rec, "pilot_r50", report)
+        pilot = wr.cmd_pilot_verdict(str(rec))
+        [reason] = next(c for c in pilot["comparisons"] if c["candidate"] == "r50")["reasons"]
+        assert "0x58 after complement of A (absent sample)" in reason
+        assert pilot["variants"]["r50"]["stages"]["b"]["neighbors_absent"] == ["wb_n1"]
+        assert pilot["variants"]["r50"]["stages"]["b"]["target_absent"] is False
+
+
+def _grid_captures(rec: Path, control_values: dict) -> None:
+    """Captures for the grid and control requests of a record made by grid-requests."""
+    grid = json.loads((rec / "requests/request_word_grid.json").read_text())
+    control = json.loads((rec / "requests/request_word_negctl.json").read_text())
+    nominal = _report(HERE / "bench_word.cir", _good())
+    [typical] = nominal["corners"]
+    # The capture scaled to each requested supply: every pin and the supply check move with VDD.
+    nominal["corners"] = [{**typical, "corner_id": cid, "supply_v": {"vdd": vdd},
+                           "measurements": [{**m, "value": round(m["value"] * vdd / VDD, 9)} for m in typical["measurements"]]}
+                          for cid in sorted(ws_ids(grid["corners"])) for vdd in [float(cid.split("/")[1][:-1])]]
+    _write_capture(rec, "word_grid", nominal)
+    weak = (rec / "requests" / control["netlist"]).resolve()
+    _write_capture(rec, "negctl_word", _report(weak, control_values, weak.parent / "macro_weakdrv.spice"))
+
+
+def test_grid_requests_follow_the_validated_pilot_and_refuse_without_one():
+    with tempfile.TemporaryDirectory() as tmp:
+        rec = _pilot_record(Path(tmp))
+        rec_pilot = Path(str(rec) + "-nopilot")
+        (rec_pilot / "requests").mkdir(parents=True)
+        assert "collect the pilot before the grid" in _refused(wr.cmd_grid_requests, str(rec_pilot))
+        (rec_pilot / "pilot.json").write_text(json.dumps({"campaign": {"selected": None, "decision": "needed"}}))
+        assert "validated no configuration that fits a job ceiling" in _refused(wr.cmd_grid_requests, str(rec_pilot))
+        assert not (rec_pilot / "requests/request_word_grid.json").exists()
+        wr.cmd_pilot_verdict(str(rec))
+        selected = wr.cmd_grid_requests(str(rec))
+        assert selected["label"] == "d50"
+        grid = json.loads((rec / "requests/request_word_grid.json").read_text())
+        control = json.loads((rec / "requests/request_word_negctl.json").read_text())
+        assert len(ws_ids(grid["corners"])) == 45 and ws_ids(control["corners"]) == {wr.PILOT_CORNER}
+        for request in (grid, control):
+            assert request["analysis"]["args"].startswith("50p ") and "ngspice_options" not in request["options"]
+            assert request["batch"]["image_profile"] == "simlong" and request["options"]["timeout_s"] == wr.SIMLONG_TIMEOUT_S
+        weak = (rec / "benches/macro_weakdrv.spice").read_text()
+        expected, count = wr.weaken((REPO / wr.MACRO_SPICE).read_text(), "write")
+        assert weak == expected and count == 4 and weak != (REPO / wr.MACRO_SPICE).read_text()
+        assert ".include ./macro_weakdrv.spice" in (rec / "benches/bench_word_negctl.cir").read_text()
+        values = _good()
+        _flip(values, "wa_t", 7)
+        _grid_captures(rec, values)
+        record = wr.cmd_assemble_record(str(rec), "stamp")
+        assert record["integration_pilot"]["campaign"]["selected"]["label"] == "d50"
+        assert record["word_readback"]["all_pass"] and record["weak_driver_negative_control"]["control_detected"]
+        summary = (rec / "SUMMARY.md").read_text()
+        assert "- Integration pilot at mos_tt/1.200V/25C (simlong, `pilot.json`):" in summary
+        assert "d500 against d50: validated (d500 6000.0 s, d50 4000.0 s, max |dQ| 0 V)" in summary
+        assert ("Campaign configuration: d50: 50 ps, ngspice defaults, profile simlong, unit timeout 7080 s "
+                "(pilot 4000.0 s x 1.25)") in summary
+        # A request edited after its submission is refused by the digest; one resubmitted at
+        # another cap than the pilot validated is not the campaign either.
+        saved = (rec / "requests/request_word_grid.json").read_text()
+        (rec / "requests/request_word_grid.json").write_text(json.dumps({**grid, "analysis": {"kind": "tran", "args": "500p 84n 0 500p uic"}}))
+        assert "does not match a captured request digest" in _refused(wr.cmd_assemble_record, str(rec), "stamp")
+        control = json.loads((rec / "requests/request_word_negctl.json").read_text())
+        wr.write_request(rec / "requests/request_word_grid.json", wr.make_request(False, grid["netlist"], 500, profile="simlong"))
+        assert "differ in analysis" in _refused(wr.cmd_assemble_record, str(rec), "stamp")
+        wr.write_request(rec / "requests/request_word_negctl.json",
+                         wr.make_request(True, control["netlist"], 500, profile="simlong"))
+        assert "not submitted at the pilot's validated configuration" in _refused(wr.cmd_assemble_record, str(rec), "stamp")
+        (rec / "requests/request_word_grid.json").write_text(saved)
+
+
+def ws_ids(corners: dict) -> set:
+    return wr.ws.requested_corner_ids(corners)
+
+
+def test_unobserved_and_absent_corners_are_missing_not_failed():
+    report = _report(HERE / "bench_word.cir", _good())
+    corner = report["corners"][0]
+    corner["measurements"] = [m for m in corner["measurements"] if m["name"] != "vdd_check"]
+    [row] = wr.reduce_report(report, "grid")["corners"]
+    assert row["unobserved"] and row["sampled_pins"] == 0 and not row["pass"]
+    report = _report(HERE / "bench_word.cir", _good())
+    corner = report["corners"][0]
+    corner["measurements"] = [m for m in corner["measurements"] if m["name"] != "wb_n0_q03"]
+    [row] = wr.reduce_report(report, "grid")["corners"]
+    assert not row["unobserved"] and row["sampled_pins"] == 255
+    assert row["stages"]["b"]["neighbors_absent"] == ["wb_n0"] and row["stages"]["b"]["neighbors_ok"] is None
+    assert row["stages"]["a"]["target_absent"] is False and row["stages"]["a"]["neighbors_absent"] == []
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):

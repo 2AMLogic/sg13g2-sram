@@ -57,6 +57,7 @@ case "${sub}" in
   netlist) exit 0 ;;
   sim)
     echo "stub klt sim: submitted to s3://real-account-id-1234/jobs/stub" >&2
+    [[ -n "${STUB_KLT_LOG:-}" ]] && printf '%s\n' "$*" >> "${STUB_KLT_LOG}"
     out=""; prev=""
     for a in "$@"; do
       [[ "${prev}" == "--report-out" ]] && out="${a}"
@@ -402,6 +403,59 @@ elif ! submit_ran "${sb}" column; then
   fail "sim/column/run_sizing.sh 3.0: no --batch-set submit reached run_klt_set"
 else
   pass "sim/column/run_sizing.sh 3.0: the as-drawn width still submits (exit ${got}, not 6)"
+fi
+
+# run_word_readback.sh (#373) is phased: `pilot` submits each variant with --submit-only and
+# archives the receipt; `pilot <record>` submits only what a refusal left behind; `grid` refuses
+# until pilot.json names a validated configuration. The stub answers --submit-only with the
+# STUB_KLT_SIM_STDOUT receipt.
+echo "3b. run_word_readback.sh: submit-only pilot and the grid's pilot gate"
+# word_readback.py write_request binds every submission to a committed revision, so this
+# sandbox is a git repository of its two trees.
+sb="$(new_sandbox "word")"
+git -C "${sb}" init -q && git -C "${sb}" add -A \
+  && git -C "${sb}" -c core.hooksPath=/dev/null -c commit.gpgsign=false -c user.name=stub \
+       -c user.email=stub@example.invalid commit -qm "stub sandbox" >/dev/null
+: > "${TMP}/stub.log"
+got="$(STUB_KLT_SIM_RC=0 STUB_KLT_SIM_STDOUT='{"job_id": "klt-sim-stub00001", "status": "submitted"}' STUB_KLT_LOG="${TMP}/stub.log" \
+        run_script "${sb}" "sim/array/run_word_readback.sh" pilot)"
+word_rec="$(find "${sb}/sim/array/records" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | head -1)"
+if [[ "${got}" != 0 ]]; then
+  fail "sim/array/run_word_readback.sh pilot: every variant submitted is exit 0 (got ${got})"
+elif [[ -z "${word_rec}" ]]; then
+  fail "sim/array/run_word_readback.sh pilot: no record directory under records/"
+else
+  ok=1
+  for label in d500 d50 r500 r50; do
+    [[ -s "${word_rec}/receipts/pilot_${label}/submit.json" && -s "${word_rec}/requests/request_pilot_${label}.submission.json" ]] || ok=0
+  done
+  [[ "$(grep -c 'submit-only' "${TMP}/stub.log")" == 4 ]] || ok=0
+  grep -rq 's3://<bucket>' "${word_rec}/receipts" || ok=0
+  grep -rq 'real-account-id' "${word_rec}" && ok=0
+  if [[ "${ok}" == 1 ]]; then
+    pass "sim/array/run_word_readback.sh pilot: 4 submit-only receipts archived, bucket redacted (exit 0)"
+  else
+    fail "sim/array/run_word_readback.sh pilot: receipts, submissions or redaction missing"
+  fi
+fi
+if [[ -n "${word_rec}" ]]; then
+  rm -f "${word_rec}/receipts/pilot_r50/submit.json"
+  : > "${TMP}/stub.log"
+  got="$(STUB_KLT_SIM_RC=0 STUB_KLT_SIM_STDOUT='{"job_id": "klt-sim-stub00002", "status": "submitted"}' STUB_KLT_LOG="${TMP}/stub.log" \
+          run_script "${sb}" "sim/array/run_word_readback.sh" pilot "${word_rec}")"
+  if [[ "${got}" == 0 && "$(wc -l < "${TMP}/stub.log")" == 1 && "$(grep -c 'request_pilot_r50' "${TMP}/stub.log")" == 1 ]]; then
+    pass "sim/array/run_word_readback.sh pilot <record>: only the unsubmitted variant is submitted again"
+  else
+    fail "sim/array/run_word_readback.sh pilot <record>: expected one resubmission and exit 0 (got ${got})"
+  fi
+  got="$(run_script "${sb}" "sim/array/run_word_readback.sh" grid "${word_rec}")"
+  if [[ "${got}" == 0 || "${got}" == 6 ]]; then
+    fail "sim/array/run_word_readback.sh grid without a pilot: refused (got ${got})"
+  elif ! grep -q 'collect the pilot before the grid' "${TMP}/run.err"; then
+    fail "sim/array/run_word_readback.sh grid without a pilot: names the missing pilot"
+  else
+    pass "sim/array/run_word_readback.sh grid without a pilot.json: refused before any submit (exit ${got})"
+  fi
 fi
 
 echo "4. new_record's trap leaves no scratch request in the checkout"

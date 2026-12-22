@@ -1,0 +1,1330 @@
+{
+  "engine": "ngspice",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "corners": {
+    "process": [
+      "mos_tt"
+    ],
+    "supply_v": {
+      "vdd": [
+        1.2
+      ]
+    },
+    "temperature_c": [
+      25
+    ]
+  },
+  "netlist": "../../../bench_word.cir",
+  "backend": "batch",
+  "analysis": {
+    "kind": "tran",
+    "args": "500p 84n 0 500p uic"
+  },
+  "measurements": [
+    {
+      "name": "vdd_check",
+      "unit": "V",
+      "spice": ".meas tran vdd_check FIND par('v(vdd)') AT=1n"
+    },
+    {
+      "name": "vfy0_q00",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q00 FIND v(qm0) AT=11n"
+    },
+    {
+      "name": "vfy0_q01",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q01 FIND v(qm1) AT=11n"
+    },
+    {
+      "name": "vfy0_q02",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q02 FIND v(qm2) AT=11n"
+    },
+    {
+      "name": "vfy0_q03",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q03 FIND v(qm3) AT=11n"
+    },
+    {
+      "name": "vfy0_q04",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q04 FIND v(qm4) AT=11n"
+    },
+    {
+      "name": "vfy0_q05",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q05 FIND v(qm5) AT=11n"
+    },
+    {
+      "name": "vfy0_q06",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q06 FIND v(qm6) AT=11n"
+    },
+    {
+      "name": "vfy0_q07",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q07 FIND v(qm7) AT=11n"
+    },
+    {
+      "name": "vfy0_q08",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q08 FIND v(qm8) AT=11n"
+    },
+    {
+      "name": "vfy0_q09",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q09 FIND v(qm9) AT=11n"
+    },
+    {
+      "name": "vfy0_q10",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q10 FIND v(qm10) AT=11n"
+    },
+    {
+      "name": "vfy0_q11",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q11 FIND v(qm11) AT=11n"
+    },
+    {
+      "name": "vfy0_q12",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q12 FIND v(qm12) AT=11n"
+    },
+    {
+      "name": "vfy0_q13",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q13 FIND v(qm13) AT=11n"
+    },
+    {
+      "name": "vfy0_q14",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q14 FIND v(qm14) AT=11n"
+    },
+    {
+      "name": "vfy0_q15",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q15 FIND v(qm15) AT=11n"
+    },
+    {
+      "name": "vfy0_q16",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q16 FIND v(qm16) AT=11n"
+    },
+    {
+      "name": "vfy0_q17",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q17 FIND v(qm17) AT=11n"
+    },
+    {
+      "name": "vfy0_q18",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q18 FIND v(qm18) AT=11n"
+    },
+    {
+      "name": "vfy0_q19",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q19 FIND v(qm19) AT=11n"
+    },
+    {
+      "name": "vfy0_q20",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q20 FIND v(qm20) AT=11n"
+    },
+    {
+      "name": "vfy0_q21",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q21 FIND v(qm21) AT=11n"
+    },
+    {
+      "name": "vfy0_q22",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q22 FIND v(qm22) AT=11n"
+    },
+    {
+      "name": "vfy0_q23",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q23 FIND v(qm23) AT=11n"
+    },
+    {
+      "name": "vfy0_q24",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q24 FIND v(qm24) AT=11n"
+    },
+    {
+      "name": "vfy0_q25",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q25 FIND v(qm25) AT=11n"
+    },
+    {
+      "name": "vfy0_q26",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q26 FIND v(qm26) AT=11n"
+    },
+    {
+      "name": "vfy0_q27",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q27 FIND v(qm27) AT=11n"
+    },
+    {
+      "name": "vfy0_q28",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q28 FIND v(qm28) AT=11n"
+    },
+    {
+      "name": "vfy0_q29",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q29 FIND v(qm29) AT=11n"
+    },
+    {
+      "name": "vfy0_q30",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q30 FIND v(qm30) AT=11n"
+    },
+    {
+      "name": "vfy0_q31",
+      "unit": "V",
+      "spice": ".meas tran vfy0_q31 FIND v(qm31) AT=11n"
+    },
+    {
+      "name": "vfy1_q00",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q00 FIND v(qm0) AT=19n"
+    },
+    {
+      "name": "vfy1_q01",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q01 FIND v(qm1) AT=19n"
+    },
+    {
+      "name": "vfy1_q02",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q02 FIND v(qm2) AT=19n"
+    },
+    {
+      "name": "vfy1_q03",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q03 FIND v(qm3) AT=19n"
+    },
+    {
+      "name": "vfy1_q04",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q04 FIND v(qm4) AT=19n"
+    },
+    {
+      "name": "vfy1_q05",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q05 FIND v(qm5) AT=19n"
+    },
+    {
+      "name": "vfy1_q06",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q06 FIND v(qm6) AT=19n"
+    },
+    {
+      "name": "vfy1_q07",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q07 FIND v(qm7) AT=19n"
+    },
+    {
+      "name": "vfy1_q08",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q08 FIND v(qm8) AT=19n"
+    },
+    {
+      "name": "vfy1_q09",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q09 FIND v(qm9) AT=19n"
+    },
+    {
+      "name": "vfy1_q10",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q10 FIND v(qm10) AT=19n"
+    },
+    {
+      "name": "vfy1_q11",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q11 FIND v(qm11) AT=19n"
+    },
+    {
+      "name": "vfy1_q12",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q12 FIND v(qm12) AT=19n"
+    },
+    {
+      "name": "vfy1_q13",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q13 FIND v(qm13) AT=19n"
+    },
+    {
+      "name": "vfy1_q14",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q14 FIND v(qm14) AT=19n"
+    },
+    {
+      "name": "vfy1_q15",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q15 FIND v(qm15) AT=19n"
+    },
+    {
+      "name": "vfy1_q16",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q16 FIND v(qm16) AT=19n"
+    },
+    {
+      "name": "vfy1_q17",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q17 FIND v(qm17) AT=19n"
+    },
+    {
+      "name": "vfy1_q18",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q18 FIND v(qm18) AT=19n"
+    },
+    {
+      "name": "vfy1_q19",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q19 FIND v(qm19) AT=19n"
+    },
+    {
+      "name": "vfy1_q20",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q20 FIND v(qm20) AT=19n"
+    },
+    {
+      "name": "vfy1_q21",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q21 FIND v(qm21) AT=19n"
+    },
+    {
+      "name": "vfy1_q22",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q22 FIND v(qm22) AT=19n"
+    },
+    {
+      "name": "vfy1_q23",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q23 FIND v(qm23) AT=19n"
+    },
+    {
+      "name": "vfy1_q24",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q24 FIND v(qm24) AT=19n"
+    },
+    {
+      "name": "vfy1_q25",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q25 FIND v(qm25) AT=19n"
+    },
+    {
+      "name": "vfy1_q26",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q26 FIND v(qm26) AT=19n"
+    },
+    {
+      "name": "vfy1_q27",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q27 FIND v(qm27) AT=19n"
+    },
+    {
+      "name": "vfy1_q28",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q28 FIND v(qm28) AT=19n"
+    },
+    {
+      "name": "vfy1_q29",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q29 FIND v(qm29) AT=19n"
+    },
+    {
+      "name": "vfy1_q30",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q30 FIND v(qm30) AT=19n"
+    },
+    {
+      "name": "vfy1_q31",
+      "unit": "V",
+      "spice": ".meas tran vfy1_q31 FIND v(qm31) AT=19n"
+    },
+    {
+      "name": "wa_t_q00",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q00 FIND v(qm0) AT=35n"
+    },
+    {
+      "name": "wa_t_q01",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q01 FIND v(qm1) AT=35n"
+    },
+    {
+      "name": "wa_t_q02",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q02 FIND v(qm2) AT=35n"
+    },
+    {
+      "name": "wa_t_q03",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q03 FIND v(qm3) AT=35n"
+    },
+    {
+      "name": "wa_t_q04",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q04 FIND v(qm4) AT=35n"
+    },
+    {
+      "name": "wa_t_q05",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q05 FIND v(qm5) AT=35n"
+    },
+    {
+      "name": "wa_t_q06",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q06 FIND v(qm6) AT=35n"
+    },
+    {
+      "name": "wa_t_q07",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q07 FIND v(qm7) AT=35n"
+    },
+    {
+      "name": "wa_t_q08",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q08 FIND v(qm8) AT=35n"
+    },
+    {
+      "name": "wa_t_q09",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q09 FIND v(qm9) AT=35n"
+    },
+    {
+      "name": "wa_t_q10",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q10 FIND v(qm10) AT=35n"
+    },
+    {
+      "name": "wa_t_q11",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q11 FIND v(qm11) AT=35n"
+    },
+    {
+      "name": "wa_t_q12",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q12 FIND v(qm12) AT=35n"
+    },
+    {
+      "name": "wa_t_q13",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q13 FIND v(qm13) AT=35n"
+    },
+    {
+      "name": "wa_t_q14",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q14 FIND v(qm14) AT=35n"
+    },
+    {
+      "name": "wa_t_q15",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q15 FIND v(qm15) AT=35n"
+    },
+    {
+      "name": "wa_t_q16",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q16 FIND v(qm16) AT=35n"
+    },
+    {
+      "name": "wa_t_q17",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q17 FIND v(qm17) AT=35n"
+    },
+    {
+      "name": "wa_t_q18",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q18 FIND v(qm18) AT=35n"
+    },
+    {
+      "name": "wa_t_q19",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q19 FIND v(qm19) AT=35n"
+    },
+    {
+      "name": "wa_t_q20",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q20 FIND v(qm20) AT=35n"
+    },
+    {
+      "name": "wa_t_q21",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q21 FIND v(qm21) AT=35n"
+    },
+    {
+      "name": "wa_t_q22",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q22 FIND v(qm22) AT=35n"
+    },
+    {
+      "name": "wa_t_q23",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q23 FIND v(qm23) AT=35n"
+    },
+    {
+      "name": "wa_t_q24",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q24 FIND v(qm24) AT=35n"
+    },
+    {
+      "name": "wa_t_q25",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q25 FIND v(qm25) AT=35n"
+    },
+    {
+      "name": "wa_t_q26",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q26 FIND v(qm26) AT=35n"
+    },
+    {
+      "name": "wa_t_q27",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q27 FIND v(qm27) AT=35n"
+    },
+    {
+      "name": "wa_t_q28",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q28 FIND v(qm28) AT=35n"
+    },
+    {
+      "name": "wa_t_q29",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q29 FIND v(qm29) AT=35n"
+    },
+    {
+      "name": "wa_t_q30",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q30 FIND v(qm30) AT=35n"
+    },
+    {
+      "name": "wa_t_q31",
+      "unit": "V",
+      "spice": ".meas tran wa_t_q31 FIND v(qm31) AT=35n"
+    },
+    {
+      "name": "wa_n0_q00",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q00 FIND v(qm0) AT=43n"
+    },
+    {
+      "name": "wa_n0_q01",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q01 FIND v(qm1) AT=43n"
+    },
+    {
+      "name": "wa_n0_q02",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q02 FIND v(qm2) AT=43n"
+    },
+    {
+      "name": "wa_n0_q03",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q03 FIND v(qm3) AT=43n"
+    },
+    {
+      "name": "wa_n0_q04",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q04 FIND v(qm4) AT=43n"
+    },
+    {
+      "name": "wa_n0_q05",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q05 FIND v(qm5) AT=43n"
+    },
+    {
+      "name": "wa_n0_q06",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q06 FIND v(qm6) AT=43n"
+    },
+    {
+      "name": "wa_n0_q07",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q07 FIND v(qm7) AT=43n"
+    },
+    {
+      "name": "wa_n0_q08",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q08 FIND v(qm8) AT=43n"
+    },
+    {
+      "name": "wa_n0_q09",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q09 FIND v(qm9) AT=43n"
+    },
+    {
+      "name": "wa_n0_q10",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q10 FIND v(qm10) AT=43n"
+    },
+    {
+      "name": "wa_n0_q11",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q11 FIND v(qm11) AT=43n"
+    },
+    {
+      "name": "wa_n0_q12",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q12 FIND v(qm12) AT=43n"
+    },
+    {
+      "name": "wa_n0_q13",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q13 FIND v(qm13) AT=43n"
+    },
+    {
+      "name": "wa_n0_q14",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q14 FIND v(qm14) AT=43n"
+    },
+    {
+      "name": "wa_n0_q15",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q15 FIND v(qm15) AT=43n"
+    },
+    {
+      "name": "wa_n0_q16",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q16 FIND v(qm16) AT=43n"
+    },
+    {
+      "name": "wa_n0_q17",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q17 FIND v(qm17) AT=43n"
+    },
+    {
+      "name": "wa_n0_q18",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q18 FIND v(qm18) AT=43n"
+    },
+    {
+      "name": "wa_n0_q19",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q19 FIND v(qm19) AT=43n"
+    },
+    {
+      "name": "wa_n0_q20",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q20 FIND v(qm20) AT=43n"
+    },
+    {
+      "name": "wa_n0_q21",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q21 FIND v(qm21) AT=43n"
+    },
+    {
+      "name": "wa_n0_q22",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q22 FIND v(qm22) AT=43n"
+    },
+    {
+      "name": "wa_n0_q23",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q23 FIND v(qm23) AT=43n"
+    },
+    {
+      "name": "wa_n0_q24",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q24 FIND v(qm24) AT=43n"
+    },
+    {
+      "name": "wa_n0_q25",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q25 FIND v(qm25) AT=43n"
+    },
+    {
+      "name": "wa_n0_q26",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q26 FIND v(qm26) AT=43n"
+    },
+    {
+      "name": "wa_n0_q27",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q27 FIND v(qm27) AT=43n"
+    },
+    {
+      "name": "wa_n0_q28",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q28 FIND v(qm28) AT=43n"
+    },
+    {
+      "name": "wa_n0_q29",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q29 FIND v(qm29) AT=43n"
+    },
+    {
+      "name": "wa_n0_q30",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q30 FIND v(qm30) AT=43n"
+    },
+    {
+      "name": "wa_n0_q31",
+      "unit": "V",
+      "spice": ".meas tran wa_n0_q31 FIND v(qm31) AT=43n"
+    },
+    {
+      "name": "wa_n1_q00",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q00 FIND v(qm0) AT=51n"
+    },
+    {
+      "name": "wa_n1_q01",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q01 FIND v(qm1) AT=51n"
+    },
+    {
+      "name": "wa_n1_q02",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q02 FIND v(qm2) AT=51n"
+    },
+    {
+      "name": "wa_n1_q03",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q03 FIND v(qm3) AT=51n"
+    },
+    {
+      "name": "wa_n1_q04",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q04 FIND v(qm4) AT=51n"
+    },
+    {
+      "name": "wa_n1_q05",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q05 FIND v(qm5) AT=51n"
+    },
+    {
+      "name": "wa_n1_q06",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q06 FIND v(qm6) AT=51n"
+    },
+    {
+      "name": "wa_n1_q07",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q07 FIND v(qm7) AT=51n"
+    },
+    {
+      "name": "wa_n1_q08",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q08 FIND v(qm8) AT=51n"
+    },
+    {
+      "name": "wa_n1_q09",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q09 FIND v(qm9) AT=51n"
+    },
+    {
+      "name": "wa_n1_q10",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q10 FIND v(qm10) AT=51n"
+    },
+    {
+      "name": "wa_n1_q11",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q11 FIND v(qm11) AT=51n"
+    },
+    {
+      "name": "wa_n1_q12",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q12 FIND v(qm12) AT=51n"
+    },
+    {
+      "name": "wa_n1_q13",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q13 FIND v(qm13) AT=51n"
+    },
+    {
+      "name": "wa_n1_q14",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q14 FIND v(qm14) AT=51n"
+    },
+    {
+      "name": "wa_n1_q15",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q15 FIND v(qm15) AT=51n"
+    },
+    {
+      "name": "wa_n1_q16",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q16 FIND v(qm16) AT=51n"
+    },
+    {
+      "name": "wa_n1_q17",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q17 FIND v(qm17) AT=51n"
+    },
+    {
+      "name": "wa_n1_q18",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q18 FIND v(qm18) AT=51n"
+    },
+    {
+      "name": "wa_n1_q19",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q19 FIND v(qm19) AT=51n"
+    },
+    {
+      "name": "wa_n1_q20",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q20 FIND v(qm20) AT=51n"
+    },
+    {
+      "name": "wa_n1_q21",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q21 FIND v(qm21) AT=51n"
+    },
+    {
+      "name": "wa_n1_q22",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q22 FIND v(qm22) AT=51n"
+    },
+    {
+      "name": "wa_n1_q23",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q23 FIND v(qm23) AT=51n"
+    },
+    {
+      "name": "wa_n1_q24",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q24 FIND v(qm24) AT=51n"
+    },
+    {
+      "name": "wa_n1_q25",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q25 FIND v(qm25) AT=51n"
+    },
+    {
+      "name": "wa_n1_q26",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q26 FIND v(qm26) AT=51n"
+    },
+    {
+      "name": "wa_n1_q27",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q27 FIND v(qm27) AT=51n"
+    },
+    {
+      "name": "wa_n1_q28",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q28 FIND v(qm28) AT=51n"
+    },
+    {
+      "name": "wa_n1_q29",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q29 FIND v(qm29) AT=51n"
+    },
+    {
+      "name": "wa_n1_q30",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q30 FIND v(qm30) AT=51n"
+    },
+    {
+      "name": "wa_n1_q31",
+      "unit": "V",
+      "spice": ".meas tran wa_n1_q31 FIND v(qm31) AT=51n"
+    },
+    {
+      "name": "wb_t_q00",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q00 FIND v(qm0) AT=67n"
+    },
+    {
+      "name": "wb_t_q01",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q01 FIND v(qm1) AT=67n"
+    },
+    {
+      "name": "wb_t_q02",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q02 FIND v(qm2) AT=67n"
+    },
+    {
+      "name": "wb_t_q03",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q03 FIND v(qm3) AT=67n"
+    },
+    {
+      "name": "wb_t_q04",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q04 FIND v(qm4) AT=67n"
+    },
+    {
+      "name": "wb_t_q05",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q05 FIND v(qm5) AT=67n"
+    },
+    {
+      "name": "wb_t_q06",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q06 FIND v(qm6) AT=67n"
+    },
+    {
+      "name": "wb_t_q07",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q07 FIND v(qm7) AT=67n"
+    },
+    {
+      "name": "wb_t_q08",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q08 FIND v(qm8) AT=67n"
+    },
+    {
+      "name": "wb_t_q09",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q09 FIND v(qm9) AT=67n"
+    },
+    {
+      "name": "wb_t_q10",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q10 FIND v(qm10) AT=67n"
+    },
+    {
+      "name": "wb_t_q11",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q11 FIND v(qm11) AT=67n"
+    },
+    {
+      "name": "wb_t_q12",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q12 FIND v(qm12) AT=67n"
+    },
+    {
+      "name": "wb_t_q13",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q13 FIND v(qm13) AT=67n"
+    },
+    {
+      "name": "wb_t_q14",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q14 FIND v(qm14) AT=67n"
+    },
+    {
+      "name": "wb_t_q15",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q15 FIND v(qm15) AT=67n"
+    },
+    {
+      "name": "wb_t_q16",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q16 FIND v(qm16) AT=67n"
+    },
+    {
+      "name": "wb_t_q17",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q17 FIND v(qm17) AT=67n"
+    },
+    {
+      "name": "wb_t_q18",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q18 FIND v(qm18) AT=67n"
+    },
+    {
+      "name": "wb_t_q19",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q19 FIND v(qm19) AT=67n"
+    },
+    {
+      "name": "wb_t_q20",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q20 FIND v(qm20) AT=67n"
+    },
+    {
+      "name": "wb_t_q21",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q21 FIND v(qm21) AT=67n"
+    },
+    {
+      "name": "wb_t_q22",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q22 FIND v(qm22) AT=67n"
+    },
+    {
+      "name": "wb_t_q23",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q23 FIND v(qm23) AT=67n"
+    },
+    {
+      "name": "wb_t_q24",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q24 FIND v(qm24) AT=67n"
+    },
+    {
+      "name": "wb_t_q25",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q25 FIND v(qm25) AT=67n"
+    },
+    {
+      "name": "wb_t_q26",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q26 FIND v(qm26) AT=67n"
+    },
+    {
+      "name": "wb_t_q27",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q27 FIND v(qm27) AT=67n"
+    },
+    {
+      "name": "wb_t_q28",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q28 FIND v(qm28) AT=67n"
+    },
+    {
+      "name": "wb_t_q29",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q29 FIND v(qm29) AT=67n"
+    },
+    {
+      "name": "wb_t_q30",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q30 FIND v(qm30) AT=67n"
+    },
+    {
+      "name": "wb_t_q31",
+      "unit": "V",
+      "spice": ".meas tran wb_t_q31 FIND v(qm31) AT=67n"
+    },
+    {
+      "name": "wb_n0_q00",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q00 FIND v(qm0) AT=75n"
+    },
+    {
+      "name": "wb_n0_q01",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q01 FIND v(qm1) AT=75n"
+    },
+    {
+      "name": "wb_n0_q02",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q02 FIND v(qm2) AT=75n"
+    },
+    {
+      "name": "wb_n0_q03",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q03 FIND v(qm3) AT=75n"
+    },
+    {
+      "name": "wb_n0_q04",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q04 FIND v(qm4) AT=75n"
+    },
+    {
+      "name": "wb_n0_q05",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q05 FIND v(qm5) AT=75n"
+    },
+    {
+      "name": "wb_n0_q06",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q06 FIND v(qm6) AT=75n"
+    },
+    {
+      "name": "wb_n0_q07",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q07 FIND v(qm7) AT=75n"
+    },
+    {
+      "name": "wb_n0_q08",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q08 FIND v(qm8) AT=75n"
+    },
+    {
+      "name": "wb_n0_q09",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q09 FIND v(qm9) AT=75n"
+    },
+    {
+      "name": "wb_n0_q10",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q10 FIND v(qm10) AT=75n"
+    },
+    {
+      "name": "wb_n0_q11",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q11 FIND v(qm11) AT=75n"
+    },
+    {
+      "name": "wb_n0_q12",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q12 FIND v(qm12) AT=75n"
+    },
+    {
+      "name": "wb_n0_q13",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q13 FIND v(qm13) AT=75n"
+    },
+    {
+      "name": "wb_n0_q14",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q14 FIND v(qm14) AT=75n"
+    },
+    {
+      "name": "wb_n0_q15",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q15 FIND v(qm15) AT=75n"
+    },
+    {
+      "name": "wb_n0_q16",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q16 FIND v(qm16) AT=75n"
+    },
+    {
+      "name": "wb_n0_q17",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q17 FIND v(qm17) AT=75n"
+    },
+    {
+      "name": "wb_n0_q18",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q18 FIND v(qm18) AT=75n"
+    },
+    {
+      "name": "wb_n0_q19",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q19 FIND v(qm19) AT=75n"
+    },
+    {
+      "name": "wb_n0_q20",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q20 FIND v(qm20) AT=75n"
+    },
+    {
+      "name": "wb_n0_q21",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q21 FIND v(qm21) AT=75n"
+    },
+    {
+      "name": "wb_n0_q22",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q22 FIND v(qm22) AT=75n"
+    },
+    {
+      "name": "wb_n0_q23",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q23 FIND v(qm23) AT=75n"
+    },
+    {
+      "name": "wb_n0_q24",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q24 FIND v(qm24) AT=75n"
+    },
+    {
+      "name": "wb_n0_q25",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q25 FIND v(qm25) AT=75n"
+    },
+    {
+      "name": "wb_n0_q26",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q26 FIND v(qm26) AT=75n"
+    },
+    {
+      "name": "wb_n0_q27",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q27 FIND v(qm27) AT=75n"
+    },
+    {
+      "name": "wb_n0_q28",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q28 FIND v(qm28) AT=75n"
+    },
+    {
+      "name": "wb_n0_q29",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q29 FIND v(qm29) AT=75n"
+    },
+    {
+      "name": "wb_n0_q30",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q30 FIND v(qm30) AT=75n"
+    },
+    {
+      "name": "wb_n0_q31",
+      "unit": "V",
+      "spice": ".meas tran wb_n0_q31 FIND v(qm31) AT=75n"
+    },
+    {
+      "name": "wb_n1_q00",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q00 FIND v(qm0) AT=83n"
+    },
+    {
+      "name": "wb_n1_q01",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q01 FIND v(qm1) AT=83n"
+    },
+    {
+      "name": "wb_n1_q02",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q02 FIND v(qm2) AT=83n"
+    },
+    {
+      "name": "wb_n1_q03",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q03 FIND v(qm3) AT=83n"
+    },
+    {
+      "name": "wb_n1_q04",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q04 FIND v(qm4) AT=83n"
+    },
+    {
+      "name": "wb_n1_q05",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q05 FIND v(qm5) AT=83n"
+    },
+    {
+      "name": "wb_n1_q06",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q06 FIND v(qm6) AT=83n"
+    },
+    {
+      "name": "wb_n1_q07",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q07 FIND v(qm7) AT=83n"
+    },
+    {
+      "name": "wb_n1_q08",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q08 FIND v(qm8) AT=83n"
+    },
+    {
+      "name": "wb_n1_q09",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q09 FIND v(qm9) AT=83n"
+    },
+    {
+      "name": "wb_n1_q10",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q10 FIND v(qm10) AT=83n"
+    },
+    {
+      "name": "wb_n1_q11",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q11 FIND v(qm11) AT=83n"
+    },
+    {
+      "name": "wb_n1_q12",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q12 FIND v(qm12) AT=83n"
+    },
+    {
+      "name": "wb_n1_q13",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q13 FIND v(qm13) AT=83n"
+    },
+    {
+      "name": "wb_n1_q14",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q14 FIND v(qm14) AT=83n"
+    },
+    {
+      "name": "wb_n1_q15",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q15 FIND v(qm15) AT=83n"
+    },
+    {
+      "name": "wb_n1_q16",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q16 FIND v(qm16) AT=83n"
+    },
+    {
+      "name": "wb_n1_q17",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q17 FIND v(qm17) AT=83n"
+    },
+    {
+      "name": "wb_n1_q18",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q18 FIND v(qm18) AT=83n"
+    },
+    {
+      "name": "wb_n1_q19",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q19 FIND v(qm19) AT=83n"
+    },
+    {
+      "name": "wb_n1_q20",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q20 FIND v(qm20) AT=83n"
+    },
+    {
+      "name": "wb_n1_q21",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q21 FIND v(qm21) AT=83n"
+    },
+    {
+      "name": "wb_n1_q22",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q22 FIND v(qm22) AT=83n"
+    },
+    {
+      "name": "wb_n1_q23",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q23 FIND v(qm23) AT=83n"
+    },
+    {
+      "name": "wb_n1_q24",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q24 FIND v(qm24) AT=83n"
+    },
+    {
+      "name": "wb_n1_q25",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q25 FIND v(qm25) AT=83n"
+    },
+    {
+      "name": "wb_n1_q26",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q26 FIND v(qm26) AT=83n"
+    },
+    {
+      "name": "wb_n1_q27",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q27 FIND v(qm27) AT=83n"
+    },
+    {
+      "name": "wb_n1_q28",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q28 FIND v(qm28) AT=83n"
+    },
+    {
+      "name": "wb_n1_q29",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q29 FIND v(qm29) AT=83n"
+    },
+    {
+      "name": "wb_n1_q30",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q30 FIND v(qm30) AT=83n"
+    },
+    {
+      "name": "wb_n1_q31",
+      "unit": "V",
+      "spice": ".meas tran wb_n1_q31 FIND v(qm31) AT=83n"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "pdk_revision": "v0.3.0",
+    "timeout_s": 7080
+  },
+  "batch": {
+    "capacity_wait_s": 600,
+    "max_units_per_job": 1,
+    "max_concurrent_jobs": 3,
+    "image_profile": "simlong"
+  }
+}

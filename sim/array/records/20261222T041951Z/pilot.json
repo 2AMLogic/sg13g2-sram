@@ -1,0 +1,133 @@
+{
+  "corner": "mos_tt/1.200V/25C",
+  "bench": "sim/array/bench_word.cir",
+  "definition": "two runs are validated against each other when both complete, read every word back and every sampled Q pin agrees within 0.01 V; a comparison is inconclusive when a run did not complete, so its runtime is a lower bound only",
+  "variants": {
+    "d500": {
+      "label": "d500",
+      "corner_id": "mos_tt/1.200V/25C",
+      "klt_status": null,
+      "error": "report absent",
+      "pass": false,
+      "unobserved": true,
+      "failures": [],
+      "pins": {},
+      "runtime_s": null,
+      "job_ids": [
+        "klt-sim-b6ab0f19080a"
+      ]
+    },
+    "d50": {
+      "label": "d50",
+      "corner_id": "mos_tt/1.200V/25C",
+      "klt_status": null,
+      "error": "report absent",
+      "pass": false,
+      "unobserved": true,
+      "failures": [],
+      "pins": {},
+      "runtime_s": null,
+      "job_ids": [
+        "klt-sim-06b9a6eb2314"
+      ]
+    },
+    "r500": {
+      "corner_id": "mos_tt/1.200V/25C",
+      "klt_status": "error",
+      "requested_vdd_v": 1.2,
+      "reported_vdd_v": 1.2,
+      "vdd_v": null,
+      "runtime_s": 505.489,
+      "error": "ngspice aborted the transient: timestep too small at time = 2.13819e-08 s (trouble with node \"qm0\"); no results exist past the abort, so measurements beyond it produce no value (engine log: doAnalyses: TRAN:  Timestep too small; time = 2.13819e-08, timestep = 6.25e-22: trouble with node \"qm0\").; mea",
+      "reads": {},
+      "stages": {},
+      "checks": {},
+      "failures": [],
+      "sampled_pins": 0,
+      "pass": false,
+      "unobserved": true,
+      "diagnostic_codes": [
+        "analysis_aborted",
+        "measurement",
+        "timestep_too_small"
+      ],
+      "failure_kind": "engine_abort",
+      "label": "r500",
+      "pins": {},
+      "job_ids": [
+        "klt-sim-c156567f2ab2"
+      ],
+      "klt_diagnostics": [
+        {
+          "code": "timestep_too_small",
+          "message": "ngspice aborted the transient: timestep too small at time = 2.13819e-08 s (trouble with node \"qm0\"); no results exist past the abort, so measurements beyond it produce no value (engine log: doAnalyses: TRAN:  Timestep too small; time = 2.13819e-08, timestep = 6.25e-22: trouble with node \"qm0\")."
+        },
+        {
+          "code": "analysis_aborted",
+          "message": "analysis aborted by the engine: tran simulation(s) aborted"
+        }
+      ]
+    },
+    "r50": {
+      "label": "r50",
+      "corner_id": "mos_tt/1.200V/25C",
+      "klt_status": null,
+      "error": "report absent",
+      "pass": false,
+      "unobserved": true,
+      "failures": [],
+      "pins": {},
+      "runtime_s": null,
+      "job_ids": [
+        "klt-sim-48db773816b9"
+      ]
+    }
+  },
+  "comparisons": [
+    {
+      "candidate": "d500",
+      "reference": "d50",
+      "candidate_runtime_s": null,
+      "reference_runtime_s": null,
+      "max_abs_delta_v": null,
+      "pins_compared": 0,
+      "status": "inconclusive",
+      "reasons": [
+        "d500: report absent (job klt-sim-b6ab0f19080a)",
+        "d50: report absent (job klt-sim-06b9a6eb2314)"
+      ]
+    },
+    {
+      "candidate": "r500",
+      "reference": "d500",
+      "candidate_runtime_s": 505.489,
+      "reference_runtime_s": null,
+      "max_abs_delta_v": null,
+      "pins_compared": 0,
+      "status": "refuted",
+      "reasons": [
+        "r500: the engine aborted on this deck at these settings (ngspice aborted the transient: timestep too small at time = 2.13819e-08 s (trouble with node \"qm0\"); no results exist past the abort, so measurements beyond it produce no value (engine log: doAnalyses: TRAN:  Timestep too small; time = 2.13819e-08, timestep = 6.25e-22: trouble with node \"qm0\").; mea; 505.489 s)"
+      ]
+    },
+    {
+      "candidate": "r50",
+      "reference": "d50",
+      "candidate_runtime_s": null,
+      "reference_runtime_s": null,
+      "max_abs_delta_v": null,
+      "pins_compared": 0,
+      "status": "inconclusive",
+      "reasons": [
+        "r50: report absent (job klt-sim-48db773816b9)",
+        "d50: report absent (job klt-sim-06b9a6eb2314)"
+      ]
+    }
+  ],
+  "campaign": {
+    "rule": "a validated variant whose runtime x 1.25 fits a profile's unit timeout; default tolerances before RELAXED_OPTIONS, then the faster run",
+    "validated_variants": [],
+    "fitting": [],
+    "selected": null,
+    "decision": "needed"
+  }
+}
