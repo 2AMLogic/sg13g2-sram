@@ -20,13 +20,14 @@ Subcommands (reports are `klt sim` envelopes, plain or .json.gz):
   pilot-verdict <record-dir>
       pilot.json from reports/pilot_<label>.json.gz: each variant's verdict and runtime, and for each
       pair (candidate, reference) in PILOT_COMPARISONS whether both read every word back and every
-      sampled Q pin agrees within PILOT_AGREEMENT_V. The campaign configuration is a validated
+      sampled Q pin agrees within PILOT_AGREEMENT_V. Collected reports must have the same nominal
+      bench and macro digests. The campaign configuration is a validated
       variant whose runtime, with a 25 % margin, fits a profile's unit timeout (default tolerances
       before the relaxed set, then the faster run); without one the verdict is `decision: needed`
       and run_word_readback.sh grid refuses to launch.
   grid-requests <record-dir>
       requests/request_word_grid.json (45 corners) and request_word_negctl.json (the 0.15 um
-      weak-driver control at the typical corner) at the validated campaign configuration.
+      weak-driver control at the typical corner) at the validated campaign configuration and circuit.
   reduce <report> <label>
       Per corner, the expected and observed word of every read, named by its address.
   assemble-record <record-dir> <stamp>
@@ -605,6 +606,7 @@ def submitted_configuration(submission: dict) -> dict:
 
 def pilot_verdict(rec: Path) -> dict:
     runs = {}
+    nominal_files = None
     for label, options, step in PILOT_VARIANTS:
         report, request = rec / "reports" / f"pilot_{label}.json.gz", rec / "requests" / f"request_pilot_{label}.json"
         receipts = rec / "receipts" / f"pilot_{label}"
@@ -619,6 +621,12 @@ def pilot_verdict(rec: Path) -> dict:
         if (submitted_configuration(sub) != expected or sub["netlist"] != "sim/array/bench_word.cir"
                 or req["corners"] != ap._corners(True)):
             raise SystemExit(f"word_readback.py: submitted request differs from pilot variant {label}")
+        files = sub["files"]
+        if files.keys() != {sub["netlist"], MACRO_SPICE}:
+            raise SystemExit(f"word_readback.py: pilot {label} must include the nominal {MACRO_SPICE}")
+        if nominal_files is not None and files != nominal_files:
+            raise SystemExit(f"word_readback.py: pilot variants use different circuits ({label})")
+        nominal_files = files
         jobs = ws.extract_provenance(rep, ws._pdk_pin())["job_ids"]
         link = request_run_link(receipts, req, jobs)
         if len(jobs) != 1 or link["status"] != "verified":
@@ -637,7 +645,7 @@ def pilot_verdict(rec: Path) -> dict:
                                      if d.get("code") != "measurement"]
         runs[label] = corner
     comparisons = [compare_pilot(runs[c], runs[r]) for c, r in PILOT_COMPARISONS]
-    return {"corner": PILOT_CORNER, "bench": "sim/array/bench_word.cir",
+    return {"corner": PILOT_CORNER, "bench": "sim/array/bench_word.cir", "nominal_files": nominal_files,
             "definition": f"two runs are validated against each other when both complete, read every word back and "
                           f"every sampled Q pin agrees within {PILOT_AGREEMENT_V:g} V; a comparison is inconclusive "
                           "when a run did not complete, so its runtime is a lower bound only",
@@ -651,13 +659,18 @@ def cmd_pilot_verdict(rec_dir: str) -> dict:
     return pilot
 
 
-def validated_campaign(rec: Path, pilot: dict) -> dict:
+def validated_campaign(rec: Path, pilot: dict, nominal_files: dict[str, str]) -> dict:
     selected = (pilot.get("campaign") or {}).get("selected")
     if not selected:
         raise SystemExit("word_readback.py: the pilot validated no configuration that fits a job ceiling; "
                          "the grid is not launched: record the pilot's job ids and runtimes on #373 and stop")
-    if selected != pilot_verdict(rec)["campaign"]["selected"]:
+    replayed = pilot_verdict(rec)
+    if selected != replayed["campaign"]["selected"]:
         raise SystemExit("word_readback.py: the collected reports do not validate the recorded campaign configuration")
+    if "nominal_files" in pilot and pilot["nominal_files"] != replayed["nominal_files"]:
+        raise SystemExit("word_readback.py: recorded pilot circuit differs from the collected reports")
+    if nominal_files != replayed["nominal_files"]:
+        raise SystemExit("word_readback.py: the campaign circuit differs from the validated pilot (bench or macro digest)")
     return selected
 
 
@@ -667,7 +680,7 @@ def cmd_grid_requests(rec_dir: str) -> dict:
     pilot_path = rec / "pilot.json"
     if not pilot_path.is_file():
         raise SystemExit(f"word_readback.py: {pilot_path} is absent; collect the pilot before the grid")
-    selected = validated_campaign(rec, json.loads(pilot_path.read_text()))
+    selected = validated_campaign(rec, json.loads(pilot_path.read_text()), netlist_closure(HERE / "bench_word.cir"))
     common = dict(profile=selected["image_profile"], ngspice_options=selected["ngspice_options"])
     rdir, bdir = rec / "requests", rec / "benches"
     rdir.mkdir(parents=True, exist_ok=True)
@@ -895,7 +908,7 @@ def cmd_assemble_record(rec_dir: str, stamp: str) -> dict:
     pilot_path = rec / "pilot.json"
     if pilot_path.is_file():
         pilot = json.loads(pilot_path.read_text())
-        selected = validated_campaign(rec, pilot)
+        selected = validated_campaign(rec, pilot, sub_grid["files"])
         for member, sub in (("grid", sub_grid), ("control", sub_nc)):
             if any(selected[key] != value for key, value in submitted_configuration(sub).items()):
                 raise SystemExit(f"word_readback.py: the {member} was not submitted at the pilot's validated configuration")

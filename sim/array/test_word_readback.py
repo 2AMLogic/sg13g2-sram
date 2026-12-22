@@ -10,10 +10,12 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -138,8 +140,8 @@ def _report(bench: Path, values: dict, macro: Path = REPO / wr.MACRO_SPICE) -> d
     # KLT records the bench first, then its include. External names are redacted.
     closure = []
     for path in (bench.resolve(), macro.resolve()):
-        location = ({"scope": "repo", "path": path.relative_to(REPO).as_posix()}
-                    if path.is_relative_to(REPO) else {"scope": "external", "path": None})
+        location = ({"scope": "repo", "path": path.relative_to(wr.REPO).as_posix()}
+                    if path.is_relative_to(wr.REPO) else {"scope": "external", "path": None})
         closure.append({**location, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
     return {"status": "pass", "netlist": {k: closure[0][k] for k in ("scope", "path")},
             "environment": {"netlist_closure": closure},
@@ -497,8 +499,9 @@ def _pilot_record(tmp: Path, **overrides) -> Path:
     (tmp / "reports").mkdir()
     for label, _, _ in wr.PILOT_VARIANTS:
         path = tmp / "requests" / f"request_pilot_{label}.json"
-        wr.write_request(path, wr.pilot_request(label, os.path.relpath(HERE / "bench_word.cir", path.parent)))
-        report = _report(HERE / "bench_word.cir", _good())
+        bench = wr.HERE / "bench_word.cir"
+        wr.write_request(path, wr.pilot_request(label, os.path.relpath(bench, path.parent)))
+        report = _report(bench, _good(), wr.REPO / wr.MACRO_SPICE)
         job = f"job-{label}"
         receipts = tmp / "receipts" / f"pilot_{label}"
         receipt = _receipt(receipts, path, job)
@@ -647,7 +650,7 @@ def _grid_captures(rec: Path, control_values: dict) -> None:
     """Captures for the grid and control requests of a record made by grid-requests."""
     grid = json.loads((rec / "requests/request_word_grid.json").read_text())
     control = json.loads((rec / "requests/request_word_negctl.json").read_text())
-    nominal = _report(HERE / "bench_word.cir", _good())
+    nominal = _report(wr.HERE / "bench_word.cir", _good(), wr.REPO / wr.MACRO_SPICE)
     [typical] = nominal["corners"]
     # The capture scaled to each requested supply: every pin and the supply check move with VDD.
     nominal["corners"] = [{**typical, "corner_id": cid, "supply_v": {"vdd": vdd},
@@ -720,6 +723,78 @@ def test_assembly_checks_profile_and_timeout_of_each_member():
             wr.write_request(path, original)
 
 
+def test_pilot_and_campaign_require_the_same_circuit_across_commits():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        repo = root / "repo"
+        repo.mkdir()
+        subprocess.run(["git", "init", "--quiet", repo], check=True)
+        bench = repo / "sim/array/bench_word.cir"
+        macro = repo / wr.MACRO_SPICE
+        for path in (bench, macro, repo / "sim/pdk.json"):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(REPO / path.relative_to(repo), path)
+
+        def commit(message):
+            subprocess.run(["git", "-C", repo, "add", "."], check=True)
+            subprocess.run(["git", "-C", repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                            "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", message], check=True)
+
+        commit("Initial nominal circuit")
+        with patch.multiple(wr, REPO=repo, HERE=bench.parent):
+            rec = root / "original"
+            rec.mkdir()
+            _pilot_record(rec)
+            pilot = wr.cmd_pilot_verdict(rec)
+            assert pilot["nominal_files"] == wr.netlist_closure(bench)
+            # Old pilot summaries lack this field; their collected reports still bind the circuit.
+            del pilot["nominal_files"]
+            (rec / "pilot.json").write_text(json.dumps(pilot))
+            (repo / "README.md").write_text("Unrelated documentation edit\n")
+            commit("Unrelated commit")
+            wr.cmd_grid_requests(rec)
+            _grid_captures(rec, _good())
+            assert wr.cmd_assemble_record(rec, "stamp")["integration_pilot"]["campaign"]["selected"]["label"] == "d50"
+
+            original_macro = macro.read_text()
+            changed_macro = original_macro.replace("XMN Y A VSS VSS sg13_lv_nmos w=0.5u",
+                                                   "XMN Y A VSS VSS sg13_lv_nmos w=0.8u", 1)
+            assert changed_macro != original_macro
+            macro.write_text(changed_macro)
+            commit("Change inverter width")
+            assert "circuit differs from the validated pilot" in _refused(wr.cmd_grid_requests, rec)
+            # Old captures are still replayable after the checkout's circuit changes.
+            assert wr.cmd_assemble_record(rec, "stamp")["word_readback"]["all_pass"]
+
+            changed = root / "changed"
+            changed.mkdir()
+            _pilot_record(changed)
+            wr.cmd_pilot_verdict(changed)
+            wr.cmd_grid_requests(changed)
+            _grid_captures(changed, _good())
+            # A mixed pilot cannot validate even when the reports and receipts independently match.
+            saved = {}
+            for pattern in ("requests/request_pilot_d50.*", "reports/pilot_d50.*", "receipts/pilot_d50/*"):
+                for path in changed.glob(pattern):
+                    destination = rec / path.relative_to(changed)
+                    saved[destination] = destination.read_bytes()
+                    shutil.copyfile(path, destination)
+            assert "pilot variants use different circuits" in _refused(wr.cmd_pilot_verdict, rec)
+            for path, content in saved.items():
+                path.write_bytes(content)
+            # Pair the changed grid with the original pilot's complete, valid evidence.
+            for pattern in ("requests/request_pilot_*", "reports/pilot_*", "receipts/pilot_*/*"):
+                for path in rec.glob(pattern):
+                    shutil.copyfile(path, changed / path.relative_to(rec))
+            shutil.copyfile(rec / "pilot.json", changed / "pilot.json")
+            assert "circuit differs from the validated pilot" in _refused(wr.cmd_assemble_record, changed, "stamp")
+
+            macro.write_text(original_macro)
+            bench.write_text(bench.read_text() + "* Changed bench\n")
+            commit("Change nominal bench")
+            assert "circuit differs from the validated pilot" in _refused(wr.cmd_grid_requests, rec)
+
+
 def test_runner_collects_then_assembles_fresh_and_resumed_batch_sets():
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -731,6 +806,8 @@ def test_runner_collects_then_assembles_fresh_and_resumed_batch_sets():
         scratch.mkdir()
         for report in (rec / "reports").glob("pilot_*.json.gz"):
             report.rename(fleet / report.name)
+        # A pending-only record committed to Git has no empty reports directory.
+        (rec / "reports").rmdir()
         stub = root / "klt"
         stub.write_text("""#!/usr/bin/env bash
 set -eu
@@ -784,10 +861,17 @@ esac
             members.append({"request": str(path), "report": str(work / stem / "report.json")})
             (rec / "reports" / f"{name}.json.gz").unlink()
         (fleet / "aggregate.json").write_text(json.dumps({"requests": members}))
-        for resume in (False, True):
-            if resume:
-                (work / "request_word_grid/batch-shards.json").write_text("{}")
+        for state in ("fresh", "control receipt", "shard map"):
+            if state != "fresh":
+                shutil.rmtree(work)
                 (fleet / "expect-resume").touch()
+                if state == "control receipt":
+                    member = "request_word_negctl"
+                    (work / member).mkdir(parents=True)
+                    shutil.copyfile(fleet / member / "batch-receipt.json", work / member / "batch-receipt.json")
+                else:
+                    (work / "request_word_grid").mkdir(parents=True)
+                    (work / "request_word_grid/batch-shards.json").write_text("{}")
             run("grid")
             record = json.loads((rec / "record.json").read_text())
             assert record["word_readback"]["all_pass"] and record["weak_driver_negative_control"]["control_detected"]

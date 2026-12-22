@@ -110,6 +110,7 @@ case "${phase}" in
     done
     [[ "${running}" -eq 0 ]] || { echo "${0##*/}: a pilot job is still running; collect again later" >&2; exit 7; }
     new_scratch
+    mkdir -p "${REC}/reports"
     for label in "${PILOT_LABELS[@]}"; do
       rdir="${REC}/receipts/pilot_${label}"
       job="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["job_id"])' "${rdir}/submit.json")"
@@ -143,7 +144,10 @@ PY
     [[ $# -eq 1 ]] || usage
     REC="$1"
     RESUME=()
-    if compgen -G "${REC}/work/campaign/*/*/batch-shards.json" >/dev/null || compgen -G "${REC}/work/campaign/*/batch-shards.json" >/dev/null; then
+    # The single-corner control can submit before the nominal grid has a shard map.
+    if compgen -G "${REC}/work/campaign/*/*/batch-shards.json" >/dev/null ||
+       compgen -G "${REC}/work/campaign/*/batch-shards.json" >/dev/null ||
+       compgen -G "${REC}/work/campaign/*/batch-receipt*.json" >/dev/null; then
       RESUME=(--resume)
     fi
     "${POST[@]}" grid-requests "${REC}"
