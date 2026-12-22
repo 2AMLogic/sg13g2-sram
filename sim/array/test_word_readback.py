@@ -22,6 +22,12 @@ import word_readback as wr
 
 REPO = HERE.parent.parent
 ARCHIVED_WRITE = HERE / "records/20261213T011450Z/reports/write_grid.json.gz"
+# Captured from klayout-tools==0.9.2's sim_batch_receipt.new_receipt(None, job_id,
+# request, [None]) using wr.make_request (500 ps; nominal netlist
+# "../../sim/array/bench_word.cir", control "../weak.cir"). The capacity-only
+# fixture uses the nominal pilot with batch={"capacity_wait_s": 60, "max_concurrent_jobs": 2}.
+# The job IDs and corner placeholder are synthetic. No jobs are submitted.
+KLT_RECEIPTS = HERE / "fixtures/word_readback_receipts_0.9.2.json"
 VDD = 1.2
 
 
@@ -373,10 +379,10 @@ def test_replay_refuses_changed_archived_requests():
             path.write_bytes(original)
 
 
-def _batch_receipts(rec: Path, label: str, request_path: Path, job_ids: list[str]) -> list[Path]:
-    """Archive the synchronous KLT receipt format and the IDs returned by its report."""
-    request = json.loads(request_path.read_text())
-    digest = hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
+def _batch_receipts(rec: Path, label: str, fixture: str) -> list[Path]:
+    """Archive KLT-generated receipts and the corresponding synthetic report job IDs."""
+    receipts = json.loads(KLT_RECEIPTS.read_text())[fixture]
+    job_ids = [receipt["job_id"] for receipt in receipts]
     report = _read_capture(rec, label)
     jobs = [{"job_id": job} for job in job_ids]
     report["environment"]["remote"] = jobs[0] if len(jobs) == 1 else {"fleet": jobs, "job_ids": job_ids}
@@ -384,21 +390,25 @@ def _batch_receipts(rec: Path, label: str, request_path: Path, job_ids: list[str
     dest = rec / "receipts" / label
     dest.mkdir(parents=True)
     paths = []
-    for job in job_ids:
+    for receipt in receipts:
+        job = receipt["job_id"]
         path = dest / ("batch-receipt.json" if len(jobs) == 1 else f"batch-receipt-{job}.json")
-        path.write_text(json.dumps({"job_id": job, "request_sha256": digest}))
+        path.write_text(json.dumps(receipt))
         paths.append(path)
     return paths
 
 
 def test_retry_with_valid_new_submissions_cannot_verify_old_reports():
-    with tempfile.TemporaryDirectory() as tmp:
+    # The archived KLT receipts use the same relative netlist paths as these requests.
+    with tempfile.TemporaryDirectory(dir=REPO) as tmp:
         rec = _record(Path(tmp))
         paths = {label: rec / "requests" / f"request_word_{suffix}.json"
                  for label, suffix in (("word_grid", "grid"), ("negctl_word", "negctl"))}
-        receipts = {label: _batch_receipts(rec, label, path, [f"job-{label}"])[0] for label, path in paths.items()}
+        receipts = {label: _batch_receipts(rec, label, fixture)[0]
+                    for label, fixture in (("word_grid", "pilot_grid"), ("negctl_word", "pilot_control"))}
         reports = {label: (rec / "reports" / f"{label}.json.gz").read_bytes() for label in paths}
-        record = wr.cmd_assemble_record(rec, "original")
+        subprocess.run([sys.executable, "-IB", wr.__file__, "assemble-record", rec, "original"], check=True)
+        record = json.loads((rec / "record.json").read_text())
         assert all(link["status"] == "verified" for link in record["request_to_run"].values())
         assert record["requested_stimulus"]["max_step_ps"] == 500
         for path in paths.values():
@@ -416,10 +426,9 @@ def test_retry_with_valid_new_submissions_cannot_verify_old_reports():
 
 
 def test_receipts_must_cover_the_reported_jobs():
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(dir=REPO) as tmp:
         rec = _record(Path(tmp), typical=False)
-        grid = rec / "requests/request_word_grid.json"
-        first, second = _batch_receipts(rec, "word_grid", grid, ["job-a", "job-b"])
+        first, second = _batch_receipts(rec, "word_grid", "full_grid")
         record = wr.cmd_assemble_record(rec, "stamp")
         assert record["request_to_run"]["word_grid"]["status"] == "verified"
         assert record["request_to_run"]["negctl_word"]["status"] == "unverified"
@@ -429,6 +438,29 @@ def test_receipts_must_cover_the_reported_jobs():
         receipt = json.loads(first.read_text())
         first.write_text(json.dumps({**receipt, "job_id": "another-run"}))
         assert "job outside the report" in _refused(wr.cmd_assemble_record, rec, "stamp")
+
+
+def test_receipt_digest_ignores_only_submission_scheduling():
+    with tempfile.TemporaryDirectory() as tmp:
+        receipts = Path(tmp)
+        receipt_path = receipts / "batch-receipt.json"
+        fixtures = json.loads(KLT_RECEIPTS.read_text())
+        [receipt] = fixtures["pilot_grid"]
+        receipt_path.write_text(json.dumps(receipt))
+        request = wr.make_request(True, "../../sim/array/bench_word.cir")
+        request["batch"].update(capacity_wait_s=30, max_concurrent_jobs=1)
+        before = json.dumps(request)
+        assert wr.request_run_link(receipts, request, [receipt["job_id"]])["status"] == "verified"
+        assert json.dumps(request) == before
+        request["batch"]["max_units_per_job"] = 2
+        assert "request digest" in _refused(wr.request_run_link, receipts, request, [receipt["job_id"]])
+
+        [receipt] = fixtures["batch_only_submission_fields"]
+        receipt_path.write_text(json.dumps(receipt))
+        request["batch"] = {"capacity_wait_s": 15, "max_concurrent_jobs": 1}
+        assert wr.request_run_link(receipts, request, [receipt["job_id"]])["status"] == "verified"
+        del request["batch"]
+        assert wr.request_run_link(receipts, request, [receipt["job_id"]])["status"] == "verified"
 
 
 def test_submitted_files_must_match_the_submitted_revision():

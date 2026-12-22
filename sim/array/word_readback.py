@@ -559,9 +559,19 @@ def verified_request(path: Path, report: dict) -> tuple[dict, dict]:
 
 def request_run_link(receipts: Path, request: dict, job_ids: list) -> dict:
     """Match synchronous KLT launch receipts to this request and every job in the report."""
-    # KLT's synchronous receipt hashes the parsed request as sorted JSON, while the
-    # submission sidecar binds the exact bytes written to the request file.
-    digest = hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
+    # Match KLT 0.9.2's sim_batch_shards.receipt_request_sha256. It
+    # hashes compact, sorted JSON and excludes submission-only scheduling fields.
+    # The submission sidecar separately binds the exact archived request bytes.
+    payload = dict(request)
+    batch = request.get("batch")
+    submission_only = ("capacity_wait_s", "max_concurrent_jobs")
+    if isinstance(batch, dict) and any(key in batch for key in submission_only):
+        kept = {key: value for key, value in batch.items() if key not in submission_only}
+        if kept:
+            payload["batch"] = kept
+        else:
+            del payload["batch"]
+    digest = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
     matched = set()
     for path in sorted(receipts.rglob("batch-receipt*.json")):
         receipt = json.loads(path.read_text())
