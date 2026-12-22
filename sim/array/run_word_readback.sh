@@ -10,7 +10,7 @@
 #                      at the default tolerances (d500, d50) and at RELAXED_OPTIONS (r500, r50).
 #                      Submitted with --submit-only, so the jobs outlive this client; a later
 #                      `collect` reads them by job id. `pilot <record> [--wait]` submits only the
-#                      variants a capacity refusal left unsubmitted after checking saved inputs.
+#                      variants without a launch receipt after checking saved inputs.
 #                      Exit 7 unless every job was submitted.
 #   collect <record>  --job-status every pilot job (saved under receipts/). Exit 7 while one is
 #                      still pending or running. When all are terminal, --attach to each, reduce,
@@ -53,6 +53,15 @@ new_scratch() {
   trap 'rm -rf "${WORK}"' EXIT
 }
 
+lock_pilot_record() {
+  # Lock the directory itself so the lock follows the record without an archive file.
+  exec {pilot_lock}<"${REC}"
+  flock -n "${pilot_lock}" || {
+    echo "${0##*/}: could not lock pilot record ${REC}" >&2
+    exit 7
+  }
+}
+
 usage() {
   echo "usage: ${0##*/} pilot | <collect|grid|assemble> <record-dir>" >&2
   exit 2
@@ -64,6 +73,7 @@ case "${phase}" in
       [[ -f "${1}/requests/request_pilot_d500.json" ]] || { echo "${0##*/}: ${1} is not a readback record" >&2; exit 2; }
       REC="$1"
       shift
+      lock_pilot_record
       new_scratch
     else
       "${REPO}/design/netlist.sh" --check bitcell/bitcell column/column >/dev/null \
@@ -71,47 +81,68 @@ case "${phase}" in
       "${POST[@]}" gen-bench "${REPO}/design/macro/macro.spice" "${HERE}/bench_word.cir" --check \
         || { echo "${0##*/}: bench_word.cir is stale (regenerate: word_readback.py gen-bench)" >&2; exit 5; }
       new_record "${HERE}/records" requests reports receipts
+      lock_pilot_record
       "${POST[@]}" pilot-requests "${REC}"
       echo "${0##*/}: record ${REC}"
     fi
     pending=()
     for label in "${PILOT_LABELS[@]}"; do
-      [[ -s "${REC}/receipts/pilot_${label}/submit.json" ]] || pending+=("${label}")
+      job="$("${POST[@]}" pilot-job "${REC}" "${label}")"
+      [[ -n "${job}" ]] || pending+=("${label}")
     done
     if [[ "${#pending[@]}" -gt 0 ]]; then
       "${POST[@]}" check-pilot-requests "${REC}"
     fi
+    incomplete=0
     for label in "${pending[@]}"; do
       req="${REC}/requests/request_pilot_${label}.json"
-      mkdir -p "${REC}/receipts/pilot_${label}"
+      rdir="${REC}/receipts/pilot_${label}"
+      mkdir -p "${rdir}"
       rc=0
+      # KLT writes its launch receipt here before returning stdout. Preserve it
+      # even when this process exits before it can archive the submit response.
       klt sim "${req}" --backend batch --submit-only --wait-for-capacity 600 \
-        -o "${WORK}/pilot_${label}" --format json \
+        -o "${rdir}" --format json \
         > "${WORK}/${label}.submit.json" 2> "${WORK}/${label}.stderr" || rc=$?
-      klt_redact_bucket < "${WORK}/${label}.stderr" > "${REC}/receipts/pilot_${label}/submit.stderr"
-      if [[ "${rc}" -eq 0 ]] && job="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["job_id"])' \
-          "${WORK}/${label}.submit.json" 2>/dev/null)"; then
-        klt_redact_json < "${WORK}/${label}.submit.json" > "${REC}/receipts/pilot_${label}/submit.json"
-        cp "${WORK}/pilot_${label}"/batch-receipt*.json "${REC}/receipts/pilot_${label}/" 2>/dev/null || true
-        echo "${0##*/}: pilot ${label}: job ${job}"
-      else
-        echo "${0##*/}: pilot ${label} was not submitted (klt sim exit ${rc}); no local fallback:" >&2
-        tail -5 "${REC}/receipts/pilot_${label}/submit.stderr" >&2
+      klt_redact_bucket < "${WORK}/${label}.stderr" > "${rdir}/submit.stderr"
+      if [[ "${rc}" -ne 0 ]]; then
+        echo "${0##*/}: pilot ${label} submit response interrupted or failed (klt sim exit ${rc}):" >&2
+        tail -5 "${rdir}/submit.stderr" >&2
+        incomplete=1
+        continue
       fi
+      if python3 -I -c 'import json,sys; assert json.load(open(sys.argv[1]))["job_id"]' \
+          "${WORK}/${label}.submit.json" 2>/dev/null; then
+        klt_redact_json < "${WORK}/${label}.submit.json" > "${rdir}/.submit.json.tmp"
+        mv "${rdir}/.submit.json.tmp" "${rdir}/submit.json"
+      fi
+      job="$("${POST[@]}" pilot-job "${REC}" "${label}")"
+      if [[ -z "${job}" ]]; then
+        echo "${0##*/}: pilot ${label} returned no job receipt" >&2
+        incomplete=1
+        continue
+      fi
+      echo "${0##*/}: pilot ${label}: job ${job}"
     done
-    for label in "${PILOT_LABELS[@]}"; do
-      [[ -s "${REC}/receipts/pilot_${label}/submit.json" ]] || exit 7
-    done
+    [[ "${incomplete}" -eq 0 ]] || exit 7
+    exec {pilot_lock}<&-
     if [[ "${1:-}" == "--wait" ]]; then "$0" collect "${REC}"; fi
     ;;
   collect)
     [[ $# -eq 1 ]] || usage
     REC="$1"
     [[ -f "${REC}/requests/request_pilot_d500.json" ]] || { echo "${0##*/}: ${REC} is not a readback record" >&2; exit 2; }
+    lock_pilot_record
+    declare -A jobs
+    for label in "${PILOT_LABELS[@]}"; do
+      job="$("${POST[@]}" pilot-job "${REC}" "${label}")"
+      [[ -n "${job}" ]] || { echo "${0##*/}: pilot ${label} has no submitted job; rerun pilot ${REC}" >&2; exit 7; }
+      jobs["${label}"]="${job}"
+    done
     running=0
     for label in "${PILOT_LABELS[@]}"; do
       rdir="${REC}/receipts/pilot_${label}"
-      job="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["job_id"])' "${rdir}/submit.json")"
+      job="${jobs[${label}]}"
       klt sim --job-status "${job}" --format json | klt_redact_json > "${rdir}/status.json"
       state="$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["state"] if d["terminal"] else "running:" + d["state"])' "${rdir}/status.json")"
       echo "${0##*/}: pilot ${label}: job ${job} ${state}, $(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["elapsed_seconds"])' "${rdir}/status.json") s"
@@ -122,7 +153,7 @@ case "${phase}" in
     mkdir -p "${REC}/reports"
     for label in "${PILOT_LABELS[@]}"; do
       rdir="${REC}/receipts/pilot_${label}"
-      job="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["job_id"])' "${rdir}/submit.json")"
+      job="${jobs[${label}]}"
       mkdir -p "${WORK}/pilot_${label}"
       cp "${rdir}"/batch-receipt*.json "${WORK}/pilot_${label}/" 2>/dev/null || true
       rc=0
@@ -160,6 +191,8 @@ PY
       RESUME=(--resume)
     fi
     "${POST[@]}" grid-requests "${REC}" "${RESUME[@]}"
+    capacity_retries="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["batch"]["capacity_retries"])' \
+      "${REC}/requests/request_word_grid.json")"
     new_scratch
     WAIT=()
     [[ -n "${KLT_WALL_S:-}" ]] && WAIT=(timeout --signal=INT "--kill-after=60" "${KLT_WALL_S}")
@@ -168,7 +201,7 @@ PY
     "${WAIT[@]}" klt sim --batch-set \
       "${REC}/requests/request_word_grid.json" \
       "${REC}/requests/request_word_negctl.json" \
-      "${RESUME[@]}" --max-in-flight "${GRID_IN_FLIGHT}" --capacity-retries 4 --retry-interrupted 2 --wait-for-capacity 600 \
+      "${RESUME[@]}" --max-in-flight "${GRID_IN_FLIGHT}" --capacity-retries "${capacity_retries}" --retry-interrupted 2 --wait-for-capacity 600 \
       -o "${REC}/work/campaign" --format json \
       > "${WORK}/campaign.json" 2> "${WORK}/campaign.stderr" || rc=$?
     klt_redact_bucket < "${WORK}/campaign.stderr" > "${REC}/reports/campaign.stderr"

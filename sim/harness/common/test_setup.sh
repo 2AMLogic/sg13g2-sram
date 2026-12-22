@@ -67,7 +67,23 @@ case "${sub}" in
       mkdir -p "$(dirname "${out}")"
       printf 'stub-report\n' > "${out}"
     fi
-    if [[ -n "${STUB_KLT_SIM_STDOUT:-}" ]]; then printf '%s\n' "${STUB_KLT_SIM_STDOUT}"; fi
+    if [[ -n "${STUB_KLT_SIM_STDOUT:-}" ]]; then
+      if [[ "${1:-}" == */request_pilot_*.json ]]; then
+        python3 -I - "${1}" "${STUB_KLT_SIM_STDOUT}" <<'PY'
+import hashlib, json, sys
+with open(sys.argv[1]) as stream:
+    request = json.load(stream)
+for field in ("capacity_wait_s", "max_concurrent_jobs"):
+    del request["batch"][field]
+payload = json.dumps(request, sort_keys=True, separators=(",", ":")).encode()
+receipt = json.loads(sys.argv[2])
+receipt["request_sha256"] = hashlib.sha256(payload).hexdigest()
+print(json.dumps(receipt))
+PY
+      else
+        printf '%s\n' "${STUB_KLT_SIM_STDOUT}"
+      fi
+    fi
     exit "${STUB_KLT_SIM_RC:-0}"
     ;;
   *) echo "stub klt: unexpected subcommand '${sub}'" >&2; exit 127 ;;

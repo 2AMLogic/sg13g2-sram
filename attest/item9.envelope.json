@@ -24,7 +24,7 @@
         "role": "testbench",
         "path": "sim/array/README.md",
         "passed": true,
-        "content_hash": "sha256:f554f7962096113c0efab1890971cd299aef4a2520d2b2d2a92c2061a2ba52d6"
+        "content_hash": "sha256:dccc48066b2e1409e5e1e3865f7136ed58e60e851d4deaa89d2604ab5597bbfe"
       },
       {
         "check": "present",
@@ -192,7 +192,7 @@
         "role": "testbench",
         "path": "sim/harness/common/test_setup.sh",
         "passed": true,
-        "content_hash": "sha256:1811f62924fe73f46ca6ccf15f75c55b736dc494615fa5b1698486a23045f9ab"
+        "content_hash": "sha256:7b74d1e4817c3131fad121fd1328b11428cf1351aab75890e1ff408a34ca7da3"
       },
       {
         "check": "present",

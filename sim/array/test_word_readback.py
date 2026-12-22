@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from fcntl import LOCK_EX, flock
 from pathlib import Path
 from unittest.mock import patch
 
@@ -745,6 +746,7 @@ def test_grid_requests_follow_the_validated_pilot_and_refuse_without_one():
         for request in (grid, control):
             assert request["analysis"]["args"].startswith("50p ") and "ngspice_options" not in request["options"]
             assert request["batch"]["image_profile"] == "simlong" and request["options"]["timeout_s"] == wr.SIMLONG_TIMEOUT_S
+            assert request["batch"]["capacity_retries"] == 4
         weak = (rec / "benches/macro_weakdrv.spice").read_text()
         expected, count = wr.weaken((REPO / wr.MACRO_SPICE).read_text(), "write")
         assert weak == expected and count == 4 and weak != (REPO / wr.MACRO_SPICE).read_text()
@@ -959,7 +961,7 @@ def test_pending_pilot_checks_saved_inputs_before_submission():
 
 
 def test_runner_collects_then_assembles_fresh_and_resumed_batch_sets():
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(dir=REPO) as tmp:
         root = Path(tmp)
         rec = root / "word record"
         rec.mkdir()
@@ -971,6 +973,9 @@ def test_runner_collects_then_assembles_fresh_and_resumed_batch_sets():
             report.rename(fleet / report.name)
         # A pending-only record committed to Git has no empty reports directory.
         (rec / "reports").rmdir()
+        interrupted = rec / "receipts/pilot_d50"
+        (interrupted / "batch-receipt.json").rename(fleet / "pilot_d50_receipt.json")
+        (interrupted / "submit.json").unlink()
         stub = root / "klt"
         stub.write_text("""#!/usr/bin/env bash
 set -eu
@@ -982,6 +987,8 @@ case "$1" in
     [[ ! -e "$FLEET/refuse-submit" ]] || { echo "unexpected submission" >&2; exit 5; }
     [[ "$2" == */request_word_grid.json && "$3" == */request_word_negctl.json ]]
     if [[ -e "$FLEET/expect-resume" ]]; then [[ "$4" == --resume ]]; else [[ "$4" == --max-in-flight ]]; fi
+    while [[ "$1" != --capacity-retries ]]; do shift; done
+    [[ "$2" == 4 ]]
     while [[ "$1" != -o ]]; do shift; done
     mkdir -p "$2"
     cp -R "$FLEET"/request_word_* "$2/"
@@ -989,6 +996,13 @@ case "$1" in
   */request_pilot_*.json)
     label=${1##*/request_pilot_}
     label=${label%.json}
+    if [[ " $* " == *" --submit-only "* ]]; then
+      [[ "$label" == d50 ]]
+      while [[ "$1" != -o ]]; do shift; done
+      printf '%s\\n' "$label" >> "$FLEET/launches"
+      cp "$FLEET/pilot_d50_receipt.json" "$2/batch-receipt.json"
+      exit 130
+    fi
     while [[ "$1" != --attach ]]; do shift; done
     [[ "$2" == "job-$label" ]]
     while [[ "$1" != --report-out ]]; do shift; done
@@ -1001,13 +1015,33 @@ esac
                "TMPDIR": str(scratch), "FLEET": str(fleet), "KLT_WALL_S": ""}
         env.pop("WORK", None)
 
-        def run(phase):
+        def run(phase, expected=0):
             result = subprocess.run([HERE / "run_word_readback.sh", phase, rec], cwd=root, env=env,
                                     capture_output=True, text=True)
-            assert result.returncode == 0, result.stdout + result.stderr
+            assert result.returncode == expected, result.stdout + result.stderr
             assert not list(scratch.iterdir())
+            return result
 
+        locked = os.open(rec, os.O_RDONLY)
+        try:
+            flock(locked, LOCK_EX)
+            assert "could not lock pilot record" in run("pilot", expected=7).stderr
+            assert not (fleet / "launches").exists()
+        finally:
+            os.close(locked)
+        run("pilot", expected=7)
+        receipt_path = interrupted / "batch-receipt.json"
+        receipt = receipt_path.read_bytes()
+        assert not (interrupted / "submit.json").exists()
+        wrong = {**json.loads(receipt), "request_sha256": "0" * 64}
+        receipt_path.write_text(json.dumps(wrong))
+        for phase in ("pilot", "collect"):
+            assert "request digest differs" in run(phase, expected=1).stderr
+        receipt_path.write_bytes(receipt)
+        run("pilot")
         run("collect")
+        assert (fleet / "launches").read_text().splitlines() == ["d50"]
+        assert not (interrupted / "submit.json").exists()
         assert json.loads((rec / "pilot.json").read_text())["campaign"]["selected"]["label"] == "d50"
         wr.cmd_grid_requests(rec)
         values = _good()
@@ -1015,10 +1049,19 @@ esac
         _grid_captures(rec, values)
         members = []
         work = rec / "work/campaign"
+        # Captured from KLT 8143b8dd646c: run_sim_set forwarded --capacity-retries 4
+        # to each member, then corner_receipt_identity and the launch writer emitted
+        # these fields with fake transport. The request netlist paths are relative.
+        client_digests = {
+            "word_grid": "26d56f18c9441155a20da275f1efc9284a9662a7d0386757f07786b9046675e6",
+            "negctl_word": "9ac15833b27a800bb775875cdd2317468cf73a569135fc88b66eaf93feec229a",
+        }
         for stem, name in (("request_word_grid", "word_grid"), ("request_word_negctl", "negctl_word")):
             path = rec / "requests" / f"{stem}.json"
             directory = fleet / stem
-            receipt = _receipt(directory, path, f"job-{name}")
+            directory.mkdir()
+            receipt = {"job_id": f"job-{name}", "request_sha256": client_digests[name]}
+            (directory / "batch-receipt.json").write_text(json.dumps(receipt))
             report = _read_capture(rec, name)
             remote = report["environment"]["remote"]
             if name == "word_grid":

@@ -19,6 +19,8 @@ Subcommands (reports are `klt sim` envelopes, plain or .json.gz):
       with RELAXED_OPTIONS (r500, r50). Writes requests/request_pilot_<label>.json and its submission.
   check-pilot-requests <record-dir>
       Verify the saved pilot requests, circuit and PDK pin before submitting any pending variant.
+  pilot-job <record-dir> <label>
+      Print the submitted job ID from a matching launch receipt or archived submit response.
   pilot-verdict <record-dir>
       pilot.json from reports/pilot_<label>.json.gz: each variant's verdict and runtime, and for each
       pair (candidate, reference) in PILOT_COMPARISONS whether both read every word back and every
@@ -96,6 +98,7 @@ PILOT_AGREEMENT_V = 0.010
 # at mos_tt/1.200V/25C, records/20261213T011450Z) with 7 % headroom; the unit timeout itself
 # stays the profile's, so a slower corner gets all of the ceiling.
 GRID_RUNTIME_MARGIN = 1.6
+GRID_CAPACITY_RETRIES = 4
 # (label, ngspice_options or None for the defaults, max step ps)
 PILOT_VARIANTS = (("d500", None, MAX_STEP_PS), ("d50", None, TIGHT_STEP_PS),
                   ("r500", RELAXED_OPTIONS, MAX_STEP_PS), ("r50", RELAXED_OPTIONS, TIGHT_STEP_PS))
@@ -549,6 +552,28 @@ def cmd_check_pilot_requests(rec_dir: str) -> None:
             raise SystemExit(f"word_readback.py: {path.name} or its circuit differs from the pilot submission")
 
 
+def pilot_job(rec: Path, label: str) -> str:
+    """Recover the job even if KLT was interrupted before its submit response."""
+    receipts = rec / "receipts" / f"pilot_{label}"
+    documents = [path for path in (receipts / "batch-receipt.json", receipts / "submit.json") if path.exists()]
+    if not documents:
+        return ""
+    request, _ = read_submission(rec / "requests" / f"request_pilot_{label}.json")
+    digest = receipt_request_sha256(request)
+    jobs = set()
+    for path in documents:
+        document = json.loads(path.read_text())
+        job = document.get("job_id")
+        if not isinstance(job, str) or not job:
+            raise SystemExit(f"word_readback.py: {path} has no job ID")
+        if document.get("request_sha256") != digest:
+            raise SystemExit(f"word_readback.py: {path} request digest differs from the archived request")
+        jobs.add(job)
+    if len(jobs) != 1:
+        raise SystemExit(f"word_readback.py: {receipts} names conflicting pilot jobs")
+    return jobs.pop()
+
+
 def compare_pilot(candidate: dict, reference: dict) -> dict:
     """One reduced corner per run of the same deck. `validated`: both have verified model provenance,
     completed, read every word back, and every sampled Q pin agrees within PILOT_AGREEMENT_V.
@@ -761,6 +786,8 @@ def cmd_grid_requests(rec_dir: str, resume: bool = False) -> dict:
     check_campaign_models(grid, ws._pdk_pin(REPO), pilot)
 
     members = ((grid_path, grid), (control_path, control))
+    for _, request in members:
+        request["batch"]["capacity_retries"] = GRID_CAPACITY_RETRIES
     if resume or any(p.exists() for path, _ in members for p in (path, submission_path(path))):
         # A previous client may already have launched jobs, even without a complete shard map.
         submissions = []
@@ -919,8 +946,7 @@ def verified_request(path: Path, report: dict) -> tuple[dict, dict]:
     return request, submission
 
 
-def request_run_link(receipts: Path, request: dict, job_ids: list) -> dict:
-    """Match synchronous KLT launch receipts to this request and every job in the report."""
+def receipt_request_sha256(request: dict) -> str:
     # Match KLT 0.9.2's sim_batch_shards.receipt_request_sha256. It
     # hashes compact, sorted JSON and excludes submission-only scheduling fields.
     # The submission sidecar separately binds the exact archived request bytes.
@@ -933,7 +959,12 @@ def request_run_link(receipts: Path, request: dict, job_ids: list) -> dict:
             payload["batch"] = kept
         else:
             del payload["batch"]
-    digest = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def request_run_link(receipts: Path, request: dict, job_ids: list) -> dict:
+    """Match KLT launch receipts to this request and every job in the report."""
+    digest = receipt_request_sha256(request)
     matched = set()
     other_jobs = set()
     for path in sorted(receipts.rglob("batch-receipt*.json")):
@@ -1174,6 +1205,8 @@ def main() -> int:
         print("\n".join(cmd_pilot_requests(a[1])))
     elif a[0] == "check-pilot-requests" and len(a) == 2:
         cmd_check_pilot_requests(a[1])
+    elif a[0] == "pilot-job" and len(a) == 3 and any(a[2] == label for label, _, _ in PILOT_VARIANTS):
+        print(pilot_job(Path(a[1]), a[2]))
     elif a[0] == "pilot-verdict" and len(a) == 2:
         cmd_pilot_verdict(a[1])
     elif a[0] == "grid-requests" and (len(a) == 2 or (len(a) == 3 and a[2] == "--resume")):

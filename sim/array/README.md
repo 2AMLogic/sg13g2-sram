@@ -117,8 +117,10 @@ not as a mismatch. Functional readback alone establishes no analog margin.
   `simlong` profile (7200 s ceiling; the jobs outlive the client), `collect <record>` re-attaches by job id
   and writes `pilot.json`, `grid <record>` launches the 45-corner grid and the 0.15 um weak-driver control at
   the validated configuration and refuses without one, `assemble <record>` writes the record. A later
-  `pilot <record>` verifies the original requests, circuit and PDK pin, then submits only what a capacity
-  refusal left behind. Rerunning `grid <record>` after assembly preserves the finalized record.
+  `pilot <record>` verifies the original requests, circuit and PDK pin before submitting any remaining
+  variants. Both pilot retry and collection recover job IDs from the launch receipts even if the client
+  stopped before saving its submit response. The grid and control requests archive the retry setting used
+  by the batch client. Rerunning `grid <record>` after assembly preserves the finalized record.
 
 **Pilot record `records/20261222T041951Z/`** (mos_tt / 1.20 V / 25 C; client klt 0.10.11.dev144, whose receipt
 digest equals the 0.9.2 fixture's, runner klt 0.10.0). Each variant is one job on an m7i.4xlarge:
