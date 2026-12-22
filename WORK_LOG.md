@@ -11,6 +11,7 @@ triage agent. Newest first.
 
 ### 2026-12-22
 
+- **PR #382**: chore(loom): resync installed Loom to v0.20.165
 - **PR #379**: feat(sim/array): phase the word readback campaign behind a pilot
 - **PR #380**: chore(loom): resync installed Loom to v0.20.164
 - **PR #377**: feat(sim/array): add full-word macro readback bench generator
