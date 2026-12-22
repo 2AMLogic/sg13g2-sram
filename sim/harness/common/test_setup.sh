@@ -440,11 +440,13 @@ else
 fi
 if [[ -n "${word_rec}" ]]; then
   rm -f "${word_rec}/receipts/pilot_r50/submit.json"
+  git -C "${sb}" -c core.hooksPath=/dev/null -c commit.gpgsign=false -c user.name=stub \
+    -c user.email=stub@example.invalid commit --allow-empty -qm "unrelated commit"
   : > "${TMP}/stub.log"
   got="$(STUB_KLT_SIM_RC=0 STUB_KLT_SIM_STDOUT='{"job_id": "klt-sim-stub00002", "status": "submitted"}' STUB_KLT_LOG="${TMP}/stub.log" \
           run_script "${sb}" "sim/array/run_word_readback.sh" pilot "${word_rec}")"
   if [[ "${got}" == 0 && "$(wc -l < "${TMP}/stub.log")" == 1 && "$(grep -c 'request_pilot_r50' "${TMP}/stub.log")" == 1 ]]; then
-    pass "sim/array/run_word_readback.sh pilot <record>: only the unsubmitted variant is submitted again"
+    pass "sim/array/run_word_readback.sh pilot <record>: only the unsubmitted variant is submitted after HEAD advances"
   else
     fail "sim/array/run_word_readback.sh pilot <record>: expected one resubmission and exit 0 (got ${got})"
   fi
@@ -455,6 +457,19 @@ if [[ -n "${word_rec}" ]]; then
     fail "sim/array/run_word_readback.sh grid without a pilot: names the missing pilot"
   else
     pass "sim/array/run_word_readback.sh grid without a pilot.json: refused before any submit (exit ${got})"
+  fi
+  rm -f "${word_rec}/receipts/pilot_r50/submit.json"
+  sed -i '0,/sg13_lv_nmos w=0\.5u/s//sg13_lv_nmos w=0.8u/' "${sb}/design/macro/macro.spice"
+  git -C "${sb}" add design/macro/macro.spice
+  git -C "${sb}" -c core.hooksPath=/dev/null -c commit.gpgsign=false -c user.name=stub \
+    -c user.email=stub@example.invalid commit -qm "change pilot circuit"
+  : > "${TMP}/stub.log"
+  got="$(STUB_KLT_SIM_RC=0 STUB_KLT_SIM_STDOUT='{"job_id": "klt-sim-stub00003", "status": "submitted"}' STUB_KLT_LOG="${TMP}/stub.log" \
+          run_script "${sb}" "sim/array/run_word_readback.sh" pilot "${word_rec}")"
+  if [[ "${got}" != 0 && ! -s "${TMP}/stub.log" ]] && grep -q 'circuit differs from the pilot submission' "${TMP}/run.err"; then
+    pass "sim/array/run_word_readback.sh pilot <record>: changed circuit refused before any submit"
+  else
+    fail "sim/array/run_word_readback.sh pilot <record>: expected changed circuit refusal before submission (got ${got})"
   fi
 fi
 

@@ -10,8 +10,8 @@
 #                      at the default tolerances (d500, d50) and at RELAXED_OPTIONS (r500, r50).
 #                      Submitted with --submit-only, so the jobs outlive this client; a later
 #                      `collect` reads them by job id. `pilot <record> [--wait]` submits only the
-#                      variants a capacity refusal left unsubmitted in that record. Exit 7 unless
-#                      every job was submitted.
+#                      variants a capacity refusal left unsubmitted after checking saved inputs.
+#                      Exit 7 unless every job was submitted.
 #   collect <record>  --job-status every pilot job (saved under receipts/). Exit 7 while one is
 #                      still pending or running. When all are terminal, --attach to each, reduce,
 #                      and write pilot.json: the campaign configuration the pilot validated, or
@@ -21,6 +21,7 @@
 #                      --batch-set`, resumed from the record's work/ when a session was cut off.
 #                      Refuses without a validated pilot.json. Set KLT_WALL_S to bound this session's
 #                      wait; the shard jobs keep running and the next `grid` resumes.
+#                      A finalized record needs no further submission.
 #   assemble <record> word_readback.json, negctl_word.json, record.json, SUMMARY.md.
 #
 # Usage:  sim/array/run_word_readback.sh pilot [<record>] [--wait]
@@ -30,6 +31,13 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=/dev/null
 source "${HERE}/../harness/common/setup.sh"
+phase="${1:-}"
+shift || true
+# A finalized record is a no-op even on a host without the simulator or PDK.
+if [[ "${phase}" == grid && $# -eq 1 && -s "${1}/record.json" ]]; then
+  echo "${0##*/}: ${1} already has a finalized record"
+  exit 0
+fi
 sim_setup --post word_readback.py
 
 # klt_redact_json: a klt receipt or status document on stdin -> stdout with the fleet bucket
@@ -50,8 +58,6 @@ usage() {
   exit 2
 }
 
-phase="${1:-}"
-shift || true
 case "${phase}" in
   pilot)
     if [[ -n "${1:-}" && "${1}" != "--wait" ]]; then
@@ -72,6 +78,9 @@ case "${phase}" in
     for label in "${PILOT_LABELS[@]}"; do
       [[ -s "${REC}/receipts/pilot_${label}/submit.json" ]] || pending+=("${label}")
     done
+    if [[ "${#pending[@]}" -gt 0 ]]; then
+      "${POST[@]}" check-pilot-requests "${REC}"
+    fi
     for label in "${pending[@]}"; do
       req="${REC}/requests/request_pilot_${label}.json"
       mkdir -p "${REC}/receipts/pilot_${label}"
@@ -154,7 +163,7 @@ PY
     new_scratch
     WAIT=()
     [[ -n "${KLT_WALL_S:-}" ]] && WAIT=(timeout --signal=INT "--kill-after=60" "${KLT_WALL_S}")
-    mkdir -p "${REC}/work" "${REC}/receipts"
+    mkdir -p "${REC}/work" "${REC}/receipts" "${REC}/reports"
     rc=0
     "${WAIT[@]}" klt sim --batch-set \
       "${REC}/requests/request_word_grid.json" \
@@ -163,7 +172,6 @@ PY
       -o "${REC}/work/campaign" --format json \
       > "${WORK}/campaign.json" 2> "${WORK}/campaign.stderr" || rc=$?
     klt_redact_bucket < "${WORK}/campaign.stderr" > "${REC}/reports/campaign.stderr"
-    cp "${WORK}/campaign.json" "${REC}/reports/campaign.json"
     # Exit 0 = all pass, 3 = a measurement limit failed, 4 = an errored corner: results.
     if [[ "${rc}" -ne 0 && "${rc}" -ne 3 && "${rc}" -ne 4 ]]; then
       echo "${0##*/}: klt sim --batch-set failed (exit ${rc}); batch error, no local fallback:" >&2
@@ -171,11 +179,12 @@ PY
       [[ "${rc}" -eq 124 || "${rc}" -eq 130 ]] && echo "${0##*/}: rerun \`$0 grid ${REC}\` to resume" >&2
       exit 6
     fi
-    python3 -I - "${REC}" <<'PY'
+    python3 -I - "${REC}" "${WORK}/campaign.json" <<'PY'
 import gzip, json, shutil, sys
 from pathlib import Path
 rec = Path(sys.argv[1])
-campaign = json.loads((rec / "reports/campaign.json").read_text())
+campaign_path = Path(sys.argv[2])
+campaign = json.loads(campaign_path.read_text())
 reports = {Path(m["request"]).stem: m.get("report") for m in campaign["requests"]}
 members = {"request_word_grid": "word_grid", "request_word_negctl": "negctl_word"}
 for stem in members:
@@ -189,6 +198,7 @@ for stem, member in members.items():
         dest = rec / "receipts" / member / path.relative_to(member_dir)
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, dest)
+shutil.copyfile(campaign_path, rec / "reports/campaign.json")
 PY
     "$0" assemble "${REC}"
     ;;

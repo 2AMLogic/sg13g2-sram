@@ -40,7 +40,7 @@
       "pdk_revision": "v0.3.0"
     }
   },
-  "definition": "two runs are validated against each other when both complete, read every word back and every sampled Q pin agrees within 0.01 V; a comparison is inconclusive when a run did not complete, so its runtime is a lower bound only",
+  "definition": "two runs are validated against each other when both have verified model provenance, complete, read every word back and every sampled Q pin agrees within 0.01 V; a comparison is inconclusive when model provenance is unverified or a run did not complete (an incomplete run's runtime is a lower bound only)",
   "variants": {
     "d500": {
       "label": "d500",
@@ -92,6 +92,11 @@
       ],
       "failure_kind": "engine_abort",
       "label": "r500",
+      "model_evidence": {
+        "model_sources_match_pin": true,
+        "all_shards_staged_models_match": true,
+        "all_shards_osdi_preload_match": true
+      },
       "pins": {},
       "job_ids": [
         "klt-sim-c156567f2ab2"
@@ -332,6 +337,11 @@
       "pass": true,
       "unobserved": false,
       "label": "r50",
+      "model_evidence": {
+        "model_sources_match_pin": true,
+        "all_shards_staged_models_match": true,
+        "all_shards_osdi_preload_match": true
+      },
       "pins": {
         "vfy0_q00": 1.2,
         "vfy0_q01": 1.2,

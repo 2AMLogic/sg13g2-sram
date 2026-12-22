@@ -17,12 +17,14 @@ Subcommands (reports are `klt sim` envelopes, plain or .json.gz):
       The integration pilot of the campaign at mos_tt / 1.20 V / 25 C on the fleet's simlong profile:
       the 500 ps cap against a 50 ps cap at the default tolerances (d500, d50), and the same two caps
       with RELAXED_OPTIONS (r500, r50). Writes requests/request_pilot_<label>.json and its submission.
+  check-pilot-requests <record-dir>
+      Verify the saved pilot requests, circuit and PDK pin before submitting any pending variant.
   pilot-verdict <record-dir>
       pilot.json from reports/pilot_<label>.json.gz: each variant's verdict and runtime, and for each
       pair (candidate, reference) in PILOT_COMPARISONS whether both read every word back and every
       sampled Q pin agrees within PILOT_AGREEMENT_V. Collected reports must have the same nominal
-      bench and macro digests. The campaign configuration is a validated variant whose runtime,
-      grown by GRID_RUNTIME_MARGIN for the slower corners, fits a profile's unit timeout (default
+      bench and macro digests and verified model provenance. The campaign configuration is a validated
+      variant whose runtime, grown by GRID_RUNTIME_MARGIN for the slower corners, fits a profile's unit timeout (default
       tolerances before the relaxed set, then the faster run); without one the verdict is
       `decision: needed` and run_word_readback.sh grid refuses to launch.
   grid-requests <record-dir> [--resume]
@@ -530,14 +532,38 @@ def cmd_pilot_requests(rec_dir: str) -> list[str]:
     return [label for label, _, _ in PILOT_VARIANTS]
 
 
+def cmd_check_pilot_requests(rec_dir: str) -> None:
+    """Check all original variants before a partial pilot submits any remaining jobs."""
+    rdir = Path(rec_dir) / "requests"
+    bench = HERE / "bench_word.cir"
+    files = netlist_closure(bench)
+    pin = pdk_identity(ws._pdk_pin(REPO))
+    for label, _, _ in PILOT_VARIANTS:
+        path = rdir / f"request_pilot_{label}.json"
+        request, sub = read_submission(path)
+        if pdk_identity(submitted_pdk_pin(sub["commit"])) != pin:
+            raise SystemExit(f"word_readback.py: {path.name} PDK pin differs from the pilot submission")
+        if (request != pilot_request(label, request["netlist"])
+                or (path.parent / request["netlist"]).resolve() != bench.resolve()
+                or sub["netlist"] != _repo_name(bench) or sub["files"] != files):
+            raise SystemExit(f"word_readback.py: {path.name} or its circuit differs from the pilot submission")
+
+
 def compare_pilot(candidate: dict, reference: dict) -> dict:
-    """One reduced corner per run of the same deck. `validated`: both completed, read every word
-    back, and every sampled Q pin agrees within PILOT_AGREEMENT_V. `refuted`: both completed and
-    one of that is false. `inconclusive`: a run did not complete (timeout, lost, unobserved), so
-    nothing was learned about the settings."""
+    """One reduced corner per run of the same deck. `validated`: both have verified model provenance,
+    completed, read every word back, and every sampled Q pin agrees within PILOT_AGREEMENT_V.
+    `refuted`: an engine abort, a readback failure or pin disagreement.
+    `inconclusive`: completion or model provenance could not be established."""
     out = {"candidate": candidate["label"], "reference": reference["label"],
            "candidate_runtime_s": candidate.get("runtime_s"), "reference_runtime_s": reference.get("runtime_s"),
            "max_abs_delta_v": None, "pins_compared": 0}
+    unverified = []
+    for run in (candidate, reference):
+        missing = [key for key, checked in run.get("model_evidence", {}).items() if not checked]
+        if missing:
+            unverified.append(f"{run['label']}: unverified model provenance ({', '.join(missing)})")
+    if unverified:
+        return {**out, "status": "inconclusive", "reasons": unverified}
     aborted = [f"{run['label']}: the engine aborted on this deck at these settings ({run.get('error')}; "
                f"{run.get('runtime_s')} s)" for run in (candidate, reference) if run.get("failure_kind") == "engine_abort"]
     if aborted:
@@ -627,6 +653,12 @@ def check_campaign_models(request: dict, pin: dict, pilot: dict) -> None:
         raise SystemExit("word_readback.py: campaign model configuration or PDK pin differs from the validated pilot")
 
 
+def model_evidence(provenance: dict) -> dict[str, bool]:
+    """The pinned model sources and the model bytes verified on every worker."""
+    return {key: provenance[key] for key in ("model_sources_match_pin", "all_shards_staged_models_match",
+                                             "all_shards_osdi_preload_match")}
+
+
 def pilot_verdict(rec: Path) -> dict:
     runs = {}
     nominal_files = None
@@ -656,7 +688,8 @@ def pilot_verdict(rec: Path) -> dict:
         if models is not None and variant_models != models:
             raise SystemExit(f"word_readback.py: pilot variants use different model configurations or PDK pins ({label})")
         models = variant_models
-        jobs = ws.extract_provenance(rep, pin)["job_ids"]
+        provenance = ws.extract_provenance(rep, pin)
+        jobs = provenance["job_ids"]
         link = request_run_link(receipts, req, jobs)
         if len(jobs) != 1 or link["status"] != "verified":
             raise SystemExit(f"word_readback.py: pilot {label} needs a matching request receipt for its reported job")
@@ -667,6 +700,7 @@ def pilot_verdict(rec: Path) -> dict:
             corner["error"] = f"klt report status {rep['status']}"
             corner["pass"] = False
         corner["label"] = label
+        corner["model_evidence"] = model_evidence(provenance)
         corner["pins"] = {name: v for name, v in ap._meas_dict(rep["corners"][0]).items()
                           if re.fullmatch(PIN_NAME, name) and ap._num(v)}
         corner["job_ids"] = jobs
@@ -676,9 +710,11 @@ def pilot_verdict(rec: Path) -> dict:
     comparisons = [compare_pilot(runs[c], runs[r]) for c, r in PILOT_COMPARISONS]
     return {"corner": PILOT_CORNER, "bench": "sim/array/bench_word.cir", "nominal_files": nominal_files,
             "model_configuration": models,
-            "definition": f"two runs are validated against each other when both complete, read every word back and "
+            "definition": "two runs are validated against each other when both have verified model provenance, "
+                          "complete, read every word back and "
                           f"every sampled Q pin agrees within {PILOT_AGREEMENT_V:g} V; a comparison is inconclusive "
-                          "when a run did not complete, so its runtime is a lower bound only",
+                          "when model provenance is unverified or a run did not complete "
+                          "(an incomplete run's runtime is a lower bound only)",
             "variants": runs, "comparisons": comparisons, "campaign": campaign_configuration(runs, comparisons)}
 
 
@@ -1010,6 +1046,11 @@ def cmd_assemble_record(rec_dir: str, stamp: str) -> dict:
     nc["requested_stimulus"] = sub_nc["stimulus"]
 
     prov, nc_prov = res["provenance"], nc["provenance"]
+    if pilot.get("status") != "absent":
+        for member, provenance in (("grid", prov), ("control", nc_prov)):
+            unverified = [key for key, checked in model_evidence(provenance).items() if not checked]
+            if unverified:
+                raise SystemExit(f"word_readback.py: {member} has unverified model provenance ({', '.join(unverified)})")
     res["request_to_run"] = request_run_link(rec / "receipts/word_grid", grid, prov["job_ids"])
     nc["request_to_run"] = request_run_link(rec / "receipts/negctl_word", negctl, nc_prov["job_ids"])
     wr = res
@@ -1049,8 +1090,11 @@ def cmd_assemble_record(rec_dir: str, stamp: str) -> dict:
     }
     (rec / "word_readback.json").write_text(json.dumps(res, indent=2) + "\n")
     (rec / "negctl_word.json").write_text(json.dumps(nc, indent=2) + "\n")
-    (rec / "record.json").write_text(json.dumps(record, indent=2) + "\n")
     (rec / "SUMMARY.md").write_text(render_summary(record))
+    # Publish the finalization marker only after all derived files are written.
+    final = rec / "record.json.tmp"
+    final.write_text(json.dumps(record, indent=2) + "\n")
+    final.replace(rec / "record.json")
     return record
 
 
@@ -1128,6 +1172,8 @@ def main() -> int:
         negctl_bench(a[1], a[2], parse_negctl_args(a, 3)[0])
     elif a[0] == "pilot-requests" and len(a) == 2:
         print("\n".join(cmd_pilot_requests(a[1])))
+    elif a[0] == "check-pilot-requests" and len(a) == 2:
+        cmd_check_pilot_requests(a[1])
     elif a[0] == "pilot-verdict" and len(a) == 2:
         cmd_pilot_verdict(a[1])
     elif a[0] == "grid-requests" and (len(a) == 2 or (len(a) == 3 and a[2] == "--resume")):

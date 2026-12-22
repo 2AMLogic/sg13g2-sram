@@ -117,7 +117,8 @@ not as a mismatch. Functional readback alone establishes no analog margin.
   `simlong` profile (7200 s ceiling; the jobs outlive the client), `collect <record>` re-attaches by job id
   and writes `pilot.json`, `grid <record>` launches the 45-corner grid and the 0.15 um weak-driver control at
   the validated configuration and refuses without one, `assemble <record>` writes the record. A later
-  `pilot <record>` submits only what a capacity refusal left behind.
+  `pilot <record>` verifies the original requests, circuit and PDK pin, then submits only what a capacity
+  refusal left behind. Rerunning `grid <record>` after assembly preserves the finalized record.
 
 **Pilot record `records/20261222T041951Z/`** (mos_tt / 1.20 V / 25 C; client klt 0.10.11.dev144, whose receipt
 digest equals the 0.9.2 fixture's, runner klt 0.10.0). Each variant is one job on an m7i.4xlarge:
@@ -130,8 +131,9 @@ digest equals the 0.9.2 fixture's, runner klt 0.10.0). Each variant is one job o
 | `r50` | relaxed; 50 ps cap | `klt-sim-48db773816b9` | Complete: 84 ns in 2314 s of engine time (job 2325 s, peak 7.2 GB), every read correct, every `Q` pin at its rail. |
 
 `collect` writes `pilot.json` once every job is terminal. Each report must name the job whose receipt
-matches the request for that variant. The 500 ps and 50 ps runs at the chosen tolerances must both
-complete, read every word back and agree within 10 mV on every sampled `Q` pin. A relaxed candidate
+matches the request for that variant. Pilot comparisons and campaign assembly require matching pinned
+model source hashes, staged model hashes on every worker and OSDI preload hashes. The 500 ps and 50 ps
+runs at the chosen tolerances must both complete, read every word back and agree within 10 mV on every sampled `Q` pin. A relaxed candidate
 must also agree with the default tolerances at its own step size. The candidate's runtime x 1.6 (the
 access grid's worst/typical engine-time ratio, 1.50, with headroom) must fit the selected profile's
 unit timeout. Default tolerances take priority. The same relaxed set at the 500 ps cap aborted where

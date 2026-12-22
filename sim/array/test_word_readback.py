@@ -24,6 +24,7 @@ import word_readback as wr
 
 REPO = HERE.parent.parent
 ARCHIVED_WRITE = HERE / "records/20261213T011450Z/reports/write_grid.json.gz"
+ARCHIVED_PILOT = HERE / "records/20261222T041951Z/reports/pilot_r50.json.gz"
 # Captured from klayout-tools==0.9.2's sim_batch_receipt.new_receipt(None, job_id,
 # request, [None]) using wr.make_request (500 ps; nominal netlist
 # "../../sim/array/bench_word.cir", control "../weak.cir"). The capacity-only
@@ -493,6 +494,16 @@ def _receipt(directory: Path, path: Path, job: str) -> dict:
     return receipt
 
 
+def _with_model_evidence(report: dict, job: str) -> dict:
+    """Use the actual staged-model and worker metadata with synthetic measurements."""
+    captured = wr.load_report(str(ARCHIVED_PILOT))["environment"]
+    env = report["environment"]
+    for key in ("staged_model_inputs", "osdi_preload_runner_resolved", "remote"):
+        env[key] = captured[key]
+    env["remote"]["job_id"] = job
+    return report
+
+
 def _pilot_record(tmp: Path, **overrides) -> Path:
     """The four pilot requests paired with synthetic captures; overrides[label] edits its report."""
     (tmp / "requests").mkdir()
@@ -506,7 +517,7 @@ def _pilot_record(tmp: Path, **overrides) -> Path:
         receipts = tmp / "receipts" / f"pilot_{label}"
         receipt = _receipt(receipts, path, job)
         (receipts / "submit.json").write_text(json.dumps(receipt))
-        report["environment"]["remote"] = {"job_id": job}
+        _with_model_evidence(report, job)
         report["corners"][0]["runtime_s"] = RUNTIMES[label]
         if label in overrides:
             overrides[label](report)
@@ -656,9 +667,64 @@ def _grid_captures(rec: Path, control_values: dict) -> None:
     nominal["corners"] = [{**typical, "corner_id": cid, "supply_v": {"vdd": vdd},
                            "measurements": [{**m, "value": round(m["value"] * vdd / VDD, 9)} for m in typical["measurements"]]}
                           for cid in sorted(ws_ids(grid["corners"])) for vdd in [float(cid.split("/")[1][:-1])]]
-    _write_capture(rec, "word_grid", nominal)
+    _write_capture(rec, "word_grid", _with_model_evidence(nominal, "job-word_grid"))
     weak = (rec / "requests" / control["netlist"]).resolve()
-    _write_capture(rec, "negctl_word", _report(weak, control_values, weak.parent / "macro_weakdrv.spice"))
+    negative = _report(weak, control_values, weak.parent / "macro_weakdrv.spice")
+    _write_capture(rec, "negctl_word", _with_model_evidence(negative, "job-negctl_word"))
+
+
+def _wrong_model_source(report: dict) -> None:
+    env = report["environment"]
+    name = "sg13g2_moslv_mod.lib"
+    staged = next(f for f in env["staged_model_inputs"] if f["name"] == name)
+    staged.update(source_sha256="0" * 64, sha256="1" * 64)
+    worker = env["remote"]
+    for models in (worker["runner_model_inputs"], worker["worker_environment"]["model_inputs"]):
+        next(f for f in models if f["name"] == name)["sha256"] = staged["sha256"]
+
+
+def _wrong_worker_model(report: dict) -> None:
+    report["environment"]["remote"]["worker_environment"]["model_inputs"][0]["sha256"] = "0" * 64
+
+
+def _wrong_osdi(report: dict) -> None:
+    report["environment"]["remote"]["runner_osdi_preload"][0]["sha256"] = "0" * 64
+
+
+def test_actual_model_evidence_gates_pilot_and_campaign():
+    with tempfile.TemporaryDirectory() as tmp:
+        rec = _pilot_record(Path(tmp), r500=_abort)
+        assert wr.cmd_pilot_verdict(rec)["campaign"]["selected"]["label"] == "d50"
+        wr.cmd_grid_requests(rec)
+        _grid_captures(rec, _good())
+        original = _read_capture(rec, "pilot_d50")
+        cases = (("model_sources_match_pin", _wrong_model_source),
+                 ("all_shards_staged_models_match", _wrong_worker_model),
+                 ("all_shards_osdi_preload_match", _wrong_osdi))
+        for key, corrupt in cases:
+            report = _read_capture(rec, "pilot_d50")
+            corrupt(report)
+            _write_capture(rec, "pilot_d50", report)
+            # A saved, formerly validated pilot cannot still authorize a grid.
+            assert "collected reports do not validate" in _refused(wr.cmd_grid_requests, rec)
+            pilot = wr.pilot_verdict(rec)
+            evidence = pilot["variants"]["d50"]["model_evidence"]
+            assert not evidence[key] and all(v for k, v in evidence.items() if k != key)
+            assert pilot["campaign"]["selected"] is None
+            comparison = next(c for c in pilot["comparisons"] if c["candidate"] == "d500")
+            assert comparison["status"] == "inconclusive" and key in comparison["reasons"][0]
+            _write_capture(rec, "pilot_d50", original)
+        for member, label in (("grid", "word_grid"), ("control", "negctl_word")):
+            original = _read_capture(rec, label)
+            for key, corrupt in cases:
+                report = _read_capture(rec, label)
+                corrupt(report)
+                _write_capture(rec, label, report)
+                error = _refused(wr.cmd_assemble_record, rec, "stamp")
+                assert f"{member} has unverified model provenance" in error and key in error
+                assert not (rec / "record.json").exists()
+                _write_capture(rec, label, original)
+        assert wr.cmd_assemble_record(rec, "stamp")["word_readback"]["all_pass"]
 
 
 def test_grid_requests_follow_the_validated_pilot_and_refuse_without_one():
@@ -869,6 +935,29 @@ def test_resume_preserves_the_original_submission_after_head_advances():
             assert all(not path.exists() for path in originals)
 
 
+def test_pending_pilot_checks_saved_inputs_before_submission():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        repo = _simulation_checkout(root)
+        with patch.multiple(wr, REPO=repo, HERE=repo / "sim/array"):
+            rec = _pilot_record(root)
+            originals = {p: p.read_bytes() for p in (rec / "requests").glob("*.json")}
+            (repo / "README.md").write_text("Unrelated edit\n")
+            _commit(repo, "Documentation after submission")
+            wr.cmd_check_pilot_requests(rec)
+            assert all(path.read_bytes() == contents for path, contents in originals.items())
+            path = rec / "requests/request_pilot_r50.json"
+            path.write_bytes(originals[path] + b" ")
+            assert "captured request digest" in _refused(wr.cmd_check_pilot_requests, rec)
+            path.write_bytes(originals[path])
+            pin_path = repo / "sim/pdk.json"
+            pin = json.loads(pin_path.read_text())
+            pin["ngspice_model_sources"]["sha256"]["sg13g2_moslv_mod.lib"] = "0" * 64
+            pin_path.write_text(json.dumps(pin))
+            _commit(repo, "Different PDK sources at the same release tag")
+            assert "PDK pin differs" in _refused(wr.cmd_check_pilot_requests, rec)
+
+
 def test_runner_collects_then_assembles_fresh_and_resumed_batch_sets():
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -890,6 +979,7 @@ shift
 case "$1" in
   --job-status) echo '{"terminal":true,"state":"completed","elapsed_seconds":100}';;
   --batch-set)
+    [[ ! -e "$FLEET/refuse-submit" ]] || { echo "unexpected submission" >&2; exit 5; }
     [[ "$2" == */request_word_grid.json && "$3" == */request_word_negctl.json ]]
     if [[ -e "$FLEET/expect-resume" ]]; then [[ "$4" == --resume ]]; else [[ "$4" == --max-in-flight ]]; fi
     while [[ "$1" != -o ]]; do shift; done
@@ -930,18 +1020,20 @@ esac
             directory = fleet / stem
             receipt = _receipt(directory, path, f"job-{name}")
             report = _read_capture(rec, name)
-            report["environment"]["remote"] = {"job_id": f"job-{name}"}
+            remote = report["environment"]["remote"]
             if name == "word_grid":
                 # The replaced shard's receipt remains alongside both jobs in the final report.
                 for job in ("job-interrupted", "job-replacement"):
                     (directory / f"batch-receipt-{job}.json").write_text(json.dumps({**receipt, "job_id": job}))
-                report["environment"]["remote"] = {"fleet": [{"job_id": receipt["job_id"]}, {"job_id": "job-replacement"}]}
+                report["environment"]["remote"] = {"fleet": [remote, {**remote, "job_id": "job-replacement"}]}
             (directory / "report.json").write_text(json.dumps(report))
             members.append({"request": str(path), "report": str(work / stem / "report.json")})
             (rec / "reports" / f"{name}.json.gz").unlink()
         (fleet / "aggregate.json").write_text(json.dumps({"requests": members}))
         for state in ("fresh", "control receipt", "shard map"):
             if state != "fresh":
+                # Model a session interrupted before assembly finalized the record.
+                (rec / "record.json").unlink()
                 shutil.rmtree(work)
                 (fleet / "expect-resume").touch()
                 if state == "control receipt":
@@ -958,6 +1050,13 @@ esac
                 jobs = ["job-replacement", "job-word_grid"] if name == "word_grid" else ["job-negctl_word"]
                 assert record["request_to_run"][name]["matched_job_ids"] == jobs
                 assert record["request_to_run"][name]["status"] == "verified"
+        shutil.rmtree(work)
+        evidence = {p: p.read_bytes() for p in rec.rglob("*") if p.is_file()}
+        (fleet / "refuse-submit").touch()
+        run("grid")
+        assert evidence == {p: p.read_bytes() for p in rec.rglob("*") if p.is_file()}
+        (fleet / "refuse-submit").unlink()
+
         archived = rec / "receipts/word_grid"
         assert (archived / "batch-receipt-job-interrupted.json").is_file()
         replacement = archived / "batch-receipt-job-replacement.json"
@@ -965,10 +1064,19 @@ esac
         replacement.write_text(json.dumps({**receipt, "request_sha256": "0" * 64}))
         assert "request digest differs" in _refused(wr.cmd_assemble_record, rec, "stamp")
         # A previous successful run's archived control must not fill a gap in this set.
+        (rec / "record.json").unlink()
+        (fleet / "expect-resume").unlink()
+        (fleet / "refuse-submit").touch()
+        failed = subprocess.run([HERE / "run_word_readback.sh", "grid", rec], cwd=root, env=env,
+                                capture_output=True, text=True)
+        assert failed.returncode == 6
+        assert (rec / "reports/campaign.json").read_bytes() == evidence[rec / "reports/campaign.json"]
+        (fleet / "refuse-submit").unlink()
         (fleet / "aggregate.json").write_text(json.dumps({"requests": members[:1]}))
         failed = subprocess.run([HERE / "run_word_readback.sh", "grid", rec], cwd=root, env=env,
                                 capture_output=True, text=True)
         assert failed.returncode != 0 and "missing batch report for request_word_negctl" in failed.stderr
+        assert (rec / "reports/campaign.json").read_bytes() == evidence[rec / "reports/campaign.json"]
         assert not list(scratch.iterdir())
 
 
