@@ -872,7 +872,10 @@ def _worst_write_polarity(write_res: dict) -> dict:
 
 
 def _requested_ids(request_path: Path) -> set[str]:
-    axes = json.loads(request_path.read_text())["corners"]
+    return requested_corner_ids(json.loads(request_path.read_text())["corners"])
+
+
+def requested_corner_ids(axes: dict) -> set[str]:
     return {f"{p}/{v:.3f}V/{t}C" for p in axes["process"]
             for v in axes["supply_v"]["vdd"] for t in axes["temperature_c"]}
 

@@ -1,0 +1,60 @@
+{
+  "pilot_grid": [
+    {
+      "job_id": "job-word_grid",
+      "jobs_prefix": null,
+      "region": null,
+      "profile": null,
+      "launched_at": "2026-12-22T00:06:49.837294+00:00",
+      "request_sha256": "f03eaa62056d6d5f136737710b49ef611d3a9aa645d60af0d1380d03da6aa860",
+      "unit_count": 1,
+      "state": null
+    }
+  ],
+  "pilot_control": [
+    {
+      "job_id": "job-negctl_word",
+      "jobs_prefix": null,
+      "region": null,
+      "profile": null,
+      "launched_at": "2026-12-22T00:06:49.909439+00:00",
+      "request_sha256": "c0b3255b5b8ff7ed77bcdbfe73a386dc919ca8ef6b3806c8c23c5712c178b907",
+      "unit_count": 1,
+      "state": null
+    }
+  ],
+  "full_grid": [
+    {
+      "job_id": "job-a",
+      "jobs_prefix": null,
+      "region": null,
+      "profile": null,
+      "launched_at": "2026-12-22T00:06:49.909834+00:00",
+      "request_sha256": "b1c85109d9004bbf5ced728b9104fa6da5376614c6f111e227f435a42a674270",
+      "unit_count": 1,
+      "state": null
+    },
+    {
+      "job_id": "job-b",
+      "jobs_prefix": null,
+      "region": null,
+      "profile": null,
+      "launched_at": "2026-12-22T00:06:49.910226+00:00",
+      "request_sha256": "b1c85109d9004bbf5ced728b9104fa6da5376614c6f111e227f435a42a674270",
+      "unit_count": 1,
+      "state": null
+    }
+  ],
+  "batch_only_submission_fields": [
+    {
+      "job_id": "job-capacity",
+      "jobs_prefix": null,
+      "region": null,
+      "profile": null,
+      "launched_at": "2026-12-22T00:07:04.806482+00:00",
+      "request_sha256": "32d376849b5a74fcf6ca62722021df059cec99f34299a8c0fe60aa9d0f3a095b",
+      "unit_count": 1,
+      "state": null
+    }
+  ]
+}
