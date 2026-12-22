@@ -1,6 +1,45 @@
 {
   "corner": "mos_tt/1.200V/25C",
   "bench": "sim/array/bench_word.cir",
+  "nominal_files": {
+    "sim/array/bench_word.cir": "9cc810f8ed416383cefe064d9e0eb04e7c65509683bf1bec2fa1359d533fc225",
+    "design/macro/macro.spice": "5637521969c90e9dfffbf8fa731f69ec3c2e322f23c4296d739518ff71c221a1"
+  },
+  "model_configuration": {
+    "pdk_pin": {
+      "source": "IHP-GmbH/IHP-Open-PDK",
+      "variant": "ihp-sg13g2",
+      "release_tag": "v0.3.0",
+      "tarball_sha256": "f6afb7a8d2adf3e40acd3fd2c7892fc93510e6f760565409a8df2b5b242254fc",
+      "ngspice_model_sources": {
+        "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+        "directory": "ihp-sg13g2/libs.tech/ngspice/models",
+        "sha256": {
+          "cornerMOSlv.lib": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+          "sg13g2_moslv_mod.lib": "124c48af28aee8f4788170b50dbb4d798e7d830c6bb37516f749e16f676fa9db",
+          "sg13g2_moslv_mismatch.lib": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e",
+          "sg13g2_moslv_mod_mismatch.lib": "67672ffa1f224294a90270f687d11b804a24dbf268071c5cd98923ab1b3e2f84",
+          "sg13g2_moslv_stat.lib": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52",
+          "sg13g2_moslv_parm.lib": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+        }
+      }
+    },
+    "engine": "ngspice",
+    "models": {
+      "pdk": "ihp-sg13g2",
+      "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+    },
+    "options": {
+      "osdi_preload": [
+        "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+        "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+        "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+        "$PDK_ROOT/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+      ],
+      "stage_model_inputs": true,
+      "pdk_revision": "v0.3.0"
+    }
+  },
   "definition": "two runs are validated against each other when both complete, read every word back and every sampled Q pin agrees within 0.01 V; a comparison is inconclusive when a run did not complete, so its runtime is a lower bound only",
   "variants": {
     "d500": {
@@ -573,6 +612,18 @@
     },
     {
       "candidate": "r500",
+      "reference": "r50",
+      "candidate_runtime_s": 505.489,
+      "reference_runtime_s": 2314.189,
+      "max_abs_delta_v": null,
+      "pins_compared": 0,
+      "status": "refuted",
+      "reasons": [
+        "r500: the engine aborted on this deck at these settings (ngspice aborted the transient: timestep too small at time = 2.13819e-08 s (trouble with node \"qm0\"); no results exist past the abort, so measurements beyond it produce no value (engine log: doAnalyses: TRAN:  Timestep too small; time = 2.13819e-08, timestep = 6.25e-22: trouble with node \"qm0\").; mea; 505.489 s)"
+      ]
+    },
+    {
+      "candidate": "r500",
       "reference": "d500",
       "candidate_runtime_s": 505.489,
       "reference_runtime_s": null,
@@ -597,7 +648,7 @@
     }
   ],
   "campaign": {
-    "rule": "a validated variant whose runtime x 1.6 fits a profile's unit timeout; default tolerances before RELAXED_OPTIONS, then the faster run",
+    "rule": "agreement across steps at the chosen tolerances, and with defaults at the chosen step if relaxed; runtime x 1.6 fits a profile's unit timeout; default tolerances before RELAXED_OPTIONS, then the faster run",
     "validated_variants": [],
     "fitting": [],
     "selected": null,

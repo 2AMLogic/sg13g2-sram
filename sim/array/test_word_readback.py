@@ -723,24 +723,29 @@ def test_assembly_checks_profile_and_timeout_of_each_member():
             wr.write_request(path, original)
 
 
+def _commit(repo: Path, message: str) -> None:
+    subprocess.run(["git", "-C", repo, "add", "."], check=True)
+    subprocess.run(["git", "-C", repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                    "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", message], check=True)
+
+
+def _simulation_checkout(root: Path) -> Path:
+    repo = root / "repo"
+    subprocess.run(["git", "init", "--quiet", repo], check=True)
+    for name in ("sim/array/bench_word.cir", wr.MACRO_SPICE, "sim/pdk.json"):
+        path = repo / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(REPO / name, path)
+    _commit(repo, "Initial simulation inputs")
+    return repo
+
+
 def test_pilot_and_campaign_require_the_same_circuit_across_commits():
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        repo = root / "repo"
-        repo.mkdir()
-        subprocess.run(["git", "init", "--quiet", repo], check=True)
+        repo = _simulation_checkout(root)
         bench = repo / "sim/array/bench_word.cir"
         macro = repo / wr.MACRO_SPICE
-        for path in (bench, macro, repo / "sim/pdk.json"):
-            path.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(REPO / path.relative_to(repo), path)
-
-        def commit(message):
-            subprocess.run(["git", "-C", repo, "add", "."], check=True)
-            subprocess.run(["git", "-C", repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
-                            "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", message], check=True)
-
-        commit("Initial nominal circuit")
         with patch.multiple(wr, REPO=repo, HERE=bench.parent):
             rec = root / "original"
             rec.mkdir()
@@ -751,7 +756,7 @@ def test_pilot_and_campaign_require_the_same_circuit_across_commits():
             del pilot["nominal_files"]
             (rec / "pilot.json").write_text(json.dumps(pilot))
             (repo / "README.md").write_text("Unrelated documentation edit\n")
-            commit("Unrelated commit")
+            _commit(repo, "Unrelated commit")
             wr.cmd_grid_requests(rec)
             _grid_captures(rec, _good())
             assert wr.cmd_assemble_record(rec, "stamp")["integration_pilot"]["campaign"]["selected"]["label"] == "d50"
@@ -761,7 +766,7 @@ def test_pilot_and_campaign_require_the_same_circuit_across_commits():
                                                    "XMN Y A VSS VSS sg13_lv_nmos w=0.8u", 1)
             assert changed_macro != original_macro
             macro.write_text(changed_macro)
-            commit("Change inverter width")
+            _commit(repo, "Change inverter width")
             assert "circuit differs from the validated pilot" in _refused(wr.cmd_grid_requests, rec)
             # Old captures are still replayable after the checkout's circuit changes.
             assert wr.cmd_assemble_record(rec, "stamp")["word_readback"]["all_pass"]
@@ -791,8 +796,77 @@ def test_pilot_and_campaign_require_the_same_circuit_across_commits():
 
             macro.write_text(original_macro)
             bench.write_text(bench.read_text() + "* Changed bench\n")
-            commit("Change nominal bench")
+            _commit(repo, "Change nominal bench")
             assert "circuit differs from the validated pilot" in _refused(wr.cmd_grid_requests, rec)
+
+
+def test_campaign_model_configuration_and_pdk_pin():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        repo = _simulation_checkout(root)
+        with patch.multiple(wr, REPO=repo, HERE=repo / "sim/array"):
+            rec = _pilot_record(root)
+            pilot = wr.cmd_pilot_verdict(rec)
+            wr.cmd_grid_requests(rec)
+            _grid_captures(rec, _good())
+            pin_path = repo / "sim/pdk.json"
+            pin = json.loads(pin_path.read_text())
+            members = [rec / f"requests/request_word_{name}.json" for name in ("grid", "negctl")]
+            requests = [json.loads(p.read_text()) for p in members]
+
+            with patch.dict(wr.ap.post_common.MODELS, lib="different.lib"):
+                assert "model configuration or PDK pin" in _refused(wr.cmd_grid_requests, rec)
+            # The control, too, must use the pilot's staged models and OSDI preload list.
+            for key, value in (("stage_model_inputs", False), ("osdi_preload", [])):
+                changed = {**requests[1], "options": {**requests[1]["options"], key: value}}
+                wr.write_request(members[1], changed)
+                assert "model configuration or PDK pin" in _refused(wr.cmd_assemble_record, rec, "stamp")
+            wr.write_request(members[1], requests[1])
+
+            # Both a release change and different model sources under the same tag invalidate the pilot.
+            for changed_pin in ({**pin, "release_tag": "another-release"},
+                                {**pin, "ngspice_model_sources": {**pin["ngspice_model_sources"], "sha256": {}}}):
+                pin_path.write_text(json.dumps(changed_pin))
+                _commit(repo, "Change PDK pin")
+                assert "model configuration or PDK pin" in _refused(wr.cmd_grid_requests, rec)
+                for path, request in zip(members, requests):
+                    changed = {**request, "options": {**request["options"], "pdk_revision": changed_pin["release_tag"]}}
+                    wr.write_request(path, changed)
+                assert "model configuration or PDK pin" in _refused(wr.cmd_assemble_record, rec, "stamp")
+            # A correctly receipted variant from the new pin cannot join the three original variants.
+            path = rec / "requests/request_pilot_d50.json"
+            wr.write_request(path, wr.pilot_request("d50", json.loads(path.read_text())["netlist"]))
+            _receipt(rec / "receipts/pilot_d50", path, "job-d50")
+            assert "pilot variants use different model configurations" in _refused(wr.cmd_pilot_verdict, rec)
+            assert pilot["model_configuration"]["pdk_pin"]["release_tag"] == pin["release_tag"]
+
+
+def test_resume_preserves_the_original_submission_after_head_advances():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        repo = _simulation_checkout(root)
+        with patch.multiple(wr, REPO=repo, HERE=repo / "sim/array"):
+            rec = _pilot_record(root)
+            wr.cmd_pilot_verdict(rec)
+            wr.cmd_grid_requests(rec)
+            _grid_captures(rec, _good())
+            submitted_at = wr._git("rev-parse", "HEAD")
+            originals = {path: path.read_bytes() for path in (rec / "requests").glob("request_word_*.json")}
+            (repo / "README.md").write_text("Unrelated edit\n")
+            _commit(repo, "Documentation after submission")
+            assert wr._git("rev-parse", "HEAD") != submitted_at
+            wr.cmd_grid_requests(rec, resume=True)
+            assert all(path.read_bytes() == data for path, data in originals.items())
+            assert wr.cmd_assemble_record(rec, "stamp")["schematic_revision"]["commit"] == submitted_at
+
+            path = rec / "requests/request_word_grid.json"
+            path.write_bytes(originals[path] + b" ")
+            assert "captured request digest" in _refused(wr.cmd_grid_requests, rec, True)
+            path.write_bytes(originals[path])
+            for path in originals:
+                path.unlink()
+            assert "resume requires the original" in _refused(wr.cmd_grid_requests, rec, True)
+            assert all(not path.exists() for path in originals)
 
 
 def test_runner_collects_then_assembles_fresh_and_resumed_batch_sets():
@@ -854,9 +928,14 @@ esac
         for stem, name in (("request_word_grid", "word_grid"), ("request_word_negctl", "negctl_word")):
             path = rec / "requests" / f"{stem}.json"
             directory = fleet / stem
-            _receipt(directory, path, f"job-{name}")
+            receipt = _receipt(directory, path, f"job-{name}")
             report = _read_capture(rec, name)
             report["environment"]["remote"] = {"job_id": f"job-{name}"}
+            if name == "word_grid":
+                # The replaced shard's receipt remains alongside both jobs in the final report.
+                for job in ("job-interrupted", "job-replacement"):
+                    (directory / f"batch-receipt-{job}.json").write_text(json.dumps({**receipt, "job_id": job}))
+                report["environment"]["remote"] = {"fleet": [{"job_id": receipt["job_id"]}, {"job_id": "job-replacement"}]}
             (directory / "report.json").write_text(json.dumps(report))
             members.append({"request": str(path), "report": str(work / stem / "report.json")})
             (rec / "reports" / f"{name}.json.gz").unlink()
@@ -876,8 +955,15 @@ esac
             record = json.loads((rec / "record.json").read_text())
             assert record["word_readback"]["all_pass"] and record["weak_driver_negative_control"]["control_detected"]
             for name in ("word_grid", "negctl_word"):
-                assert record["request_to_run"][name]["matched_job_ids"] == [f"job-{name}"]
+                jobs = ["job-replacement", "job-word_grid"] if name == "word_grid" else ["job-negctl_word"]
+                assert record["request_to_run"][name]["matched_job_ids"] == jobs
                 assert record["request_to_run"][name]["status"] == "verified"
+        archived = rec / "receipts/word_grid"
+        assert (archived / "batch-receipt-job-interrupted.json").is_file()
+        replacement = archived / "batch-receipt-job-replacement.json"
+        receipt = json.loads(replacement.read_text())
+        replacement.write_text(json.dumps({**receipt, "request_sha256": "0" * 64}))
+        assert "request digest differs" in _refused(wr.cmd_assemble_record, rec, "stamp")
         # A previous successful run's archived control must not fill a gap in this set.
         (fleet / "aggregate.json").write_text(json.dumps({"requests": members[:1]}))
         failed = subprocess.run([HERE / "run_word_readback.sh", "grid", rec], cwd=root, env=env,

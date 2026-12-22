@@ -150,7 +150,7 @@ PY
        compgen -G "${REC}/work/campaign/*/batch-receipt*.json" >/dev/null; then
       RESUME=(--resume)
     fi
-    "${POST[@]}" grid-requests "${REC}"
+    "${POST[@]}" grid-requests "${REC}" "${RESUME[@]}"
     new_scratch
     WAIT=()
     [[ -n "${KLT_WALL_S:-}" ]] && WAIT=(timeout --signal=INT "--kill-after=60" "${KLT_WALL_S}")
