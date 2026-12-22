@@ -6,7 +6,7 @@ refreshes this file. Date the snapshot with `git log -1 -- WORK_PLAN.md`.
 Only the region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-22T00:44:33Z (snapshot; compare against live labels)_
+_Generated: 2026-12-22T12:33:34Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -51,7 +51,6 @@ Issues currently being built (`loom:building`).
 - **#126**: netlist: scalar WEN vs the origin's per-bit WEN[31:0]; Views row ratified by #79 assumes the per-bit interface
 - **#345**: Measure min clock pulse, read/write energy and standby leakage for the ratified sram record
 - **#359**: Measure worst-polarity write margin on one mismatched SRAM column
-- **#373**: Measure full-word write and neighbor readback at all 45 PVT corners
 
 ## PRs Awaiting Review
 
@@ -96,7 +95,7 @@ _None._
 | Very important | 1 |
 | Important | 8 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 4 |
+| In Progress (`loom:building`) | 3 |
 | Held, no other bucket | 2 |
 | PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 0 |
