@@ -127,14 +127,16 @@ digest equals the 0.9.2 fixture's, runner klt 0.10.0). Each variant is one job o
 | `r500` | `reltol` 1e-2, `abstol` 1e-9, `vntol` 1e-4; 500 ps cap | `klt-sim-c156567f2ab2` | Engine abort: `timestep too small` at 21.38 ns (node `qm0`, the first write cycle) after 505.5 s. The relaxed set is refuted for this bench. |
 | `d500` | ngspice defaults; 500 ps cap | `klt-sim-b6ab0f19080a` | Launched 04:20:38Z; running when this was written. |
 | `d50` | ngspice defaults; 50 ps cap | `klt-sim-06b9a6eb2314` | Launched 04:21:49Z; running when this was written. |
-| `r50` | relaxed; 50 ps cap | `klt-sim-48db773816b9` | Launched 04:35:20Z; running when this was written. |
+| `r50` | relaxed; 50 ps cap | `klt-sim-48db773816b9` | Complete: 84 ns in 2314 s of engine time (job 2325 s, peak 7.2 GB), every read correct, every `Q` pin at its rail. |
 
 `collect` writes `pilot.json` once every job is terminal. Each report must name the job whose receipt
 matches the request for that variant. The 500 ps and 50 ps runs at the chosen tolerances must both
 complete, read every word back and agree within 10 mV on every sampled `Q` pin. A relaxed candidate
-must also agree with the default tolerances at its own step size. The candidate's runtime x 1.25
-must fit the selected profile's unit timeout. Default tolerances take priority. Until a campaign
-record is available, the four `256x32` readback rows per corner stay `missing` in
+must also agree with the default tolerances at its own step size. The candidate's runtime x 1.6 (the
+access grid's worst/typical engine-time ratio, 1.50, with headroom) must fit the selected profile's
+unit timeout. Default tolerances take priority. The same relaxed set at the 500 ps cap aborted where
+the 50 ps cap completed: the cap, not only the tolerance, decides whether this deck integrates. Until
+a campaign record is available, the four `256x32` readback rows per corner stay `missing` in
 [the characterization table](../characterization/README.md).
 
 ## Backend

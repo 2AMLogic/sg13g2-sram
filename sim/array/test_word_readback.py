@@ -559,7 +559,7 @@ def test_pilot_verdict_validates_each_pair_and_prefers_default_tolerances():
     assert abs(by_pair["r500", "d500"]["max_abs_delta_v"] - 0.005) < 1e-12
     campaign = pilot["campaign"]
     assert campaign["validated_variants"] == ["d50", "d500", "r50", "r500"] and campaign["decision"] is None
-    # d500 (6000 s x 1.25) fits no profile; d50 fits simlong and, at the default tolerances, wins
+    # d500 (6000 s x 1.6) fits no profile; d50 fits simlong and, at the default tolerances, wins
     # over the faster relaxed runs that fit the default profile.
     assert [f["label"] for f in campaign["fitting"]] == ["d50", "r50", "r500"]
     selected = campaign["selected"]
@@ -693,7 +693,7 @@ def test_grid_requests_follow_the_validated_pilot_and_refuse_without_one():
         assert "- Integration pilot at mos_tt/1.200V/25C (simlong, `pilot.json`):" in summary
         assert "d500 against d50: validated (d500 6000.0 s, d50 4000.0 s, max |dQ| 0 V)" in summary
         assert ("Campaign configuration: d50: 50 ps, ngspice defaults, profile simlong, unit timeout 7080 s "
-                "(pilot 4000.0 s x 1.25)") in summary
+                "(pilot 4000.0 s x 1.6)") in summary
         # A request edited after its submission is refused by the digest; one resubmitted at
         # another cap than the pilot validated is not the campaign either.
         (rec / "requests/request_word_grid.json").write_text(json.dumps({**grid, "analysis": {"kind": "tran", "args": "500p 84n 0 500p uic"}}))

@@ -21,10 +21,10 @@ Subcommands (reports are `klt sim` envelopes, plain or .json.gz):
       pilot.json from reports/pilot_<label>.json.gz: each variant's verdict and runtime, and for each
       pair (candidate, reference) in PILOT_COMPARISONS whether both read every word back and every
       sampled Q pin agrees within PILOT_AGREEMENT_V. Collected reports must have the same nominal
-      bench and macro digests. The campaign configuration is a validated
-      variant whose runtime, with a 25 % margin, fits a profile's unit timeout (default tolerances
-      before the relaxed set, then the faster run); without one the verdict is `decision: needed`
-      and run_word_readback.sh grid refuses to launch.
+      bench and macro digests. The campaign configuration is a validated variant whose runtime,
+      grown by GRID_RUNTIME_MARGIN for the slower corners, fits a profile's unit timeout (default
+      tolerances before the relaxed set, then the faster run); without one the verdict is
+      `decision: needed` and run_word_readback.sh grid refuses to launch.
   grid-requests <record-dir>
       requests/request_word_grid.json (45 corners) and request_word_negctl.json (the 0.15 um
       weak-driver control at the typical corner) at the validated campaign configuration and circuit.
@@ -87,9 +87,12 @@ SIMLONG_TIMEOUT_S = 7080
 RELAXED_OPTIONS = {"reltol": 1e-2, "abstol": 1e-9, "vntol": 1e-4}
 # Two runs of one comparison agree when every sampled Q pin is within this voltage of the other.
 PILOT_AGREEMENT_V = 0.010
-# A validated variant whose runtime, grown by this margin for the slower corners, still fits a
-# profile's unit timeout can carry the grid on that profile.
-GRID_RUNTIME_MARGIN = 1.25
+# A validated variant whose typical-corner runtime, grown by this margin for the slower corners,
+# still fits a profile's unit timeout can carry the grid on that profile. 1.6 is the 45-corner
+# access grid's worst/typical engine-time ratio (1.50: 423 s at mos_ss/1.080V/125C against 282 s
+# at mos_tt/1.200V/25C, records/20261213T011450Z) with 7 % headroom; the unit timeout itself
+# stays the profile's, so a slower corner gets all of the ceiling.
+GRID_RUNTIME_MARGIN = 1.6
 # (label, ngspice_options or None for the defaults, max step ps)
 PILOT_VARIANTS = (("d500", None, MAX_STEP_PS), ("d50", None, TIGHT_STEP_PS),
                   ("r500", RELAXED_OPTIONS, MAX_STEP_PS), ("r50", RELAXED_OPTIONS, TIGHT_STEP_PS))
