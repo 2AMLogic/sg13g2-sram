@@ -6,7 +6,7 @@ refreshes this file. Date the snapshot with `git log -1 -- WORK_PLAN.md`.
 Only the region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-22T12:33:34Z (snapshot; compare against live labels)_
+_Generated: 2026-12-22T17:06:23Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -76,7 +76,7 @@ Issues carrying `loom:curated`.
 - **#230**: T1 item 6, pilot: size the write-margin Monte Carlo cost at small n and move the level search onto klt's built-in bisection (feeds the #68 budget decision) *(curated)* *(held)*
 - **#345**: Measure min clock pulse, read/write energy and standby leakage for the ratified sram record *(curated)*
 - **#359**: Measure worst-polarity write margin on one mismatched SRAM column *(curated)*
-- **#373**: Measure full-word write and neighbor readback at all 45 PVT corners *(curated)*
+- **#373**: Measure full-word write and neighbor readback at all 45 PVT corners *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
