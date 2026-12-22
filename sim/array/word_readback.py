@@ -94,7 +94,10 @@ PILOT_VARIANTS = (("d500", None, MAX_STEP_PS), ("d50", None, TIGHT_STEP_PS),
                   ("r500", RELAXED_OPTIONS, MAX_STEP_PS), ("r50", RELAXED_OPTIONS, TIGHT_STEP_PS))
 # (candidate, reference): the step cap against the tighter cap, a relaxed tolerance against the
 # default one at the same cap.
-PILOT_COMPARISONS = (("d500", "d50"), ("r500", "d500"), ("r50", "d50"))
+DEFAULT_STEPS = ("d500", "d50")
+RELAXED_STEPS = ("r500", "r50")
+TOLERANCE_PAIRS = tuple(zip(RELAXED_STEPS, DEFAULT_STEPS))
+PILOT_COMPARISONS = (DEFAULT_STEPS, RELAXED_STEPS, *TOLERANCE_PAIRS)
 PILOT_CORNER = "mos_tt/1.200V/25C"
 N_BITS = 32
 N_ROWS = 128
@@ -566,8 +569,10 @@ def campaign_configuration(runs: dict[str, dict], comparisons: list[dict]) -> di
     """The grid's settings: a validated variant whose typical-corner runtime, grown by
     GRID_RUNTIME_MARGIN for the slower corners, fits a profile's unit timeout. Default tolerances
     are preferred over RELAXED_OPTIONS; then the faster run. Without one, `decision: needed`."""
-    validated = sorted({label for c in comparisons if c["status"] == "validated"
-                        for label in (c["candidate"], c["reference"])})
+    passed = {(c["candidate"], c["reference"]) for c in comparisons if c["status"] == "validated"}
+    validated = list(DEFAULT_STEPS) if DEFAULT_STEPS in passed else []
+    if RELAXED_STEPS in passed:
+        validated.extend(relaxed for relaxed, default in TOLERANCE_PAIRS if (relaxed, default) in passed)
     fitting = []
     for label, options, step in PILOT_VARIANTS:
         runtime = runs[label].get("runtime_s")
@@ -580,9 +585,10 @@ def campaign_configuration(runs: dict[str, dict], comparisons: list[dict]) -> di
                             "timeout_s": SIMLONG_TIMEOUT_S if profile == SIMLONG else TIMEOUT_S,
                             "pilot_runtime_s": runtime, "bound_s": bound})
     fitting.sort(key=lambda f: (f["ngspice_options"] is not None, f["pilot_runtime_s"]))
-    return {"rule": f"a validated variant whose runtime x {GRID_RUNTIME_MARGIN:g} fits a profile's unit timeout; "
+    return {"rule": "agreement across steps at the chosen tolerances, and with defaults at the chosen step if relaxed; "
+                    f"runtime x {GRID_RUNTIME_MARGIN:g} fits a profile's unit timeout; "
                     "default tolerances before RELAXED_OPTIONS, then the faster run",
-            "validated_variants": validated, "fitting": fitting,
+            "validated_variants": sorted(validated), "fitting": fitting,
             "selected": fitting[0] if fitting else None, "decision": None if fitting else "needed"}
 
 
@@ -591,36 +597,68 @@ def pilot_job_ids(receipts: Path) -> list[str]:
                    if json.loads(p.read_text()).get("job_id")})
 
 
-def cmd_pilot_verdict(rec_dir: str) -> dict:
-    rec = Path(rec_dir)
+def submitted_configuration(submission: dict) -> dict:
+    stim = submission["stimulus"]
+    return {"max_step_ps": stim["max_step_ps"], "ngspice_options": stim["ngspice_options"],
+            "image_profile": stim["job_profile"], "timeout_s": stim["unit_timeout_s"]}
+
+
+def pilot_verdict(rec: Path) -> dict:
     runs = {}
-    for label, _, _ in PILOT_VARIANTS:
+    for label, options, step in PILOT_VARIANTS:
         report, request = rec / "reports" / f"pilot_{label}.json.gz", rec / "requests" / f"request_pilot_{label}.json"
+        receipts = rec / "receipts" / f"pilot_{label}"
         if not report.is_file():
             runs[label] = {"label": label, "corner_id": PILOT_CORNER, "klt_status": None, "error": "report absent",
                            "pass": False, "unobserved": True, "failures": [], "pins": {}, "runtime_s": None,
-                           "job_ids": pilot_job_ids(rec / "receipts" / f"pilot_{label}")}
+                           "job_ids": pilot_job_ids(receipts)}
             continue
         rep = load_report(str(report))
-        req, _ = verified_request(request, rep)
-        if req["corners"] != ap._corners(True):
-            raise SystemExit(f"word_readback.py: pilot {label} is not the single typical-corner request")
+        req, sub = verified_request(request, rep)
+        expected = {"max_step_ps": step, "ngspice_options": options, "image_profile": SIMLONG, "timeout_s": SIMLONG_TIMEOUT_S}
+        if (submitted_configuration(sub) != expected or sub["netlist"] != "sim/array/bench_word.cir"
+                or req["corners"] != ap._corners(True)):
+            raise SystemExit(f"word_readback.py: submitted request differs from pilot variant {label}")
+        jobs = ws.extract_provenance(rep, ws._pdk_pin())["job_ids"]
+        link = request_run_link(receipts, req, jobs)
+        if len(jobs) != 1 or link["status"] != "verified":
+            raise SystemExit(f"word_readback.py: pilot {label} needs a matching request receipt for its reported job")
+        if [c["corner_id"] for c in rep["corners"]] != [PILOT_CORNER]:
+            raise SystemExit(f"word_readback.py: pilot {label} report must contain the single typical corner")
         [corner] = reduce_report(rep, label, requested_supplies(req["corners"]))["corners"]
+        if rep["status"] != "pass" and not corner.get("error"):
+            corner["error"] = f"klt report status {rep['status']}"
+            corner["pass"] = False
         corner["label"] = label
         corner["pins"] = {name: v for name, v in ap._meas_dict(rep["corners"][0]).items()
                           if re.fullmatch(PIN_NAME, name) and ap._num(v)}
-        corner["job_ids"] = pilot_job_ids(rec / "receipts" / f"pilot_{label}")
+        corner["job_ids"] = jobs
         corner["klt_diagnostics"] = [{k: d.get(k) for k in ("code", "message")} for d in rep["corners"][0].get("diagnostics") or []
                                      if d.get("code") != "measurement"]
         runs[label] = corner
     comparisons = [compare_pilot(runs[c], runs[r]) for c, r in PILOT_COMPARISONS]
-    pilot = {"corner": PILOT_CORNER, "bench": "sim/array/bench_word.cir",
-             "definition": f"two runs are validated against each other when both complete, read every word back and "
-                           f"every sampled Q pin agrees within {PILOT_AGREEMENT_V:g} V; a comparison is inconclusive "
-                           "when a run did not complete, so its runtime is a lower bound only",
-             "variants": runs, "comparisons": comparisons, "campaign": campaign_configuration(runs, comparisons)}
+    return {"corner": PILOT_CORNER, "bench": "sim/array/bench_word.cir",
+            "definition": f"two runs are validated against each other when both complete, read every word back and "
+                          f"every sampled Q pin agrees within {PILOT_AGREEMENT_V:g} V; a comparison is inconclusive "
+                          "when a run did not complete, so its runtime is a lower bound only",
+            "variants": runs, "comparisons": comparisons, "campaign": campaign_configuration(runs, comparisons)}
+
+
+def cmd_pilot_verdict(rec_dir: str) -> dict:
+    rec = Path(rec_dir)
+    pilot = pilot_verdict(rec)
     (rec / "pilot.json").write_text(json.dumps(pilot, indent=2) + "\n")
     return pilot
+
+
+def validated_campaign(rec: Path, pilot: dict) -> dict:
+    selected = (pilot.get("campaign") or {}).get("selected")
+    if not selected:
+        raise SystemExit("word_readback.py: the pilot validated no configuration that fits a job ceiling; "
+                         "the grid is not launched: record the pilot's job ids and runtimes on #373 and stop")
+    if selected != pilot_verdict(rec)["campaign"]["selected"]:
+        raise SystemExit("word_readback.py: the collected reports do not validate the recorded campaign configuration")
+    return selected
 
 
 def cmd_grid_requests(rec_dir: str) -> dict:
@@ -629,10 +667,7 @@ def cmd_grid_requests(rec_dir: str) -> dict:
     pilot_path = rec / "pilot.json"
     if not pilot_path.is_file():
         raise SystemExit(f"word_readback.py: {pilot_path} is absent; collect the pilot before the grid")
-    selected = (json.loads(pilot_path.read_text()).get("campaign") or {}).get("selected")
-    if not selected:
-        raise SystemExit("word_readback.py: the pilot validated no configuration that fits a job ceiling; "
-                         "the grid is not launched: record the pilot's job ids and runtimes on #373 and stop")
+    selected = validated_campaign(rec, json.loads(pilot_path.read_text()))
     common = dict(profile=selected["image_profile"], ngspice_options=selected["ngspice_options"])
     rdir, bdir = rec / "requests", rec / "benches"
     rdir.mkdir(parents=True, exist_ok=True)
@@ -860,10 +895,10 @@ def cmd_assemble_record(rec_dir: str, stamp: str) -> dict:
     pilot_path = rec / "pilot.json"
     if pilot_path.is_file():
         pilot = json.loads(pilot_path.read_text())
-        selected = (pilot.get("campaign") or {}).get("selected") or {}
-        if (selected.get("max_step_ps"), selected.get("ngspice_options")) != (sub_grid["stimulus"]["max_step_ps"],
-                                                                              grid["options"].get("ngspice_options")):
-            raise SystemExit("word_readback.py: the grid was not submitted at the pilot's validated configuration")
+        selected = validated_campaign(rec, pilot)
+        for member, sub in (("grid", sub_grid), ("control", sub_nc)):
+            if any(selected[key] != value for key, value in submitted_configuration(sub).items()):
+                raise SystemExit(f"word_readback.py: the {member} was not submitted at the pilot's validated configuration")
     grid_supplies = requested_supplies(grid["corners"])
     control_supplies = requested_supplies(negctl["corners"])
     if not control_supplies or not control_supplies.keys() <= grid_supplies.keys():

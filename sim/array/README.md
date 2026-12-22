@@ -129,10 +129,12 @@ digest equals the 0.9.2 fixture's, runner klt 0.10.0). Each variant is one job o
 | `d50` | ngspice defaults; 50 ps cap | `klt-sim-06b9a6eb2314` | Launched 04:21:49Z; running when this was written. |
 | `r50` | relaxed; 50 ps cap | `klt-sim-48db773816b9` | Launched 04:35:20Z; running when this was written. |
 
-`pilot.json` is the verdict as last collected (`collect` rewrites it once every job is terminal). A pair is
-validated when both runs complete, read every word back and every sampled `Q` pin agrees within 10 mV; the
-campaign configuration is a validated variant whose runtime x 1.25 fits a profile's unit timeout, default
-tolerances before the relaxed set. Until then the four `256x32` readback rows per corner stay `missing` in
+`collect` writes `pilot.json` once every job is terminal. Each report must name the job whose receipt
+matches the request for that variant. The 500 ps and 50 ps runs at the chosen tolerances must both
+complete, read every word back and agree within 10 mV on every sampled `Q` pin. A relaxed candidate
+must also agree with the default tolerances at its own step size. The candidate's runtime x 1.25
+must fit the selected profile's unit timeout. Default tolerances take priority. Until a campaign
+record is available, the four `256x32` readback rows per corner stay `missing` in
 [the characterization table](../characterization/README.md).
 
 ## Backend

@@ -145,7 +145,7 @@ WORD = "sim/array/records/20261222T000000Z/word_readback.json"
 WORD_CONTROL = WORD.replace("word_readback", "negctl_word")
 
 
-def readback_record(flip=None, absent=None, unobserved=()):
+def readback_record(flip=None, absent=None, unobserved=(), preload_flip=None, preload_absent=None, omitted=None):
     """A word_readback.json as sim/array/word_readback.py reduce writes it: every corner reads its
     words back at full rail, scaled to its supply, except the corners `flip`, `absent` and
     `unobserved` name."""
@@ -153,6 +153,8 @@ def readback_record(flip=None, absent=None, unobserved=()):
 
     report = {"status": "pass", "corners": []}
     for cid in table.GRID:
+        if cid == omitted:
+            continue
         vdd = float(cid.split("/")[1][:-1])
         values = {"vdd_check": vdd}
         for _, _, word, slug in wr.READS:
@@ -161,11 +163,15 @@ def readback_record(flip=None, absent=None, unobserved=()):
             values["wa_t_q06"] = 0.0  # lane 6 of pattern A reads 0 instead of 1
         if cid == absent:
             del values["wb_n0_q03"]
+        if cid == preload_flip:
+            values["vfy0_q07"] = vdd - values["vfy0_q07"]
+        if cid == preload_absent:
+            del values["vfy1_q03"]
         if cid in unobserved:
             values = {}
         report["corners"].append({"corner_id": cid, "supply_v": {"vdd": vdd}, "status": "pass",
                                   "measurements": [{"name": n, "value": v} for n, v in values.items()]})
-    return wr.reduce_report(report, "grid")
+    return wr.ws.reconcile_grid(wr.reduce_report(report, "grid"), report, set(table.GRID))
 
 
 class WordReadbackBindingTest(unittest.TestCase):
@@ -175,7 +181,8 @@ class WordReadbackBindingTest(unittest.TestCase):
         import word_readback as wr
 
         flip, absent, unrun = table.GRID[0], table.GRID[7], table.GRID[13]
-        nominal = readback_record(flip, absent, (unrun,))
+        preload_flip, preload_absent, omitted = table.GRID[1:4]
+        nominal = readback_record(flip, absent, (unrun,), preload_flip, preload_absent, omitted)
         control = readback_record(flip="mos_tt/1.200V/25C")
         control["corners"] = [c for c in control["corners"] if c["corner_id"] == "mos_tt/1.200V/25C"]
         self.assertTrue(nominal["corners"][0]["pass"] is False and nominal["corners"][13]["unobserved"])
@@ -220,8 +227,8 @@ class WordReadbackBindingTest(unittest.TestCase):
             self.assertTrue(all(r["status"] == "missing" and r["source"] == "" for r in full if r["metric"] not in (
                 "addressed_word_readback", "preloaded_neighbor_readback") and r["configuration"] == "direct"))
             measured = [r for r in readbacks if r["status"] == "measured" and r["source"] == WORD]
-            # 42 clean corners and 3 observations each at the flipped and the absent corner.
-            self.assertEqual(len(measured), 42 * 4 + 3 + 3)
+            # 39 clean corners, two post-write defects, two incomplete/failed preloads.
+            self.assertEqual(len(measured), 39 * 4 + 3 + 3 + 2 + 2)
             self.assertTrue(all(r["source"] == WORD and r["design_revision"] == "0" * 40 for r in measured))
             by_key = {(r["source"], r["corner"], r["polarity"], r["metric"]): r for r in readbacks}
             good = by_key[WORD, "mos_tt/1.200V/25C", "pattern A", "addressed_word_readback"]
@@ -237,6 +244,12 @@ class WordReadbackBindingTest(unittest.TestCase):
                 row = by_key[WORD, unrun, pattern, "addressed_word_readback"]
                 self.assertEqual((row["status"], row["value"], row["detail"]), ("missing", "", "sample absent"))
                 self.assertEqual(by_key[WORD, unrun, pattern, "preloaded_neighbor_readback"]["status"], "missing")
+                for metric in ("addressed_word_readback", "preloaded_neighbor_readback"):
+                    self.assertEqual(by_key[WORD, omitted, pattern, metric]["status"], "missing")
+                for cid, status in ((preload_flip, "failed"), (preload_absent, "missing")):
+                    row = by_key[WORD, cid, pattern, "preloaded_neighbor_readback"]
+                    self.assertEqual((row["value"], row["status"]), ("2", status))
+                    self.assertEqual(by_key[WORD, cid, pattern, "addressed_word_readback"]["status"], "measured")
             control_row = by_key[WORD_CONTROL, "mos_tt/1.200V/25C", "pattern A", "addressed_word_readback"]
             self.assertEqual((control_row["configuration"], control_row["status"]), ("weak-driver control", "failed"))
             self.assertEqual(by_key[WORD_CONTROL, "mos_tt/1.200V/25C", "complement of A", "addressed_word_readback"]["status"], "measured")

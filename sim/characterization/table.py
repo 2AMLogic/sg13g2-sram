@@ -216,6 +216,13 @@ def load_corners(root, source):
 
 def measurement(corner, metric):
     value = lookup(corner, metric.field)
+    if metric.name == "preloaded_neighbor_readback" and not corner.get("unobserved"):
+        # The value counts the post-write reads. Retention also requires both initial reads.
+        preload = lookup(corner, "checks.preload_verified")
+        if preload is False:
+            return value, "failed", "checks.preload_verified"
+        if preload is None and lookup(corner, metric.check) is not False and not corner.get("error"):
+            return value, "missing", "preload verification absent"
     if any(lookup(corner, path) for path in metric.missing):
         return value, "missing", "sample absent"
     # An error can still have a measured voltage (e.g. the weak-driver control).

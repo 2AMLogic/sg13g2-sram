@@ -215,7 +215,14 @@ def test_record_describes_the_submitted_pilot_and_weakened_control():
 def test_record_keeps_full_grid_coverage_and_missing_results():
     with tempfile.TemporaryDirectory() as tmp:
         rec = _record(Path(tmp), typical=False)
+        control = _read_capture(rec, "negctl_word")
+        control["corners"] = []
+        _write_capture(rec, "negctl_word", control)
         record = wr.cmd_assemble_record(str(rec), "stamp")
+        for filename, count in (("word_readback.json", 44), ("negctl_word.json", 1)):
+            rows = json.loads((rec / filename).read_text())["corners"]
+            missing = [r for r in rows if r.get("error") == "missing requested corner"]
+            assert len(missing) == count and all(r["unobserved"] for r in missing)
     assert record["scope"].startswith("45 requested corners (5 process x 3 supply x 3 temperature)")
     assert record["word_readback"]["passing_corner_count"] == 1
     assert len(record["word_readback"]["failing_corners"]) == 44
@@ -474,6 +481,16 @@ def test_submitted_files_must_match_the_submitted_revision():
 RUNTIMES = {"d500": 6000.0, "d50": 4000.0, "r500": 2000.0, "r50": 1500.0}
 
 
+def _receipt(directory: Path, path: Path, job: str) -> dict:
+    request = json.loads(path.read_text())
+    del request["batch"]["capacity_wait_s"], request["batch"]["max_concurrent_jobs"]
+    digest = hashlib.sha256(json.dumps(request, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    receipt = {"job_id": job, "request_sha256": digest}
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "batch-receipt.json").write_text(json.dumps(receipt))
+    return receipt
+
+
 def _pilot_record(tmp: Path, **overrides) -> Path:
     """The four pilot requests paired with synthetic captures; overrides[label] edits its report."""
     (tmp / "requests").mkdir()
@@ -482,6 +499,11 @@ def _pilot_record(tmp: Path, **overrides) -> Path:
         path = tmp / "requests" / f"request_pilot_{label}.json"
         wr.write_request(path, wr.pilot_request(label, os.path.relpath(HERE / "bench_word.cir", path.parent)))
         report = _report(HERE / "bench_word.cir", _good())
+        job = f"job-{label}"
+        receipts = tmp / "receipts" / f"pilot_{label}"
+        receipt = _receipt(receipts, path, job)
+        (receipts / "submit.json").write_text(json.dumps(receipt))
+        report["environment"]["remote"] = {"job_id": job}
         report["corners"][0]["runtime_s"] = RUNTIMES[label]
         if label in overrides:
             overrides[label](report)
@@ -540,7 +562,7 @@ def test_pilot_verdict_validates_each_pair_and_prefers_default_tolerances():
     selected = campaign["selected"]
     assert (selected["label"], selected["max_step_ps"], selected["ngspice_options"], selected["image_profile"],
             selected["timeout_s"]) == ("d50", 50, None, "simlong", wr.SIMLONG_TIMEOUT_S)
-    assert pilot["variants"]["d500"]["runtime_s"] == 6000.0 and pilot["variants"]["r50"]["job_ids"] == []
+    assert pilot["variants"]["d500"]["runtime_s"] == 6000.0 and pilot["variants"]["r50"]["job_ids"] == ["job-r50"]
 
 
 def test_pilot_verdict_refutes_a_disagreement_and_an_engine_abort():
@@ -552,8 +574,8 @@ def test_pilot_verdict_refutes_a_disagreement_and_an_engine_abort():
         assert by_pair["d500", "d50"]["status"] == "refuted" and "differ by more than 0.01 V" in by_pair["d500", "d50"]["reasons"][0]
         assert by_pair["d500", "d50"]["max_abs_delta_v"] == 0.05 and pilot["variants"]["d500"]["pass"]
         assert by_pair["r500", "d500"]["status"] == "refuted" and by_pair["r50", "d50"]["status"] == "validated"
-        assert pilot["campaign"]["validated_variants"] == ["d50", "r50"]
-        assert pilot["campaign"]["selected"]["label"] == "d50"
+        assert pilot["campaign"]["validated_variants"] == ["r50"]
+        assert pilot["campaign"]["selected"]["label"] == "r50"
         report = _read_capture(rec, "pilot_r50")
         _abort(report)
         _write_capture(rec, "pilot_r50", report)
@@ -572,7 +594,7 @@ def test_pilot_verdict_is_inconclusive_when_a_run_did_not_finish():
         assert by_pair["d500", "d50"]["status"] == by_pair["r500", "d500"]["status"] == "inconclusive"
         assert "lower bound" in by_pair["d500", "d50"]["reasons"][0]
         assert by_pair["r50", "d50"]["status"] == "validated"
-        assert pilot["campaign"]["selected"]["label"] == "d50" and pilot["variants"]["d500"]["failure_kind"] == "incomplete"
+        assert pilot["campaign"]["selected"]["label"] == "r50" and pilot["variants"]["d500"]["failure_kind"] == "incomplete"
         report = _read_capture(rec, "pilot_r50")
         report["corners"][0]["measurements"] = [m for m in report["corners"][0]["measurements"] if m["name"] != "wb_n1_q03"]
         _write_capture(rec, "pilot_r50", report)
@@ -581,6 +603,44 @@ def test_pilot_verdict_is_inconclusive_when_a_run_did_not_finish():
         assert "0x58 after complement of A (absent sample)" in reason
         assert pilot["variants"]["r50"]["stages"]["b"]["neighbors_absent"] == ["wb_n1"]
         assert pilot["variants"]["r50"]["stages"]["b"]["target_absent"] is False
+
+
+def test_agreement_only_at_the_coarse_step_cannot_authorize_a_grid():
+    with tempfile.TemporaryDirectory() as tmp:
+        rec = _pilot_record(Path(tmp), d50=_abort, r50=_abort)
+        pilot = wr.cmd_pilot_verdict(rec)
+        coarse = next(c for c in pilot["comparisons"] if c["candidate"] == "r500" and c["reference"] == "d500")
+        assert coarse["status"] == "validated"
+        assert pilot["campaign"]["selected"] is None and not pilot["campaign"]["validated_variants"]
+        assert "validated no configuration" in _refused(wr.cmd_grid_requests, rec)
+
+
+def test_pilot_requires_the_reported_job_and_its_request_receipt():
+    with tempfile.TemporaryDirectory() as tmp:
+        rec = _pilot_record(Path(tmp))
+        wr.cmd_pilot_verdict(rec)
+        original = _read_capture(rec, "pilot_d50")
+        _write_capture(rec, "pilot_d50", _read_capture(rec, "pilot_d500"))
+        assert "job outside the report" in _refused(wr.cmd_pilot_verdict, rec)
+        assert "job outside the report" in _refused(wr.cmd_grid_requests, rec)  # stale pilot.json
+        _write_capture(rec, "pilot_d50", original)
+        receipt = rec / "receipts/pilot_d50/batch-receipt.json"
+        body = json.loads(receipt.read_text())
+        receipt.write_text(json.dumps({**body, "request_sha256": "0" * 64}))
+        assert "request digest" in _refused(wr.cmd_pilot_verdict, rec)
+        receipt.unlink()
+        assert "matching request receipt" in _refused(wr.cmd_pilot_verdict, rec)
+
+
+def test_pilot_checks_named_variant_even_when_its_job_and_digest_match():
+    with tempfile.TemporaryDirectory() as tmp:
+        rec = _pilot_record(Path(tmp))
+        path = rec / "requests/request_pilot_d50.json"
+        netlist = json.loads(path.read_text())["netlist"]
+        for variant in ("d500", "r50"):
+            wr.write_request(path, wr.pilot_request(variant, netlist))
+            _receipt(rec / "receipts/pilot_d50", path, "job-d50")
+            assert "differs from pilot variant d50" in _refused(wr.cmd_pilot_verdict, rec)
 
 
 def _grid_captures(rec: Path, control_values: dict) -> None:
@@ -633,7 +693,6 @@ def test_grid_requests_follow_the_validated_pilot_and_refuse_without_one():
                 "(pilot 4000.0 s x 1.25)") in summary
         # A request edited after its submission is refused by the digest; one resubmitted at
         # another cap than the pilot validated is not the campaign either.
-        saved = (rec / "requests/request_word_grid.json").read_text()
         (rec / "requests/request_word_grid.json").write_text(json.dumps({**grid, "analysis": {"kind": "tran", "args": "500p 84n 0 500p uic"}}))
         assert "does not match a captured request digest" in _refused(wr.cmd_assemble_record, str(rec), "stamp")
         control = json.loads((rec / "requests/request_word_negctl.json").read_text())
@@ -642,7 +701,105 @@ def test_grid_requests_follow_the_validated_pilot_and_refuse_without_one():
         wr.write_request(rec / "requests/request_word_negctl.json",
                          wr.make_request(True, control["netlist"], 500, profile="simlong"))
         assert "not submitted at the pilot's validated configuration" in _refused(wr.cmd_assemble_record, str(rec), "stamp")
-        (rec / "requests/request_word_grid.json").write_text(saved)
+
+
+def test_assembly_checks_profile_and_timeout_of_each_member():
+    with tempfile.TemporaryDirectory() as tmp:
+        rec = _pilot_record(Path(tmp))
+        wr.cmd_pilot_verdict(rec)
+        wr.cmd_grid_requests(rec)
+        _grid_captures(rec, _good())
+        for suffix, member in (("grid", "grid"), ("negctl", "control")):
+            path = rec / "requests" / f"request_word_{suffix}.json"
+            original = json.loads(path.read_text())
+            for section, key, value in (("batch", "image_profile", "sim"), ("options", "timeout_s", wr.TIMEOUT_S)):
+                changed = {**original, section: {**original[section], key: value}}
+                wr.write_request(path, changed)
+                assert f"{member} was not submitted at the pilot's validated configuration" in _refused(
+                    wr.cmd_assemble_record, rec, "stamp")
+            wr.write_request(path, original)
+
+
+def test_runner_collects_then_assembles_fresh_and_resumed_batch_sets():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        rec = root / "word record"
+        rec.mkdir()
+        _pilot_record(rec)
+        fleet, scratch = root / "fleet", root / "scratch"
+        fleet.mkdir()
+        scratch.mkdir()
+        for report in (rec / "reports").glob("pilot_*.json.gz"):
+            report.rename(fleet / report.name)
+        stub = root / "klt"
+        stub.write_text("""#!/usr/bin/env bash
+set -eu
+[[ "$1" == sim ]]
+shift
+case "$1" in
+  --job-status) echo '{"terminal":true,"state":"completed","elapsed_seconds":100}';;
+  --batch-set)
+    [[ "$2" == */request_word_grid.json && "$3" == */request_word_negctl.json ]]
+    if [[ -e "$FLEET/expect-resume" ]]; then [[ "$4" == --resume ]]; else [[ "$4" == --max-in-flight ]]; fi
+    while [[ "$1" != -o ]]; do shift; done
+    mkdir -p "$2"
+    cp -R "$FLEET"/request_word_* "$2/"
+    cat "$FLEET/aggregate.json";;
+  */request_pilot_*.json)
+    label=${1##*/request_pilot_}
+    label=${label%.json}
+    while [[ "$1" != --attach ]]; do shift; done
+    [[ "$2" == "job-$label" ]]
+    while [[ "$1" != --report-out ]]; do shift; done
+    cp "$FLEET/pilot_$label.json.gz" "$2";;
+  *) exit 2;;
+esac
+""")
+        stub.chmod(0o755)
+        env = {**os.environ, "PATH": f"{root}:{os.environ['PATH']}", "PDK_ROOT": tmp,
+               "TMPDIR": str(scratch), "FLEET": str(fleet), "KLT_WALL_S": ""}
+        env.pop("WORK", None)
+
+        def run(phase):
+            result = subprocess.run([HERE / "run_word_readback.sh", phase, rec], cwd=root, env=env,
+                                    capture_output=True, text=True)
+            assert result.returncode == 0, result.stdout + result.stderr
+            assert not list(scratch.iterdir())
+
+        run("collect")
+        assert json.loads((rec / "pilot.json").read_text())["campaign"]["selected"]["label"] == "d50"
+        wr.cmd_grid_requests(rec)
+        values = _good()
+        _flip(values, "wa_t", 7)
+        _grid_captures(rec, values)
+        members = []
+        work = rec / "work/campaign"
+        for stem, name in (("request_word_grid", "word_grid"), ("request_word_negctl", "negctl_word")):
+            path = rec / "requests" / f"{stem}.json"
+            directory = fleet / stem
+            _receipt(directory, path, f"job-{name}")
+            report = _read_capture(rec, name)
+            report["environment"]["remote"] = {"job_id": f"job-{name}"}
+            (directory / "report.json").write_text(json.dumps(report))
+            members.append({"request": str(path), "report": str(work / stem / "report.json")})
+            (rec / "reports" / f"{name}.json.gz").unlink()
+        (fleet / "aggregate.json").write_text(json.dumps({"requests": members}))
+        for resume in (False, True):
+            if resume:
+                (work / "request_word_grid/batch-shards.json").write_text("{}")
+                (fleet / "expect-resume").touch()
+            run("grid")
+            record = json.loads((rec / "record.json").read_text())
+            assert record["word_readback"]["all_pass"] and record["weak_driver_negative_control"]["control_detected"]
+            for name in ("word_grid", "negctl_word"):
+                assert record["request_to_run"][name]["matched_job_ids"] == [f"job-{name}"]
+                assert record["request_to_run"][name]["status"] == "verified"
+        # A previous successful run's archived control must not fill a gap in this set.
+        (fleet / "aggregate.json").write_text(json.dumps({"requests": members[:1]}))
+        failed = subprocess.run([HERE / "run_word_readback.sh", "grid", rec], cwd=root, env=env,
+                                capture_output=True, text=True)
+        assert failed.returncode != 0 and "missing batch report for request_word_negctl" in failed.stderr
+        assert not list(scratch.iterdir())
 
 
 def ws_ids(corners: dict) -> set:

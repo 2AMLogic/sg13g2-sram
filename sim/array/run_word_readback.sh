@@ -38,8 +38,12 @@ sim_setup --post word_readback.py
 klt_redact_json() { sed -E 's#s3://[^ /]+#s3://<bucket>#g; s#("bucket": )"[^"]*"#\1"<bucket>"#'; }
 
 PILOT_LABELS=(d500 d50 r500 r50)
-MEMBERS=(word_grid negctl_word)
 GRID_IN_FLIGHT="${KLT_GRID_IN_FLIGHT:-2}"
+
+new_scratch() {
+  WORK="$(mktemp -d)"
+  trap 'rm -rf "${WORK}"' EXIT
+}
 
 usage() {
   echo "usage: ${0##*/} pilot | <collect|grid|assemble> <record-dir>" >&2
@@ -54,9 +58,7 @@ case "${phase}" in
       [[ -f "${1}/requests/request_pilot_d500.json" ]] || { echo "${0##*/}: ${1} is not a readback record" >&2; exit 2; }
       REC="$1"
       shift
-      WORK="$(mktemp -d)"
-      # shellcheck disable=SC2064
-      trap 'rm -rf "${WORK}"' EXIT
+      new_scratch
     else
       "${REPO}/design/netlist.sh" --check bitcell/bitcell column/column >/dev/null \
         || { echo "${0##*/}: a design/ netlist drifted from its schematic" >&2; exit 5; }
@@ -107,6 +109,7 @@ case "${phase}" in
       [[ "${state}" == running:* ]] && running=1
     done
     [[ "${running}" -eq 0 ]] || { echo "${0##*/}: a pilot job is still running; collect again later" >&2; exit 7; }
+    new_scratch
     for label in "${PILOT_LABELS[@]}"; do
       rdir="${REC}/receipts/pilot_${label}"
       job="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["job_id"])' "${rdir}/submit.json")"
@@ -114,15 +117,16 @@ case "${phase}" in
       cp "${rdir}"/batch-receipt*.json "${WORK}/pilot_${label}/" 2>/dev/null || true
       rc=0
       klt sim "${REC}/requests/request_pilot_${label}.json" --backend batch --attach "${job}" \
-        -o "${WORK}/pilot_${label}" --report-out "${REC}/reports/pilot_${label}.json.gz" --format json \
+        -o "${WORK}/pilot_${label}" --report-out "${WORK}/pilot_${label}.json.gz" --format json \
         > "${WORK}/${label}.out" 2> "${WORK}/${label}.stderr" || rc=$?
       klt_redact_bucket < "${WORK}/${label}.stderr" > "${rdir}/attach.stderr"
       # Exit 3 (a failed check) and 4 (an errored corner: a timeout is a result) both leave a report.
-      if [[ "${rc}" -ne 0 && "${rc}" -ne 3 && "${rc}" -ne 4 ]] || [[ ! -s "${REC}/reports/pilot_${label}.json.gz" ]]; then
+      if [[ "${rc}" -ne 0 && "${rc}" -ne 3 && "${rc}" -ne 4 ]] || [[ ! -s "${WORK}/pilot_${label}.json.gz" ]]; then
         echo "${0##*/}: pilot ${label} (job ${job}) could not be collected (klt sim exit ${rc}); no local fallback:" >&2
         tail -5 "${rdir}/attach.stderr" >&2
         exit 6
       fi
+      mv "${WORK}/pilot_${label}.json.gz" "${REC}/reports/"
     done
     "${POST[@]}" pilot-verdict "${REC}"
     python3 -I - "${REC}/pilot.json" <<'PY'
@@ -143,40 +147,19 @@ PY
       RESUME=(--resume)
     fi
     "${POST[@]}" grid-requests "${REC}"
+    new_scratch
     WAIT=()
     [[ -n "${KLT_WALL_S:-}" ]] && WAIT=(timeout --signal=INT "--kill-after=60" "${KLT_WALL_S}")
     mkdir -p "${REC}/work" "${REC}/receipts"
     rc=0
-    "${WAIT[@]}" klt sim --batch-set "${RESUME[@]}" \
+    "${WAIT[@]}" klt sim --batch-set \
       "${REC}/requests/request_word_grid.json" \
       "${REC}/requests/request_word_negctl.json" \
-      --max-in-flight "${GRID_IN_FLIGHT}" --capacity-retries 4 --retry-interrupted 2 --wait-for-capacity 600 \
+      "${RESUME[@]}" --max-in-flight "${GRID_IN_FLIGHT}" --capacity-retries 4 --retry-interrupted 2 --wait-for-capacity 600 \
       -o "${REC}/work/campaign" --format json \
       > "${WORK}/campaign.json" 2> "${WORK}/campaign.stderr" || rc=$?
     klt_redact_bucket < "${WORK}/campaign.stderr" > "${REC}/reports/campaign.stderr"
     cp "${WORK}/campaign.json" "${REC}/reports/campaign.json"
-    python3 -I - "${REC}" "${WORK}/campaign.json" "${MEMBERS[@]}" <<'PY'
-import gzip, json, shutil, sys
-from pathlib import Path
-rec, agg = sys.argv[1], sys.argv[2]
-Path(rec, "receipts").mkdir(exist_ok=True)
-for member in sys.argv[3:]:
-    receipts = sorted(Path(rec, "work/campaign", member).glob("batch-receipt*.json"))
-    if receipts:
-        dest = Path(rec, "receipts", member)
-        dest.mkdir(exist_ok=True)
-        for path in receipts:
-            shutil.copyfile(path, dest / path.name)
-try:
-    reports = {m["request"]: m for m in json.load(open(agg)).get("requests", [])}
-except (OSError, ValueError):
-    reports = {}
-for member in sys.argv[3:]:
-    entry = next((m for r, m in reports.items() if r.endswith(f"request_{member}.json")), None)
-    if entry and entry.get("report"):
-        with open(entry["report"], "rb") as src, gzip.open(Path(rec, "reports", f"{member}.json.gz"), "wb") as dst:
-            shutil.copyfileobj(src, dst)
-PY
     # Exit 0 = all pass, 3 = a measurement limit failed, 4 = an errored corner: results.
     if [[ "${rc}" -ne 0 && "${rc}" -ne 3 && "${rc}" -ne 4 ]]; then
       echo "${0##*/}: klt sim --batch-set failed (exit ${rc}); batch error, no local fallback:" >&2
@@ -184,14 +167,30 @@ PY
       [[ "${rc}" -eq 124 || "${rc}" -eq 130 ]] && echo "${0##*/}: rerun \`$0 grid ${REC}\` to resume" >&2
       exit 6
     fi
+    python3 -I - "${REC}" <<'PY'
+import gzip, json, shutil, sys
+from pathlib import Path
+rec = Path(sys.argv[1])
+campaign = json.loads((rec / "reports/campaign.json").read_text())
+reports = {Path(m["request"]).stem: m.get("report") for m in campaign["requests"]}
+members = {"request_word_grid": "word_grid", "request_word_negctl": "negctl_word"}
+for stem in members:
+    if not reports.get(stem) or not Path(reports[stem]).is_file():
+        sys.exit(f"run_word_readback.sh: missing batch report for {stem}.json")
+for stem, member in members.items():
+    with open(reports[stem], "rb") as src, gzip.open(rec / "reports" / f"{member}.json.gz", "wb") as dst:
+        shutil.copyfileobj(src, dst)
+    member_dir = rec / "work/campaign" / stem
+    for path in member_dir.rglob("batch-receipt*.json"):
+        dest = rec / "receipts" / member / path.relative_to(member_dir)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, dest)
+PY
     "$0" assemble "${REC}"
     ;;
   assemble)
     [[ $# -eq 1 ]] || usage
     REC="$1"
-    WORK="$(mktemp -d)"
-    # shellcheck disable=SC2064
-    trap 'rm -rf "${WORK}"' EXIT
     "${POST[@]}" assemble-record "${REC}" "$(basename "${REC}")"
     echo "${0##*/}: wrote ${REC}/record.json and ${REC}/SUMMARY.md"
     ;;
