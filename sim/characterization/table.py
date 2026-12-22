@@ -59,6 +59,9 @@ class Metric:
     unit: str
     field: str = ""
     check: str = ""
+    # Paths whose truthy value means the observation was never taken (an absent neighbor sample,
+    # an unrun unit): the row is `missing`, whatever else the corner carries (#373).
+    missing: tuple[str, ...] = ()
 
 
 CELL_SNM = [Metric(mode, "both eyes", "snm", "V", f"{mode}_snm_v") for mode in ("hold", "read")]
@@ -143,6 +146,20 @@ for bit, read_case, write_case in [("0", "b", "c"), ("1", "a", "d")]:
         )
     )
 
+# Full-word readback through the macro port (sim/array/word_readback.py reduce): the observed word
+# of the addressed read, and how many of the two preloaded neighbors read back, after each write.
+# A neighbor count is not a word: the per-neighbor words are in the record's reads, by cycle.
+WORD_READBACK = [
+    metric
+    for tag, pattern, slug in (("a", "pattern A", "wa_t"), ("b", "complement of A", "wb_t"))
+    for metric in (
+        Metric("write", pattern, "addressed_word_readback", "word", f"reads.{slug}.observed_word",
+               f"stages.{tag}.target_ok", missing=(f"stages.{tag}.target_absent", "unobserved")),
+        Metric("write", pattern, "preloaded_neighbor_readback", "words", f"stages.{tag}.neighbors_matched",
+               f"stages.{tag}.neighbors_ok", missing=(f"stages.{tag}.neighbors_absent", "unobserved")),
+    )
+]
+
 # Bind the DUT to the bench. A matching unit, corner or field name conveys no hierarchy.
 BENCHES = {
     "cell_snm": ("bitcell", CELL_SNM),
@@ -154,17 +171,14 @@ BENCHES = {
     "margin": ("column", MARGINS + MARGIN_CROSSINGS),
     "access": ("slice", ACCESS),
     "shared_access": ("slice", ACCESS + HALF_SELECT),
+    "word_readback": ("full", WORD_READBACK),
 }
 # Requirements without a direct measurement have no source or design revision.
 MACRO_REQUIREMENTS = (
     CELL_SNM
     + MARGINS
     + ACCESS
-    + [
-        Metric("write", pattern, name, "word")
-        for pattern in ("pattern A", "complement of A")
-        for name in ("addressed_word_readback", "preloaded_neighbor_readback")
-    ]
+    + WORD_READBACK
     + [Metric(f"clock-{phase}", "n/a", "min_pulse_width", "ns") for phase in ("high", "low")]
     + [Metric(mode, "pattern unspecified", "energy_per_access", "J") for mode in ("read", "write")]
     + [Metric("standby", "pattern unspecified", "leakage_power", "W")]
@@ -202,6 +216,15 @@ def load_corners(root, source):
 
 def measurement(corner, metric):
     value = lookup(corner, metric.field)
+    if metric.name == "preloaded_neighbor_readback" and not corner.get("unobserved"):
+        # The value counts the post-write reads. Retention also requires both initial reads.
+        preload = lookup(corner, "checks.preload_verified")
+        if preload is False:
+            return value, "failed", "checks.preload_verified"
+        if preload is None and lookup(corner, metric.check) is not False and not corner.get("error"):
+            return value, "missing", "preload verification absent"
+    if any(lookup(corner, path) for path in metric.missing):
+        return value, "missing", "sample absent"
     # An error can still have a measured voltage (e.g. the weak-driver control).
     if corner.get("klt_status", "pass") != "pass" or corner.get("error"):
         return value, "failed", corner.get("error") or f"klt_status={corner['klt_status']}"

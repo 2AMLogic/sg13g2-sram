@@ -13,6 +13,26 @@ Subcommands (reports are `klt sim` envelopes, plain or .json.gz):
       The `klt sim` request: the spec's 45-corner grid, or the single point mos_tt / 1.20 V / 25 C.
       Also writes <out>.submission.json: the revision and the hash of the netlist and every file it
       includes, the request digest and the submitted stimulus. Refuses a tracked file that differs from HEAD.
+  pilot-requests <record-dir>
+      The integration pilot of the campaign at mos_tt / 1.20 V / 25 C on the fleet's simlong profile:
+      the 500 ps cap against a 50 ps cap at the default tolerances (d500, d50), and the same two caps
+      with RELAXED_OPTIONS (r500, r50). Writes requests/request_pilot_<label>.json and its submission.
+  check-pilot-requests <record-dir>
+      Verify the saved pilot requests, circuit and PDK pin before submitting any pending variant.
+  pilot-job <record-dir> <label>
+      Print the submitted job ID from a matching launch receipt or archived submit response.
+  pilot-verdict <record-dir>
+      pilot.json from reports/pilot_<label>.json.gz: each variant's verdict and runtime, and for each
+      pair (candidate, reference) in PILOT_COMPARISONS whether both read every word back and every
+      sampled Q pin agrees within PILOT_AGREEMENT_V. Collected reports must have the same nominal
+      bench and macro digests and verified model provenance. The campaign configuration is a validated
+      variant whose runtime, grown by GRID_RUNTIME_MARGIN for the slower corners, fits a profile's unit timeout (default
+      tolerances before the relaxed set, then the faster run); without one the verdict is
+      `decision: needed` and run_word_readback.sh grid refuses to launch.
+  grid-requests <record-dir> [--resume]
+      requests/request_word_grid.json (45 corners) and request_word_negctl.json (the 0.15 um
+      weak-driver control at the typical corner) at the validated campaign configuration and circuit.
+      Recheck existing submissions in place. --resume requires both original requests and sidecars.
   reduce <report> <label>
       Per corner, the expected and observed word of every read, named by its address.
   assemble-record <record-dir> <stamp>
@@ -56,9 +76,39 @@ FIRST_EDGE_NS = 4.0
 SETUP_NS = 3.0
 SETUP_EDGE_NS = 0.1
 SAMPLE_BEFORE_NEXT_NS = 1.0
-# Integration cap. Functional readback only: no timing is measured. Not yet validated against a
-# tighter cap: the campaign has not run.
+# Integration cap. Functional readback only: no timing is measured. Validated by the pilot
+# (pilot-requests / pilot-verdict) before any campaign uses it: run_word_readback.sh grid refuses
+# a record whose pilot.json names no validated configuration.
 MAX_STEP_PS = 500
+TIGHT_STEP_PS = 50
+# Unit timeouts against the fleet's whole-job ceiling (job bound = timeout_s x units + 120 s):
+# the default sim profile (3600 s) and the opt-in simlong profile (7200 s, 2AMLogic/2am#8381).
+TIMEOUT_S = 3480
+SIMLONG = "simlong"
+SIMLONG_TIMEOUT_S = 7080
+# The pilot's relaxed-tolerance candidate for this functional bench (ngspice defaults: reltol 1e-3,
+# abstol 1e-12, vntol 1e-6). It is a candidate until pilot-verdict validates it against the
+# default tolerances at the same cap.
+RELAXED_OPTIONS = {"reltol": 1e-2, "abstol": 1e-9, "vntol": 1e-4}
+# Two runs of one comparison agree when every sampled Q pin is within this voltage of the other.
+PILOT_AGREEMENT_V = 0.010
+# A validated variant whose typical-corner runtime, grown by this margin for the slower corners,
+# still fits a profile's unit timeout can carry the grid on that profile. 1.6 is the 45-corner
+# access grid's worst/typical engine-time ratio (1.50: 423 s at mos_ss/1.080V/125C against 282 s
+# at mos_tt/1.200V/25C, records/20261213T011450Z) with 7 % headroom; the unit timeout itself
+# stays the profile's, so a slower corner gets all of the ceiling.
+GRID_RUNTIME_MARGIN = 1.6
+GRID_CAPACITY_RETRIES = 4
+# (label, ngspice_options or None for the defaults, max step ps)
+PILOT_VARIANTS = (("d500", None, MAX_STEP_PS), ("d50", None, TIGHT_STEP_PS),
+                  ("r500", RELAXED_OPTIONS, MAX_STEP_PS), ("r50", RELAXED_OPTIONS, TIGHT_STEP_PS))
+# (candidate, reference): the step cap against the tighter cap, a relaxed tolerance against the
+# default one at the same cap.
+DEFAULT_STEPS = ("d500", "d50")
+RELAXED_STEPS = ("r500", "r50")
+TOLERANCE_PAIRS = tuple(zip(RELAXED_STEPS, DEFAULT_STEPS))
+PILOT_COMPARISONS = (DEFAULT_STEPS, RELAXED_STEPS, *TOLERANCE_PAIRS)
+PILOT_CORNER = "mos_tt/1.200V/25C"
 N_BITS = 32
 N_ROWS = 128
 N_SLICES = 32
@@ -298,13 +348,21 @@ def measurements() -> list[dict]:
 
 
 def make_request(typical: bool = False, netlist: str = "bench_word.cir", max_step_ps: int = MAX_STEP_PS,
-                 corners: dict | None = None) -> dict:
+                 corners: dict | None = None, *, profile: str | None = None,
+                 ngspice_options: dict | None = None) -> dict:
     # uic: every cell has a known state (.ic) and the first access is 4 ns away, while the operating
     # point of 8192 latches needs about 45 min of gmin stepping (measured: one slice takes 135 s).
     req = base_request(corners or ap._corners(typical), netlist,
                        {"kind": "tran", "args": f"{max_step_ps}p {T_STOP_NS:g}n 0 {max_step_ps}p uic"},
-                       measurements(), timeout_s=TIMEOUT_S, **ws._stage_options(ws._pdk_pin()["release_tag"]))
+                       measurements(), timeout_s=TIMEOUT_S, **ws._stage_options(ws._pdk_pin(REPO)["release_tag"]))
     req["batch"] = {"capacity_wait_s": 600, "max_units_per_job": 1, "max_concurrent_jobs": 3}
+    if profile:
+        # simlong raises the whole-job ceiling to 7200 s; the unit timeout rises with it.
+        req["batch"]["image_profile"] = profile
+        req["options"]["timeout_s"] = SIMLONG_TIMEOUT_S if profile == SIMLONG else TIMEOUT_S
+    if ngspice_options:
+        # Solver tolerances travel in the request, so the report's environment names them.
+        req["options"]["ngspice_options"] = dict(ngspice_options)
     return req
 
 
@@ -317,6 +375,7 @@ def _read(m: dict, kind: str, addr: int, word: int, slug: str, vdd: float) -> di
            "role": "target" if addr == TARGET_ADDR else "neighbor",
            "expected_word": word, "expected_hex": _hex(word), "sample_ns": sample_ns(slug)}
     sampled = [(k, v) for k, v in enumerate(pins) if ap._num(v)]
+    row["pins_sampled"] = len(sampled)
     bad = [k for k, v in sampled if (v > 0.5 * vdd) != _bit(word, k)]
     short = [k for k, v in sampled
              if not (v > RAIL_FRACTION * vdd if _bit(word, k) else v < (1 - RAIL_FRACTION) * vdd)]
@@ -349,14 +408,18 @@ def _aggregate(reads: list[dict]) -> tuple[int, bool | None]:
 def verdict_word(m: dict) -> dict:
     vdd = m.get("vdd_check")
     if not ap._num(vdd):
-        return {"error": "missing or non-numeric measurement", "reads": {}, "stages": {}, "checks": {}, "failures": [], "pass": False}
+        return {"error": "missing or non-numeric measurement", "reads": {}, "stages": {}, "checks": {}, "failures": [],
+                "sampled_pins": 0, "pass": False}
     reads = {slug: _read(m, kind, addr, word, slug, vdd) for kind, addr, word, slug in READS}
     stages = {}
     for tag, name in (("a", "pattern A"), ("b", "complement of A")):
         target, neighbors = reads[f"w{tag}_t"], [reads[f"w{tag}_n{i}"] for i in range(len(NEIGHBORS))]
         matched, ok = _aggregate(neighbors)
+        # *_absent: the check is unresolved because a sample is missing and nothing else is wrong.
         stages[tag] = {"pattern": name, "target": target["cycle"], "target_ok": target["ok"],
-                       "neighbors": [r["cycle"] for r in neighbors], "neighbors_matched": matched, "neighbors_ok": ok}
+                       "target_absent": target["ok"] is None,
+                       "neighbors": [r["cycle"] for r in neighbors], "neighbors_matched": matched, "neighbors_ok": ok,
+                       "neighbors_absent": [r["cycle"] for r in neighbors if r["ok"] is None] if ok is None else []}
     checks = {"preload_verified": _aggregate([reads[c[3]] for c in READS if c[0] == VERIFY])[1]}
     for tag in "ab":
         checks[f"after_{tag}_target"], checks[f"after_{tag}_neighbors"] = stages[tag]["target_ok"], stages[tag]["neighbors_ok"]
@@ -364,6 +427,7 @@ def verdict_word(m: dict) -> dict:
                       "lanes_off", "pins_outside_rail", "absent_pins", "error")
     failures = [{k: r[k] for k in failure_fields} for r in reads.values() if not r["pass"]]
     return {"vdd_v": vdd, "reads": reads, "stages": stages, "checks": checks, "failures": failures,
+            "sampled_pins": sum(r["pins_sampled"] for r in reads.values()),
             "pass": all(v is True for v in checks.values())}
 
 
@@ -393,11 +457,15 @@ def reduce_report(rep: dict, label: str, supplies: dict[str, float] | None = Non
         m = ap._meas_dict(c)
         measured = m.get("vdd_check")
         entry = {"corner_id": cid, "klt_status": c["status"], "requested_vdd_v": requested,
-                 "reported_vdd_v": declared, "vdd_v": measured if ap._num(measured) else None}
+                 "reported_vdd_v": declared, "vdd_v": measured if ap._num(measured) else None,
+                 "runtime_s": c.get("runtime_s")}
         if not m:
             entry.update(error=ap._err(c), **{"pass": False})
         else:
             entry.update(verdict_word(m))
+        # unobserved: no Q pin was sampled (an unrun, interrupted or timed-out unit) -- nothing
+        # was read back, which the characterization table reports as missing, never as a failure.
+        entry["unobserved"] = not entry.get("sampled_pins")
         if not ap._num(requested) or requested <= 0:
             entry["error"] = "unknown requested supply"
         elif "supply_v" in c and (not ap._num(declared) or f"{declared:.3f}" != f"{requested:.3f}"):
@@ -406,10 +474,17 @@ def reduce_report(rep: dict, label: str, supplies: dict[str, float] | None = Non
             delta = abs(Decimal(str(measured)) - Decimal(str(requested)))
             if delta > Decimal(str(VDD_TOLERANCE_V)):
                 entry["error"] = "measured VDD outside requested supply tolerance"
+        codes = sorted({str(d.get("code")) for d in c.get("diagnostics") or [] if d.get("code")})
+        if codes:
+            entry["diagnostic_codes"] = codes
         if c["status"] != "pass" or c.get("engine_exit_code", 0) != 0 or c.get("engine_killed_by_signal"):
             entry["error"] = (ap._err(c) if c.get("diagnostics") else
                               f"klt status {c['status']}, simulator exit {c.get('engine_exit_code')}, "
                               f"signal {c.get('engine_killed_by_signal')}")
+            # engine_abort: the solver gave up on this deck at these settings, so the settings are
+            # refuted. incomplete: the unit never got to finish (ceiling, Spot, capacity); the only
+            # thing measured is a lower bound on its runtime.
+            entry["failure_kind"] = "engine_abort" if set(codes) & ENGINE_ABORTS else "incomplete"
         if entry.get("error"):
             entry["pass"] = False
         out["corners"].append(entry)
@@ -440,6 +515,327 @@ def weak_driver_detected(negctl: dict, nominal_pass: bool) -> dict:
     return {"status": "detected" if failed else "not detected", "corners": failed}
 
 
+# --- pilot: the integration settings the campaign may use ---------------------------------------------------
+
+PIN_NAME = r"(?:vfy\d|w[ab]_[tn]\d*)_q\d\d"
+ENGINE_ABORTS = frozenset(("timestep_too_small", "analysis_aborted", "singular_matrix"))
+
+
+def pilot_request(label: str, netlist: str) -> dict:
+    _, options, step = next(v for v in PILOT_VARIANTS if v[0] == label)
+    return make_request(True, netlist, step, profile=SIMLONG, ngspice_options=options)
+
+
+def cmd_pilot_requests(rec_dir: str) -> list[str]:
+    rec = Path(rec_dir)
+    (rec / "requests").mkdir(parents=True, exist_ok=True)
+    for label, _, _ in PILOT_VARIANTS:
+        out = rec / "requests" / f"request_pilot_{label}.json"
+        write_request(out, pilot_request(label, os.path.relpath(HERE / "bench_word.cir", out.parent)))
+    return [label for label, _, _ in PILOT_VARIANTS]
+
+
+def cmd_check_pilot_requests(rec_dir: str) -> None:
+    """Check all original variants before a partial pilot submits any remaining jobs."""
+    rdir = Path(rec_dir) / "requests"
+    bench = HERE / "bench_word.cir"
+    files = netlist_closure(bench)
+    pin = pdk_identity(ws._pdk_pin(REPO))
+    for label, _, _ in PILOT_VARIANTS:
+        path = rdir / f"request_pilot_{label}.json"
+        request, sub = read_submission(path)
+        if pdk_identity(submitted_pdk_pin(sub["commit"])) != pin:
+            raise SystemExit(f"word_readback.py: {path.name} PDK pin differs from the pilot submission")
+        if (request != pilot_request(label, request["netlist"])
+                or (path.parent / request["netlist"]).resolve() != bench.resolve()
+                or sub["netlist"] != _repo_name(bench) or sub["files"] != files):
+            raise SystemExit(f"word_readback.py: {path.name} or its circuit differs from the pilot submission")
+
+
+def pilot_job(rec: Path, label: str) -> str:
+    """Recover the job even if KLT was interrupted before its submit response."""
+    receipts = rec / "receipts" / f"pilot_{label}"
+    documents = sorted(receipts.rglob("batch-receipt*.json"))
+    if (receipts / "submit.json").is_file():
+        documents.append(receipts / "submit.json")
+    if not documents:
+        return ""
+    request, _ = read_submission(rec / "requests" / f"request_pilot_{label}.json")
+    digest = receipt_request_sha256(request)
+    jobs = set()
+    for path in documents:
+        document = json.loads(path.read_text())
+        job = document.get("job_id")
+        if not isinstance(job, str) or not job:
+            raise SystemExit(f"word_readback.py: {path} has no job ID")
+        if document.get("request_sha256") != digest:
+            raise SystemExit(f"word_readback.py: {path} request digest differs from the archived request")
+        jobs.add(job)
+    if len(jobs) != 1:
+        raise SystemExit(f"word_readback.py: {receipts} names conflicting pilot jobs")
+    return jobs.pop()
+
+
+def compare_pilot(candidate: dict, reference: dict) -> dict:
+    """One reduced corner per run of the same deck. `validated`: both have verified model provenance,
+    completed, read every word back, and every sampled Q pin agrees within PILOT_AGREEMENT_V.
+    `refuted`: an engine abort, a readback failure or pin disagreement.
+    `inconclusive`: completion or model provenance could not be established."""
+    out = {"candidate": candidate["label"], "reference": reference["label"],
+           "candidate_runtime_s": candidate.get("runtime_s"), "reference_runtime_s": reference.get("runtime_s"),
+           "max_abs_delta_v": None, "pins_compared": 0}
+    unverified = []
+    for run in (candidate, reference):
+        missing = [key for key, checked in run.get("model_evidence", {}).items() if not checked]
+        if missing:
+            unverified.append(f"{run['label']}: unverified model provenance ({', '.join(missing)})")
+    if unverified:
+        return {**out, "status": "inconclusive", "reasons": unverified}
+    aborted = [f"{run['label']}: the engine aborted on this deck at these settings ({run.get('error')}; "
+               f"{run.get('runtime_s')} s)" for run in (candidate, reference) if run.get("failure_kind") == "engine_abort"]
+    if aborted:
+        return {**out, "status": "refuted", "reasons": aborted}
+    incomplete = []
+    for run in (candidate, reference):
+        if run["klt_status"] is None:  # no report collected: the job may still be running
+            incomplete.append(f"{run['label']}: {run['error']} (job {', '.join(run['job_ids']) or 'id unknown'})")
+        elif run["klt_status"] != "pass" or run.get("unobserved") or run.get("error"):
+            incomplete.append(f"{run['label']}: did not complete ({run.get('error') or run['klt_status']}; "
+                              f"{run.get('runtime_s') or 0} s is a lower bound on its runtime)")
+    if incomplete:
+        return {**out, "status": "inconclusive", "reasons": incomplete}
+    failed = []
+    for run in (candidate, reference):
+        if not run["pass"]:
+            failed.append(f"{run['label']}: " + "; ".join(f"{f['address']} {f['stage']} ({f['error']})"
+                                                         for f in run["failures"]))
+    if failed:
+        return {**out, "status": "refuted", "reasons": failed}
+    deltas = [(name, abs(Decimal(str(a)) - Decimal(str(reference["pins"][name])))) for name, a in candidate["pins"].items()
+              if ap._num(reference["pins"].get(name))]
+    worst = max((d for _, d in deltas), default=None)
+    limit = Decimal(str(PILOT_AGREEMENT_V))
+    out.update(max_abs_delta_v=float(worst) if worst is not None else None, pins_compared=len(deltas))
+    if len(deltas) != len(candidate["pins"]) or len(deltas) != len(reference["pins"]):
+        return {**out, "status": "refuted", "reasons": ["the two runs sampled different pins"]}
+    agreed = worst <= limit
+    return {**out, "status": "validated" if agreed else "refuted",
+            "reasons": [] if agreed else [f"sampled Q pins differ by more than {PILOT_AGREEMENT_V:g} V"]}
+
+
+def campaign_configuration(runs: dict[str, dict], comparisons: list[dict]) -> dict:
+    """The grid's settings: a validated variant whose typical-corner runtime, grown by
+    GRID_RUNTIME_MARGIN for the slower corners, fits a profile's unit timeout. Default tolerances
+    are preferred over RELAXED_OPTIONS; then the faster run. Without one, `decision: needed`."""
+    passed = {(c["candidate"], c["reference"]) for c in comparisons if c["status"] == "validated"}
+    validated = list(DEFAULT_STEPS) if DEFAULT_STEPS in passed else []
+    if RELAXED_STEPS in passed:
+        validated.extend(relaxed for relaxed, default in TOLERANCE_PAIRS if (relaxed, default) in passed)
+    fitting = []
+    for label, options, step in PILOT_VARIANTS:
+        runtime = runs[label].get("runtime_s")
+        if label not in validated or not ap._num(runtime):
+            continue
+        bound = runtime * GRID_RUNTIME_MARGIN
+        if bound > SIMLONG_TIMEOUT_S:
+            continue
+        profile, timeout = ("sim", TIMEOUT_S) if bound <= TIMEOUT_S else (SIMLONG, SIMLONG_TIMEOUT_S)
+        fitting.append({"label": label, "max_step_ps": step, "ngspice_options": options, "image_profile": profile,
+                        "timeout_s": timeout, "pilot_runtime_s": runtime, "bound_s": bound})
+    fitting.sort(key=lambda f: (f["ngspice_options"] is not None, f["pilot_runtime_s"]))
+    return {"rule": "agreement across steps at the chosen tolerances, and with defaults at the chosen step if relaxed; "
+                    f"runtime x {GRID_RUNTIME_MARGIN:g} fits a profile's unit timeout; "
+                    "default tolerances before RELAXED_OPTIONS, then the faster run",
+            "validated_variants": sorted(validated), "fitting": fitting,
+            "selected": fitting[0] if fitting else None, "decision": None if fitting else "needed"}
+
+
+def submitted_configuration(submission: dict) -> dict:
+    stim = submission["stimulus"]
+    return {"max_step_ps": stim["max_step_ps"], "ngspice_options": stim["ngspice_options"],
+            "image_profile": stim["job_profile"], "timeout_s": stim["unit_timeout_s"]}
+
+
+def pdk_identity(pin: dict) -> dict:
+    return {k: pin[k] for k in ("source", "variant", "release_tag", "tarball_sha256", "ngspice_model_sources")}
+
+
+def model_configuration(request: dict, pin: dict) -> dict:
+    """Model inputs shared by every pilot and campaign member, independent of step and tolerance."""
+    options = request["options"]
+    if options.get("pdk_revision") != pin["release_tag"]:
+        raise SystemExit("word_readback.py: request PDK revision differs from the submitted schematic's pin")
+    return {"pdk_pin": pdk_identity(pin),
+            "engine": request["engine"], "models": request["models"],
+            "options": {k: v for k, v in options.items() if k not in ("ngspice_options", "timeout_s")}}
+
+
+def check_campaign_models(request: dict, pin: dict, pilot: dict) -> None:
+    if model_configuration(request, pin) != pilot["model_configuration"]:
+        raise SystemExit("word_readback.py: campaign model configuration or PDK pin differs from the validated pilot")
+
+
+def model_evidence(provenance: dict) -> dict[str, bool]:
+    """The pinned model sources and the model bytes verified on every worker."""
+    return {key: provenance[key] for key in ("model_sources_match_pin", "all_shards_staged_models_match",
+                                             "all_shards_osdi_preload_match")}
+
+
+def pilot_verdict(rec: Path, reports: Path | None = None, *, previous_selection: dict | None = None) -> dict:
+    reports = reports or rec / "reports"
+    runs = {}
+    nominal_files = None
+    models = None
+    for label, options, step in PILOT_VARIANTS:
+        report, request = reports / f"pilot_{label}.json.gz", rec / "requests" / f"request_pilot_{label}.json"
+        job = pilot_job(rec, label)
+        if not report.is_file():
+            runs[label] = {"label": label, "corner_id": PILOT_CORNER, "klt_status": None, "error": "report absent",
+                           "pass": False, "unobserved": True, "failures": [], "pins": {}, "runtime_s": None,
+                           "job_ids": [job] if job else []}
+            continue
+        rep = load_report(str(report))
+        req, sub = verified_request(request, rep)
+        expected = {"max_step_ps": step, "ngspice_options": options, "image_profile": SIMLONG, "timeout_s": SIMLONG_TIMEOUT_S}
+        if (submitted_configuration(sub) != expected or sub["netlist"] != "sim/array/bench_word.cir"
+                or req["corners"] != ap._corners(True)):
+            raise SystemExit(f"word_readback.py: submitted request differs from pilot variant {label}")
+        files = sub["files"]
+        if files.keys() != {sub["netlist"], MACRO_SPICE}:
+            raise SystemExit(f"word_readback.py: pilot {label} must include the nominal {MACRO_SPICE}")
+        if nominal_files is not None and files != nominal_files:
+            raise SystemExit(f"word_readback.py: pilot variants use different circuits ({label})")
+        nominal_files = files
+        pin = submitted_pdk_pin(sub["commit"])
+        variant_models = model_configuration(req, pin)
+        if models is not None and variant_models != models:
+            raise SystemExit(f"word_readback.py: pilot variants use different model configurations or PDK pins ({label})")
+        models = variant_models
+        provenance = ws.extract_provenance(rep, pin)
+        jobs = provenance["job_ids"]
+        if not job or jobs != [job]:
+            raise SystemExit(f"word_readback.py: pilot {label} needs a matching request receipt for its reported job")
+        if [c["corner_id"] for c in rep["corners"]] != [PILOT_CORNER]:
+            raise SystemExit(f"word_readback.py: pilot {label} report must contain the single typical corner")
+        [corner] = reduce_report(rep, label, requested_supplies(req["corners"]))["corners"]
+        if rep["status"] != "pass" and not corner.get("error"):
+            corner["error"] = f"klt report status {rep['status']}"
+            corner["pass"] = False
+        corner["label"] = label
+        corner["model_evidence"] = model_evidence(provenance)
+        corner["pins"] = {name: v for name, v in ap._meas_dict(rep["corners"][0]).items()
+                          if re.fullmatch(PIN_NAME, name) and ap._num(v)}
+        corner["job_ids"] = jobs
+        corner["klt_diagnostics"] = [{k: d.get(k) for k in ("code", "message")} for d in rep["corners"][0].get("diagnostics") or []
+                                     if d.get("code") != "measurement"]
+        runs[label] = corner
+    comparisons = [compare_pilot(runs[c], runs[r]) for c, r in PILOT_COMPARISONS]
+    campaign = campaign_configuration(runs, comparisons)
+    preferred = campaign["selected"]
+    # Older selectors used simlong even when sim fit. Honor that longer ceiling on replay
+    # only if the reports independently reproduce every other field of the selection.
+    if preferred and preferred["image_profile"] == "sim":
+        long_profile = {**preferred, "image_profile": SIMLONG, "timeout_s": SIMLONG_TIMEOUT_S}
+        if previous_selection == long_profile:
+            preferred.update(long_profile)
+    return {"corner": PILOT_CORNER, "bench": "sim/array/bench_word.cir", "nominal_files": nominal_files,
+            "model_configuration": models,
+            "definition": "two runs are validated against each other when both have verified model provenance, "
+                          "complete, read every word back and "
+                          f"every sampled Q pin agrees within {PILOT_AGREEMENT_V:g} V; a comparison is inconclusive "
+                          "when model provenance is unverified or a run did not complete "
+                          "(an incomplete run's runtime is a lower bound only)",
+            "variants": runs, "comparisons": comparisons, "campaign": campaign}
+
+
+def publish(stage: Path, rec: Path, last: str) -> None:
+    """Move verified staged evidence into the record, the file that summarizes it last."""
+    staged = sorted((p for p in stage.rglob("*") if p.is_file()), key=lambda p: (p == stage / last, p))
+    for path in staged:
+        destination = rec / path.relative_to(stage)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        path.replace(destination)
+
+
+def cmd_pilot_verdict(rec_dir: str, stage_dir: str | None = None) -> dict:
+    """With a stage directory, judge its reports and publish only when they verify."""
+    rec = Path(rec_dir)
+    out = Path(stage_dir) if stage_dir else rec
+    previous = None
+    if (rec / "requests/request_word_grid.json").is_file() and (rec / "pilot.json").is_file():
+        previous = json.loads((rec / "pilot.json").read_text())["campaign"]["selected"]
+    pilot = pilot_verdict(rec, out / "reports", previous_selection=previous)
+    (out / "pilot.json").write_text(json.dumps(pilot, indent=2) + "\n")
+    if out != rec:
+        publish(out, rec, "pilot.json")
+    return pilot
+
+
+def validated_pilot(rec: Path, nominal_files: dict[str, str]) -> dict:
+    pilot_path = rec / "pilot.json"
+    if not pilot_path.is_file():
+        raise SystemExit(f"word_readback.py: {pilot_path} is absent; collect the pilot before the grid")
+    pilot = json.loads(pilot_path.read_text())
+    selected = (pilot.get("campaign") or {}).get("selected")
+    if not selected:
+        raise SystemExit("word_readback.py: the pilot validated no configuration that fits a job ceiling; "
+                         "the grid is not launched: record the pilot's job ids and runtimes on #373 and stop")
+    replayed = pilot_verdict(rec, previous_selection=selected)
+    if selected != replayed["campaign"]["selected"]:
+        raise SystemExit("word_readback.py: the collected reports do not validate the recorded campaign configuration")
+    if "nominal_files" in pilot and pilot["nominal_files"] != replayed["nominal_files"]:
+        raise SystemExit("word_readback.py: recorded pilot circuit differs from the collected reports")
+    if nominal_files != replayed["nominal_files"]:
+        raise SystemExit("word_readback.py: the campaign circuit differs from the validated pilot (bench or macro digest)")
+    if "model_configuration" in pilot and pilot["model_configuration"] != replayed["model_configuration"]:
+        raise SystemExit("word_readback.py: recorded pilot model configuration differs from the collected reports")
+    return replayed
+
+
+def cmd_grid_requests(rec_dir: str, resume: bool = False) -> dict:
+    """The 45-corner grid and the weak-driver control at the pilot's validated configuration."""
+    rec = Path(rec_dir)
+    pilot = validated_pilot(rec, netlist_closure(HERE / "bench_word.cir"))
+    selected = pilot["campaign"]["selected"]
+    common = dict(profile=selected["image_profile"], ngspice_options=selected["ngspice_options"])
+    rdir, bdir = rec / "requests", rec / "benches"
+    bench = HERE / "bench_word.cir"
+    control_bench = bdir / "bench_word_negctl.cir"
+    grid_path, control_path = rdir / "request_word_grid.json", rdir / "request_word_negctl.json"
+    grid = make_request(False, os.path.relpath(bench, rdir), selected["max_step_ps"], **common)
+    control = make_request(True, os.path.relpath(control_bench, rdir), selected["max_step_ps"], **common)
+    check_campaign_models(grid, ws._pdk_pin(REPO), pilot)
+
+    members = ((grid_path, grid), (control_path, control))
+    for _, request in members:
+        request["batch"]["capacity_retries"] = GRID_CAPACITY_RETRIES
+    if resume or any(p.exists() for path, _ in members for p in (path, submission_path(path))):
+        # A previous client may already have launched jobs, even without a complete shard map.
+        submissions = []
+        for path, expected in members:
+            if not path.is_file() or not submission_path(path).is_file():
+                raise SystemExit(f"word_readback.py: resume requires the original {path.name} and its submission")
+            request, sub = read_submission(path)
+            netlist = path.parent / expected["netlist"]
+            if (request != expected or sub["netlist"] != _repo_name(netlist)
+                    or sub["files"] != netlist_closure(netlist)):
+                raise SystemExit(f"word_readback.py: {path.name} or its circuit differs from the submission to resume")
+            submissions.append(sub)
+        rev = schematic_revision(*submissions)
+        check_campaign_models(grid, submitted_pdk_pin(rev["commit"]), pilot)
+        return selected
+
+    weak, count = weaken((REPO / MACRO_SPICE).read_text(), "write")
+    if count != 4:
+        raise SystemExit(f"word_readback.py: the write-driver weakening matched {count} devices in {MACRO_SPICE}")
+    bdir.mkdir(parents=True, exist_ok=True)
+    (bdir / "macro_weakdrv.spice").write_text(weak)
+    negctl_bench(str(bench), str(control_bench), {"macro.spice": "./macro_weakdrv.spice"})
+    for path, request in members:
+        write_request(path, request)
+    return selected
+
+
 # --- record ----------------------------------------------------------------------------------
 
 def stimulus(request: dict) -> dict:
@@ -462,6 +858,9 @@ def stimulus(request: dict) -> dict:
                    for kind, addr, word, slug in CYCLES],
         "t_stop_ns": T_STOP_NS, "max_step_ps": int(step[1]), "analysis": analysis,
         "solver": "KLU (.option klu); operating point skipped with uic, every cell starts from its .ic state",
+        "ngspice_options": request["options"].get("ngspice_options"),
+        "unit_timeout_s": request["options"]["timeout_s"],
+        "job_profile": request.get("batch", {}).get("image_profile", "sim"),
     }
 
 
@@ -505,10 +904,16 @@ def _committed(commit: str, path: str) -> bytes:
     return got.stdout
 
 
+def submitted_pdk_pin(commit: str) -> dict:
+    return json.loads(_committed(commit, "sim/pdk.json"))
+
+
 def write_request(out: Path, request: dict) -> None:
     """Archive the settings alongside the identity of the deck about to be submitted."""
     netlist = out.parent / request["netlist"]
     commit = _git("rev-parse", "HEAD")
+    if pdk_identity(ws._pdk_pin(REPO)) != pdk_identity(submitted_pdk_pin(commit)):
+        raise SystemExit("word_readback.py: commit the changed PDK pin before submitting")
     files = netlist_closure(netlist)
     repo_paths = [f for f in files if not Path(f).is_absolute()]
     tracked = _git("ls-files", "--", *repo_paths).splitlines() if repo_paths else []
@@ -533,7 +938,7 @@ def _matches_report_path(submitted: str, entry: dict) -> bool:
     return entry.get("scope", "repo") == "repo" and entry.get("path") == submitted
 
 
-def verified_request(path: Path, report: dict) -> tuple[dict, dict]:
+def read_submission(path: Path) -> tuple[dict, dict]:
     submission = json.loads(submission_path(path).read_text())
     payload = path.read_bytes()
     if hashlib.sha256(payload).hexdigest() != submission.get("request_sha256"):
@@ -541,6 +946,11 @@ def verified_request(path: Path, report: dict) -> tuple[dict, dict]:
     request = json.loads(payload)
     if stimulus(request) != submission.get("stimulus"):
         raise SystemExit(f"word_readback.py: {path.name} stimulus is incompatible with this reducer")
+    return request, submission
+
+
+def verified_request(path: Path, report: dict) -> tuple[dict, dict]:
+    request, submission = read_submission(path)
     closure = (report.get("environment") or {}).get("netlist_closure") or []
     bench = submission["netlist"]
     files = submission["files"]
@@ -557,8 +967,7 @@ def verified_request(path: Path, report: dict) -> tuple[dict, dict]:
     return request, submission
 
 
-def request_run_link(receipts: Path, request: dict, job_ids: list) -> dict:
-    """Match synchronous KLT launch receipts to this request and every job in the report."""
+def receipt_request_sha256(request: dict) -> str:
     # Match KLT 0.9.2's sim_batch_shards.receipt_request_sha256. It
     # hashes compact, sorted JSON and excludes submission-only scheduling fields.
     # The submission sidecar separately binds the exact archived request bytes.
@@ -571,18 +980,31 @@ def request_run_link(receipts: Path, request: dict, job_ids: list) -> dict:
             payload["batch"] = kept
         else:
             del payload["batch"]
-    digest = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def request_run_link(receipts: Path, request: dict, job_ids: list) -> dict:
+    """Match KLT launch receipts to this request and every job in the report."""
+    digest = receipt_request_sha256(request)
     matched = set()
+    other_jobs = set()
     for path in sorted(receipts.rglob("batch-receipt*.json")):
         receipt = json.loads(path.read_text())
         job = receipt.get("job_id")
-        if not job or job not in job_ids:
-            raise SystemExit(f"word_readback.py: {path} names a job outside the report")
+        if not job:
+            raise SystemExit(f"word_readback.py: {path} has no job ID")
+        if job not in job_ids:
+            # A replaced Spot shard leaves its launch receipt in the member directory.
+            other_jobs.add(job)
+            continue
         if receipt.get("request_sha256") is None:  # Older receipts may identify only the job.
             continue
         if receipt["request_sha256"] != digest:
             raise SystemExit(f"word_readback.py: {path} request digest differs from the archived request")
         matched.add(job)
+    if other_jobs and set(job_ids) - matched:
+        raise SystemExit(f"word_readback.py: {receipts} names a job outside the report and lacks matching receipts "
+                         f"for {sorted(set(job_ids) - matched)}")
     return {"status": "verified" if matched and matched == set(job_ids) else "unverified",
             "request_sha256": digest, "matched_job_ids": sorted(matched)}
 
@@ -627,9 +1049,11 @@ def _rail_extremes(result: dict) -> dict:
     return {"min_high_v": min(high) if high else None, "max_low_v": max(low) if low else None}
 
 
-def cmd_assemble_record(rec_dir: str, stamp: str) -> dict:
+def cmd_assemble_record(rec_dir: str, stamp: str, stage_dir: str | None = None) -> dict:
+    """With a stage directory, take reports and receipts from it and publish only when they verify."""
     rec = Path(rec_dir)
-    rdir, requests = rec / "reports", rec / "requests"
+    out = Path(stage_dir) if stage_dir else rec
+    rdir, requests = out / "reports", rec / "requests"
     grid_path = requests / "request_word_grid.json"
     control_path = requests / "request_word_negctl.json"
     rep = load_report(str(rdir / "word_grid.json.gz"))
@@ -637,12 +1061,22 @@ def cmd_assemble_record(rec_dir: str, stamp: str) -> dict:
     grid, sub_grid = verified_request(grid_path, rep)
     negctl, sub_nc = verified_request(control_path, rep_nc)
     rev = schematic_revision(sub_grid, sub_nc)
-    pdk_pin = json.loads(_committed(rev["commit"], "sim/pdk.json"))
+    pdk_pin = submitted_pdk_pin(rev["commit"])
     if any(req["options"]["pdk_revision"] != pdk_pin["release_tag"] for req in (grid, negctl)):
         raise SystemExit("word_readback.py: request PDK revision differs from the submitted schematic's pin")
     for key in ("analysis", "engine", "models"):
         if negctl[key] != grid[key]:
             raise SystemExit(f"word_readback.py: grid and control requests differ in {key}")
+    if grid["options"].get("ngspice_options") != negctl["options"].get("ngspice_options"):
+        raise SystemExit("word_readback.py: grid and control requests differ in their solver tolerances")
+    pilot = {"status": "absent"}
+    if (rec / "pilot.json").is_file() or any(requests.glob("request_pilot_*.json")):
+        pilot = validated_pilot(rec, sub_grid["files"])
+        selected = pilot["campaign"]["selected"]
+        for member, request, sub in (("grid", grid, sub_grid), ("control", negctl, sub_nc)):
+            check_campaign_models(request, pdk_pin, pilot)
+            if any(selected[key] != value for key, value in submitted_configuration(sub).items()):
+                raise SystemExit(f"word_readback.py: the {member} was not submitted at the pilot's validated configuration")
     grid_supplies = requested_supplies(grid["corners"])
     control_supplies = requested_supplies(negctl["corners"])
     if not control_supplies or not control_supplies.keys() <= grid_supplies.keys():
@@ -666,12 +1100,20 @@ def cmd_assemble_record(rec_dir: str, stamp: str) -> dict:
     nc["requested_stimulus"] = sub_nc["stimulus"]
 
     prov, nc_prov = res["provenance"], nc["provenance"]
-    res["request_to_run"] = request_run_link(rec / "receipts/word_grid", grid, prov["job_ids"])
-    nc["request_to_run"] = request_run_link(rec / "receipts/negctl_word", negctl, nc_prov["job_ids"])
+    res["request_to_run"] = request_run_link(out / "receipts/word_grid", grid, prov["job_ids"])
+    nc["request_to_run"] = request_run_link(out / "receipts/negctl_word", negctl, nc_prov["job_ids"])
+    if pilot.get("status") != "absent":
+        for member, result in (("grid", res), ("control", nc)):
+            if result["request_to_run"]["status"] != "verified":
+                raise SystemExit(f"word_readback.py: {member} has an unverified request-to-run link")
+            unverified = [key for key, checked in model_evidence(result["provenance"]).items() if not checked]
+            if unverified:
+                raise SystemExit(f"word_readback.py: {member} has unverified model provenance ({', '.join(unverified)})")
     wr = res
     record = {
         "stamp": stamp, "kind": "simulated", "issue": 373, "pdk_release_tag": pdk_pin["release_tag"],
         "scope": scope, "requested_corners": axes,
+        "integration_pilot": pilot,
         "schematic_revision": rev, "mask_interface": res["mask_interface"], "requested_stimulus": res["requested_stimulus"],
         "request_to_run": {"word_grid": res["request_to_run"], "negctl_word": nc["request_to_run"]},
         "pdk_identity": {**prov["pdk_pin"], "model_sources_match_pin": prov["model_sources_match_pin"],
@@ -702,11 +1144,35 @@ def cmd_assemble_record(rec_dir: str, stamp: str) -> dict:
             "per-bit WEN[31:0]: the netlist exposes a scalar WEN (PR #130)",
         ],
     }
-    (rec / "word_readback.json").write_text(json.dumps(res, indent=2) + "\n")
-    (rec / "negctl_word.json").write_text(json.dumps(nc, indent=2) + "\n")
-    (rec / "record.json").write_text(json.dumps(record, indent=2) + "\n")
-    (rec / "SUMMARY.md").write_text(render_summary(record))
+    (out / "word_readback.json").write_text(json.dumps(res, indent=2) + "\n")
+    (out / "negctl_word.json").write_text(json.dumps(nc, indent=2) + "\n")
+    (out / "SUMMARY.md").write_text(render_summary(record))
+    # Publish the finalization marker only after all derived files are written.
+    final = out / "record.json.tmp"
+    final.write_text(json.dumps(record, indent=2) + "\n")
+    final.replace(out / "record.json")
+    if out != rec:
+        publish(out, rec, "record.json")
     return record
+
+
+def _pilot_lines(pilot: dict) -> list[str]:
+    """The integration pilot as summary lines: one per comparison and the configuration it selected."""
+    if pilot.get("status") == "absent":
+        return ["- Integration pilot: absent (the cap and tolerances above are unvalidated)."]
+    lines = [f"- Integration pilot at {pilot['corner']} (simlong, `pilot.json`):"]
+    for c in pilot["comparisons"]:
+        runs = pilot["variants"]
+        times = ", ".join(f"{label} {runs[label].get('runtime_s') or 'not completed'} s" for label in (c["candidate"], c["reference"]))
+        lines.append(f"  - {c['candidate']} against {c['reference']}: {c['status']} ({times}"
+                     + (f", max |dQ| {c['max_abs_delta_v']:.3g} V" if c["max_abs_delta_v"] is not None else "") + ")"
+                     + (f": {'; '.join(c['reasons'])}" if c["reasons"] else "") + ".")
+    selected = pilot["campaign"]["selected"]
+    lines.append("  - Campaign configuration: " + (f"{selected['label']}: {selected['max_step_ps']} ps, "
+                 f"{selected['ngspice_options'] or 'ngspice defaults'}, profile {selected['image_profile']}, "
+                 f"unit timeout {selected['timeout_s']} s (pilot {selected['pilot_runtime_s']} s x "
+                 f"{GRID_RUNTIME_MARGIN:g})." if selected else "none validated that fits a job ceiling; decision needed."))
+    return lines
 
 
 def render_summary(record: dict) -> str:
@@ -725,8 +1191,11 @@ def render_summary(record: dict) -> str:
         f"- Q rail extremes over every sampled pin and corner: high {rails['min_high_v']} V, low {rails['max_low_v']} V.",
         f"- Weak-driver negative control (0.15 um stacks): {ctl['status']}"
         + (f" at {', '.join(ctl['corners'])}" if ctl['corners'] else "") + ".",
-        f"- Requested integration cap {stim['max_step_ps']} ps. Request-to-run association is "
-        f"{links['word_grid']['status']} for the grid and {links['negctl_word']['status']} for the control.",
+        f"- Integration cap {stim['max_step_ps']} ps, solver options {stim['ngspice_options'] or 'ngspice defaults'}, "
+        f"fleet profile {stim['job_profile']}, unit timeout {stim['unit_timeout_s']} s.",
+        *_pilot_lines(record["integration_pilot"]),
+        f"- Request-to-run association is {links['word_grid']['status']} for the grid and "
+        f"{links['negctl_word']['status']} for the control.",
         f"- Batch job ids: {record['batch_job_ids']}.",
         f"- Schematic revision {record['schematic_revision']['commit'][:12]} (macro.spice sha256 "
         f"{record['schematic_revision']['macro_spice_sha256'][:12]}), mask interface {record['mask_interface']['pdk_variant']} "
@@ -759,10 +1228,20 @@ def main() -> int:
         write_request(out, make_request("--typical" in opts, net))
     elif a[0] == "negctl-bench" and len(a) >= 3:
         negctl_bench(a[1], a[2], parse_negctl_args(a, 3)[0])
+    elif a[0] == "pilot-requests" and len(a) == 2:
+        print("\n".join(cmd_pilot_requests(a[1])))
+    elif a[0] == "check-pilot-requests" and len(a) == 2:
+        cmd_check_pilot_requests(a[1])
+    elif a[0] == "pilot-job" and len(a) == 3 and any(a[2] == label for label, _, _ in PILOT_VARIANTS):
+        print(pilot_job(Path(a[1]), a[2]))
+    elif a[0] == "pilot-verdict" and len(a) in (2, 3):
+        cmd_pilot_verdict(*a[1:])
+    elif a[0] == "grid-requests" and (len(a) == 2 or (len(a) == 3 and a[2] == "--resume")):
+        cmd_grid_requests(a[1], resume=len(a) == 3)
     elif a[0] == "reduce" and len(a) == 3:
         print(json.dumps(cmd_reduce(a[1], a[2]), indent=2))
-    elif a[0] == "assemble-record" and len(a) == 3:
-        cmd_assemble_record(a[1], a[2])
+    elif a[0] == "assemble-record" and len(a) in (3, 4):
+        cmd_assemble_record(*a[1:])
     else:
         print(__doc__, file=sys.stderr)
         return 2

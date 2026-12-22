@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "job_id": "klt-sim-c156567f2ab2",
+  "bucket": "<bucket>",
+  "region": "us-east-1",
+  "job_uri": "s3://<bucket>/jobs/klt-sim-c156567f2ab2",
+  "state": "failed",
+  "terminal": true,
+  "known_state": true,
+  "detail": "job command exited 4",
+  "started_at": "2026-12-22T04:24:14Z",
+  "updated_at": "2026-12-22T04:32:51Z",
+  "elapsed_seconds": 517,
+  "exit_code": "4",
+  "tool": "ngspice",
+  "exit_reason": {
+    "exit_code": 4,
+    "report_status": "error",
+    "nothing_checked": true,
+    "nothing_checked_reasons": [
+      "characterization_without_limits",
+      "unavailable_measurement"
+    ],
+    "message": "klt sim exited 4 (errored / not_checked / inconclusive): no measurements declared; nothing was checked; the job state is failed because of this verdict exit code, not a runner crash and not the whole-job ceiling (a ceiling kill reports state timeout, exit 124)",
+    "units": {
+      "total": 1,
+      "by_status": {
+        "error": 1
+      },
+      "first_not_passed": [
+        {
+          "corner_id": "mos_tt/1.200V/25C",
+          "status": "error",
+          "code": "timestep_too_small",
+          "message": "ngspice aborted the transient: timestep too small at time = 2.13819e-08 s (trouble with node \"qm0\"); no results exist past the abort, so measurements beyond it produce no value (engine log: doAnalyses: TRAN:  Timestep too small; time = 2.13819e-08, timestep = 6.25e-22: trouble with node \"qm0\")."
+        }
+      ]
+    }
+  },
+  "instance": {
+    "instance_type": "m7i.4xlarge",
+    "region": "us-east-1",
+    "lifecycle": "spot",
+    "spot": true,
+    "concurrency": "1",
+    "physical_cores": "8",
+    "vcpus": "16"
+  }
+}

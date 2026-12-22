@@ -897,6 +897,8 @@ def reconcile_grid(result: dict, report: dict, expected: set[str]) -> dict:
             reason = f"duplicate corner ({counts[cid]} rows)"
         if reason:
             row = {"corner_id": cid, "klt_status": None, "error": reason, "pass": False}
+            if not counts[cid]:
+                row["unobserved"] = True
         else:
             row = by_id[cid]
             if row["klt_status"] != "pass":
