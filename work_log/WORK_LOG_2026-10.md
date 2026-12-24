@@ -2,6 +2,15 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-23
+
+- **PR #21**: feat: 6T bitcell reference cell with hold/read SNM and write margin over 45 corners
+- **Issue #18** (closed): design+sim: SG13G2 6T bitcell schematic and hold/read SNM + 1 ns write-margin bench (typical corner, then the 45-corner grid)
+- **PR #6**: chore: vendor gf180-sram PDK-free harness via reuse.lock.json and test it in CI
+- **PR #19**: ci: add klt signoff manifest and byte-compare workflow
+- **Issue #4** (closed): Port of gf180-sram: take the PDK-independent sim harness and CI checkers by pinned reference (reuse.lock.json)
+- **Issue #17** (closed): T1 item 10: commit a klt signoff block manifest, vendored checklist and a signoff CI job as the verdict of record
+
 ### 2026-10-21
 
 - **PR #12**: Bump Repo Skills 0.24.3 -> 0.24.7

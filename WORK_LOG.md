@@ -9,6 +9,11 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-24
+
+- **PR #384**: Bump Repo Skills 0.29.20 -> 0.29.29
+- **PR #385**: chore(loom): resync installed Loom to v0.20.176
+
 ### 2026-12-22
 
 - **PR #382**: chore(loom): resync installed Loom to v0.20.165
@@ -342,13 +347,4 @@ triage agent. Newest first.
 - **PR #34**: feat: column path schematics, derived netlists and nominal bench (bench not yet run)
 - **PR #32**: docs: README spec table, reproduction steps and item 10 attestation (klt 0.8.0)
 - **Issue #25** (closed): T1 item 10 (repo hygiene): README reproduction steps and spec table, klt signoff --attest 10
-
-### 2026-10-23
-
-- **PR #21**: feat: 6T bitcell reference cell with hold/read SNM and write margin over 45 corners
-- **Issue #18** (closed): design+sim: SG13G2 6T bitcell schematic and hold/read SNM + 1 ns write-margin bench (typical corner, then the 45-corner grid)
-- **PR #6**: chore: vendor gf180-sram PDK-free harness via reuse.lock.json and test it in CI
-- **PR #19**: ci: add klt signoff manifest and byte-compare workflow
-- **Issue #4** (closed): Port of gf180-sram: take the PDK-independent sim harness and CI checkers by pinned reference (reuse.lock.json)
-- **Issue #17** (closed): T1 item 10: commit a klt signoff block manifest, vendored checklist and a signoff CI job as the verdict of record
 
