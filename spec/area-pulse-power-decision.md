@@ -169,11 +169,23 @@ voltage is a separate quantity, outside canary scope (see "Retention").
      than the sample point (CLK low width less 0.2 ns) at all 22, and no
      earlier than the next CLK edge at 20. The wordline would overhang the
      whole low phase.
+   - Divergence from the origin's criterion: the origin's width is the smallest
+     that completes its `sim/macro-smoke` sequence, which includes reads after
+     an idle cycle (`gf180-sram` `spec/clock-pulse-bound-decision.md` §1 at
+     `ae120d31`). This sweep requires only a write and its readback, with no
+     idle cycle and no requirement that the wordline fall inside its cycle, so
+     a CLK-low figure at a † corner is the width that passed that test and is
+     not a demonstrated pulse width. The re-run proposed above would need to
+     require the in-cycle fall.
    - Wordline width (`WL[45]`, 50 % to 50 %): 1.077-3.253 ns at a corner's CLK-high
      minimum, 2.920-3.092 ns at its CLK-low minimum (only the 19 corners where the wordline fall lands inside the measured cycle; `—` in the table elsewhere, see `record.json` `wordline_width_at_min_ns.measured_corners`), and 2.862-3.120 ns
      at the 3 ns reference, where the wordline rises 0.682-1.628 ns after the CLK edge.
      Through the macro's control and decoder the wordline window is the CLK
-     high phase less the control and decoder delay; the write-margin bench's
+     high phase shifted, not shortened by the delay: its width is the CLK high
+     width plus the fall delay less the rise delay, and the fall lags the CLK
+     fall by 0.708-1.309 ns. At the 3.000 ns reference it is wider than the
+     CLK high phase at 25 of the 45 corners and narrower at 20. The
+     write-margin bench's
      1 ns plateau is a wordline driven directly on a loaded column
      (`sim/array/bench_write.cir`), a different quantity from the macro's
      clock pin.

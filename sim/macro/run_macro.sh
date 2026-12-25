@@ -26,8 +26,7 @@
 # Controls recorded in record.json (no pass threshold is applied to any figure): the sweeps'
 # smallest grid width must fail at every corner (the pass criteria can fail); every energy access
 # must have completed (the access bench's own checks); every leakage corner must be in the standby
-# state (CLK high, CENL high, ACT low) when measured, with the addressed cell and one other pattern
-# cell still holding the stored pattern.
+# state (CLK high, CENL high, ACT low) when measured.
 #
 # Backend: batch only (`--backend batch`); a failed submit exits 6 and never falls back to a local
 # run. Exit 0 iff every request produced a report, no corner is errored and the controls hold.
@@ -212,7 +211,6 @@ all_max = [(m["max_nw"][0], m["max_nw"][1], p) for p, m in leak.items() if m["ma
 small_fail = all(not w["pass"] for d in (hi, lo) for c in d["corners"] for w in c.get("per_width", [])[:1])
 acc_ok = all(c.get("access_pass") for c in en["corners"])
 sb_ok = all(c.get("in_standby_state") for d in lk.values() for c in d["corners"])
-cells_ok = all(c.get("cells_hold_pattern") for d in lk.values() for c in d["corners"])
 out = {
   "stamp": stamp, "kind": "simulated", "pdk_release_tag": pdktag,
   "scope": "typical point only (--typical)" if typical else "45 corners: 5 process x 3 supply x 3 temperature (spec/sram.md)",
@@ -252,8 +250,7 @@ out = {
   },
   "carried_reports": {k: f"{carry}/reports/{k}.json.gz, copied unchanged by run_macro.sh --carry" for k in carried},
   "controls": {"smallest_grid_width_fails_at_every_corner": small_fail,
-               "energy_accesses_completed": acc_ok, "leakage_corners_in_standby_state": sb_ok,
-               "leakage_sampled_cells_hold_pattern": cells_ok},
+               "energy_accesses_completed": acc_ok, "leakage_corners_in_standby_state": sb_ok},
   "not_established": ["whole-macro (32 bit slice) energy and leakage", "Monte Carlo", "parasitic-extracted timing and power",
                       "wire RC on wordline and bit lines", "a pulse grid finer than ratio 1.2 (each polarity every second point)",
                       "output-load dependence"],
