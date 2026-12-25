@@ -71,9 +71,9 @@ over the macro would be millions of lattice nodes per layer, and here it is not 
 is first brought to an **escape pin** on the edge of its own cell.
 
 * ``route_slice_escape`` brings the nine ``bit_slice`` ports the macro connects (``SLICE_PORTS``) down to Metal2
-  pins at reserved offsets on the slice's bottom edge, ``SLICE_ESCAPE_H`` below the column path, with the same
-  ``MazeRouter``. The slice is one cell placed 32 times, so slice *i*'s pins are at a known x and the escape is
-  drawn once; every shape of the neighbouring slices is an obstacle, which is what keeps a wire M2.b from its
+  pins on the slice's bottom edge, ``SLICE_ESCAPE_H`` below the column path, with the same ``MazeRouter``. A
+  search over net orders picks each pin's x. The slice is one cell placed 32 times, so the escape is drawn once and
+  slice *i*'s pins are the same offsets one slice pitch apart; every shape of the neighbouring slices is an obstacle, which is what keeps a wire M2.b from its
   own mirror image. The wires leave the cells on the strip between the cells' right edge and the neighbouring
   slice, which ``SLICE_MARGIN`` sizes so that the escape routes with the body-tie Metal2 pads honoured.
 * ``route_hier`` brings the ports of ``BLOCK_ESCAPES`` out to a pin on one edge of their block -- Metal3 off a
@@ -252,10 +252,9 @@ CHANNEL_MARGIN = 1.0  # um kept clear at each end of the fan-out channel (>= M3.
 LANE_CLEAR = 1.5  # um between a block edge and the first routing lane beside it
 # The control block's outputs that fan out to all 32 slices: one Metal3 trunk each in the channel.
 GLOBAL_NETS = ("PRE_B", "SEL0", "SEL0B", "SEL1", "SEL1B", "SAE", "WE")
-# The nine ``bit_slice`` ports the macro connects, and their escape-pin offset (um) in the slice's own frame. The
-# offsets are PIN_LANE apart from PIN_LANE / 2 inside the slice pitch, so a pin keeps M2.b from the mirror pin of
-# the neighbouring slice (the span, 8 * PIN_LANE, is under one pitch less twice that margin).
-# The pin order follows the ports' terminal x inside the column path, so the escapes cross as little as possible.
+# The nine ``bit_slice`` ports the macro connects. Their escape pins are not at fixed offsets: the search of
+# ``route_slice_escape`` puts each on a free Metal3 lane, PIN_LANE from the others. SLICE_PIN_X0 and the number of
+# ports only size the routing window, inside one slice pitch.
 SLICE_PORTS = ("PRE_B", "DOUT", "SEL0", "SEL1", "SAE", "DIN", "WE", "SEL0B", "SEL1B")
 SLICE_PIN_X0 = 0.15
 # Ports the macro-level fan-out brings out of each periphery block, and the edge it brings them out on.
@@ -1391,11 +1390,12 @@ class Gen:
         return out
 
     def route_slice_escape(self, cell: kdb.Cell) -> None:
-        """Bring the nine ``bit_slice`` ports the macro fans out (``SLICE_PORTS``) down to a reserved Metal2 escape
+        """Bring the nine ``bit_slice`` ports the macro fans out (``SLICE_PORTS``) down to a Metal2 escape
         pin on the slice's own bottom edge, ``SLICE_ESCAPE_H`` below the column path (issue #107).
 
-        The slice is one cell placed 32 times, so the escape is drawn once and the pin of slice *i* sits at
-        ``i * 2 * W_CELL + SLICE_PIN_X0 + k * PIN_LANE``: the macro level knows every pin without searching. The
+        The slice is one cell placed 32 times, so the escape is drawn once and each pin of slice *i* sits
+        ``i * 2 * W_CELL`` right of the same pin of slice 0. Its x within the slice is the Metal3 lane the search
+        chose; the macro level reads it from ``escape_report["bit_slice"]["pins"]``. The
         column-path cells' own nets, the bit-line jogs and lanes and the tie pads are obstacles, and so is every
         shape of the neighbouring slices (the same shapes a slice pitch away), which is what keeps a wire M2.b
         clear of its own mirror image. ``PRE_B`` is the one port with two terminals in the slice (both
@@ -1408,7 +1408,6 @@ class Gen:
         y_pin = ((self.colpath_bottom - dbu(SLICE_ESCAPE_H)) // STEP) * STEP
         box = kdb.Box(dbu(x_lo - M2_W / 2), y_pin - dbu(M2_W / 2), dbu(x_hi + M2_W / 2), self.colpath_top)
         win = kdb.Box(box.left - KEEP, box.bottom - KEEP, box.right + KEEP, box.top + KEEP)
-        goals = {p: (x_lo + k * PIN_LANE, y_pin * DBU) for k, p in enumerate(SLICE_PORTS)}
 
         by_net: dict[str, list[tuple[float, float, bool]]] = {}
         own_boxes: list[tuple[int, str, kdb.Box]] = []
@@ -1422,7 +1421,7 @@ class Gen:
             dx, dy = off
             port_net = dict(zip(self.nl[inst.ref].ports, inst.nets))
             for port, n in zip(self.nl[inst.ref].ports, inst.nets):
-                if n in goals:
+                if n in SLICE_PORTS:
                     t = self.terminal(inst.ref, port)
                     assert t is not None, (inst.name, port)
                     by_net.setdefault(n, []).append((t[0] + dx * DBU, t[1] + dy * DBU,
@@ -1478,11 +1477,9 @@ class Gen:
             mz.via_near.update((vi + a, vj + b) for a in range(-near, near + 1) for b in range(-near, near + 1))
         pins: dict[str, tuple[float, float, int]] = {}
         report = {"routed": {}, "failed": [], "pins": pins}
-        # Backtracking search over (net, lane) choices (issue #107). Greedy lane assignment cannot be made to work
-        # on the BLBM-joined leaf field: whichever order is fixed, exactly one net gets walled off by the others'
-        # committed wires. Each trial runs on a deep copy of the router, so a failed branch commits nothing; at
-        # every level the net with the fewest routable lanes goes next (forward checking: a net with none prunes
-        # the branch), and a node budget bounds the search.
+        # A search over net orders (issue #107): on the BLBM-joined leaf field a fixed greedy order walls a net off
+        # behind the others' committed wires. Each trial routes on a clone of the router, so a failed one commits
+        # nothing. See the move-to-front loop below; its limits count trials, not the maze work inside one.
         for n in SLICE_PORTS:
             for x, y, landed in by_net[n]:
                 if not landed:
@@ -1586,7 +1583,7 @@ class Gen:
                 report["routed"][n] = len(by_net[n]) + 1
                 pins[n] = (round(lx, 3), round(y_pin * DBU, 3), 0)  # Metal2: the macro runs on down
         report["dangling"] = sorted(n for n, v in self.slice_port_terms().items()
-                                    if len(v) == 1 and n not in goals)
+                                    if len(v) == 1 and n not in SLICE_PORTS)
         assert not report["failed"], f"bit_slice escape failed for {report['failed']}"
         self.escape_pins["bit_slice"] = pins
         self.escape_report["bit_slice"] = report
@@ -1715,8 +1712,8 @@ class Gen:
         """Wire the macro's inter-block nets: the global control fan-out to all 32 slices, the latched address and
         control bits across the left block, and the per-slice ``DL`` / ``DOUT`` (issue #107).
 
-        Every terminal is already on an escape pin (``escape_pins``: one per block port, and nine per slice at a
-        reserved offset in the slice pitch), so this is a channel router with reserved tracks, not a maze --
+        Every terminal is already on an escape pin (``escape_pins``: one per block port, and nine per slice at the
+        same offsets every slice pitch), so this is a channel router with reserved tracks, not a maze --
         deterministic, and checkable by construction:
 
         * **channel**: one horizontal Metal3 **trunk** per net of ``trunk_nets`` in the band between the slices'
