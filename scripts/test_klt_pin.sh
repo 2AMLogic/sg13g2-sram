@@ -35,26 +35,33 @@ make_repo() {
   printf '%s' "$r"
 }
 
-# 2. Both workflows match -> succeeds
-R="$(make_repo match)"
+# 2. signoff.yml alone carries the pin -> succeeds
+R="$(make_repo pin)"
 printf 'env:\n  KLT_VERSION: "1.2.3"\n' >"$R/.github/workflows/signoff.yml"
-printf 'env:\n  KLT_VERSION: "1.2.3"\n' >"$R/.github/workflows/ci.yml"
 OUT="$(bash -c 'set -euo pipefail; source "$1/scripts/klt_pin.sh"; signoff_klt_pin' _ "$R" 2>"$TMP/err")"
 if [ "$OUT" = "1.2.3" ]; then
-  ok "matching signoff.yml and ci.yml -> 1.2.3"
+  ok "signoff.yml pin -> 1.2.3"
 else
-  fail "matching workflows: got '$OUT' (err: $(cat "$TMP/err"))"
+  fail "signoff.yml pin: got '$OUT' (err: $(cat "$TMP/err"))"
 fi
 
-# 3. Only signoff.yml present (no ci.yml) -> succeeds
-R="$(make_repo signoff-only)"
-printf 'env:\n  KLT_VERSION: "2.0.1"\n' >"$R/.github/workflows/signoff.yml"
-OUT="$(bash -c 'set -euo pipefail; source "$1/scripts/klt_pin.sh"; signoff_klt_pin' _ "$R" 2>"$TMP/err")"
-if [ "$OUT" = "2.0.1" ]; then
-  ok "signoff.yml without ci.yml -> 2.0.1"
-else
-  fail "signoff-only: got '$OUT' (err: $(cat "$TMP/err"))"
-fi
+# 3. ci.yml is not consulted (issue #330): a pinless, a different or an
+#    unparseable KLT_VERSION there leaves the signoff.yml pin unchanged
+R="$(make_repo ci-ignored)"
+printf 'env:\n  KLT_VERSION: "0.9.2"\n' >"$R/.github/workflows/signoff.yml"
+for case_name in pinless different unparseable; do
+  case "$case_name" in
+    pinless)     printf 'name: CI\non: [push]\n' >"$R/.github/workflows/ci.yml" ;;
+    different)   printf 'env:\n  KLT_VERSION: "0.9.1"\n' >"$R/.github/workflows/ci.yml" ;;
+    unparseable) printf 'env:\n  KLT_VERSION: ""\n' >"$R/.github/workflows/ci.yml" ;;
+  esac
+  OUT="$(bash -c 'set -euo pipefail; source "$1/scripts/klt_pin.sh"; signoff_klt_pin' _ "$R" 2>"$TMP/err")"
+  if [ "$OUT" = "0.9.2" ]; then
+    ok "ci.yml ($case_name) not consulted -> 0.9.2"
+  else
+    fail "ci.yml ($case_name) not consulted: got '$OUT' (err: $(cat "$TMP/err"))"
+  fi
+done
 
 # 4. Missing signoff.yml -> fails with diagnostic
 R="$(make_repo missing)"
@@ -83,34 +90,9 @@ for case_name in empty none commented; do
   fi
 done
 
-# 6. signoff.yml and ci.yml disagree -> fails with mismatch diagnostic
-R="$(make_repo mismatch)"
-printf 'env:\n  KLT_VERSION: "0.9.2"\n' >"$R/.github/workflows/signoff.yml"
-printf 'env:\n  KLT_VERSION: "0.9.1"\n' >"$R/.github/workflows/ci.yml"
-if bash -c 'set -euo pipefail; source "$1/scripts/klt_pin.sh"; signoff_klt_pin' _ "$R" >"$TMP/out" 2>"$TMP/err"; then
-  fail "workflow mismatch unexpectedly succeeded"
-elif grep -q 'KLT_VERSION mismatch' "$TMP/err"; then
-  ok "signoff.yml/ci.yml mismatch refused"
-else
-  fail "workflow mismatch: unexpected stderr '$(cat "$TMP/err")'"
-fi
-
-# 7. Unparseable ci.yml when present -> fails
-R="$(make_repo bad-ci)"
-printf 'env:\n  KLT_VERSION: "0.9.2"\n' >"$R/.github/workflows/signoff.yml"
-printf 'env:\n  KLT_VERSION: ""\n' >"$R/.github/workflows/ci.yml"
-if bash -c 'set -euo pipefail; source "$1/scripts/klt_pin.sh"; signoff_klt_pin' _ "$R" >"$TMP/out" 2>"$TMP/err"; then
-  fail "unparseable ci.yml unexpectedly succeeded"
-elif grep -q 'cannot parse KLT_VERSION' "$TMP/err"; then
-  ok "unparseable ci.yml refused"
-else
-  fail "unparseable ci.yml: unexpected stderr '$(cat "$TMP/err")'"
-fi
-
-# 8. Explicit workflow override reads only the supplied file
+# 6. Explicit workflow override reads only the supplied file
 R="$(make_repo override)"
 printf 'env:\n  KLT_VERSION: "0.9.2"\n' >"$R/.github/workflows/signoff.yml"
-printf 'env:\n  KLT_VERSION: "0.0.0"\n' >"$R/.github/workflows/ci.yml"
 printf 'env:\n  KLT_VERSION: "9.8.7"\n' >"$R/custom.yml"
 OUT="$(bash -c 'set -euo pipefail; source "$1/scripts/klt_pin.sh"; signoff_klt_pin "$1/custom.yml"' _ "$R" 2>"$TMP/err")"
 if [ "$OUT" = "9.8.7" ]; then
@@ -119,7 +101,7 @@ else
   fail "explicit workflow override: got '$OUT' (err: $(cat "$TMP/err"))"
 fi
 
-# 9. signoff_klt invokes uvx with pinned klayout-tools, preserves arg boundaries and exit code
+# 7. signoff_klt invokes uvx with pinned klayout-tools, preserves arg boundaries and exit code
 mkdir -p "$TMP/bin"
 cat >"$TMP/bin/uvx" <<'EOS'
 #!/usr/bin/env bash
@@ -130,7 +112,6 @@ chmod +x "$TMP/bin/uvx"
 
 R="$(make_repo runner)"
 printf 'env:\n  KLT_VERSION: "0.9.2"\n' >"$R/.github/workflows/signoff.yml"
-printf 'env:\n  KLT_VERSION: "0.9.2"\n' >"$R/.github/workflows/ci.yml"
 STUB_ARGV="$TMP/argv.txt" PATH="$TMP/bin:$PATH" \
   bash -c 'set -euo pipefail; source "$1/scripts/klt_pin.sh"; signoff_klt drc --check "path with spaces.json"' _ "$R"
 EXPECTED_ARGV=$'--from\nklayout-tools==0.9.2\nklt\ndrc\n--check\npath with spaces.json'
@@ -149,8 +130,8 @@ else
   fail "signoff_klt exit propagation: expected 3, got $RC"
 fi
 
-# 10-12. The macro CI install step (layout-macro-tests.yml) installs the pin
-#        signoff_klt_pin resolves, not a literal (issue #320).
+# 8-10. The CI install steps (layout-macro-tests.yml, ci.yml) install the pin
+#        signoff_klt_pin resolves, not a literal (issues #320, #330).
 # step_run WORKFLOW "STEP NAME" -> the step's run script: a plain scalar, or a
 # block body dedented. Nonzero when the step or its run is absent.
 step_run() { # workflow step-name
@@ -189,52 +170,56 @@ run_install_step() { # dir
 # with_pin WORKFLOW PIN -> the workflow with its KLT_VERSION declaration rewritten.
 with_pin() { sed "s/KLT_VERSION: \"[^\"]*\"/KLT_VERSION: \"$2\"/" "$1"; }
 
-# make_macro_repo NAME SIGNOFF_PIN CI_PIN -> sets R to a scratch copy of the pin
-# helper, the install step and both KLT_VERSION workflows.
-make_macro_repo() { # name signoff-pin ci-pin
+# make_install_repo NAME PIN -> sets R to a scratch copy of the pin helper, the
+# install step and signoff.yml.
+make_install_repo() { # name pin
   R="$TMP/$1"
+  rm -rf "$R"
   mkdir -p "$R/scripts" "$R/.github/workflows"
   cp "$SRC/scripts/klt_pin.sh" "$R/scripts/"
   cp "$TMP/install-step.sh" "$R/install-step.sh"
   with_pin "$SRC/.github/workflows/signoff.yml" "$2" >"$R/.github/workflows/signoff.yml"
-  with_pin "$SRC/.github/workflows/ci.yml" "$3" >"$R/.github/workflows/ci.yml"
 }
 
-STEP="$(step_run "$SRC/.github/workflows/layout-macro-tests.yml" "Install pinned klayout-tools")" \
-  || fail "macro workflow: no run script for the klayout-tools install step"
-printf '%s\n' "$STEP" >"$TMP/install-step.sh"
+pip_argv() { cat "$TMP/pip-argv.txt" 2>/dev/null; }
 
-# 10. Committed declarations: the step installs the signoff.yml pin
-rm -f "$TMP/pip-argv.txt"
-if run_install_step "$SRC" && [ "$(cat "$TMP/pip-argv.txt" 2>/dev/null)" = $'install\nklayout-tools=='"$EXPECTED_PIN" ]; then
-  ok "macro install step at the committed pin -> klayout-tools==$EXPECTED_PIN"
-else
-  fail "macro install step at the committed pin: pip argv '$(cat "$TMP/pip-argv.txt" 2>/dev/null)' (err: $(cat "$TMP/err"))"
-fi
+for wf in layout-macro-tests.yml ci.yml; do
+  STEP="$(step_run "$SRC/.github/workflows/$wf" "Install pinned klayout-tools")" \
+    || { fail "$wf: no run script for the klayout-tools install step"; continue; }
+  printf '%s\n' "$STEP" >"$TMP/install-step.sh"
 
-# 11. Bumping only the two declarations moves the macro install with them
-make_macro_repo bump 0.9.3 0.9.3
-rm -f "$TMP/pip-argv.txt"
-if run_install_step "$R" && [ "$(cat "$TMP/pip-argv.txt" 2>/dev/null)" = $'install\nklayout-tools==0.9.3' ]; then
-  ok "two-declaration bump -> macro step installs klayout-tools==0.9.3"
-else
-  fail "two-declaration bump: pip argv '$(cat "$TMP/pip-argv.txt" 2>/dev/null)' (err: $(cat "$TMP/err"))"
-fi
-
-# 12. Declarations that disagree or cannot be read stop the step before pip runs
-for case_name in mismatch missing; do
-  make_macro_repo "stop-$case_name" 0.9.2 0.9.1
-  case "$case_name" in
-    mismatch) diag='KLT_VERSION mismatch' ;;
-    missing)  rm "$R/.github/workflows/signoff.yml"; diag='does not exist' ;;
-  esac
+  # 8. Committed declaration: the step installs the signoff.yml pin
   rm -f "$TMP/pip-argv.txt"
-  run_install_step "$R"; RC=$?
-  if [ "$RC" -ne 0 ] && [ ! -e "$TMP/pip-argv.txt" ] && grep -q "$diag" "$TMP/err"; then
-    ok "bad declarations ($case_name): step exits before pip"
+  if run_install_step "$SRC" && [ "$(pip_argv)" = $'install\nklayout-tools=='"$EXPECTED_PIN" ]; then
+    ok "$wf install step at the committed pin -> klayout-tools==$EXPECTED_PIN"
   else
-    fail "bad declarations ($case_name): rc=$RC pip-argv='$(cat "$TMP/pip-argv.txt" 2>/dev/null)' (err: $(cat "$TMP/err"))"
+    fail "$wf install step at the committed pin: pip argv '$(pip_argv)' (err: $(cat "$TMP/err"))"
   fi
+
+  # 9. Bumping only signoff.yml moves the install step with it
+  make_install_repo "$wf-bump" 0.9.3
+  rm -f "$TMP/pip-argv.txt"
+  if run_install_step "$R" && [ "$(pip_argv)" = $'install\nklayout-tools==0.9.3' ]; then
+    ok "signoff.yml bump -> $wf step installs klayout-tools==0.9.3"
+  else
+    fail "signoff.yml bump ($wf): pip argv '$(pip_argv)' (err: $(cat "$TMP/err"))"
+  fi
+
+  # 10. A pin that cannot be read stops the step before pip runs
+  for case_name in missing unparseable; do
+    make_install_repo "$wf-stop-$case_name" 0.9.2
+    case "$case_name" in
+      missing)     rm "$R/.github/workflows/signoff.yml"; diag='does not exist' ;;
+      unparseable) printf 'env:\n  KLT_VERSION: ""\n' >"$R/.github/workflows/signoff.yml"; diag='cannot parse KLT_VERSION' ;;
+    esac
+    rm -f "$TMP/pip-argv.txt"
+    run_install_step "$R"; RC=$?
+    if [ "$RC" -ne 0 ] && [ ! -e "$TMP/pip-argv.txt" ] && grep -q "$diag" "$TMP/err"; then
+      ok "unreadable pin ($case_name): $wf step exits before pip"
+    else
+      fail "unreadable pin ($case_name, $wf): rc=$RC pip-argv='$(pip_argv)' (err: $(cat "$TMP/err"))"
+    fi
+  done
 done
 
 if [ "$FAILS" -eq 0 ]; then

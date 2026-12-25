@@ -3,10 +3,72 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage agent. Newest first.
 
+## Archives
+
+- [2026-10](work_log/WORK_LOG_2026-10.md)
+
 ## Entries
+
+### 2026-12-24
+
+- **PR #384**: Bump Repo Skills 0.29.20 -> 0.29.29
+- **PR #385**: chore(loom): resync installed Loom to v0.20.176
+
+### 2026-12-22
+
+- **PR #382**: chore(loom): resync installed Loom to v0.20.165
+- **PR #379**: feat(sim/array): phase the word readback campaign behind a pilot
+- **PR #380**: chore(loom): resync installed Loom to v0.20.164
+- **PR #377**: feat(sim/array): add full-word macro readback bench generator
+
+### 2026-12-21
+
+- **PR #376**: fix: mint item 2 at the signoff pin instead of refusing it
+- **PR #371**: docs: refresh the roadmap to 2026-12-21
+- **Issue #375** (closed): Remove attest/mint.sh's item 2 refusal: the 0.9.2 pin mints item 2, and the recipe it prints pins 0.9.1
+
+### 2026-12-17
+
+- **PR #367**: Bump Repo Skills 0.26.1 -> 0.29.20
+
+### 2026-12-16
+
+- **PR #366**: chore(loom): resync installed Loom to v0.20.144
+- **PR #365**: chore(loom): resync installed Loom to v0.20.136
+
+### 2026-12-13
+
+- **PR #357**: chore(loom): resync installed Loom to v0.20.125
+- **PR #81**: docs(spec): pin the write-margin definition in a decision record
+- **PR #363**: feat(sim): generate SRAM characterization table by measurement scope
+- **PR #360**: feat(sim/array): add deterministic PVT write signoff evidence
+- **Issue #361** (closed): T1 item 8 — separate measured bitcell margins from macro-level requirements
+- **Issue #71** (closed): spec: write-margin definition under-specified
+- **Issue #358** (closed): Collect deterministic SRAM write signoff evidence across PVT
+
+### 2026-12-08
+
+- **PR #353**: fix(design): resolve xschem's devices/ library from XSCHEM_SHAREDIR in xschemrc
+- **PR #351**: feat(sim/array): driven-column write-margin Monte Carlo, both polarities on one draw
+- **PR #350**: chore(loom): resync installed Loom to v0.20.112
+- **PR #348**: fix(sim/array): fail an access corner on a non-finite voltage
+- **Issue #352** (closed): design/netlist.sh --check is unrunnable on the dispatch workers: xschem cannot resolve lab_pin
+- **Issue #349** (closed): Measure driven-column write margin for both polarities on the same Monte Carlo draw
+- **Issue #329** (closed): characterize: dynamic and leakage power of the 256x32 macro
+- **Issue #347** (closed): sim: access reducer grades a corner as passing on a non-finite (+inf) voltage
 
 ### 2026-12-07
 
+- **PR #80**: docs: add decision record for area, min-clock-pulse, power and retention spec rows
+- **PR #343**: chore(loom): resync installed Loom to v0.20.108
+- **PR #342**: chore(loom): resync installed Loom to v0.20.103
+- **PR #340**: fix: drop the stale klt CI-pin literal from the item-9 inventory
+- **PR #341**: refactor: drop ci.yml's duplicate KLT_VERSION and its mismatch check
+- **PR #336**: chore(loom): resync installed Loom to v0.20.101
+- **Issue #74** (closed): spec: no area target, min-clock-pulse, power or retention rows
+- **Issue #344** (closed): spec: write-margin record's netlist-closure table reads as a design change after a comments-only bench edit
+- **Issue #332** (closed): Drop the klt pin copy from the item-9 inventory: a seventh synced site the 0.9.2 bump missed
+- **Issue #330** (closed): Drop duplicate KLT_VERSION in ci.yml and its mismatch check
 - **PR #338**: refactor: route both write verdicts through one flip_within pulse-window rule
 - **PR #335**: fix: route the negative-control netlist rewrites through one weaken helper
 - **Issue #337** (closed): Share the write-verdict pulse-window rule: #325 and #327 fixed the same defect in two copies
@@ -286,28 +348,3 @@ triage agent. Newest first.
 - **PR #32**: docs: README spec table, reproduction steps and item 10 attestation (klt 0.8.0)
 - **Issue #25** (closed): T1 item 10 (repo hygiene): README reproduction steps and spec table, klt signoff --attest 10
 
-### 2026-10-23
-
-- **PR #21**: feat: 6T bitcell reference cell with hold/read SNM and write margin over 45 corners
-- **Issue #18** (closed): design+sim: SG13G2 6T bitcell schematic and hold/read SNM + 1 ns write-margin bench (typical corner, then the 45-corner grid)
-- **PR #6**: chore: vendor gf180-sram PDK-free harness via reuse.lock.json and test it in CI
-- **PR #19**: ci: add klt signoff manifest and byte-compare workflow
-- **Issue #4** (closed): Port of gf180-sram: take the PDK-independent sim harness and CI checkers by pinned reference (reuse.lock.json)
-- **Issue #17** (closed): T1 item 10: commit a klt signoff block manifest, vendored checklist and a signoff CI job as the verdict of record
-
-### 2026-10-21
-
-- **PR #12**: Bump Repo Skills 0.24.3 -> 0.24.7
-
-### 2026-10-19
-
-- **PR #10**: refactor(sim): take OpenVAF tag from build-osdi.sh and drop duplicate pins in pdk.json
-- **Issue #9** (closed): Remove duplicated osdi_toolchain block from sim/pdk.json: false 'not consumed' claim, second copy of vendored pins
-
-### 2026-10-17
-
-- **PR #8**: feat(sim): pin IHP-Open-PDK, vendor OSDI build, add four-device smoke record
-- **PR #7**: docs(spec): propose SG13G2 SRAM spec, porting plan and bitcell decision
-- **PR #1**: chore(loom): Install Loom 0.19.1181
-- **Issue #5** (closed): T1 item 9: pin IHP-Open-PDK, adopt the sibling OSDI model build by pinned reference, and commit a smoke simulation
-- **Issue #2** (closed): Draft and ratify the target spec

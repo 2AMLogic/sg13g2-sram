@@ -1,0 +1,2688 @@
+{
+  "kind": "simulated",
+  "provenance": {
+    "paired_trip_tt": {
+      "job_ids": [
+        "klt-sim-34b150e20694"
+      ],
+      "shard_count": 1,
+      "client_klt_version": "0.10.3.dev41+g66af5b831e53",
+      "runner_klt_versions": [
+        "0.10.0"
+      ],
+      "pdk_pin": {
+        "source": "IHP-GmbH/IHP-Open-PDK",
+        "release_tag": "v0.3.0",
+        "tarball_sha256": "f6afb7a8d2adf3e40acd3fd2c7892fc93510e6f760565409a8df2b5b242254fc",
+        "variant": "ihp-sg13g2",
+        "ngspice_model_sources": {
+          "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+          "directory": "ihp-sg13g2/libs.tech/ngspice/models",
+          "sha256": {
+            "cornerMOSlv.lib": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+            "sg13g2_moslv_mod.lib": "124c48af28aee8f4788170b50dbb4d798e7d830c6bb37516f749e16f676fa9db",
+            "sg13g2_moslv_mismatch.lib": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e",
+            "sg13g2_moslv_mod_mismatch.lib": "67672ffa1f224294a90270f687d11b804a24dbf268071c5cd98923ab1b3e2f84",
+            "sg13g2_moslv_stat.lib": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52",
+            "sg13g2_moslv_parm.lib": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+          }
+        }
+      },
+      "client_pdk": {
+        "name": "ihp-sg13g2",
+        "source": "PDK_ROOT environment variable",
+        "version": "fetched:0.3.0",
+        "install": {
+          "sha256": "b3943b5757f106b62bf54d3477f76e4ea6deed9ff3e9772dab598e03b9f4b863",
+          "version": "0.3.0",
+          "via": "artifact-broker",
+          "synced": "2026-11-23T06:50:35Z"
+        },
+        "store_layout": "flat"
+      },
+      "pdk_revision_asserted": {
+        "value": "v0.3.0",
+        "scope": "caller-asserted"
+      },
+      "pdk_revision_comparison": {
+        "status": "not_comparable",
+        "reason": "worker_stamp_unavailable",
+        "worker_stamp": {
+          "variant": "ihp-sg13g2",
+          "stamp_scheme": null,
+          "stamp_sha256": null,
+          "stamp_scope": "image"
+        }
+      },
+      "model_sources_match_pin": true,
+      "all_shards_staged_models_match": true,
+      "all_shards_osdi_preload_match": true,
+      "client_engine_build": {
+        "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+        "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+        "probe": "ok",
+        "reason": null
+      },
+      "all_shards_engine_banner_match": true,
+      "all_shards_engine_binary_match": false,
+      "shards": [
+        {
+          "job_id": "klt-sim-34b150e20694",
+          "worker_pdk": {
+            "variant": "ihp-sg13g2",
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "models_staged": true,
+            "stamp_scope": "image",
+            "install": {
+              "sha256": "69caffe62d31bd011923bb46dca27a751939a76cfc092b0482d4ee2f4cc933c3",
+              "version": "0.3.0",
+              "via": null,
+              "synced": null
+            },
+            "store_layout": "flat"
+          },
+          "worker_model_inputs": [
+            {
+              "name": "cornerMOSlv.lib",
+              "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+            },
+            {
+              "name": "sg13g2_moslv_mod.lib",
+              "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+            },
+            {
+              "name": "sg13g2_moslv_mismatch.lib",
+              "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+            },
+            {
+              "name": "sg13g2_moslv_mod_mismatch.lib",
+              "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+            },
+            {
+              "name": "sg13g2_moslv_stat.lib",
+              "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+            },
+            {
+              "name": "sg13g2_moslv_parm.lib",
+              "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+            }
+          ],
+          "staged_models_match": true,
+          "worker_osdi_preload": [
+            {
+              "name": "psp103.osdi",
+              "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+            },
+            {
+              "name": "psp103_nqs.osdi",
+              "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+            },
+            {
+              "name": "r3_cmc.osdi",
+              "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+            },
+            {
+              "name": "mosvar.osdi",
+              "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+            }
+          ],
+          "osdi_preload_matches": true,
+          "worker_engine_build": {
+            "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+            "binary_sha256": "e12148baf532d879d2e2053cecc5b498680bd4156a0dc3f69ce4f83e741e1314"
+          },
+          "banner_matches_client": true,
+          "binary_matches_client": false
+        }
+      ],
+      "sections_loaded": [
+        "mos_tt"
+      ],
+      "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+      "staged_model_files": [
+        {
+          "name": "cornerMOSlv.lib",
+          "field": "models.lib",
+          "kind": "library",
+          "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+          "rewritten": true,
+          "source_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+          "transform": "include-path-rewrite"
+        },
+        {
+          "name": "sg13g2_moslv_mod.lib",
+          "field": "models.lib",
+          "kind": "dependency",
+          "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332",
+          "rewritten": true,
+          "source_sha256": "124c48af28aee8f4788170b50dbb4d798e7d830c6bb37516f749e16f676fa9db",
+          "transform": "include-path-rewrite"
+        },
+        {
+          "name": "sg13g2_moslv_mismatch.lib",
+          "field": "models.lib",
+          "kind": "dependency",
+          "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e",
+          "rewritten": false,
+          "source_sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+        },
+        {
+          "name": "sg13g2_moslv_mod_mismatch.lib",
+          "field": "models.lib",
+          "kind": "dependency",
+          "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b",
+          "rewritten": true,
+          "source_sha256": "67672ffa1f224294a90270f687d11b804a24dbf268071c5cd98923ab1b3e2f84",
+          "transform": "include-path-rewrite"
+        },
+        {
+          "name": "sg13g2_moslv_stat.lib",
+          "field": "models.lib",
+          "kind": "dependency",
+          "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52",
+          "rewritten": false,
+          "source_sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+        },
+        {
+          "name": "sg13g2_moslv_parm.lib",
+          "field": "models.lib",
+          "kind": "dependency",
+          "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+          "rewritten": false,
+          "source_sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+        }
+      ],
+      "osdi_preload_runner_resolved": [
+        {
+          "name": "psp103.osdi",
+          "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+        },
+        {
+          "name": "psp103_nqs.osdi",
+          "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+        },
+        {
+          "name": "r3_cmc.osdi",
+          "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+        },
+        {
+          "name": "mosvar.osdi",
+          "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+        }
+      ],
+      "netlist_closure": [
+        {
+          "path": "sim/array/records/20261213T011450Z/benches/bench_paired_trip_tt.cir",
+          "scope": "repo",
+          "sha256": "232d92eeffdd11e1b284cd499653448b6d0ee54b1fa211efad1a32de4f4f164b"
+        },
+        {
+          "path": "sim/array/records/20261213T011450Z/benches/extracted_dut.spice",
+          "scope": "repo",
+          "sha256": "78250f9a3dc1a9c5b66bb28e07d6081fbe2ad5efca22aaf8f476ed34e1b6909c"
+        }
+      ],
+      "netlist_identity": "sha256:a07607fda976f37d86ea3b3df8cf44953b29cd302da3586b507e5c102b39c816"
+    },
+    "paired_fine_tt": {
+      "job_ids": [
+        "klt-sim-a0f77ceb1849"
+      ],
+      "shard_count": 1,
+      "client_klt_version": "0.10.3.dev41+g66af5b831e53",
+      "runner_klt_versions": [
+        "0.10.0"
+      ],
+      "pdk_pin": {
+        "source": "IHP-GmbH/IHP-Open-PDK",
+        "release_tag": "v0.3.0",
+        "tarball_sha256": "f6afb7a8d2adf3e40acd3fd2c7892fc93510e6f760565409a8df2b5b242254fc",
+        "variant": "ihp-sg13g2",
+        "ngspice_model_sources": {
+          "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+          "directory": "ihp-sg13g2/libs.tech/ngspice/models",
+          "sha256": {
+            "cornerMOSlv.lib": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+            "sg13g2_moslv_mod.lib": "124c48af28aee8f4788170b50dbb4d798e7d830c6bb37516f749e16f676fa9db",
+            "sg13g2_moslv_mismatch.lib": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e",
+            "sg13g2_moslv_mod_mismatch.lib": "67672ffa1f224294a90270f687d11b804a24dbf268071c5cd98923ab1b3e2f84",
+            "sg13g2_moslv_stat.lib": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52",
+            "sg13g2_moslv_parm.lib": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+          }
+        }
+      },
+      "client_pdk": {
+        "name": "ihp-sg13g2",
+        "source": "PDK_ROOT environment variable",
+        "version": "fetched:0.3.0",
+        "install": {
+          "sha256": "b3943b5757f106b62bf54d3477f76e4ea6deed9ff3e9772dab598e03b9f4b863",
+          "version": "0.3.0",
+          "via": "artifact-broker",
+          "synced": "2026-11-23T06:50:35Z"
+        },
+        "store_layout": "flat"
+      },
+      "pdk_revision_asserted": {
+        "value": "v0.3.0",
+        "scope": "caller-asserted"
+      },
+      "pdk_revision_comparison": {
+        "status": "not_comparable",
+        "reason": "worker_stamp_unavailable",
+        "worker_stamp": {
+          "variant": "ihp-sg13g2",
+          "stamp_scheme": null,
+          "stamp_sha256": null,
+          "stamp_scope": "image"
+        }
+      },
+      "model_sources_match_pin": true,
+      "all_shards_staged_models_match": true,
+      "all_shards_osdi_preload_match": true,
+      "client_engine_build": {
+        "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+        "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+        "probe": "ok",
+        "reason": null
+      },
+      "all_shards_engine_banner_match": true,
+      "all_shards_engine_binary_match": false,
+      "shards": [
+        {
+          "job_id": "klt-sim-a0f77ceb1849",
+          "worker_pdk": {
+            "variant": "ihp-sg13g2",
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "models_staged": true,
+            "stamp_scope": "image",
+            "install": {
+              "sha256": "69caffe62d31bd011923bb46dca27a751939a76cfc092b0482d4ee2f4cc933c3",
+              "version": "0.3.0",
+              "via": null,
+              "synced": null
+            },
+            "store_layout": "flat"
+          },
+          "worker_model_inputs": [
+            {
+              "name": "cornerMOSlv.lib",
+              "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+            },
+            {
+              "name": "sg13g2_moslv_mod.lib",
+              "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+            },
+            {
+              "name": "sg13g2_moslv_mismatch.lib",
+              "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+            },
+            {
+              "name": "sg13g2_moslv_mod_mismatch.lib",
+              "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+            },
+            {
+              "name": "sg13g2_moslv_stat.lib",
+              "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+            },
+            {
+              "name": "sg13g2_moslv_parm.lib",
+              "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+            }
+          ],
+          "staged_models_match": true,
+          "worker_osdi_preload": [
+            {
+              "name": "psp103.osdi",
+              "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+            },
+            {
+              "name": "psp103_nqs.osdi",
+              "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+            },
+            {
+              "name": "r3_cmc.osdi",
+              "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+            },
+            {
+              "name": "mosvar.osdi",
+              "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+            }
+          ],
+          "osdi_preload_matches": true,
+          "worker_engine_build": {
+            "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+            "binary_sha256": "e12148baf532d879d2e2053cecc5b498680bd4156a0dc3f69ce4f83e741e1314"
+          },
+          "banner_matches_client": true,
+          "binary_matches_client": false
+        }
+      ],
+      "sections_loaded": [
+        "mos_tt"
+      ],
+      "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+      "staged_model_files": [
+        {
+          "name": "cornerMOSlv.lib",
+          "field": "models.lib",
+          "kind": "library",
+          "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+          "rewritten": true,
+          "source_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+          "transform": "include-path-rewrite"
+        },
+        {
+          "name": "sg13g2_moslv_mod.lib",
+          "field": "models.lib",
+          "kind": "dependency",
+          "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332",
+          "rewritten": true,
+          "source_sha256": "124c48af28aee8f4788170b50dbb4d798e7d830c6bb37516f749e16f676fa9db",
+          "transform": "include-path-rewrite"
+        },
+        {
+          "name": "sg13g2_moslv_mismatch.lib",
+          "field": "models.lib",
+          "kind": "dependency",
+          "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e",
+          "rewritten": false,
+          "source_sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+        },
+        {
+          "name": "sg13g2_moslv_mod_mismatch.lib",
+          "field": "models.lib",
+          "kind": "dependency",
+          "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b",
+          "rewritten": true,
+          "source_sha256": "67672ffa1f224294a90270f687d11b804a24dbf268071c5cd98923ab1b3e2f84",
+          "transform": "include-path-rewrite"
+        },
+        {
+          "name": "sg13g2_moslv_stat.lib",
+          "field": "models.lib",
+          "kind": "dependency",
+          "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52",
+          "rewritten": false,
+          "source_sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+        },
+        {
+          "name": "sg13g2_moslv_parm.lib",
+          "field": "models.lib",
+          "kind": "dependency",
+          "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+          "rewritten": false,
+          "source_sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+        }
+      ],
+      "osdi_preload_runner_resolved": [
+        {
+          "name": "psp103.osdi",
+          "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+        },
+        {
+          "name": "psp103_nqs.osdi",
+          "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+        },
+        {
+          "name": "r3_cmc.osdi",
+          "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+        },
+        {
+          "name": "mosvar.osdi",
+          "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+        }
+      ],
+      "netlist_closure": [
+        {
+          "path": "sim/array/records/20261213T011450Z/benches/bench_paired_fine_tt.cir",
+          "scope": "repo",
+          "sha256": "b22ebec07777b456e6237d0033911b0b56d723f761cd4e9b765f07cb5bf99272"
+        },
+        {
+          "path": "sim/array/records/20261213T011450Z/benches/extracted_dut.spice",
+          "scope": "repo",
+          "sha256": "78250f9a3dc1a9c5b66bb28e07d6081fbe2ad5efca22aaf8f476ed34e1b6909c"
+        }
+      ],
+      "netlist_identity": "sha256:e163787c65b8b111b9b2861f4777c42954e8c245eb1a4c25d6e9bc8ec6d20494"
+    },
+    "paired_trip_fs": {
+      "job_ids": [
+        "klt-sim-7bb5990fadfe"
+      ],
+      "shard_count": 1,
+      "client_klt_version": "0.10.3.dev41+g66af5b831e53",
+      "runner_klt_versions": [
+        "0.10.0"
+      ],
+      "pdk_pin": {
+        "source": "IHP-GmbH/IHP-Open-PDK",
+        "release_tag": "v0.3.0",
+        "tarball_sha256": "f6afb7a8d2adf3e40acd3fd2c7892fc93510e6f760565409a8df2b5b242254fc",
+        "variant": "ihp-sg13g2",
+        "ngspice_model_sources": {
+          "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+          "directory": "ihp-sg13g2/libs.tech/ngspice/models",
+          "sha256": {
+            "cornerMOSlv.lib": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+            "sg13g2_moslv_mod.lib": "124c48af28aee8f4788170b50dbb4d798e7d830c6bb37516f749e16f676fa9db",
+            "sg13g2_moslv_mismatch.lib": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e",
+            "sg13g2_moslv_mod_mismatch.lib": "67672ffa1f224294a90270f687d11b804a24dbf268071c5cd98923ab1b3e2f84",
+            "sg13g2_moslv_stat.lib": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52",
+            "sg13g2_moslv_parm.lib": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+          }
+        }
+      },
+      "client_pdk": {
+        "name": "ihp-sg13g2",
+        "source": "PDK_ROOT environment variable",
+        "version": "fetched:0.3.0",
+        "install": {
+          "sha256": "b3943b5757f106b62bf54d3477f76e4ea6deed9ff3e9772dab598e03b9f4b863",
+          "version": "0.3.0",
+          "via": "artifact-broker",
+          "synced": "2026-11-23T06:50:35Z"
+        },
+        "store_layout": "flat"
+      },
+      "pdk_revision_asserted": {
+        "value": "v0.3.0",
+        "scope": "caller-asserted"
+      },
+      "pdk_revision_comparison": {
+        "status": "not_comparable",
+        "reason": "worker_stamp_unavailable",
+        "worker_stamp": {
+          "variant": "ihp-sg13g2",
+          "stamp_scheme": null,
+          "stamp_sha256": null,
+          "stamp_scope": "image"
+        }
+      },
+      "model_sources_match_pin": true,
+      "all_shards_staged_models_match": true,
+      "all_shards_osdi_preload_match": true,
+      "client_engine_build": {
+        "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+        "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+        "probe": "ok",
+        "reason": null
+      },
+      "all_shards_engine_banner_match": true,
+      "all_shards_engine_binary_match": false,
+      "shards": [
+        {
+          "job_id": "klt-sim-7bb5990fadfe",
+          "worker_pdk": {
+            "variant": "ihp-sg13g2",
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "models_staged": true,
+            "stamp_scope": "image",
+            "install": {
+              "sha256": "69caffe62d31bd011923bb46dca27a751939a76cfc092b0482d4ee2f4cc933c3",
+              "version": "0.3.0",
+              "via": null,
+              "synced": null
+            },
+            "store_layout": "flat"
+          },
+          "worker_model_inputs": [
+            {
+              "name": "cornerMOSlv.lib",
+              "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+            },
+            {
+              "name": "sg13g2_moslv_mod.lib",
+              "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+            },
+            {
+              "name": "sg13g2_moslv_mismatch.lib",
+              "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+            },
+            {
+              "name": "sg13g2_moslv_mod_mismatch.lib",
+              "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+            },
+            {
+              "name": "sg13g2_moslv_stat.lib",
+              "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+            },
+            {
+              "name": "sg13g2_moslv_parm.lib",
+              "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+            }
+          ],
+          "staged_models_match": true,
+          "worker_osdi_preload": [
+            {
+              "name": "psp103.osdi",
+              "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+            },
+            {
+              "name": "psp103_nqs.osdi",
+              "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+            },
+            {
+              "name": "r3_cmc.osdi",
+              "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+            },
+            {
+              "name": "mosvar.osdi",
+              "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+            }
+          ],
+          "osdi_preload_matches": true,
+          "worker_engine_build": {
+            "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+            "binary_sha256": "e12148baf532d879d2e2053cecc5b498680bd4156a0dc3f69ce4f83e741e1314"
+          },
+          "banner_matches_client": true,
+          "binary_matches_client": false
+        }
+      ],
+      "sections_loaded": [
+        "mos_fs"
+      ],
+      "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+      "staged_model_files": [
+        {
+          "name": "cornerMOSlv.lib",
+          "field": "models.lib",
+          "kind": "library",
+          "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+          "rewritten": true,
+          "source_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+          "transform": "include-path-rewrite"
+        },
+        {
+          "name": "sg13g2_moslv_mod.lib",
+          "field": "models.lib",
+          "kind": "dependency",
+          "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332",
+          "rewritten": true,
+          "source_sha256": "124c48af28aee8f4788170b50dbb4d798e7d830c6bb37516f749e16f676fa9db",
+          "transform": "include-path-rewrite"
+        },
+        {
+          "name": "sg13g2_moslv_mismatch.lib",
+          "field": "models.lib",
+          "kind": "dependency",
+          "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e",
+          "rewritten": false,
+          "source_sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+        },
+        {
+          "name": "sg13g2_moslv_mod_mismatch.lib",
+          "field": "models.lib",
+          "kind": "dependency",
+          "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b",
+          "rewritten": true,
+          "source_sha256": "67672ffa1f224294a90270f687d11b804a24dbf268071c5cd98923ab1b3e2f84",
+          "transform": "include-path-rewrite"
+        },
+        {
+          "name": "sg13g2_moslv_stat.lib",
+          "field": "models.lib",
+          "kind": "dependency",
+          "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52",
+          "rewritten": false,
+          "source_sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+        },
+        {
+          "name": "sg13g2_moslv_parm.lib",
+          "field": "models.lib",
+          "kind": "dependency",
+          "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+          "rewritten": false,
+          "source_sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+        }
+      ],
+      "osdi_preload_runner_resolved": [
+        {
+          "name": "psp103.osdi",
+          "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+        },
+        {
+          "name": "psp103_nqs.osdi",
+          "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+        },
+        {
+          "name": "r3_cmc.osdi",
+          "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+        },
+        {
+          "name": "mosvar.osdi",
+          "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+        }
+      ],
+      "netlist_closure": [
+        {
+          "path": "sim/array/records/20261213T011450Z/benches/bench_paired_trip_fs.cir",
+          "scope": "repo",
+          "sha256": "41735466674b8ed1d49b7363c276781ead50ad9a6cafc578de9e707655a2139f"
+        },
+        {
+          "path": "sim/array/records/20261213T011450Z/benches/extracted_dut.spice",
+          "scope": "repo",
+          "sha256": "78250f9a3dc1a9c5b66bb28e07d6081fbe2ad5efca22aaf8f476ed34e1b6909c"
+        }
+      ],
+      "netlist_identity": "sha256:740edf2a10f61d1fead2c28c0f3004d713fc1e86e7756ea9dfa5dd02b1891e40"
+    },
+    "paired_fine_fs": {
+      "job_ids": [
+        "klt-sim-fe62fe310a16"
+      ],
+      "shard_count": 1,
+      "client_klt_version": "0.10.3.dev41+g66af5b831e53",
+      "runner_klt_versions": [
+        "0.10.0"
+      ],
+      "pdk_pin": {
+        "source": "IHP-GmbH/IHP-Open-PDK",
+        "release_tag": "v0.3.0",
+        "tarball_sha256": "f6afb7a8d2adf3e40acd3fd2c7892fc93510e6f760565409a8df2b5b242254fc",
+        "variant": "ihp-sg13g2",
+        "ngspice_model_sources": {
+          "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+          "directory": "ihp-sg13g2/libs.tech/ngspice/models",
+          "sha256": {
+            "cornerMOSlv.lib": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+            "sg13g2_moslv_mod.lib": "124c48af28aee8f4788170b50dbb4d798e7d830c6bb37516f749e16f676fa9db",
+            "sg13g2_moslv_mismatch.lib": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e",
+            "sg13g2_moslv_mod_mismatch.lib": "67672ffa1f224294a90270f687d11b804a24dbf268071c5cd98923ab1b3e2f84",
+            "sg13g2_moslv_stat.lib": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52",
+            "sg13g2_moslv_parm.lib": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+          }
+        }
+      },
+      "client_pdk": {
+        "name": "ihp-sg13g2",
+        "source": "PDK_ROOT environment variable",
+        "version": "fetched:0.3.0",
+        "install": {
+          "sha256": "b3943b5757f106b62bf54d3477f76e4ea6deed9ff3e9772dab598e03b9f4b863",
+          "version": "0.3.0",
+          "via": "artifact-broker",
+          "synced": "2026-11-23T06:50:35Z"
+        },
+        "store_layout": "flat"
+      },
+      "pdk_revision_asserted": {
+        "value": "v0.3.0",
+        "scope": "caller-asserted"
+      },
+      "pdk_revision_comparison": {
+        "status": "not_comparable",
+        "reason": "worker_stamp_unavailable",
+        "worker_stamp": {
+          "variant": "ihp-sg13g2",
+          "stamp_scheme": null,
+          "stamp_sha256": null,
+          "stamp_scope": "image"
+        }
+      },
+      "model_sources_match_pin": true,
+      "all_shards_staged_models_match": true,
+      "all_shards_osdi_preload_match": true,
+      "client_engine_build": {
+        "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+        "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+        "probe": "ok",
+        "reason": null
+      },
+      "all_shards_engine_banner_match": true,
+      "all_shards_engine_binary_match": false,
+      "shards": [
+        {
+          "job_id": "klt-sim-fe62fe310a16",
+          "worker_pdk": {
+            "variant": "ihp-sg13g2",
+            "root": "/opt/pdk",
+            "stamp_scheme": null,
+            "stamp_sha256": null,
+            "stamp_text": null,
+            "models_staged": true,
+            "stamp_scope": "image",
+            "install": {
+              "sha256": "69caffe62d31bd011923bb46dca27a751939a76cfc092b0482d4ee2f4cc933c3",
+              "version": "0.3.0",
+              "via": null,
+              "synced": null
+            },
+            "store_layout": "flat"
+          },
+          "worker_model_inputs": [
+            {
+              "name": "cornerMOSlv.lib",
+              "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+            },
+            {
+              "name": "sg13g2_moslv_mod.lib",
+              "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+            },
+            {
+              "name": "sg13g2_moslv_mismatch.lib",
+              "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+            },
+            {
+              "name": "sg13g2_moslv_mod_mismatch.lib",
+              "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+            },
+            {
+              "name": "sg13g2_moslv_stat.lib",
+              "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+            },
+            {
+              "name": "sg13g2_moslv_parm.lib",
+              "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+            }
+          ],
+          "staged_models_match": true,
+          "worker_osdi_preload": [
+            {
+              "name": "psp103.osdi",
+              "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+            },
+            {
+              "name": "psp103_nqs.osdi",
+              "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+            },
+            {
+              "name": "r3_cmc.osdi",
+              "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+            },
+            {
+              "name": "mosvar.osdi",
+              "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+            }
+          ],
+          "osdi_preload_matches": true,
+          "worker_engine_build": {
+            "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+            "binary_sha256": "e12148baf532d879d2e2053cecc5b498680bd4156a0dc3f69ce4f83e741e1314"
+          },
+          "banner_matches_client": true,
+          "binary_matches_client": false
+        }
+      ],
+      "sections_loaded": [
+        "mos_fs"
+      ],
+      "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+      "staged_model_files": [
+        {
+          "name": "cornerMOSlv.lib",
+          "field": "models.lib",
+          "kind": "library",
+          "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+          "rewritten": true,
+          "source_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+          "transform": "include-path-rewrite"
+        },
+        {
+          "name": "sg13g2_moslv_mod.lib",
+          "field": "models.lib",
+          "kind": "dependency",
+          "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332",
+          "rewritten": true,
+          "source_sha256": "124c48af28aee8f4788170b50dbb4d798e7d830c6bb37516f749e16f676fa9db",
+          "transform": "include-path-rewrite"
+        },
+        {
+          "name": "sg13g2_moslv_mismatch.lib",
+          "field": "models.lib",
+          "kind": "dependency",
+          "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e",
+          "rewritten": false,
+          "source_sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+        },
+        {
+          "name": "sg13g2_moslv_mod_mismatch.lib",
+          "field": "models.lib",
+          "kind": "dependency",
+          "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b",
+          "rewritten": true,
+          "source_sha256": "67672ffa1f224294a90270f687d11b804a24dbf268071c5cd98923ab1b3e2f84",
+          "transform": "include-path-rewrite"
+        },
+        {
+          "name": "sg13g2_moslv_stat.lib",
+          "field": "models.lib",
+          "kind": "dependency",
+          "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52",
+          "rewritten": false,
+          "source_sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+        },
+        {
+          "name": "sg13g2_moslv_parm.lib",
+          "field": "models.lib",
+          "kind": "dependency",
+          "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+          "rewritten": false,
+          "source_sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+        }
+      ],
+      "osdi_preload_runner_resolved": [
+        {
+          "name": "psp103.osdi",
+          "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+        },
+        {
+          "name": "psp103_nqs.osdi",
+          "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+        },
+        {
+          "name": "r3_cmc.osdi",
+          "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+        },
+        {
+          "name": "mosvar.osdi",
+          "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+        }
+      ],
+      "netlist_closure": [
+        {
+          "path": "sim/array/records/20261213T011450Z/benches/bench_paired_fine_fs.cir",
+          "scope": "repo",
+          "sha256": "3a5615ce450eb8eb59e6872680702f2173d6b91d555d04419fd8832580492eaa"
+        },
+        {
+          "path": "sim/array/records/20261213T011450Z/benches/extracted_dut.spice",
+          "scope": "repo",
+          "sha256": "78250f9a3dc1a9c5b66bb28e07d6081fbe2ad5efca22aaf8f476ed34e1b6909c"
+        }
+      ],
+      "netlist_identity": "sha256:4a99d44eda1e0273c36eec72d11aff7d0270dfafec8c2ad9194f0e0018d52f23"
+    }
+  },
+  "corners": {
+    "tt": {
+      "corner_id": "mos_tt/1.200V/27C",
+      "grid_25mV": {
+        "levels_v": [
+          0.0,
+          0.025,
+          0.05,
+          0.075,
+          0.1,
+          0.125,
+          0.15,
+          0.175,
+          0.2,
+          0.225,
+          0.25,
+          0.275,
+          0.3,
+          0.325,
+          0.35,
+          0.375,
+          0.4,
+          0.425,
+          0.45,
+          0.475,
+          0.5,
+          0.525,
+          0.55,
+          0.575,
+          0.6,
+          0.625,
+          0.65,
+          0.675,
+          0.7,
+          0.725,
+          0.75,
+          0.775,
+          0.8
+        ],
+        "step_v": 0.025,
+        "replay_check": {
+          "comp_w0_min_v": 1.11795,
+          "comp_w1_min_v": 1.13672,
+          "pre_pulse_q_minus_qb_v": {
+            "sw0": 1.19996,
+            "lw0": 1.19997,
+            "sw1": -1.19996,
+            "lw1": -1.19997
+          }
+        },
+        "write0": {
+          "ldrv_pin_v": 0.000192332,
+          "stiff": {
+            "diff_0p5v": {
+              "criterion_signed_diff_gt_v": 0.5,
+              "flips": "111111111111111110000000000000000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.4,
+              "trip_hi_v": 0.425,
+              "bracket_v": [
+                0.4,
+                0.425
+              ],
+              "margin_lo_v": 0.399808,
+              "margin_hi_v": 0.424808,
+              "boundary_samples": [
+                {
+                  "index": 15,
+                  "level_v": 0.375,
+                  "end_q_minus_qb_v": -1.0619,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 16,
+                  "level_v": 0.4,
+                  "end_q_minus_qb_v": -1.05727,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 17,
+                  "level_v": 0.425,
+                  "end_q_minus_qb_v": 0.692572,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": false
+                },
+                {
+                  "index": 18,
+                  "level_v": 0.45,
+                  "end_q_minus_qb_v": 0.809664,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": false
+                }
+              ]
+            },
+            "zero_cross": {
+              "criterion_signed_diff_gt_v": 0.0,
+              "flips": "111111111111111110000000000000000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.4,
+              "trip_hi_v": 0.425,
+              "bracket_v": [
+                0.4,
+                0.425
+              ],
+              "margin_lo_v": 0.399808,
+              "margin_hi_v": 0.424808,
+              "boundary_samples": [
+                {
+                  "index": 15,
+                  "level_v": 0.375,
+                  "end_q_minus_qb_v": -1.0619,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 16,
+                  "level_v": 0.4,
+                  "end_q_minus_qb_v": -1.05727,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 17,
+                  "level_v": 0.425,
+                  "end_q_minus_qb_v": 0.692572,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": false
+                },
+                {
+                  "index": 18,
+                  "level_v": 0.45,
+                  "end_q_minus_qb_v": 0.809664,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": false
+                }
+              ]
+            }
+          },
+          "loaded": {
+            "diff_0p5v": {
+              "criterion_signed_diff_gt_v": 0.5,
+              "flips": "111111111111111110000000000000000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.4,
+              "trip_hi_v": 0.425,
+              "bracket_v": [
+                0.4,
+                0.425
+              ],
+              "margin_lo_v": 0.399808,
+              "margin_hi_v": 0.424808,
+              "boundary_samples": [
+                {
+                  "index": 15,
+                  "level_v": 0.375,
+                  "end_q_minus_qb_v": -1.0619,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 16,
+                  "level_v": 0.4,
+                  "end_q_minus_qb_v": -1.05727,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 17,
+                  "level_v": 0.425,
+                  "end_q_minus_qb_v": 0.695803,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": false
+                },
+                {
+                  "index": 18,
+                  "level_v": 0.45,
+                  "end_q_minus_qb_v": 0.810581,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": false
+                }
+              ]
+            },
+            "zero_cross": {
+              "criterion_signed_diff_gt_v": 0.0,
+              "flips": "111111111111111110000000000000000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.4,
+              "trip_hi_v": 0.425,
+              "bracket_v": [
+                0.4,
+                0.425
+              ],
+              "margin_lo_v": 0.399808,
+              "margin_hi_v": 0.424808,
+              "boundary_samples": [
+                {
+                  "index": 15,
+                  "level_v": 0.375,
+                  "end_q_minus_qb_v": -1.0619,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 16,
+                  "level_v": 0.4,
+                  "end_q_minus_qb_v": -1.05727,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 17,
+                  "level_v": 0.425,
+                  "end_q_minus_qb_v": 0.695803,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": false
+                },
+                {
+                  "index": 18,
+                  "level_v": 0.45,
+                  "end_q_minus_qb_v": 0.810581,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": false
+                }
+              ]
+            }
+          },
+          "continuous_delta_bounds_v": [
+            -0.025,
+            0.025
+          ],
+          "delta_trip_lo_v": 0.0,
+          "delta_margin_lo_v": 0.0,
+          "delta_trip_lo_zero_cross_v": 0.0,
+          "grading_shift_stiff_v": 0.0,
+          "grading_shift_loaded_v": 0.0
+        },
+        "write1": {
+          "ldrv_pin_v": 0.000178863,
+          "stiff": {
+            "diff_0p5v": {
+              "criterion_signed_diff_gt_v": 0.5,
+              "flips": "111111111111111110000000000000000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.4,
+              "trip_hi_v": 0.425,
+              "bracket_v": [
+                0.4,
+                0.425
+              ],
+              "margin_lo_v": 0.399821,
+              "margin_hi_v": 0.424821,
+              "boundary_samples": [
+                {
+                  "index": 15,
+                  "level_v": 0.375,
+                  "end_q_minus_qb_v": 1.0619,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 16,
+                  "level_v": 0.4,
+                  "end_q_minus_qb_v": 1.05727,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 17,
+                  "level_v": 0.425,
+                  "end_q_minus_qb_v": -0.692572,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": false
+                },
+                {
+                  "index": 18,
+                  "level_v": 0.45,
+                  "end_q_minus_qb_v": -0.809664,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": false
+                }
+              ]
+            },
+            "zero_cross": {
+              "criterion_signed_diff_gt_v": 0.0,
+              "flips": "111111111111111110000000000000000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.4,
+              "trip_hi_v": 0.425,
+              "bracket_v": [
+                0.4,
+                0.425
+              ],
+              "margin_lo_v": 0.399821,
+              "margin_hi_v": 0.424821,
+              "boundary_samples": [
+                {
+                  "index": 15,
+                  "level_v": 0.375,
+                  "end_q_minus_qb_v": 1.0619,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 16,
+                  "level_v": 0.4,
+                  "end_q_minus_qb_v": 1.05727,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 17,
+                  "level_v": 0.425,
+                  "end_q_minus_qb_v": -0.692572,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": false
+                },
+                {
+                  "index": 18,
+                  "level_v": 0.45,
+                  "end_q_minus_qb_v": -0.809664,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": false
+                }
+              ]
+            }
+          },
+          "loaded": {
+            "diff_0p5v": {
+              "criterion_signed_diff_gt_v": 0.5,
+              "flips": "111111111111111110000000000000000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.4,
+              "trip_hi_v": 0.425,
+              "bracket_v": [
+                0.4,
+                0.425
+              ],
+              "margin_lo_v": 0.399821,
+              "margin_hi_v": 0.424821,
+              "boundary_samples": [
+                {
+                  "index": 15,
+                  "level_v": 0.375,
+                  "end_q_minus_qb_v": 1.0619,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 16,
+                  "level_v": 0.4,
+                  "end_q_minus_qb_v": 1.05727,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 17,
+                  "level_v": 0.425,
+                  "end_q_minus_qb_v": -0.694947,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": false
+                },
+                {
+                  "index": 18,
+                  "level_v": 0.45,
+                  "end_q_minus_qb_v": -0.810332,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": false
+                }
+              ]
+            },
+            "zero_cross": {
+              "criterion_signed_diff_gt_v": 0.0,
+              "flips": "111111111111111110000000000000000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.4,
+              "trip_hi_v": 0.425,
+              "bracket_v": [
+                0.4,
+                0.425
+              ],
+              "margin_lo_v": 0.399821,
+              "margin_hi_v": 0.424821,
+              "boundary_samples": [
+                {
+                  "index": 15,
+                  "level_v": 0.375,
+                  "end_q_minus_qb_v": 1.0619,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 16,
+                  "level_v": 0.4,
+                  "end_q_minus_qb_v": 1.05727,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 17,
+                  "level_v": 0.425,
+                  "end_q_minus_qb_v": -0.694947,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": false
+                },
+                {
+                  "index": 18,
+                  "level_v": 0.45,
+                  "end_q_minus_qb_v": -0.810332,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": false
+                }
+              ]
+            }
+          },
+          "continuous_delta_bounds_v": [
+            -0.025,
+            0.025
+          ],
+          "delta_trip_lo_v": 0.0,
+          "delta_margin_lo_v": 0.0,
+          "delta_trip_lo_zero_cross_v": 0.0,
+          "grading_shift_stiff_v": 0.0,
+          "grading_shift_loaded_v": 0.0
+        }
+      },
+      "grid_2mV_diagnostic": {
+        "levels_v": [
+          0.39,
+          0.392,
+          0.394,
+          0.396,
+          0.398,
+          0.4,
+          0.402,
+          0.404,
+          0.406,
+          0.408,
+          0.41,
+          0.412,
+          0.414,
+          0.416,
+          0.418,
+          0.42,
+          0.422,
+          0.424,
+          0.426,
+          0.428,
+          0.43
+        ],
+        "step_v": 0.002,
+        "replay_check": {
+          "comp_w0_min_v": 1.11795,
+          "comp_w1_min_v": 1.13672,
+          "pre_pulse_q_minus_qb_v": {
+            "sw0": 1.19997,
+            "lw0": 1.19997,
+            "sw1": -1.19997,
+            "lw1": -1.19997
+          }
+        },
+        "write0": {
+          "ldrv_pin_v": 0.000192332,
+          "stiff": {
+            "diff_0p5v": {
+              "criterion_signed_diff_gt_v": 0.5,
+              "flips": "111111111111110000000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.416,
+              "trip_hi_v": 0.418,
+              "bracket_v": [
+                0.416,
+                0.418
+              ],
+              "margin_lo_v": 0.415808,
+              "margin_hi_v": 0.417808,
+              "boundary_samples": [
+                {
+                  "index": 12,
+                  "level_v": 0.414,
+                  "end_q_minus_qb_v": -1.0549,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 13,
+                  "level_v": 0.416,
+                  "end_q_minus_qb_v": -1.05456,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 14,
+                  "level_v": 0.418,
+                  "end_q_minus_qb_v": -0.326683,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": false
+                },
+                {
+                  "index": 15,
+                  "level_v": 0.42,
+                  "end_q_minus_qb_v": 0.583283,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": false
+                }
+              ]
+            },
+            "zero_cross": {
+              "criterion_signed_diff_gt_v": 0.0,
+              "flips": "111111111111111000000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.418,
+              "trip_hi_v": 0.42,
+              "bracket_v": [
+                0.418,
+                0.42
+              ],
+              "margin_lo_v": 0.417808,
+              "margin_hi_v": 0.419808,
+              "boundary_samples": [
+                {
+                  "index": 13,
+                  "level_v": 0.416,
+                  "end_q_minus_qb_v": -1.05456,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 14,
+                  "level_v": 0.418,
+                  "end_q_minus_qb_v": -0.326683,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 15,
+                  "level_v": 0.42,
+                  "end_q_minus_qb_v": 0.583283,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": false
+                },
+                {
+                  "index": 16,
+                  "level_v": 0.422,
+                  "end_q_minus_qb_v": 0.652937,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": false
+                }
+              ]
+            }
+          },
+          "loaded": {
+            "diff_0p5v": {
+              "criterion_signed_diff_gt_v": 0.5,
+              "flips": "111111111111110000000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.416,
+              "trip_hi_v": 0.418,
+              "bracket_v": [
+                0.416,
+                0.418
+              ],
+              "margin_lo_v": 0.415808,
+              "margin_hi_v": 0.417808,
+              "boundary_samples": [
+                {
+                  "index": 12,
+                  "level_v": 0.414,
+                  "end_q_minus_qb_v": -1.0549,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 13,
+                  "level_v": 0.416,
+                  "end_q_minus_qb_v": -1.05159,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 14,
+                  "level_v": 0.418,
+                  "end_q_minus_qb_v": 0.360825,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": false
+                },
+                {
+                  "index": 15,
+                  "level_v": 0.42,
+                  "end_q_minus_qb_v": 0.612346,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": false
+                }
+              ]
+            },
+            "zero_cross": {
+              "criterion_signed_diff_gt_v": 0.0,
+              "flips": "111111111111110000000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.416,
+              "trip_hi_v": 0.418,
+              "bracket_v": [
+                0.416,
+                0.418
+              ],
+              "margin_lo_v": 0.415808,
+              "margin_hi_v": 0.417808,
+              "boundary_samples": [
+                {
+                  "index": 12,
+                  "level_v": 0.414,
+                  "end_q_minus_qb_v": -1.0549,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 13,
+                  "level_v": 0.416,
+                  "end_q_minus_qb_v": -1.05159,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 14,
+                  "level_v": 0.418,
+                  "end_q_minus_qb_v": 0.360825,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": false
+                },
+                {
+                  "index": 15,
+                  "level_v": 0.42,
+                  "end_q_minus_qb_v": 0.612346,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": false
+                }
+              ]
+            }
+          },
+          "continuous_delta_bounds_v": [
+            -0.002,
+            0.002
+          ],
+          "delta_trip_lo_v": 0.0,
+          "delta_margin_lo_v": 0.0,
+          "delta_trip_lo_zero_cross_v": -0.002,
+          "grading_shift_stiff_v": -0.002,
+          "grading_shift_loaded_v": 0.0
+        },
+        "write1": {
+          "ldrv_pin_v": 0.000178863,
+          "stiff": {
+            "diff_0p5v": {
+              "criterion_signed_diff_gt_v": 0.5,
+              "flips": "111111111111110000000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.416,
+              "trip_hi_v": 0.418,
+              "bracket_v": [
+                0.416,
+                0.418
+              ],
+              "margin_lo_v": 0.415821,
+              "margin_hi_v": 0.417821,
+              "boundary_samples": [
+                {
+                  "index": 12,
+                  "level_v": 0.414,
+                  "end_q_minus_qb_v": 1.0549,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 13,
+                  "level_v": 0.416,
+                  "end_q_minus_qb_v": 1.05456,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 14,
+                  "level_v": 0.418,
+                  "end_q_minus_qb_v": 0.326683,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": false
+                },
+                {
+                  "index": 15,
+                  "level_v": 0.42,
+                  "end_q_minus_qb_v": -0.583283,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": false
+                }
+              ]
+            },
+            "zero_cross": {
+              "criterion_signed_diff_gt_v": 0.0,
+              "flips": "111111111111111000000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.418,
+              "trip_hi_v": 0.42,
+              "bracket_v": [
+                0.418,
+                0.42
+              ],
+              "margin_lo_v": 0.417821,
+              "margin_hi_v": 0.419821,
+              "boundary_samples": [
+                {
+                  "index": 13,
+                  "level_v": 0.416,
+                  "end_q_minus_qb_v": 1.05456,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 14,
+                  "level_v": 0.418,
+                  "end_q_minus_qb_v": 0.326683,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 15,
+                  "level_v": 0.42,
+                  "end_q_minus_qb_v": -0.583283,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": false
+                },
+                {
+                  "index": 16,
+                  "level_v": 0.422,
+                  "end_q_minus_qb_v": -0.652937,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": false
+                }
+              ]
+            }
+          },
+          "loaded": {
+            "diff_0p5v": {
+              "criterion_signed_diff_gt_v": 0.5,
+              "flips": "111111111111110000000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.416,
+              "trip_hi_v": 0.418,
+              "bracket_v": [
+                0.416,
+                0.418
+              ],
+              "margin_lo_v": 0.415821,
+              "margin_hi_v": 0.417821,
+              "boundary_samples": [
+                {
+                  "index": 12,
+                  "level_v": 0.414,
+                  "end_q_minus_qb_v": 1.0549,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 13,
+                  "level_v": 0.416,
+                  "end_q_minus_qb_v": 1.05384,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 14,
+                  "level_v": 0.418,
+                  "end_q_minus_qb_v": -0.262433,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": false
+                },
+                {
+                  "index": 15,
+                  "level_v": 0.42,
+                  "end_q_minus_qb_v": -0.606471,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": false
+                }
+              ]
+            },
+            "zero_cross": {
+              "criterion_signed_diff_gt_v": 0.0,
+              "flips": "111111111111110000000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.416,
+              "trip_hi_v": 0.418,
+              "bracket_v": [
+                0.416,
+                0.418
+              ],
+              "margin_lo_v": 0.415821,
+              "margin_hi_v": 0.417821,
+              "boundary_samples": [
+                {
+                  "index": 12,
+                  "level_v": 0.414,
+                  "end_q_minus_qb_v": 1.0549,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 13,
+                  "level_v": 0.416,
+                  "end_q_minus_qb_v": 1.05384,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": true
+                },
+                {
+                  "index": 14,
+                  "level_v": 0.418,
+                  "end_q_minus_qb_v": -0.262433,
+                  "fin_q_minus_qb_v": 1.2,
+                  "flipped": false
+                },
+                {
+                  "index": 15,
+                  "level_v": 0.42,
+                  "end_q_minus_qb_v": -0.606471,
+                  "fin_q_minus_qb_v": -1.2,
+                  "flipped": false
+                }
+              ]
+            }
+          },
+          "continuous_delta_bounds_v": [
+            -0.002,
+            0.002
+          ],
+          "delta_trip_lo_v": 0.0,
+          "delta_margin_lo_v": 0.0,
+          "delta_trip_lo_zero_cross_v": -0.002,
+          "grading_shift_stiff_v": -0.002,
+          "grading_shift_loaded_v": 0.0
+        }
+      }
+    },
+    "fs": {
+      "corner_id": "mos_fs/1.080V/-40C",
+      "grid_25mV": {
+        "levels_v": [
+          0.0,
+          0.025,
+          0.05,
+          0.075,
+          0.1,
+          0.125,
+          0.15,
+          0.175,
+          0.2,
+          0.225,
+          0.25,
+          0.275,
+          0.3,
+          0.325,
+          0.35,
+          0.375,
+          0.4,
+          0.425,
+          0.45,
+          0.475,
+          0.5,
+          0.525,
+          0.55,
+          0.575,
+          0.6,
+          0.625,
+          0.65,
+          0.675,
+          0.7,
+          0.725,
+          0.75,
+          0.775,
+          0.8
+        ],
+        "step_v": 0.025,
+        "replay_check": {
+          "comp_w0_min_v": 0.970169,
+          "comp_w1_min_v": 0.994372,
+          "pre_pulse_q_minus_qb_v": {
+            "sw0": 1.07998,
+            "lw0": 1.07998,
+            "sw1": -1.07998,
+            "lw1": -1.07998
+          }
+        },
+        "write0": {
+          "ldrv_pin_v": 0.000107089,
+          "stiff": {
+            "diff_0p5v": {
+              "criterion_signed_diff_gt_v": 0.5,
+              "flips": "111111111111111000000000000000000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.35,
+              "trip_hi_v": 0.375,
+              "bracket_v": [
+                0.35,
+                0.375
+              ],
+              "margin_lo_v": 0.349893,
+              "margin_hi_v": 0.374893,
+              "boundary_samples": [
+                {
+                  "index": 13,
+                  "level_v": 0.325,
+                  "end_q_minus_qb_v": -0.964332,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 14,
+                  "level_v": 0.35,
+                  "end_q_minus_qb_v": -0.960138,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 15,
+                  "level_v": 0.375,
+                  "end_q_minus_qb_v": 0.138308,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": false
+                },
+                {
+                  "index": 16,
+                  "level_v": 0.4,
+                  "end_q_minus_qb_v": 0.783426,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": false
+                }
+              ]
+            },
+            "zero_cross": {
+              "criterion_signed_diff_gt_v": 0.0,
+              "flips": "111111111111111000000000000000000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.35,
+              "trip_hi_v": 0.375,
+              "bracket_v": [
+                0.35,
+                0.375
+              ],
+              "margin_lo_v": 0.349893,
+              "margin_hi_v": 0.374893,
+              "boundary_samples": [
+                {
+                  "index": 13,
+                  "level_v": 0.325,
+                  "end_q_minus_qb_v": -0.964332,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 14,
+                  "level_v": 0.35,
+                  "end_q_minus_qb_v": -0.960138,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 15,
+                  "level_v": 0.375,
+                  "end_q_minus_qb_v": 0.138308,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": false
+                },
+                {
+                  "index": 16,
+                  "level_v": 0.4,
+                  "end_q_minus_qb_v": 0.783426,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": false
+                }
+              ]
+            }
+          },
+          "loaded": {
+            "diff_0p5v": {
+              "criterion_signed_diff_gt_v": 0.5,
+              "flips": "111111111111111000000000000000000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.35,
+              "trip_hi_v": 0.375,
+              "bracket_v": [
+                0.35,
+                0.375
+              ],
+              "margin_lo_v": 0.349893,
+              "margin_hi_v": 0.374893,
+              "boundary_samples": [
+                {
+                  "index": 13,
+                  "level_v": 0.325,
+                  "end_q_minus_qb_v": -0.964332,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 14,
+                  "level_v": 0.35,
+                  "end_q_minus_qb_v": -0.960138,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 15,
+                  "level_v": 0.375,
+                  "end_q_minus_qb_v": 0.61881,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": false
+                },
+                {
+                  "index": 16,
+                  "level_v": 0.4,
+                  "end_q_minus_qb_v": 0.789489,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": false
+                }
+              ]
+            },
+            "zero_cross": {
+              "criterion_signed_diff_gt_v": 0.0,
+              "flips": "111111111111111000000000000000000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.35,
+              "trip_hi_v": 0.375,
+              "bracket_v": [
+                0.35,
+                0.375
+              ],
+              "margin_lo_v": 0.349893,
+              "margin_hi_v": 0.374893,
+              "boundary_samples": [
+                {
+                  "index": 13,
+                  "level_v": 0.325,
+                  "end_q_minus_qb_v": -0.964332,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 14,
+                  "level_v": 0.35,
+                  "end_q_minus_qb_v": -0.960138,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 15,
+                  "level_v": 0.375,
+                  "end_q_minus_qb_v": 0.61881,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": false
+                },
+                {
+                  "index": 16,
+                  "level_v": 0.4,
+                  "end_q_minus_qb_v": 0.789489,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": false
+                }
+              ]
+            }
+          },
+          "continuous_delta_bounds_v": [
+            -0.025,
+            0.025
+          ],
+          "delta_trip_lo_v": 0.0,
+          "delta_margin_lo_v": 0.0,
+          "delta_trip_lo_zero_cross_v": 0.0,
+          "grading_shift_stiff_v": 0.0,
+          "grading_shift_loaded_v": 0.0
+        },
+        "write1": {
+          "ldrv_pin_v": 0.000115839,
+          "stiff": {
+            "diff_0p5v": {
+              "criterion_signed_diff_gt_v": 0.5,
+              "flips": "111111111111111000000000000000000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.35,
+              "trip_hi_v": 0.375,
+              "bracket_v": [
+                0.35,
+                0.375
+              ],
+              "margin_lo_v": 0.349884,
+              "margin_hi_v": 0.374884,
+              "boundary_samples": [
+                {
+                  "index": 13,
+                  "level_v": 0.325,
+                  "end_q_minus_qb_v": 0.964332,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 14,
+                  "level_v": 0.35,
+                  "end_q_minus_qb_v": 0.960138,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 15,
+                  "level_v": 0.375,
+                  "end_q_minus_qb_v": -0.138308,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": false
+                },
+                {
+                  "index": 16,
+                  "level_v": 0.4,
+                  "end_q_minus_qb_v": -0.783426,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": false
+                }
+              ]
+            },
+            "zero_cross": {
+              "criterion_signed_diff_gt_v": 0.0,
+              "flips": "111111111111111000000000000000000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.35,
+              "trip_hi_v": 0.375,
+              "bracket_v": [
+                0.35,
+                0.375
+              ],
+              "margin_lo_v": 0.349884,
+              "margin_hi_v": 0.374884,
+              "boundary_samples": [
+                {
+                  "index": 13,
+                  "level_v": 0.325,
+                  "end_q_minus_qb_v": 0.964332,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 14,
+                  "level_v": 0.35,
+                  "end_q_minus_qb_v": 0.960138,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 15,
+                  "level_v": 0.375,
+                  "end_q_minus_qb_v": -0.138308,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": false
+                },
+                {
+                  "index": 16,
+                  "level_v": 0.4,
+                  "end_q_minus_qb_v": -0.783426,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": false
+                }
+              ]
+            }
+          },
+          "loaded": {
+            "diff_0p5v": {
+              "criterion_signed_diff_gt_v": 0.5,
+              "flips": "111111111111111000000000000000000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.35,
+              "trip_hi_v": 0.375,
+              "bracket_v": [
+                0.35,
+                0.375
+              ],
+              "margin_lo_v": 0.349884,
+              "margin_hi_v": 0.374884,
+              "boundary_samples": [
+                {
+                  "index": 13,
+                  "level_v": 0.325,
+                  "end_q_minus_qb_v": 0.964332,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 14,
+                  "level_v": 0.35,
+                  "end_q_minus_qb_v": 0.960138,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 15,
+                  "level_v": 0.375,
+                  "end_q_minus_qb_v": -0.584392,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": false
+                },
+                {
+                  "index": 16,
+                  "level_v": 0.4,
+                  "end_q_minus_qb_v": -0.787994,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": false
+                }
+              ]
+            },
+            "zero_cross": {
+              "criterion_signed_diff_gt_v": 0.0,
+              "flips": "111111111111111000000000000000000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.35,
+              "trip_hi_v": 0.375,
+              "bracket_v": [
+                0.35,
+                0.375
+              ],
+              "margin_lo_v": 0.349884,
+              "margin_hi_v": 0.374884,
+              "boundary_samples": [
+                {
+                  "index": 13,
+                  "level_v": 0.325,
+                  "end_q_minus_qb_v": 0.964332,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 14,
+                  "level_v": 0.35,
+                  "end_q_minus_qb_v": 0.960138,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 15,
+                  "level_v": 0.375,
+                  "end_q_minus_qb_v": -0.584392,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": false
+                },
+                {
+                  "index": 16,
+                  "level_v": 0.4,
+                  "end_q_minus_qb_v": -0.787994,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": false
+                }
+              ]
+            }
+          },
+          "continuous_delta_bounds_v": [
+            -0.025,
+            0.025
+          ],
+          "delta_trip_lo_v": 0.0,
+          "delta_margin_lo_v": 0.0,
+          "delta_trip_lo_zero_cross_v": 0.0,
+          "grading_shift_stiff_v": 0.0,
+          "grading_shift_loaded_v": 0.0
+        }
+      },
+      "grid_2mV_diagnostic": {
+        "levels_v": [
+          0.34,
+          0.342,
+          0.344,
+          0.346,
+          0.348,
+          0.35,
+          0.352,
+          0.354,
+          0.356,
+          0.358,
+          0.36,
+          0.362,
+          0.364,
+          0.366,
+          0.368,
+          0.37,
+          0.372,
+          0.374,
+          0.376,
+          0.378,
+          0.38
+        ],
+        "step_v": 0.002,
+        "replay_check": {
+          "comp_w0_min_v": 0.970169,
+          "comp_w1_min_v": 0.994372,
+          "pre_pulse_q_minus_qb_v": {
+            "sw0": 1.07998,
+            "lw0": 1.07998,
+            "sw1": -1.07998,
+            "lw1": -1.07998
+          }
+        },
+        "write0": {
+          "ldrv_pin_v": 0.000107089,
+          "stiff": {
+            "diff_0p5v": {
+              "criterion_signed_diff_gt_v": 0.5,
+              "flips": "111111111111111110000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.372,
+              "trip_hi_v": 0.374,
+              "bracket_v": [
+                0.372,
+                0.374
+              ],
+              "margin_lo_v": 0.371893,
+              "margin_hi_v": 0.373893,
+              "boundary_samples": [
+                {
+                  "index": 15,
+                  "level_v": 0.37,
+                  "end_q_minus_qb_v": -0.957164,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 16,
+                  "level_v": 0.372,
+                  "end_q_minus_qb_v": -0.951198,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 17,
+                  "level_v": 0.374,
+                  "end_q_minus_qb_v": -0.288981,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": false
+                },
+                {
+                  "index": 18,
+                  "level_v": 0.376,
+                  "end_q_minus_qb_v": 0.514297,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": false
+                }
+              ]
+            },
+            "zero_cross": {
+              "criterion_signed_diff_gt_v": 0.0,
+              "flips": "111111111111111111000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.374,
+              "trip_hi_v": 0.376,
+              "bracket_v": [
+                0.374,
+                0.376
+              ],
+              "margin_lo_v": 0.373893,
+              "margin_hi_v": 0.375893,
+              "boundary_samples": [
+                {
+                  "index": 16,
+                  "level_v": 0.372,
+                  "end_q_minus_qb_v": -0.951198,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 17,
+                  "level_v": 0.374,
+                  "end_q_minus_qb_v": -0.288981,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 18,
+                  "level_v": 0.376,
+                  "end_q_minus_qb_v": 0.514297,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": false
+                },
+                {
+                  "index": 19,
+                  "level_v": 0.378,
+                  "end_q_minus_qb_v": 0.657647,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": false
+                }
+              ]
+            }
+          },
+          "loaded": {
+            "diff_0p5v": {
+              "criterion_signed_diff_gt_v": 0.5,
+              "flips": "111111111111111100000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.37,
+              "trip_hi_v": 0.372,
+              "bracket_v": [
+                0.37,
+                0.372
+              ],
+              "margin_lo_v": 0.369893,
+              "margin_hi_v": 0.371893,
+              "boundary_samples": [
+                {
+                  "index": 14,
+                  "level_v": 0.368,
+                  "end_q_minus_qb_v": -0.957443,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 15,
+                  "level_v": 0.37,
+                  "end_q_minus_qb_v": -0.950121,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 16,
+                  "level_v": 0.372,
+                  "end_q_minus_qb_v": -0.261623,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": false
+                },
+                {
+                  "index": 17,
+                  "level_v": 0.374,
+                  "end_q_minus_qb_v": 0.521432,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": false
+                }
+              ]
+            },
+            "zero_cross": {
+              "criterion_signed_diff_gt_v": 0.0,
+              "flips": "111111111111111110000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.372,
+              "trip_hi_v": 0.374,
+              "bracket_v": [
+                0.372,
+                0.374
+              ],
+              "margin_lo_v": 0.371893,
+              "margin_hi_v": 0.373893,
+              "boundary_samples": [
+                {
+                  "index": 15,
+                  "level_v": 0.37,
+                  "end_q_minus_qb_v": -0.950121,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 16,
+                  "level_v": 0.372,
+                  "end_q_minus_qb_v": -0.261623,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 17,
+                  "level_v": 0.374,
+                  "end_q_minus_qb_v": 0.521432,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": false
+                },
+                {
+                  "index": 18,
+                  "level_v": 0.376,
+                  "end_q_minus_qb_v": 0.657335,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": false
+                }
+              ]
+            }
+          },
+          "continuous_delta_bounds_v": [
+            -0.004,
+            0.0
+          ],
+          "delta_trip_lo_v": -0.002,
+          "delta_margin_lo_v": -0.002,
+          "delta_trip_lo_zero_cross_v": -0.002,
+          "grading_shift_stiff_v": -0.002,
+          "grading_shift_loaded_v": -0.002
+        },
+        "write1": {
+          "ldrv_pin_v": 0.000115839,
+          "stiff": {
+            "diff_0p5v": {
+              "criterion_signed_diff_gt_v": 0.5,
+              "flips": "111111111111111110000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.372,
+              "trip_hi_v": 0.374,
+              "bracket_v": [
+                0.372,
+                0.374
+              ],
+              "margin_lo_v": 0.371884,
+              "margin_hi_v": 0.373884,
+              "boundary_samples": [
+                {
+                  "index": 15,
+                  "level_v": 0.37,
+                  "end_q_minus_qb_v": 0.957164,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 16,
+                  "level_v": 0.372,
+                  "end_q_minus_qb_v": 0.951198,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 17,
+                  "level_v": 0.374,
+                  "end_q_minus_qb_v": 0.288981,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": false
+                },
+                {
+                  "index": 18,
+                  "level_v": 0.376,
+                  "end_q_minus_qb_v": -0.514297,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": false
+                }
+              ]
+            },
+            "zero_cross": {
+              "criterion_signed_diff_gt_v": 0.0,
+              "flips": "111111111111111111000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.374,
+              "trip_hi_v": 0.376,
+              "bracket_v": [
+                0.374,
+                0.376
+              ],
+              "margin_lo_v": 0.373884,
+              "margin_hi_v": 0.375884,
+              "boundary_samples": [
+                {
+                  "index": 16,
+                  "level_v": 0.372,
+                  "end_q_minus_qb_v": 0.951198,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 17,
+                  "level_v": 0.374,
+                  "end_q_minus_qb_v": 0.288981,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 18,
+                  "level_v": 0.376,
+                  "end_q_minus_qb_v": -0.514297,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": false
+                },
+                {
+                  "index": 19,
+                  "level_v": 0.378,
+                  "end_q_minus_qb_v": -0.657647,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": false
+                }
+              ]
+            }
+          },
+          "loaded": {
+            "diff_0p5v": {
+              "criterion_signed_diff_gt_v": 0.5,
+              "flips": "111111111111111100000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.37,
+              "trip_hi_v": 0.372,
+              "bracket_v": [
+                0.37,
+                0.372
+              ],
+              "margin_lo_v": 0.369884,
+              "margin_hi_v": 0.371884,
+              "boundary_samples": [
+                {
+                  "index": 14,
+                  "level_v": 0.368,
+                  "end_q_minus_qb_v": 0.957468,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 15,
+                  "level_v": 0.37,
+                  "end_q_minus_qb_v": 0.955489,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 16,
+                  "level_v": 0.372,
+                  "end_q_minus_qb_v": 0.478479,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": false
+                },
+                {
+                  "index": 17,
+                  "level_v": 0.374,
+                  "end_q_minus_qb_v": -0.394913,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": false
+                }
+              ]
+            },
+            "zero_cross": {
+              "criterion_signed_diff_gt_v": 0.0,
+              "flips": "111111111111111110000",
+              "monotonic": true,
+              "saturated": false,
+              "trip_lo_v": 0.372,
+              "trip_hi_v": 0.374,
+              "bracket_v": [
+                0.372,
+                0.374
+              ],
+              "margin_lo_v": 0.371884,
+              "margin_hi_v": 0.373884,
+              "boundary_samples": [
+                {
+                  "index": 15,
+                  "level_v": 0.37,
+                  "end_q_minus_qb_v": 0.955489,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 16,
+                  "level_v": 0.372,
+                  "end_q_minus_qb_v": 0.478479,
+                  "fin_q_minus_qb_v": 1.08,
+                  "flipped": true
+                },
+                {
+                  "index": 17,
+                  "level_v": 0.374,
+                  "end_q_minus_qb_v": -0.394913,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": false
+                },
+                {
+                  "index": 18,
+                  "level_v": 0.376,
+                  "end_q_minus_qb_v": -0.643113,
+                  "fin_q_minus_qb_v": -1.08,
+                  "flipped": false
+                }
+              ]
+            }
+          },
+          "continuous_delta_bounds_v": [
+            -0.004,
+            0.0
+          ],
+          "delta_trip_lo_v": -0.002,
+          "delta_margin_lo_v": -0.002,
+          "delta_trip_lo_zero_cross_v": -0.002,
+          "grading_shift_stiff_v": -0.002,
+          "grading_shift_loaded_v": -0.002
+        }
+      }
+    }
+  },
+  "fs_archived_comparison": {
+    "corner_id": "mos_fs/1.080V/-40C",
+    "archived_20261028_schematic_stiff": {
+      "trip_zero_cross_v": 0.375,
+      "trip_diff_0p5v_v": 0.35,
+      "d_end_350mV_v": -0.960124,
+      "d_fin_350mV_v": -1.08,
+      "d_end_375mV_v": -0.261649,
+      "d_fin_375mV_v": -1.08,
+      "ldrv_c_v": 0.000107212,
+      "ldrv_d_v": 0.000115391
+    },
+    "fresh_schematic_stiff": {
+      "trip_zero_cross_v": 0.375,
+      "trip_diff_0p5v_v": 0.35,
+      "d_end_350mV_v": -0.960124,
+      "d_fin_350mV_v": -1.08,
+      "d_end_375mV_v": -0.261649,
+      "d_fin_375mV_v": -1.08,
+      "ldrv_c_v": 0.000107212,
+      "ldrv_d_v": 0.000115391
+    },
+    "fresh_extracted_25mV": {
+      "write0_stiff_zero_cross_v": 0.35,
+      "write0_stiff_0p5v_v": 0.35,
+      "write0_loaded_0p5v_v": 0.35,
+      "write0_delta_margin_lo_v": 0.0,
+      "write1_stiff_zero_cross_v": 0.35,
+      "write1_stiff_0p5v_v": 0.35,
+      "write1_loaded_0p5v_v": 0.35,
+      "write1_delta_margin_lo_v": 0.0
+    },
+    "fresh_extracted_2mV_diagnostic": {
+      "write0_stiff_0p5v_bracket_v": [
+        0.372,
+        0.374
+      ],
+      "write0_loaded_0p5v_bracket_v": [
+        0.37,
+        0.372
+      ],
+      "write0_delta_margin_lo_v": -0.002,
+      "write0_stiff_zero_cross_bracket_v": [
+        0.374,
+        0.376
+      ],
+      "write0_grading_shift_stiff_v": -0.002,
+      "write1_stiff_0p5v_bracket_v": [
+        0.372,
+        0.374
+      ],
+      "write1_loaded_0p5v_bracket_v": [
+        0.37,
+        0.372
+      ],
+      "write1_delta_margin_lo_v": -0.002,
+      "write1_stiff_zero_cross_bracket_v": [
+        0.374,
+        0.376
+      ],
+      "write1_grading_shift_stiff_v": -0.002
+    },
+    "two_effects_separated": {
+      "effect_1_grading_criterion_shift": "Applying signed |Q-QB| > 0.5 V instead of > 0 V on the schematic stiff sweep moves the highest passing FS sample from 0.375 V to 0.35 V (archived) and 0.375 V to 0.35 V (fresh ngspice-47). On the 2 mV extracted stiff sweep, the highest passing sampled level changes by -0.002 V (write-0) / -0.002 V (write-1).",
+      "effect_2_complement_loading_bias": "Replacing stiff VDD with the loaded cell-pin complement waveform on the same extracted cell under the > 0.5 V criterion changes the highest passing sampled level by 0.0 V (write-0) and 0.0 V (write-1) on the 25 mV grid, and by -0.002 V (write-0) / -0.002 V (write-1) on the 2 mV diagnostic grid."
+    }
+  }
+}

@@ -17,28 +17,28 @@
         "role": "testbench",
         "path": "sim/README.md",
         "passed": true,
-        "content_hash": "sha256:b17ecbd54359f9956edc0fdec4d759bc2428da8fe82c52d12c20a64e3f7af37e"
+        "content_hash": "sha256:df5c545fae8466aea11f4b2d77bd77edb3762e069fd8642a145fcf745c578f7b"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/array/README.md",
         "passed": true,
-        "content_hash": "sha256:69c01e50a783a7fd5e625c04d04a9d9d435b7888c260dcdad31de2fde26e2e2c"
+        "content_hash": "sha256:68b6b222dc4c911eabee0dd82cf241d8a8b12cbf8d37cbda3ac1c537b7e1a642"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/array/array_post.py",
         "passed": true,
-        "content_hash": "sha256:5f603929412b49dd1546ba0431da9cb16eb66e6b3e61d49001ff1ce6d5e7ba25"
+        "content_hash": "sha256:e062558acce2a3b5bf8d0e565ee9d925e90dfcdf5ca5f53f0879b4b3dee676c2"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/array/bench_access.cir",
         "passed": true,
-        "content_hash": "sha256:72b5c240627559c2f559243cd19796ea3196d0ede9e0b42835caf0b7a553b924"
+        "content_hash": "sha256:41e0554f7711b1a011a935386a13596f9c1800a330ce9e9796da931d62a29e2b"
       },
       {
         "check": "present",
@@ -52,7 +52,7 @@
         "role": "testbench",
         "path": "sim/array/bench_write.cir",
         "passed": true,
-        "content_hash": "sha256:e9279682e6173f5dea1b90e7c7b8002d34e45ea2bf3047c46bd99e29b3370c66"
+        "content_hash": "sha256:35e70e21efcb6f65013570f3c179e684fc11fbfca9031089d15f8a7cd27ffb4c"
       },
       {
         "check": "present",
@@ -66,7 +66,7 @@
         "role": "testbench",
         "path": "sim/array/test_array_post.py",
         "passed": true,
-        "content_hash": "sha256:bd72ddd9bed4354e16eba2cb636a2e534021e07d2015ceb1be1094b4ed9f9f9d"
+        "content_hash": "sha256:b5d5dd430654ad33969fc735ed040e80b248208dee7a146bb715f861bc2dc1e2"
       },
       {
         "check": "present",
@@ -192,7 +192,7 @@
         "role": "testbench",
         "path": "sim/harness/common/test_setup.sh",
         "passed": true,
-        "content_hash": "sha256:e564c105b3e844e60e70dbc139ea0ece17c94dee59bcdfecebb993174d3839c1"
+        "content_hash": "sha256:7b74d1e4817c3131fad121fd1328b11428cf1351aab75890e1ff408a34ca7da3"
       },
       {
         "check": "present",
@@ -220,7 +220,7 @@
         "role": "testbench",
         "path": "sim/pdk.json",
         "passed": true,
-        "content_hash": "sha256:263ba0dcac47d4fc308701ff35df016adf753786026e0f95edf1e8a2fbcc2696"
+        "content_hash": "sha256:51070b4308eb9638b45c30a861027c89328b35705bde791d318a6f283446b21f"
       },
       {
         "check": "present",
@@ -254,7 +254,7 @@
         "role": "tools",
         "passed": true,
         "value": {
-          "klayout-tools": "0.8.0 (batch runner klt sim; CI pin)",
+          "klayout-tools": "0.8.0 (batch runner klt sim at the cold start; CI pin: provenance.klt_version in this envelope)",
           "ngspice": "46 (batch runner; local ngspice must be >= 43 for OSDI v0.4)",
           "openvaf-reloaded": "v24.0.1mob (sim/harness/common/tools/build-osdi.sh)"
         }
@@ -271,7 +271,7 @@
         "path": "attest/item9.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:8de80d5fa674948c400bfe3b0d639d19598faa9d6e92ef944fe3acaeceba5427"
+      "content_hash": "sha256:b87650de9ead71ccbc3a86826babe27fbb8ea2d7140989bd1c7e1258c2d24d37"
     }
   }
 }

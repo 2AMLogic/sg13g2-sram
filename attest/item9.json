@@ -51,7 +51,7 @@
     "tools": {
       "ngspice": "46 (batch runner; local ngspice must be >= 43 for OSDI v0.4)",
       "openvaf-reloaded": "v24.0.1mob (sim/harness/common/tools/build-osdi.sh)",
-      "klayout-tools": "0.8.0 (batch runner klt sim; CI pin)"
+      "klayout-tools": "0.8.0 (batch runner klt sim at the cold start; CI pin: provenance.klt_version in this envelope)"
     }
   }
 }

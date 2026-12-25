@@ -9,8 +9,15 @@ if {[info exists env(PDK_ROOT)]} {
 }
 set PDK $env(PDK)
 set XSCHEM_LIBRARY_PATH {}
-# xschem's own devices/ library (lab_pin, ipin, ...), referenced as devices/<sym>
-append XSCHEM_LIBRARY_PATH :/usr/share/xschem/xschem_library
+# xschem's own devices/ library (lab_pin, ipin, ...), referenced as devices/<sym>.
+# XSCHEM_SHAREDIR is the Tcl variable xschem sets before sourcing this file: the
+# share directory of the xschem on PATH (a distro package or a prefix install),
+# so no install location is fixed here; /usr/share/xschem is the fallback.
+if {[info exists XSCHEM_SHAREDIR] && $XSCHEM_SHAREDIR ne ""} {
+  append XSCHEM_LIBRARY_PATH :${XSCHEM_SHAREDIR}/xschem_library
+} else {
+  append XSCHEM_LIBRARY_PATH :/usr/share/xschem/xschem_library
+}
 append XSCHEM_LIBRARY_PATH :${PDK_ROOT}/${PDK}/libs.tech/xschem
 # design/ itself, so a symbol is referenced as <block dir>/<cell>.sym from any
 # schematic in the hierarchy (a path relative to the schematic breaks one level

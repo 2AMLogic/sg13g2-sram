@@ -200,7 +200,7 @@ it, and `RAIL_LANE_PITCH` (4 um, the rail lane pitch) is named apart from `LANE_
 
 `layout/reports/drc-macro.json`, minted by `layout/reports/generate-drc-macro.sh`
 (issue #251) with **released `klayout-tools==0.9.2` through `uvx`** — the signoff pin
-(`KLT_VERSION` in `.github/workflows/signoff.yml`; `ci.yml` pins the same value), never
+(`KLT_VERSION` in `.github/workflows/signoff.yml`), never
 the host klt, whose dev build ships an unreleased deck (that is how #246's record
 drifted — see the history note below): `status: clean`, `violation_count: 0`, deck
 `sg13g2` hash `sha256:cf6dfeadf75bd95bf89beb0a64e06ed43b65f6ff782df10ae200ea200a73d8e9`
