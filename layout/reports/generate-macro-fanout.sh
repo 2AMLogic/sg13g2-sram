@@ -18,13 +18,14 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
 uv run --with klayout python3 $D/generate.py
-klt socket-check --socket $D/macro.socket.json $D/macro.gds --format json > "$WORK/socket.json" || true
+klt socket-check --socket $D/macro.socket.json $D/macro.gds --format json > "$WORK/socket.json"
 klt lef-abstract $D/macro.gds --socket $D/macro.socket.json --macro-name macro \
   --cell-library sg13g2_stdcell --pdk ihp-sg13g2 --obs-mode coarse -o $D/macro.lef --format json > "$WORK/lef.json"
 klt extract --deck sg13g2 $D/macro.gds -o "$WORK/extracted.spice" --format json > "$WORK/extract.json"
 # the macro DRC record is what verify.sh step 8 re-checks, so it is minted here from the same run
-klt drc --deck sg13g2 --top macro $D/macro.gds --format json > layout/reports/drc-macro.json || true
-cp layout/reports/drc-macro.json "$WORK/drc.json"
+# any non-zero exit (violations, unknown coverage, tool error) stops here, before the committed record is touched
+klt drc --deck sg13g2 --top macro $D/macro.gds --format json > "$WORK/drc.json"
+cp "$WORK/drc.json" layout/reports/drc-macro.json
 
 (cd $D && uv run --with klayout python3 -I -c 'import json,sys; sys.path.insert(0, "."); import generate as g, rails_check as rc; l,gen,top=g.build(); print(json.dumps({"rails": rc.analyse(l,top,gen), "gap": rc.wordline_gap_clearance(l,top,gen), "leaf": gen.leaf_report, "hier": gen.hier_report, "stubs": [t["stub"] for t in gen.tie_wiring], "fanout": gen.fanout_report, "escape": {k: {"pins": v, "report": gen.escape_report.get(k, {})} for k, v in gen.escape_pins.items()}, "probes": {n: len(p) for n, p in gen.fanout_probes().items()}}))' > "$WORK/analysis.json")
 python3 - "$WORK" <<'PYEOF' > layout/reports/macro-record-fanout.json
