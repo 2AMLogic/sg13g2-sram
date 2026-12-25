@@ -9,6 +9,11 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-25
+
+- **PR #393**: feat: behavioural Verilog model of the 256x32 macro with a self-checking bench
+- **Issue #389** (closed): Add a behavioural Verilog model of the 256x32 macro with a self-checking bench
+
 ### 2026-12-24
 
 - **PR #384**: Bump Repo Skills 0.29.20 -> 0.29.29
