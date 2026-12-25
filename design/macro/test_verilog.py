@@ -89,9 +89,10 @@ class PinTest(Base):
         self.assertNotEqual(pins.check(**mutated), [])
 
     def test_rejects_renamed_model_pin(self):
-        self.assert_rejects(model=self.mutate(
-            pins.MODEL, "input  wire               CEN,",
-            "input  wire               CENB,\n    wire                      CEN,"))
+        out = os.path.join(self.tmp, "macro.v")
+        with open(out, "w") as f:
+            f.write(re.sub(r"\bCEN\b", "CENB", read(pins.MODEL)))
+        self.assert_rejects(model=out)
 
     def test_rejects_changed_model_width(self):
         self.assert_rejects(model=self.mutate(pins.MODEL, "[7:0]         A,", "[8:0]         A,"))
