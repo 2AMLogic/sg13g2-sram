@@ -2476,6 +2476,38 @@ class Gen:
                         return ly, xs, parts
                 return None
 
+            def jog_search() -> tuple[float, float, list[kdb.DBox]] | None:
+                """A pad-height head from the tie to any offset on the 0.005 um grid within 1 um, and a leg from it
+                to the lane: head and tie pad have one height, so no offset leaves a notch between them."""
+                # the tie's own pad is set aside while checking: the head covers it, so the leg merges with it
+                own = [(c, it) for c, items in obs.m2.items() for it in items
+                       if it[0] == net and abs(it[1].center().x - x) < 1e-3 and abs(it[1].center().y - y) < 1e-3]
+                for c, it in own:
+                    obs.m2[c].remove(it)
+                found = jog_scan()
+                for c, it in own:
+                    obs.m2[c].append(it)
+                return found
+
+            def jog_scan() -> tuple[float, float, list[kdb.DBox]] | None:
+                reach = int(round(1.0 / (GRID * DBU)))
+                offsets = sorted((round(GRID * DBU * k, 3) for k in range(-reach, reach + 1)), key=abs)
+                for ly in sorted(lanes[(ri, net)], key=lambda ly: abs(ly - y))[:8]:
+                    for dx in offsets:
+                        xs = round(x + dx, 3)
+                        if xs - hp < self.pre_rail_bb.left * DBU:
+                            continue
+                        if any(0 < abs(xs - ox) < VIA_PAD + M3_SPACE for ox in state.via2_at.get((ri, net, ly), ())):
+                            continue
+                        pad = kdb.DBox(xs - hp, ly - hp, xs + hp, ly + hp)
+                        parts = [kdb.DBox(min(x - hp, xs - hw), y - hp, max(x + hp, xs + hw), y + hp),
+                                 kdb.DBox(xs - hw, min(y, ly) - hp, xs + hw, max(y, ly) + hp)]
+                        if any(in_wl_gap(pt.left, pt.right) for pt in parts + [pad]):
+                            continue
+                        if obs.clear3(pad) and all(obs.clear(net, pt) for pt in parts):
+                            return ly, xs, parts
+                return None
+
             def free_lane(ly: float) -> bool:
                 """Whether a new Metal4 lane may sit at ``ly`` in this region: inside it with the same 0.3 um
                 margin, clear of the strap pads of its net, and LANE_W + M3.b from every lane already there."""
@@ -2528,7 +2560,7 @@ class Gen:
                 # nothing else. This runs after every path above, so it only ever changes a tie that would
                 # otherwise fail outright -- which issue #107's escapes made happen in the latch blocks, where
                 # the Metal2 and Metal3 around a few ties no longer reach the 4 um lane grid.
-                for d in [round(0.1 * k, 3) for k in range(1, int(10 * RAIL_LANE_PITCH))]:
+                for d in [round(0.1 * k, 3) for k in range(0, int(10 * RAIL_LANE_PITCH))]:  # 0: a via stack on the pad
                     for ly in (round(y + d, 3), round(y - d, 3)):
                         if free_lane(ly):
                             chosen = m2_search(ly)
@@ -2539,6 +2571,11 @@ class Gen:
                                 break
                     if chosen:
                         break
+            if chosen is None:
+                # Last resort: a slice escape wire on Metal3 can run so close past a column-path tie that the only
+                # legal Via2 position is nearer than the offsets ``m2_search`` tries (it rejects them as notches).
+                # Widen the tie's own pad to that position instead -- one solid rectangle, so no notch.
+                chosen = jog_search()
             if chosen is None:
                 return False
             ly, xs, parts = chosen
