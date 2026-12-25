@@ -78,10 +78,9 @@ Metal1 cross-coupling, and is not density-optimised.
   no Cont-on-GatPoly to Activ (Cnt.e), no Cont-to-gate (Cnt.f), no pSD
   enclosure or spacing to n+ Activ (pSD.c/d/e), and no Activ area rule. Those
   are met by construction from the PDK's `sg13g2_tech_default.json` values but
-  are **not machine-checked here**.
-- The PDK's native KLayout DRC (`run_drc.py`) requires KLayout >= 0.29.11;
-  this host has 0.28.16 (and host tools are not changed), so the native deck
-  was **not run**. Running it on both GDS files is the open follow-up.
+  are **not checked by the curated deck** (or by `verify.sh`).
+- The PDK's native KLayout decks check these rules; their results, which are
+  **not clean**, are in [PDK-native DRC](#pdk-native-drc-issue-388).
 - Layers 5/1 (GatPoly label), 8/25 (Metal1 text) and 189/4 (prBoundary) carry
   no rules. NW.b1 (net-aware well spacing) is reported unchecked by the engine.
 - Unmodeled by the deck: LU.a, LU.c, LU.c1, LU.d, LU.d1, Pad.* (listed in the
@@ -90,6 +89,79 @@ Metal1 cross-coupling, and is not density-optimised.
   stability, write margin); the cell is only checked for rule and netlist
   correctness. Q/QB labels are used in the single-cell run; the tile leaves
   them anonymous.
+
+## PDK-native DRC (issue #388)
+
+The curated deck's "clean" does **not** hold under the PDK's own decks. Findings are recorded
+as they are: no geometry was changed and nothing is waived. Fixes are tracked in #395.
+
+The PDK v0.3.0 rules are split between two entry files under
+`$PDK_ROOT/ihp-sg13g2/libs.tech/klayout/tech/drc/`, so both were run:
+`ihp-sg13g2.drc` (**main**, sha256 `0620b737…`, 590 rule categories) and
+`rule_decks/sg13g2_maximal.drc` (**maximal**, sha256 `95166123…`, 272 categories).
+
+`./layout/reports/generate-drc-native.sh` mints the records
+`layout/reports/drc-native-{main,maximal}-{bitcell,tile2x2,macro}.json`. Each names the deck,
+its entry-file and file-tree hashes (`provenance.deck`), the options and the tool versions.
+
+- **Options**: deck var `threads=2`; every other switch at the deck default (deep mode, FEOL,
+  BEOL, offgrid, angle, pin, forbidden and recommended rules on).
+- **Tools**: klt `0.10.12.dev16+g9ff9a5764e1a` (a development build; the commit is in
+  `provenance.klt_reinstall_spec`), standalone KLayout 0.30.12. klt warns that it was tested
+  against 0.30.14, so `provenance.klayout_version_mismatch` is `true`.
+- **Coverage**: each report asserts the declared rule list
+  (`drc-native-{main,maximal}.categories.txt`, taken from a run on an empty layout). A rule in
+  that list with no entry in `rule_counts` ran and found nothing.
+- **Counts are hierarchical** (one marker per cell, not per instance). Reports list at most 200
+  markers; `violation_count` and `rule_counts` are the full totals.
+- **Not run**: the density and antenna decks (`run_drc.py` runs density by default; both are
+  separate files and out of this issue's scope).
+- All six runs finished. The macro maximal run has exceeded klt's 300 s default timeout on a
+  loaded host (under a minute otherwise), so the script passes `--timeout-s 3000`.
+
+| Cell | main | maximal |
+|---|---|---|
+| bitcell | 0 | 2 |
+| 2x2 tile | 0 | 8 |
+| macro | 2 | 9,248 |
+
+**Negative control** (`drc_native_negative_control.py`, `drc-native-maximal-negctl.json`): a
+scratch copy of the bitcell with one diffusion contact moved 0.10 um toward a gate reports one
+`Cnt.f`; the committed bitcell reports none. The moved contact also trips `Cnt.h`, `M1.c` and
+`M1.c1`.
+
+### Curated against native, rule by rule
+
+Columns give native counts as bitcell / tile / macro. The curated deck reported no violation on
+any of the three, so **no finding is "found by both"**. Rules not listed found nothing natively.
+
+| Rule | Curated deck | Native deck: count | Outcome |
+|---|---|---|---|
+| `Gat.c` end-cap | not covered | maximal: 0 / 0 / 0 | checked natively, passes |
+| `Cnt.e` Cont on GatPoly to Activ | not covered | main: 0 / 0 / 0 | checked natively, passes |
+| `Cnt.f` Cont to gate | not covered | maximal: 0 / 0 / 0 | checked natively, passes (control above) |
+| `pSD.c`, `pSD.c1` pSD enclosure of p+ Activ | not covered | maximal `pSD.c`, main `pSD.c1`: 0 / 0 / 0 | checked natively, passes |
+| `pSD.d`, `pSD.d1` pSD to n+ Activ | not covered | maximal: 0 / 0 / 0 | checked natively, passes |
+| `pSD.e` abutted-tie overlap | not covered | maximal: 0 / 0 / 0 | checked natively, passes |
+| `Act.d` Activ area | not covered | maximal: 0 / 0 / 11 | **only native**: real violation |
+| `pSD.i` pSD enclosure of PFET gate | not covered | maximal: 2 / 8 / 18 | **only native**: periphery is a real violation; bitcell needs an `SRAM.drawing` decision |
+| `M1.d`, `M2.d`, `M3.d`, `M4.d` metal area | not covered | maximal: 0 / 0 / 233, 822, 2745, 128 | **only native**: real violations |
+| `M2.c1`, `M3.c1` metal endcap over the via below | not covered (basic enclosure only) | maximal: 0 / 0 / 712, 1748 | **only native**: real violations |
+| `V1.c1`, `V2.c1`, `V3.c1` metal endcap under the via above | not covered (basic enclosure only) | maximal: 0 / 0 / 253, 2376, 202 | **only native**: real violations |
+| `metal2_drw_Offgrid` 5 nm grid | not covered (Cont grid only) | main: 0 / 0 / 2 (`write_driver`) | **only native**: real violation |
+| `NW.b1` net-aware well spacing | unchecked | main: 0 / 0 / 0 | checked natively, passes |
+| `LU.*` latch-up | unmodeled | main `LU.b`, maximal `LU.a`, `LU.c*`, `LU.d*`: 0 / 0 / 0 | checked natively, passes |
+| density, antenna | not covered | not run | **not covered** by either |
+
+How the native-only findings sort:
+
+- **Real violations**: metal area and endcap, off-grid, `Act.d` (periphery device cells) and
+  `pSD.i` in the periphery PMOS cells.
+- **Needs chip-level context**: none of the findings. Density, which would, was not run.
+- **Needs an SRAM-layer decision**: `pSD.i` in the bitcell. The rule exempts shapes under
+  `SRAM.drawing`, which the cell does not draw
+  ([survey](reports/sram-rule-survey.md)). Enlarging pSD or drawing the marker is a decision
+  for #395, not made here.
 
 ## `SRAM.drawing` (25/0)
 
@@ -161,9 +233,9 @@ rails**, and there is no signal wiring between the blocks
 and none to the macro pins. The LEF pins are drawn Metal2 but are not connected to the logic, so
 the macro is not LVS-able yet. The wordline label on GatPoly text (5/1) sits mid-cell, off the
 poly row, and is not read by `klt extract`; the wordline nets take their names from the driver
-labels. Routing the rest is #95; #30 (LVS) and #31 (power ERC) cannot proceed past it. Unrun
-here: the PDK-native DRC, and DRC of the periphery against rules the curated
-deck lacks. `klt array-check` **has** now been run -- see "Array regularity" below for what it
+labels. Routing the rest is #95; #30 (LVS) and #31 (power ERC) cannot proceed past it. Under
+the PDK-native decks the macro is **not DRC clean** (see
+[PDK-native DRC](#pdk-native-drc-issue-388)). `klt array-check` **has** now been run -- see "Array regularity" below for what it
 does and does not establish.
 
 #### Supply rails (issue #92, re-planned in #102)
