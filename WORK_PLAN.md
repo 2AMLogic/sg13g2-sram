@@ -6,7 +6,7 @@ refreshes this file. Date the snapshot with `git log -1 -- WORK_PLAN.md`.
 Only the region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-24T14:01:07Z (snapshot; compare against live labels)_
+_Generated: 2026-12-25T04:46:03Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -36,7 +36,8 @@ _None._
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-_None._
+- **#388**: Run the PDK's KLayout DRC deck on the bitcell, 2x2 tile and macro and compare it with the curated deck
+- **#389**: Add a behavioural Verilog model of the 256x32 macro with a self-checking bench
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -77,6 +78,8 @@ Issues carrying `loom:curated`.
 - **#345**: Measure min clock pulse, read/write energy and standby leakage for the ratified sram record *(curated)*
 - **#359**: Measure worst-polarity write margin on one mismatched SRAM column *(curated)*
 - **#373**: Measure full-word write and neighbor readback at all 45 PVT corners *(curated)* *(held)*
+- **#388**: Run the PDK's KLayout DRC deck on the bitcell, 2x2 tile and macro and compare it with the curated deck *(curated)*
+- **#389**: Add a behavioural Verilog model of the 256x32 macro with a self-checking bench *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -94,12 +97,12 @@ _None._
 | Operator merge-risk holds | 0 |
 | Very important | 1 |
 | Important | 8 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 2 |
 | In Progress (`loom:building`) | 3 |
 | Held, no other bucket | 2 |
 | PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 9 |
+| Curated | 11 |
 | Architect / Hermit proposals | 2 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
