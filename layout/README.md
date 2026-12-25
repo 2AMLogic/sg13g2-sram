@@ -13,7 +13,8 @@ Bitcell layout for the SG13G2 6T SRAM (issue #27) and the macro layout generator
 | Generator tests (CI runs these: `layout-tests` in `ci.yml`; the slow macro tests in `layout-macro-tests.yml`, on `main` and PRs touching the macro) | `cd layout/bitcell && uv run --with pytest --with klayout pytest test_bitcell.py` |
 
 | Regenerate the macro GDS, socket descriptor | `uv run --with klayout python3 layout/sram_256x32/generate.py` |
-| Re-mint the current macro record (`macro-record-supply-terminals.json`), socket, LEF, DRC and ERC (~10 min, runs `klt extract`, `klt drc` and `klt erc`) | `./layout/reports/generate-macro-supply-terminals.sh` |
+| Re-mint the current macro record (`macro-record-lef-frame.json`), GDS, socket, LEF, DRC and ERC (~10 min, runs `klt extract`, `klt drc` and `klt erc`) | `./layout/reports/generate-macro-lef-frame.sh` |
+| Check `macro.lef` against `macro.gds` (frame, drawn ports, supply ports open from above; seconds, no klt or PDK) | `cd layout/sram_256x32 && uv run --with pytest --with klayout pytest -q test_lef_frame.py` |
 | Regenerate the macro supply spec (`macro.supply.json`, from the generator constants) | `uv run --with klayout python3 layout/sram_256x32/supply_spec.py` |
 | Check the macro supply spec is current (read-only; what `verify.sh` step 12 and the ERC mint run first) | `uv run --with klayout python3 layout/sram_256x32/supply_spec.py --check` |
 | Re-mint the as-built macro ERC report (`erc-macro.json`, pinned klt 0.9.2, ~20 s) | `./layout/reports/generate-erc-macro.sh` |
@@ -28,6 +29,7 @@ The same rule removed the per-stage scripts whose records no longer match the co
 - `generate-macro-latchnets.sh`: `git show a1d6291:layout/reports/generate-macro-latchnets.sh`
 - `generate-macro-decoder.sh`: `git show 50289f1:layout/reports/generate-macro-decoder.sh` (superseded by `generate-macro-blbm.sh`; its #105 record stays as evidence of that older layout)
 - `generate-macro-blbm.sh`: `git show 58a3959:layout/reports/generate-macro-blbm.sh` (superseded by `generate-macro-supply-terminals.sh`; its #159 record stays as evidence of that older layout)
+- `generate-macro-supply-terminals.sh`: `git show 54ef18f:layout/reports/generate-macro-supply-terminals.sh` (superseded by `generate-macro-lef-frame.sh`, #391; its #231 record stays as evidence of that older layout)
 
 Friction filed: 2AMLogic/klayout-tools#4605 (`.include` path with a hyphen truncated in `klt lvs`; the tile reference is inlined as a workaround).
 
@@ -118,9 +120,20 @@ area and the klt/deck identity are in `layout/reports/macro-record.json`.
   names as Metal1 labels. Column-path cells sit under their bit-line pair at the
   slice pitch; the decoder, control and address latch sit left of the array; the
   data and output latches sit below the column path.
-- **Pins**: 0.5 um Metal2 squares on the boundary (D/Q on the bottom edge, A, CEN,
-  CLK, GWEN, WEN, VDD, VSS on the left), labelled on Metal2 text. `klt socket-check`
+- **Signal pins**: 0.5 um Metal2 squares on the boundary (D/Q on the bottom edge, A, CEN,
+  CLK, GWEN, WEN on the left), labelled on Metal2 text. `klt socket-check`
   passes; every LEF pin reports `geometry_source: drawn`.
+- **Supply ports** (#391): LEF `VDD` and `VSS` are the two Metal5 trunks (0.8 um wide, right of
+  the array). No `OBS` covers them on Metal5 or above, so a parent power grid can drop a via
+  stack onto them from TopMetal1. That is a property of the abstract: no parent PDN has been run
+  or DRC-checked against it. The `VDD`/`VSS` Metal2 squares on the left edge are still drawn and
+  labelled, but they are on no rail (#108) and are not LEF ports.
+- **Frame** (#391): `macro.gds`, `macro.socket.json` and `macro.lef` share one frame, the macro
+  bounding box lower-left at (0, 0) (`ORIGIN 0 0`, `FOREIGN macro 0 0`), so a flow that places
+  the GDS cell by its own origin puts the metal where the LEF says. The generator builds with the
+  array at the origin and `write_gds` moves only the written copy. The LEF is written by the
+  signoff-pinned klt (`KLT_VERSION` in `.github/workflows/signoff.yml`, 0.9.2 for the committed
+  file), which is what `./layout/verify.sh` step 6 reproduces it with.
 - **Area**: 314.59 x 561.855 um = 176,754 um2, **3.57x** the shipped macro's
   49,488.5 um2 (recorded, no threshold). The bitcells alone are 84,757 um2.
 
@@ -154,11 +167,11 @@ is the new record (`macro-record.json` is unchanged).
 It is **partly routed**. The array interface (wordlines, bit lines) is wired; every
 periphery transistor carries a body tie (n+ Activ in the PMOS well; p+ Activ in pSD for NMOS)
 with a Metal1 pad labelled with the netlist bulk net (#88 step 1, `macro-record-taps.json`); and
-every tie, every periphery supply D/S pad (#231, `macro-record-supply-terminals.json`) and every bitcell VDD/VSS riser reaches its VDD or VSS rail (#88 step 2, #92, re-planned
+every tie, every periphery supply D/S pad (#231, `macro-record-supply-terminals.json`; current: `macro-record-lef-frame.json`) and every bitcell VDD/VSS riser reaches its VDD or VSS rail (#88 step 2, #92, re-planned
 in #102; `macro-record-rails.json`). Every signal net inside the periphery cells is routed
-(#104-#106, #105, #159: `macro-record-blbm.json`). The `VDD`/`VSS` pin squares are **not connected to the
-rails**, and there is no signal wiring between the blocks
-and none to the macro pins. The LEF pins are drawn Metal2 but are not connected to the logic, so
+(#104-#106, #105, #159: `macro-record-blbm.json`). The `VDD`/`VSS` Metal2 squares are **not connected to the
+rails** (the LEF supply ports are the Metal5 trunks instead, #391), and there is no signal wiring between the blocks
+and none to the signal pins. The LEF signal pins are drawn Metal2 but are not connected to the logic, so
 the macro is not LVS-able yet. The wordline label on GatPoly text (5/1) sits mid-cell, off the
 poly row, and is not read by `klt extract`; the wordline nets take their names from the driver
 labels. Routing the rest is #95; #30 (LVS) and #31 (power ERC) cannot proceed past it. Unrun
@@ -204,7 +217,7 @@ it, and `RAIL_LANE_PITCH` (4 um, the rail lane pitch) is named apart from `LANE_
 the host klt, whose dev build ships an unreleased deck (that is how #246's record
 drifted — see the history note below): `status: clean`, `violation_count: 0`, deck
 `sg13g2` hash `sha256:cf6dfeadf75bd95bf89beb0a64e06ed43b65f6ff782df10ae200ea200a73d8e9`
-(released, v0.9.2), input hash `sha256:abf46bc3…bbcf00`, the macro with every leaf-cell
+(released, v0.9.2), input hash `sha256:5d2e4e48…ac7f`, the macro with every leaf-cell
 signal net (#159) and every periphery supply D/S pad (#231) routed (plus the array interface
 wordlines and bit lines on Metal2/Metal3/Via1/Via2, periphery body ties, supply rails on
 Metal4/Metal5/Via3/Via4). **This is a clean DRC of what is drawn**: inter-block signal
@@ -232,8 +245,11 @@ reproducible from the pin by anyone. The worker-image skew behind the original
 mismatch (klayout resolving ahead of the pinned klt) is tracked as 2am#7369;
 host tools are not changed from this repo (issue #195).
 
-The latest record (issue #231, `layout/reports/macro-record-supply-terminals.json`, minted by
-`layout/reports/generate-macro-supply-terminals.sh`) joins all 1,038 VDD and 620 VSS periphery
+The latest record (issue #391, `layout/reports/macro-record-lef-frame.json`, minted by
+`layout/reports/generate-macro-lef-frame.sh`) moves the written stream into the LEF frame and
+declares the Metal5 trunks as the supply ports; no device or wire changed. The #231 record
+(issue #231, `layout/reports/macro-record-supply-terminals.json`, minted by
+`generate-macro-supply-terminals.sh`, since renamed to the #391 mint script) joins all 1,038 VDD and 620 VSS periphery
 supply D/S pads to their assigned supply rails (`net_count` 20,288 -> 18,630; `erc-macro.json`
 islands 1,040 -> 2 on VDD and 622 -> 2 on VSS, leaving only each supply's internal rail network and
 detached boundary pin square, #108). The #159 record (`layout/reports/macro-record-blbm.json`)

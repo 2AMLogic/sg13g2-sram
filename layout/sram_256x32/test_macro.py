@@ -35,7 +35,7 @@ def _built():
 
 
 def _bytes(layout, path):
-    layout.write(str(path), g.save_options())
+    g.write_gds(layout, str(path))
     return path.read_bytes()
 
 

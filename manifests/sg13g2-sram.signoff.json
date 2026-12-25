@@ -693,7 +693,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:abf46bc3386b691810b88bfad498738dc9c260b2fec498512bdaf52f97bbcf00",
+        "content_hash": "sha256:5d2e4e487a5fee2b0b8ca98f06ff318273693b195fdb9114078eb0e8fa4fac7f",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -702,7 +702,7 @@
             "path": "layout/sram_256x32/macro.gds",
             "scope": "repo"
           },
-          "content_hash": "sha256:abf46bc3386b691810b88bfad498738dc9c260b2fec498512bdaf52f97bbcf00",
+          "content_hash": "sha256:5d2e4e487a5fee2b0b8ca98f06ff318273693b195fdb9114078eb0e8fa4fac7f",
           "input_verified": true,
           "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
           "source": "layout/sram_256x32/macro.gds",
@@ -714,7 +714,7 @@
           },
           "regeneration": {
             "generator": "uv run --with klayout python3 layout/sram_256x32/generate.py",
-            "regenerated_hash": "sha256:abf46bc3386b691810b88bfad498738dc9c260b2fec498512bdaf52f97bbcf00",
+            "regenerated_hash": "sha256:5d2e4e487a5fee2b0b8ca98f06ff318273693b195fdb9114078eb0e8fa4fac7f",
             "executed_by_klt": false
           }
         }
@@ -735,7 +735,7 @@
         "command": null,
         "kind": "drc",
         "check_status": "clean",
-        "content_hash": "sha256:abf46bc3386b691810b88bfad498738dc9c260b2fec498512bdaf52f97bbcf00",
+        "content_hash": "sha256:5d2e4e487a5fee2b0b8ca98f06ff318273693b195fdb9114078eb0e8fa4fac7f",
         "input_verified": true,
         "exit_status": 0,
         "coverage": {
