@@ -2574,7 +2574,7 @@ class Gen:
             if chosen is None:
                 # Last resort: a slice escape wire on Metal3 can run so close past a column-path tie that the only
                 # legal Via2 position is nearer than the offsets ``m2_search`` tries (it rejects them as notches).
-                # Widen the tie's own pad to that position instead -- one solid rectangle, so no notch.
+                # Widen the tie's own pad towards that position instead (``jog_search``), which leaves no notch.
                 chosen = jog_search()
             if chosen is None:
                 return False
