@@ -254,15 +254,19 @@ def _corner(cid: str, values: dict, energy: dict | None = None) -> dict:
 
 def test_leak_verdict_and_report_path():
     dur = mp.LEAK_WINDOW_NS[1] - mp.LEAK_WINDOW_NS[0]
-    m = {"vdd_check": VDD, "e_sb": 8e-16, "e_sb__charge": -8e-16, "clkm_end": VDD, "cenl_end": VDD, "act_end": 0.0}
+    m = {"vdd_check": VDD, "e_sb": 8e-16, "e_sb__charge": -8e-16, "clkm_end": VDD, "cenl_end": VDD, "act_end": 0.0,
+         "acell_end": VDD, "pcell_end": VDD}
     v = mp.verdict_leak(m)                           # 8e-16 J over 8 ns is 100 nW; the charge gives 100 nA
     assert abs(v["standby_current_a"] - 1e-7) < 1e-22 and abs(v["standby_power_nw"] - 100.0) < 1e-9
-    assert v["in_standby_state"]
+    assert v["in_standby_state"] and v["cells_hold_pattern"]
+    for cell in ("acell_end", "pcell_end"):                                      # a flipped cell is caught
+        assert not mp.verdict_leak(dict(m, **{cell: -VDD}))["cells_hold_pattern"]
+        assert mp.verdict_leak(dict(m, **{cell: None}))["error"]
     assert not mp.verdict_leak(dict(m, cenl_end=0.0))["in_standby_state"]        # the enable latch never took CEN
     assert mp.verdict_leak(dict(m, e_sb=None))["error"]
     with tempfile.TemporaryDirectory() as d:
         p = Path(d) / "r.json"
-        p.write_text(json.dumps(_envelope([_corner("mos_tt/1.200V/25C", {k: m[k] for k in ("vdd_check", "e_sb", "clkm_end", "cenl_end", "act_end")},
+        p.write_text(json.dumps(_envelope([_corner("mos_tt/1.200V/25C", {k: m[k] for k in ("vdd_check", "e_sb", "clkm_end", "cenl_end", "act_end", "acell_end", "pcell_end")},
                                                                       {"e_sb": {"net": 8e-16, "charge": -8e-16}}),
                                            _corner("mos_ff/1.320V/125C", {"vdd_check": None})])))
         out = mp.cmd_leak(str(p), "grid")

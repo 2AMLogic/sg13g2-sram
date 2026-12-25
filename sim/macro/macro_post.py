@@ -255,6 +255,11 @@ def gen_bench(kind: str, macro_spice: str) -> str:
         a("* monitors (VCVS, no load) for the standby state: the latched enable and the control's ACT")
         a("Ecenl cenlm 0 CENL 0 1")
         a("Eact actm 0 xctl.act 0 1")
+        a("* cell-state witnesses (VCVS, no load): Q - QB of the addressed cell and of one other pattern cell,")
+        a("* signed by the value the pattern stores, so a cell that holds it reads about +VDD")
+        for name, pair, index in (("acell", "xa0", ap.ACCESS_ROW), ("pcell", "xa1", 0)):
+            sign = 1 if _state_fn(kind) and _state_fn(kind)(pair, index) else -1
+            a(f"E{name} {name}m 0 xs[0].{pair}.q[{index}] xs[0].{pair}.qb[{index}] {sign}")
         return "\n".join(L) + "\n"
     sweep = "high" if kind == "pulse_high" else "low"
     cycles = sweep_schedule(sweep)
@@ -332,6 +337,8 @@ def leak_measurements() -> list[dict]:
             _meas("clkm_end", "v(clkm)", LEAK_T_END_NS - 1.0),
             _meas("cenl_end", "v(cenlm)", LEAK_T_END_NS - 1.0),
             _meas("act_end", "v(actm)", LEAK_T_END_NS - 1.0),
+            _meas("acell_end", "v(acellm)", LEAK_T_END_NS - 1.0),
+            _meas("pcell_end", "v(pcellm)", LEAK_T_END_NS - 1.0),
             {"name": "e_sb", "unit": "J",
              "energy": {"source": "vdd", "voltage": "v(vdd)", "from": _t(a), "to": _t(b)}}]
 
@@ -540,7 +547,8 @@ def verdict_leak(m: dict) -> dict:
     try:
         vdd = m["vdd_check"]
         e = m["e_sb"]
-        if not all(_num(m[k]) for k in ("vdd_check", "e_sb", "e_sb__charge", "clkm_end", "cenl_end", "act_end")):
+        if not all(_num(m[k]) for k in ("vdd_check", "e_sb", "e_sb__charge", "clkm_end", "cenl_end", "act_end",
+                                           "acell_end", "pcell_end")):
             return error
     except (KeyError, TypeError):
         return error
@@ -549,7 +557,8 @@ def verdict_leak(m: dict) -> dict:
     state = (_level(m["clkm_end"], vdd) == 1 and _level(m["cenl_end"], vdd) == 1 and _level(m["act_end"], vdd) == -1)
     return {"standby_current_a": i_a, "standby_power_w": p_w, "standby_power_nw": p_w * 1e9,
             "clkm_end_v": m["clkm_end"], "cenl_end_v": m["cenl_end"], "act_end_v": m["act_end"],
-            "in_standby_state": bool(state)}
+            "in_standby_state": bool(state), "acell_end_v": m["acell_end"], "pcell_end_v": m["pcell_end"],
+            "cells_hold_pattern": _level(m["acell_end"], vdd) == 1 and _level(m["pcell_end"], vdd) == 1}
 
 
 def cmd_leak(report: str, label: str) -> dict:

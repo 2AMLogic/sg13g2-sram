@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
-# Mint the periphery supply-terminal routing evidence record (issue #231): regenerate the
-# macro GDS, socket descriptor and LEF, re-mint layout/reports/erc-macro.json against the
-# committed supply spec and layout/reports/drc-macro.json at the signoff pin
-# (generate-drc-macro.sh, #251), and write layout/reports/macro-record-supply-terminals.json.
-# Earlier records (macro-record.json through macro-record-blbm.json) pin earlier GDS
-# hashes and are append-only evidence -- they are not rewritten. `layout/verify.sh` step 9
-# reads this record. Run from anywhere:
+# Mint the macro layout record of issue #391 (LEF and GDS in one frame, supply LEF ports on the
+# Metal5 trunks): regenerate the macro GDS, socket descriptor and LEF, re-mint
+# layout/reports/erc-macro.json against the committed supply spec and layout/reports/drc-macro.json
+# at the signoff pin (generate-drc-macro.sh, #251), and write
+# layout/reports/macro-record-lef-frame.json. Earlier records (macro-record.json through
+# macro-record-supply-terminals.json) pin earlier GDS hashes and are append-only evidence -- they
+# are not rewritten. The LEF is written by the signoff-pinned klt. `layout/verify.sh` step 9 reads
+# this record. Run from anywhere:
 #
-#     ./layout/reports/generate-macro-supply-terminals.sh
+#     ./layout/reports/generate-macro-lef-frame.sh
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
+# shellcheck source=/dev/null
+source "$ROOT/scripts/klt_pin.sh"
 D=layout/sram_256x32
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
@@ -22,7 +25,7 @@ sys.path.insert(0, ".")
 import generate as g, rails_check as rc
 
 layout, gen, top = g.build()
-layout.write(g.GDS_PATH, g.save_options())
+g.write_gds(layout, g.GDS_PATH)
 with open(g.SOCKET_PATH, "w") as f:
     json.dump(g.socket(gen, top), f, indent=2)
     f.write("\n")
@@ -42,8 +45,8 @@ PYEOF
 )
 
 klt socket-check --socket $D/macro.socket.json $D/macro.gds --format json > "$WORK/socket.json" || true
-klt lef-abstract $D/macro.gds --socket $D/macro.socket.json --macro-name macro \
-  --cell-library sg13g2_stdcell --pdk ihp-sg13g2 --obs-mode coarse -o $D/macro.lef --format json > "$WORK/lef.json"
+signoff_klt lef-abstract $D/macro.gds --socket $D/macro.socket.json --macro-name macro \
+  --cell-library sg13g2_stdcell --pdk ihp-sg13g2 --obs-mode coarse --require-power-pins -o $D/macro.lef --format json > "$WORK/lef.json"
 klt extract --deck sg13g2 $D/macro.gds -o "$WORK/extracted.spice" --format json > "$WORK/extract.json"
 # drc-macro.json is minted by its own generator at the signoff pin (#251): the
 # committed record must cite the released deck the pin ships, never whichever
@@ -109,8 +112,9 @@ for net_entry in erc["nets"]:
 
 print(json.dumps({
     "generator_command": "uv run --with klayout python3 layout/sram_256x32/generate.py",
-    "record_command": "./layout/reports/generate-macro-supply-terminals.sh",
-    "issue": 231,
+    "record_command": "./layout/reports/generate-macro-lef-frame.sh",
+    "issue": 391,
+    "lef_klt_version": json.load(open(f"{w}/lef.json"))["provenance"]["klt_version"],
     "gds": {f"{D}/macro.gds": sha(f"{D}/macro.gds")},
     "lef": {f"{D}/macro.lef": sha(f"{D}/macro.lef")},
     "socket": {f"{D}/macro.socket.json": sha(f"{D}/macro.socket.json")},
@@ -189,12 +193,12 @@ print(json.dumps({
     "ds_stubs": dict(collections.Counter(an["ds_stubs"])),
     "rails_vs_wordline_gap": an["gap"],
     "rails_connectivity": rails,
-    "not_drawn": ["VDD/VSS pin connection to the rails", "signal nets between the blocks",
+    "not_drawn": ["VDD/VSS Metal2 boundary square connection to the rails (not LEF ports; the supply ports are the Metal5 trunks)", "signal nets between the blocks",
                   "inter-block signal fan-out", "signal pin routing"],
     "deck": {"name": "sg13g2", "content_hash": deck["content_hash"], "released": deck["released"],
              "release": deck.get("release")},
     "klt_version": subprocess.run(["klt", "--version"], capture_output=True, text=True).stdout.strip(),
 }, indent=2))
 PYEOF
-mv "$WORK/record.json" layout/reports/macro-record-supply-terminals.json
-echo "record written to layout/reports/macro-record-supply-terminals.json"
+mv "$WORK/record.json" layout/reports/macro-record-lef-frame.json
+echo "record written to layout/reports/macro-record-lef-frame.json"

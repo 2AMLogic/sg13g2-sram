@@ -649,3 +649,7 @@ Ecqb cqb 0 xs[0].xa0.qb[45] 0 1
 * monitors (VCVS, no load) for the standby state: the latched enable and the control's ACT
 Ecenl cenlm 0 CENL 0 1
 Eact actm 0 xctl.act 0 1
+* cell-state witnesses (VCVS, no load): Q - QB of the addressed cell and of one other pattern cell,
+* signed by the value the pattern stores, so a cell that holds it reads about +VDD
+Eacell acellm 0 xs[0].xa0.q[45] xs[0].xa0.qb[45] 1
+Epcell pcellm 0 xs[0].xa1.q[0] xs[0].xa1.qb[0] 1
