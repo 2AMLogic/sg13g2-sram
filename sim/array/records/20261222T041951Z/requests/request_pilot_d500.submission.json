@@ -1,0 +1,143 @@
+{
+  "commit": "389ad312138d57457073e33a9b946dc3546097b7",
+  "netlist": "sim/array/bench_word.cir",
+  "files": {
+    "sim/array/bench_word.cir": "9cc810f8ed416383cefe064d9e0eb04e7c65509683bf1bec2fa1359d533fc225",
+    "design/macro/macro.spice": "5637521969c90e9dfffbf8fa731f69ec3c2e322f23c4296d739518ff71c221a1"
+  },
+  "include": "../../design/macro/macro.spice",
+  "request_sha256": "35e44dcbdfeac749ad1930976c8b14f2ce358a23f74301b4aaa4d8bd14bdd6c9",
+  "stimulus": {
+    "bench": "sim/array/bench_word.cir",
+    "macro_instance": "XU",
+    "clock": {
+      "period_ns": 8.0,
+      "high_ns": 3.0,
+      "first_edge_ns": 4.0
+    },
+    "controls": "CEN = 0; GWEN = WEN = 0 (write) in the write cycles, 1 (read) in the read cycles",
+    "target_address": "0x5A",
+    "target_row": 45,
+    "patterns": {
+      "pattern A": "0xA5A55A5A",
+      "complement of A": "0x5A5AA5A5"
+    },
+    "preloaded_neighbors": [
+      {
+        "address": "0x5B",
+        "row": 45,
+        "column_pair": "xa1",
+        "word": "0x3C3CC3C3"
+      },
+      {
+        "address": "0x58",
+        "row": 44,
+        "column_pair": "xa0",
+        "word": "0x96966969"
+      }
+    ],
+    "initial_state": "every other cell holds 0 (.ic Q = 0.3 V, QB = 0.9 V)",
+    "cycles": [
+      {
+        "cycle": "vfy0",
+        "kind": "verify",
+        "address": "0x5B",
+        "data_hex": "0xC3C33C3C",
+        "expected_hex": "0x3C3CC3C3",
+        "clk_edge_ns": 4.0,
+        "sample_ns": 11.0
+      },
+      {
+        "cycle": "vfy1",
+        "kind": "verify",
+        "address": "0x58",
+        "data_hex": "0x69699696",
+        "expected_hex": "0x96966969",
+        "clk_edge_ns": 12.0,
+        "sample_ns": 19.0
+      },
+      {
+        "cycle": "wa",
+        "kind": "write",
+        "address": "0x5A",
+        "data_hex": "0xA5A55A5A",
+        "expected_hex": null,
+        "clk_edge_ns": 20.0,
+        "sample_ns": null
+      },
+      {
+        "cycle": "wa_t",
+        "kind": "read",
+        "address": "0x5A",
+        "data_hex": "0x5A5AA5A5",
+        "expected_hex": "0xA5A55A5A",
+        "clk_edge_ns": 28.0,
+        "sample_ns": 35.0
+      },
+      {
+        "cycle": "wa_n0",
+        "kind": "read",
+        "address": "0x5B",
+        "data_hex": "0xC3C33C3C",
+        "expected_hex": "0x3C3CC3C3",
+        "clk_edge_ns": 36.0,
+        "sample_ns": 43.0
+      },
+      {
+        "cycle": "wa_n1",
+        "kind": "read",
+        "address": "0x58",
+        "data_hex": "0x69699696",
+        "expected_hex": "0x96966969",
+        "clk_edge_ns": 44.0,
+        "sample_ns": 51.0
+      },
+      {
+        "cycle": "wb",
+        "kind": "write",
+        "address": "0x5A",
+        "data_hex": "0x5A5AA5A5",
+        "expected_hex": null,
+        "clk_edge_ns": 52.0,
+        "sample_ns": null
+      },
+      {
+        "cycle": "wb_t",
+        "kind": "read",
+        "address": "0x5A",
+        "data_hex": "0xA5A55A5A",
+        "expected_hex": "0x5A5AA5A5",
+        "clk_edge_ns": 60.0,
+        "sample_ns": 67.0
+      },
+      {
+        "cycle": "wb_n0",
+        "kind": "read",
+        "address": "0x5B",
+        "data_hex": "0xC3C33C3C",
+        "expected_hex": "0x3C3CC3C3",
+        "clk_edge_ns": 68.0,
+        "sample_ns": 75.0
+      },
+      {
+        "cycle": "wb_n1",
+        "kind": "read",
+        "address": "0x58",
+        "data_hex": "0x69699696",
+        "expected_hex": "0x96966969",
+        "clk_edge_ns": 76.0,
+        "sample_ns": 83.0
+      }
+    ],
+    "t_stop_ns": 84.0,
+    "max_step_ps": 500,
+    "analysis": {
+      "kind": "tran",
+      "args": "500p 84n 0 500p uic"
+    },
+    "solver": "KLU (.option klu); operating point skipped with uic, every cell starts from its .ic state",
+    "ngspice_options": null,
+    "unit_timeout_s": 7080,
+    "job_profile": "simlong"
+  }
+}

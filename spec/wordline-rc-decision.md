@@ -142,10 +142,11 @@ record's to make with evidence; this record does not prune the matrix.
 
 Reused, not new: the far cell, driven by the extracted wordline waveform,
 meets the write-margin requirement of `spec/sram.md` (Proposed; "Write
-margin": strictly positive at every corner, within the fixed write pulse of
-`spec/write-pulse-width-decision.md`), plus the existing read SNM and hold SNM
-requirements. **No threshold is introduced**, and no numeric wordline delay
-limit is ratified by this record.
+margin": at least the one-grid-step guard band at every corner, within the
+fixed write pulse of `spec/write-pulse-width-decision.md`), plus the existing
+read SNM and hold SNM requirements. **No threshold is introduced by this
+record** (the guard band belongs to the write-margin decision record), and no
+numeric wordline delay limit is ratified by it.
 
 ## Later validation matrix (proposal only; none of it is run or authorized by this PR)
 

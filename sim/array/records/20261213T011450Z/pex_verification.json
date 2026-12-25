@@ -1,0 +1,136 @@
+{
+  "subckt": "sg13g2_sram_bitcell_6t",
+  "pins": [
+    "BL",
+    "BLB",
+    "Q",
+    "QB",
+    "VDD",
+    "VSS",
+    "WL"
+  ],
+  "schematic_pin_order": [
+    "BL",
+    "BLB",
+    "WL",
+    "VDD",
+    "VSS",
+    "Q",
+    "QB"
+  ],
+  "column_xc0_mapping": {
+    "BL": "BL0",
+    "BLB": "BLB0",
+    "Q": "Q0",
+    "QB": "QB0",
+    "VDD": "VDD",
+    "VSS": "VSS",
+    "WL": "WL"
+  },
+  "lvs_status": "match",
+  "lvs_counts": {
+    "nets": {
+      "layout": 7,
+      "reference": 7,
+      "matched": 7
+    },
+    "devices": {
+      "layout": 6,
+      "reference": 6,
+      "matched": 6
+    },
+    "pins": {
+      "layout": 7,
+      "reference": 7,
+      "matched": 7
+    }
+  },
+  "lvs_report": "layout/reports/lvs-bitcell.json",
+  "pin_mapping_verified": true,
+  "bitline_trace": {
+    "BL": {
+      "pin": "BL",
+      "resistor": "RBL_t0",
+      "resistance_ohm": 1.9828,
+      "pin_c_to_vsubs_ff": 0.326488,
+      "access_node": "BL__t0",
+      "access_device": "X$1",
+      "access_device_model": "sg13_lv_nmos",
+      "gate_net": "WL",
+      "bulk_node": "VSS__t0",
+      "storage_internal_node": "Q__t3",
+      "storage_resistor": "RQ_t3",
+      "storage_resistance_ohm": 0.347481574704,
+      "storage_port": "Q"
+    },
+    "BLB": {
+      "pin": "BLB",
+      "resistor": "RBLB_t0",
+      "resistance_ohm": 1.9828,
+      "pin_c_to_vsubs_ff": 0.326488,
+      "access_node": "BLB__t0",
+      "access_device": "X$4",
+      "access_device_model": "sg13_lv_nmos",
+      "gate_net": "WL",
+      "bulk_node": "VSS__t3",
+      "storage_internal_node": "QB__t4",
+      "storage_resistor": "RQB_t4",
+      "storage_resistance_ohm": 0.347481574704,
+      "storage_port": "QB"
+    }
+  },
+  "extraction_identity": {
+    "layout_gds": "layout/bitcell/sg13g2_sram_bitcell_6t.gds",
+    "layout_gds_sha256": "8ee91cbc44ed393c0730b89c8e8e639859629302a21d9313cb32c46f2198046a",
+    "staged_dut_spice": "sim/bitcell/records/20261120T230551Z/measure/extracted-dut.spice",
+    "staged_dut_spice_sha256": "78250f9a3dc1a9c5b66bb28e07d6081fbe2ad5efca22aaf8f476ed34e1b6909c",
+    "pex_record": "sim/bitcell/records/20261120T230551Z/record.json",
+    "pex_record_stamp": "20261120T230551Z",
+    "klt_pin": "0.9.2",
+    "deck": "sg13g2",
+    "pdk_bound_spice_sha256": "fa1063ab85549df966263352bf2d46144c3e98becbb023564096f71b2eab6d38",
+    "pdk_free_spice_sha256": "e5dccc8497dcd0dc92ad8e3ebff0579f74756f79710a6300704bfd4df11bd544",
+    "parasitic_settings": "deck defaults (no --critical-net, no --distributed-rc, no --mom-rlc-*, lumped star R, C to vsubs)"
+  },
+  "parasitic_coverage": {
+    "scope": "cell-local RC of selected 6T bitcell XC0 only; unselected 127 cells, half-selected XC1, precharge, column mux, sense amp, write driver and column/wordline interconnects remain schematic-level",
+    "parasitics_per_net": {
+      "BL": {
+        "terminals": 1,
+        "star_r_ohms_total": 1.9828,
+        "c_to_vsubs_ff": 0.326488
+      },
+      "BLB": {
+        "terminals": 1,
+        "star_r_ohms_total": 1.9828,
+        "c_to_vsubs_ff": 0.326488
+      },
+      "Q": {
+        "terminals": 5,
+        "star_r_ohms_total": 1.5187,
+        "c_to_vsubs_ff": 0.233481
+      },
+      "QB": {
+        "terminals": 5,
+        "star_r_ohms_total": 1.5187,
+        "c_to_vsubs_ff": 0.233481
+      },
+      "VDD": {
+        "terminals": 4,
+        "star_r_ohms_total": 0.6408,
+        "c_to_vsubs_ff": 0.116226
+      },
+      "VSS": {
+        "terminals": 6,
+        "star_r_ohms_total": 0.715,
+        "c_to_vsubs_ff": 0.127859
+      }
+    },
+    "not_included": [
+      "column bit-line distributed wire RC",
+      "wordline distributed wire RC",
+      "lateral same-layer coupling (--critical-net not used)",
+      "macro periphery, control fan-out, and external pin routing PEX (#107, #108, #30)"
+    ]
+  }
+}

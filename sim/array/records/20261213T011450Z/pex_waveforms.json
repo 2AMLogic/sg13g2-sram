@@ -1,0 +1,486 @@
+{
+  "kind": "simulated",
+  "verification": {
+    "subckt": "sg13g2_sram_bitcell_6t",
+    "pins": [
+      "BL",
+      "BLB",
+      "Q",
+      "QB",
+      "VDD",
+      "VSS",
+      "WL"
+    ],
+    "schematic_pin_order": [
+      "BL",
+      "BLB",
+      "WL",
+      "VDD",
+      "VSS",
+      "Q",
+      "QB"
+    ],
+    "column_xc0_mapping": {
+      "BL": "BL0",
+      "BLB": "BLB0",
+      "Q": "Q0",
+      "QB": "QB0",
+      "VDD": "VDD",
+      "VSS": "VSS",
+      "WL": "WL"
+    },
+    "lvs_status": "match",
+    "lvs_counts": {
+      "nets": {
+        "layout": 7,
+        "reference": 7,
+        "matched": 7
+      },
+      "devices": {
+        "layout": 6,
+        "reference": 6,
+        "matched": 6
+      },
+      "pins": {
+        "layout": 7,
+        "reference": 7,
+        "matched": 7
+      }
+    },
+    "lvs_report": "layout/reports/lvs-bitcell.json",
+    "pin_mapping_verified": true,
+    "bitline_trace": {
+      "BL": {
+        "pin": "BL",
+        "resistor": "RBL_t0",
+        "resistance_ohm": 1.9828,
+        "pin_c_to_vsubs_ff": 0.326488,
+        "access_node": "BL__t0",
+        "access_device": "X$1",
+        "access_device_model": "sg13_lv_nmos",
+        "gate_net": "WL",
+        "bulk_node": "VSS__t0",
+        "storage_internal_node": "Q__t3",
+        "storage_resistor": "RQ_t3",
+        "storage_resistance_ohm": 0.347481574704,
+        "storage_port": "Q"
+      },
+      "BLB": {
+        "pin": "BLB",
+        "resistor": "RBLB_t0",
+        "resistance_ohm": 1.9828,
+        "pin_c_to_vsubs_ff": 0.326488,
+        "access_node": "BLB__t0",
+        "access_device": "X$4",
+        "access_device_model": "sg13_lv_nmos",
+        "gate_net": "WL",
+        "bulk_node": "VSS__t3",
+        "storage_internal_node": "QB__t4",
+        "storage_resistor": "RQB_t4",
+        "storage_resistance_ohm": 0.347481574704,
+        "storage_port": "QB"
+      }
+    },
+    "extraction_identity": {
+      "layout_gds": "layout/bitcell/sg13g2_sram_bitcell_6t.gds",
+      "layout_gds_sha256": "8ee91cbc44ed393c0730b89c8e8e639859629302a21d9313cb32c46f2198046a",
+      "staged_dut_spice": "sim/bitcell/records/20261120T230551Z/measure/extracted-dut.spice",
+      "staged_dut_spice_sha256": "78250f9a3dc1a9c5b66bb28e07d6081fbe2ad5efca22aaf8f476ed34e1b6909c",
+      "pex_record": "sim/bitcell/records/20261120T230551Z/record.json",
+      "pex_record_stamp": "20261120T230551Z",
+      "klt_pin": "0.9.2",
+      "deck": "sg13g2",
+      "pdk_bound_spice_sha256": "fa1063ab85549df966263352bf2d46144c3e98becbb023564096f71b2eab6d38",
+      "pdk_free_spice_sha256": "e5dccc8497dcd0dc92ad8e3ebff0579f74756f79710a6300704bfd4df11bd544",
+      "parasitic_settings": "deck defaults (no --critical-net, no --distributed-rc, no --mom-rlc-*, lumped star R, C to vsubs)"
+    },
+    "parasitic_coverage": {
+      "scope": "cell-local RC of selected 6T bitcell XC0 only; unselected 127 cells, half-selected XC1, precharge, column mux, sense amp, write driver and column/wordline interconnects remain schematic-level",
+      "parasitics_per_net": {
+        "BL": {
+          "terminals": 1,
+          "star_r_ohms_total": 1.9828,
+          "c_to_vsubs_ff": 0.326488
+        },
+        "BLB": {
+          "terminals": 1,
+          "star_r_ohms_total": 1.9828,
+          "c_to_vsubs_ff": 0.326488
+        },
+        "Q": {
+          "terminals": 5,
+          "star_r_ohms_total": 1.5187,
+          "c_to_vsubs_ff": 0.233481
+        },
+        "QB": {
+          "terminals": 5,
+          "star_r_ohms_total": 1.5187,
+          "c_to_vsubs_ff": 0.233481
+        },
+        "VDD": {
+          "terminals": 4,
+          "star_r_ohms_total": 0.6408,
+          "c_to_vsubs_ff": 0.116226
+        },
+        "VSS": {
+          "terminals": 6,
+          "star_r_ohms_total": 0.715,
+          "c_to_vsubs_ff": 0.127859
+        }
+      },
+      "not_included": [
+        "column bit-line distributed wire RC",
+        "wordline distributed wire RC",
+        "lateral same-layer coupling (--critical-net not used)",
+        "macro periphery, control fan-out, and external pin routing PEX (#107, #108, #30)"
+      ]
+    }
+  },
+  "provenance": {
+    "job_ids": [
+      "klt-sim-51d95672766e"
+    ],
+    "shard_count": 1,
+    "client_klt_version": "0.10.3.dev41+g66af5b831e53",
+    "runner_klt_versions": [
+      "0.10.0"
+    ],
+    "pdk_pin": {
+      "release_tag": "v0.3.0",
+      "tarball_sha256": "f6afb7a8d2adf3e40acd3fd2c7892fc93510e6f760565409a8df2b5b242254fc",
+      "variant": "ihp-sg13g2"
+    },
+    "client_pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": "fetched:0.3.0",
+      "install": {
+        "sha256": "b3943b5757f106b62bf54d3477f76e4ea6deed9ff3e9772dab598e03b9f4b863",
+        "version": "0.3.0",
+        "via": "artifact-broker",
+        "synced": "2026-11-23T06:50:35Z"
+      },
+      "store_layout": "flat"
+    },
+    "worker_pdk_versions": [
+      "0.3.0"
+    ],
+    "pdk_revision_asserted": {
+      "value": "v0.3.0",
+      "scope": "caller-asserted"
+    },
+    "pdk_stamp_comparisons": [
+      {
+        "basis": "staged_model_inputs",
+        "client_stamp": {
+          "variant": "ihp-sg13g2",
+          "stamp_scheme": "store-version-sha256",
+          "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49"
+        },
+        "status": "match"
+      }
+    ],
+    "pdk_matches_pin": true,
+    "all_shards_staged_models_match": true,
+    "sections_loaded": [
+      "mos_fs",
+      "mos_tt"
+    ],
+    "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+    "staged_model_files": [
+      {
+        "name": "cornerMOSlv.lib",
+        "kind": "library",
+        "source_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+        "staged_sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+      },
+      {
+        "name": "sg13g2_moslv_mod.lib",
+        "kind": "dependency",
+        "source_sha256": "124c48af28aee8f4788170b50dbb4d798e7d830c6bb37516f749e16f676fa9db",
+        "staged_sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+      },
+      {
+        "name": "sg13g2_moslv_mismatch.lib",
+        "kind": "dependency",
+        "source_sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e",
+        "staged_sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+      },
+      {
+        "name": "sg13g2_moslv_mod_mismatch.lib",
+        "kind": "dependency",
+        "source_sha256": "67672ffa1f224294a90270f687d11b804a24dbf268071c5cd98923ab1b3e2f84",
+        "staged_sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+      },
+      {
+        "name": "sg13g2_moslv_stat.lib",
+        "kind": "dependency",
+        "source_sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52",
+        "staged_sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+      },
+      {
+        "name": "sg13g2_moslv_parm.lib",
+        "kind": "dependency",
+        "source_sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+        "staged_sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+      }
+    ],
+    "runner_model_inputs": [
+      {
+        "name": "cornerMOSlv.lib",
+        "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+      },
+      {
+        "name": "sg13g2_moslv_mod.lib",
+        "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+      },
+      {
+        "name": "sg13g2_moslv_mismatch.lib",
+        "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+      },
+      {
+        "name": "sg13g2_moslv_mod_mismatch.lib",
+        "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+      },
+      {
+        "name": "sg13g2_moslv_stat.lib",
+        "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+      },
+      {
+        "name": "sg13g2_moslv_parm.lib",
+        "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+      }
+    ],
+    "runner_osdi_preload": [
+      {
+        "name": "psp103.osdi",
+        "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+      },
+      {
+        "name": "psp103_nqs.osdi",
+        "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+      },
+      {
+        "name": "r3_cmc.osdi",
+        "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+      },
+      {
+        "name": "mosvar.osdi",
+        "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+      }
+    ],
+    "worker_ngspice_banners": [
+      "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******"
+    ],
+    "worker_ngspice_binary_sha256s": [
+      "e12148baf532d879d2e2053cecc5b498680bd4156a0dc3f69ce4f83e741e1314"
+    ],
+    "engine_build_comparisons": [
+      {
+        "status": "match",
+        "digest": "mismatch"
+      }
+    ],
+    "all_shards_engine_banner_match": true,
+    "netlist_closure": [
+      {
+        "path": "sim/array/records/20261213T011450Z/benches/bench_write_pex_xc0.cir",
+        "scope": "repo",
+        "sha256": "1b5ec44b5dadc05a80b390916a5df43d2200fc579bbcbf8f47f40a8d85c673e9"
+      },
+      {
+        "path": "sim/array/records/20261213T011450Z/benches/extracted_dut.spice",
+        "scope": "repo",
+        "sha256": "78250f9a3dc1a9c5b66bb28e07d6081fbe2ad5efca22aaf8f476ed34e1b6909c"
+      },
+      {
+        "path": "sim/array/records/20261213T011450Z/benches/column_pex_xc0.spice",
+        "scope": "repo",
+        "sha256": "ebe0a76e09aefb5e97e460b011094a831ce2460413d8b1344cd17ce7279e5fb4"
+      }
+    ],
+    "netlist_identity": "sha256:cedef5df103d353c825d53db75a1fe12d3dee6531e2a8eecd4fc5fe9217d6af0"
+  },
+  "corners": {
+    "tt": {
+      "corner_id": "mos_tt/1.200V/27C",
+      "vdd_v": 1.2,
+      "write0": {
+        "written": 0,
+        "missing_crossing": false,
+        "t_cross_ns": 1.09803,
+        "flip_time_ns": 0.088,
+        "driver_sample_time_ns": 1.95,
+        "driver_sample_after_crossing_ns": 0.85197,
+        "q_minus_qb_at_pulse_end_v": -1.19991,
+        "q_minus_qb_final_v": -1.2,
+        "half_selected_cell_after_v": -1.2,
+        "ldrv_pin_v": 0.000192332,
+        "ldrv_acc_v": 0.000192256,
+        "ldrv_ir_drop_at_sample_v": -7.6e-08,
+        "comp_pin_min_during_wl_v": 1.11795,
+        "comp_acc_min_during_wl_v": 1.11793,
+        "comp_pin_droop_v": 0.08205,
+        "comp_acc_droop_v": 0.08207,
+        "peak_low_ir_drop_during_wl_v": 9.9895e-05,
+        "peak_comp_ir_drop_during_wl_v": 0.000143049,
+        "at_crossing": {
+          "t_cross_ns": 1.09803,
+          "wl_v": 1.2,
+          "bl_pin_v": 0.16302750280121447,
+          "blb_pin_v": 1.1180706028521799,
+          "bl_acc_v": 0.1631210063403074,
+          "blb_acc_v": 1.1180406007325168,
+          "low_pin_v": 0.16302750280121447,
+          "low_acc_v": 0.1631210063403074,
+          "comp_pin_v": 1.1180706028521799,
+          "comp_acc_v": 1.1180406007325168,
+          "low_ir_drop_v": 9.3504e-05,
+          "comp_ir_drop_v": 3.0002e-05
+        },
+        "checks": {
+          "crossing_observed": true,
+          "flipped_within_pulse_0p5v": true,
+          "value_holds_0p5v": true,
+          "half_selected_retained": true
+        },
+        "pass": true,
+        "aligned_csv": "waveforms/tt_write0_aligned.csv",
+        "sample_count": 764
+      },
+      "write1": {
+        "written": 1,
+        "missing_crossing": false,
+        "t_cross_ns": 1.077,
+        "flip_time_ns": 0.067,
+        "driver_sample_time_ns": 1.95,
+        "driver_sample_after_crossing_ns": 0.873,
+        "q_minus_qb_at_pulse_end_v": 1.19992,
+        "q_minus_qb_final_v": 1.2,
+        "half_selected_cell_after_v": 1.2,
+        "ldrv_pin_v": 0.000178863,
+        "ldrv_acc_v": 0.000178791,
+        "ldrv_ir_drop_at_sample_v": -7.2e-08,
+        "comp_pin_min_during_wl_v": 1.13672,
+        "comp_acc_min_during_wl_v": 1.1367,
+        "comp_pin_droop_v": 0.06328,
+        "comp_acc_droop_v": 0.0633,
+        "peak_low_ir_drop_during_wl_v": 0.000102399,
+        "peak_comp_ir_drop_during_wl_v": 0.000144625,
+        "at_crossing": {
+          "t_cross_ns": 1.077,
+          "wl_v": 1.2,
+          "bl_pin_v": 1.1371225883973481,
+          "blb_pin_v": 0.15729847555896914,
+          "bl_acc_v": 1.1370909606376214,
+          "blb_acc_v": 0.1573936865090804,
+          "low_pin_v": 0.15729847555896914,
+          "low_acc_v": 0.1573936865090804,
+          "comp_pin_v": 1.1371225883973481,
+          "comp_acc_v": 1.1370909606376214,
+          "low_ir_drop_v": 9.5211e-05,
+          "comp_ir_drop_v": 3.1628e-05
+        },
+        "checks": {
+          "crossing_observed": true,
+          "flipped_within_pulse_0p5v": true,
+          "value_holds_0p5v": true,
+          "half_selected_retained": true
+        },
+        "pass": true,
+        "aligned_csv": "waveforms/tt_write1_aligned.csv",
+        "sample_count": 764
+      }
+    },
+    "fs": {
+      "corner_id": "mos_fs/1.080V/-40C",
+      "vdd_v": 1.08,
+      "write0": {
+        "written": 0,
+        "missing_crossing": false,
+        "t_cross_ns": 1.13083,
+        "flip_time_ns": 0.1208,
+        "driver_sample_time_ns": 1.95,
+        "driver_sample_after_crossing_ns": 0.81917,
+        "q_minus_qb_at_pulse_end_v": -1.07996,
+        "q_minus_qb_final_v": -1.08001,
+        "half_selected_cell_after_v": -1.08,
+        "ldrv_pin_v": 0.000107089,
+        "ldrv_acc_v": 0.00010705,
+        "ldrv_ir_drop_at_sample_v": -3.9e-08,
+        "comp_pin_min_during_wl_v": 0.970169,
+        "comp_acc_min_during_wl_v": 0.970159,
+        "comp_pin_droop_v": 0.109831,
+        "comp_acc_droop_v": 0.109841,
+        "peak_low_ir_drop_during_wl_v": 7.7071e-05,
+        "peak_comp_ir_drop_during_wl_v": 0.000114924,
+        "at_crossing": {
+          "t_cross_ns": 1.13083,
+          "wl_v": 1.08,
+          "bl_pin_v": 0.13519915983677122,
+          "blb_pin_v": 0.9708618032022424,
+          "bl_acc_v": 0.1352693078261427,
+          "blb_acc_v": 0.9708378280899072,
+          "low_pin_v": 0.13519915983677122,
+          "low_acc_v": 0.1352693078261427,
+          "comp_pin_v": 0.9708618032022424,
+          "comp_acc_v": 0.9708378280899072,
+          "low_ir_drop_v": 7.0148e-05,
+          "comp_ir_drop_v": 2.3975e-05
+        },
+        "checks": {
+          "crossing_observed": true,
+          "flipped_within_pulse_0p5v": true,
+          "value_holds_0p5v": true,
+          "half_selected_retained": true
+        },
+        "pass": true,
+        "aligned_csv": "waveforms/fs_write0_aligned.csv",
+        "sample_count": 764
+      },
+      "write1": {
+        "written": 1,
+        "missing_crossing": false,
+        "t_cross_ns": 1.10023,
+        "flip_time_ns": 0.0902,
+        "driver_sample_time_ns": 1.95,
+        "driver_sample_after_crossing_ns": 0.84977,
+        "q_minus_qb_at_pulse_end_v": 1.07995,
+        "q_minus_qb_final_v": 1.08001,
+        "half_selected_cell_after_v": 1.08,
+        "ldrv_pin_v": 0.000115839,
+        "ldrv_acc_v": 0.000115796,
+        "ldrv_ir_drop_at_sample_v": -4.3e-08,
+        "comp_pin_min_during_wl_v": 0.994372,
+        "comp_acc_min_during_wl_v": 0.994362,
+        "comp_pin_droop_v": 0.085628,
+        "comp_acc_droop_v": 0.085638,
+        "peak_low_ir_drop_during_wl_v": 7.8541e-05,
+        "peak_comp_ir_drop_during_wl_v": 0.000115183,
+        "at_crossing": {
+          "t_cross_ns": 1.10023,
+          "wl_v": 1.08,
+          "bl_pin_v": 0.9953706121172465,
+          "blb_pin_v": 0.13235214406063442,
+          "bl_acc_v": 0.9953456004501376,
+          "blb_acc_v": 0.1324230230144563,
+          "low_pin_v": 0.13235214406063442,
+          "low_acc_v": 0.1324230230144563,
+          "comp_pin_v": 0.9953706121172465,
+          "comp_acc_v": 0.9953456004501376,
+          "low_ir_drop_v": 7.0879e-05,
+          "comp_ir_drop_v": 2.5012e-05
+        },
+        "checks": {
+          "crossing_observed": true,
+          "flipped_within_pulse_0p5v": true,
+          "value_holds_0p5v": true,
+          "half_selected_retained": true
+        },
+        "pass": true,
+        "aligned_csv": "waveforms/fs_write1_aligned.csv",
+        "sample_count": 764
+      }
+    }
+  }
+}
