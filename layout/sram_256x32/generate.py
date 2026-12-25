@@ -75,7 +75,7 @@ is first brought to an **escape pin** on the edge of its own cell.
   ``MazeRouter``. The slice is one cell placed 32 times, so slice *i*'s pins are at a known x and the escape is
   drawn once; every shape of the neighbouring slices is an obstacle, which is what keeps a wire M2.b from its
   own mirror image. The wires leave the cells on the strip between the cells' right edge and the neighbouring
-  slice -- at ``SLICE_MARGIN`` = 0.4 that strip is 1.1 um, two Metal2 wires wide.
+  slice, which ``SLICE_MARGIN`` sizes so that the escape routes with the body-tie Metal2 pads honoured.
 * ``route_hier`` brings the ports of ``BLOCK_ESCAPES`` out to a pin on one edge of their block -- Metal3 off a
   left edge, Metal2 off a bottom one, the layer the macro level carries on in, so the two wires merge into one
   shape and no via sits on a cell boundary. The maze picks the node (``connect_edge``, A* toward the edge), so a
@@ -190,9 +190,11 @@ PACK_GAP = 0.65  # um between packed cells (> NW.b 0.62; wells are inside the bb
 DECODER_CLEAR = 1.0  # um between the address latch / control and the wordline gap: room for their body-tie stubs (issue #104)
 LEAF_PACK_GAP = 1.2  # um between the devices of a signal-routed leaf cell: room for its Metal2/Metal3 nets (issue #104)
 BLOCK_GAP = 3.0  # um between floorplan blocks
-SLICE_MARGIN = 0.4  # um kept clear on each side of a slice's column path: the cell-building margin (the
+SLICE_MARGIN = 1.6  # um kept clear on each side of a slice's column path: the cell-building margin (the
 # ``max_w`` the column-path cells pack to) and their placement offset -- the escape channel of issue #107 is
-# the 1.1 um strip between the cells' right edge and the neighbouring slice, two Metal2 wires wide
+# strip between the cells' right edge and the neighbouring slice. It was 0.4, which routed the escape only by
+# running over the body-tie Metal2 pads; 1.6 folds the sense amp and write driver to one device column (a taller
+# slice, area cost accepted on PR #354) and leaves room to route with the ties honoured
 PIN = 0.5  # um, macro pin square on Metal2
 PIN_PITCH = 1.0  # um between left-edge pins
 
