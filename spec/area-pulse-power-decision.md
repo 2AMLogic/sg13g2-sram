@@ -156,6 +156,13 @@ voltage is a separate quantity, outside canary scope (see "Retention").
    - **These widths are not a bound an integrator may design the macro's clock
      against**: schematic level with no wire parasitics, one representative
      cell, no mismatch, and upper bounds on a coarse grid.
+   - Bit-line load: the DUT adds no wire capacitance to any net, so only device
+     capacitance loads the bit lines; wire RC for the chosen organization is
+     still open (`spec/wordline-rc-decision.md`). The origin swept its `CLK`
+     widths on a whole-macro netlist with a 20 fF bit-line stand-in, about 40 %
+     of its extracted wire capacitance (`gf180-sram`
+     `spec/clock-pulse-bound-decision.md` at `ae120d31`), so the two sets of
+     widths are not like-for-like.
    - Why no CLK-low fall is seen at the 22 corners with 0.622 or 0.746 ns
      minima (an inference from the reference cycle, not measured at the narrow
      widths): there the wordline falls 0.708-1.309 ns after the CLK fall, later
@@ -223,6 +230,13 @@ RM_IHPSG13_1P_256x32_c2_bm_bist.txt`, "Power Characteristics", the same file
 Measured (`energy.json`, `leak_zeros.json`, `leak_one1.json`, `leak_ones.json`;
 windows and stimuli in `sim/macro/README.md`), no pass threshold:
 
+- Staleness exception for both energy figures: the run simulated
+  `sim/array/bench_access.cir` at `sha256:72b5c240...`; the tree holds
+  `sha256:41e0554f...`. The change (commit `6c154a2`) adds only ideal monitor
+  sources (four voltage-controlled, one behavioral), which draw no current from
+  the VDD source the energy is integrated from. This is argued from the netlist,
+  not re-simulated (the fleet refused the re-run on 2026-12-25,
+  `batch_no_capacity`); `record.json` `closure_exceptions` carries both hashes.
 - Read energy per access (mean of the `read0` and `read1b` accesses):
   9097.5 fJ (`mos_ss/1.080V/-40C`) to 29642.7 fJ (`mos_ff/1.320V/-40C`). Write energy per access
   (mean of `write0` and `write1b`): 9088.5 fJ (`mos_ss/1.080V/-40C`) to 31881.3 fJ (`mos_ff/1.320V/-40C`).
@@ -347,6 +361,7 @@ Corners without a figure, with the reason:
 | Numeric area target | open; drawn figures recorded above, no bound proposed | array layout issue (`spec/sram.md`); a new decision record if a bound is proposed |
 | Macro minimum clock pulse | CLK high measured at the 45 corners; CLK low swept at the 45 corners and established at 19 (23 not established, 3 without a figure; item 4). Representative-macro DUT, ratio-1.2 grid (`sim/macro/records/20261208T220408Z/`); the whole-macro DUT, a finer grid and the Liberty `min_pulse_width` emission remain open | Liberty generation and characterization issues |
 | Dynamic and leakage power | measured at the 45 corners for the representative-macro DUT (`sim/macro/records/20261208T220408Z/`); the whole-macro scope and the Liberty power tables remain open | Liberty generation |
+| Macro benches in the attested cold start | `sim/macro/` is outside it (`attest/item9.json`): the attested cold-start outcome predates these benches and `sim/macro/run_macro.sh` has not completed all six grids in one unassisted run, so the figures above are not covered by T1 item 9's cold start | sim harness |
 | Data-retention voltage | non-goal at the canary tier | none |
 
 ## What this record changes

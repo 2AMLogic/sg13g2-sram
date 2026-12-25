@@ -359,5 +359,15 @@
     "a pulse grid finer than ratio 1.2 (each polarity every second point)",
     "output-load dependence"
   ],
-  "note": "The three leakage grids were submitted twice on 2026-12-08: the run_macro.sh --only submit lost leak_zeros and leak_one1 shards and had leak_ones still running when a Spot reclamation and a full fleet intervened, so the same requests were resubmitted with batch.max_units_per_job 23 (zeros, one1) and the first complete leak_ones submit was taken; their reports are here unmodified, each with its own job ids under environment.remote.fleet[]. The CLK-sweep and energy reports are the first run's (carried_reports)."
+  "note": "The three leakage grids were submitted twice on 2026-12-08: the run_macro.sh --only submit lost leak_zeros and leak_one1 shards and had leak_ones still running when a Spot reclamation and a full fleet intervened, so the same requests were resubmitted with batch.max_units_per_job 23 (zeros, one1) and the first complete leak_ones submit was taken; their reports are here unmodified, each with its own job ids under environment.remote.fleet[]. The CLK-sweep and energy reports are the first run's (carried_reports).",
+  "closure_exceptions": [
+    {
+      "report": "energy",
+      "path": "sim/array/bench_access.cir",
+      "recorded_sha256": "72b5c240627559c2f559243cd19796ea3196d0ede9e0b42835caf0b7a553b924",
+      "tree_sha256": "41e0554f7711b1a011a935386a13596f9c1800a330ce9e9796da931d62a29e2b",
+      "change": "commit 6c154a2 (after the run) added five monitor lines and nothing else: ideal voltage-controlled voltage sources Ehsq, Ehsqb, Ehsbl1, Ehsblb1 and the behavioral voltage source Bhsd",
+      "why_the_figures_stand": "the added sources only sense node voltages (infinite input impedance) and drive new monitor nodes, so they add no current to the VDD source the energy is integrated from. Argued from the netlist, not re-simulated: a re-run on 2026-12-25 was refused by the fleet (batch_no_capacity)."
+    }
+  ]
 }

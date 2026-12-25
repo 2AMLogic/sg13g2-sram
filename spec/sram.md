@@ -134,7 +134,8 @@ impractical.
   standby leakage) are measured at every corner for the access bench's
   representative macro (`sim/macro/records/20261208T220408Z/`; the clock widths are upper bounds on a coarse grid, not a bound an integrator may design the clock against: CLK high 1.075-3.210 ns, CLK low
   1.858-2.675 ns at the 19 corners where a wordline pulse was measured inside the write cycle, open (above 2.229 ns, unbounded) at 3 `mos_ss/1.080V` corners, and not established as a pulse width at 23 corners (the 22 at 0.622/0.746 ns and `mos_fs/1.080V/125C`; see the decision record); read 9097.5-29642.7 fJ, write 9088.5-31881.3 fJ per access;
-  standby up to 17539.99 nW), not for the whole 256 × 32 array.
+  standby up to 17539.99 nW), not for the whole 256 × 32 array. The `sim/macro/` benches are outside
+  the attested cold start (`sim/macro/run_macro.sh` has not completed all six grids in one unassisted run).
 - **Retention**: hold SNM above is the retention row. Data-retention voltage
   is a non-goal at the canary tier.
 

@@ -56,6 +56,11 @@ reference, beside the 1 ns wordline plateau of the write-margin bench.
 
 ## Energy per access
 
+Record `20261208T220408Z` ran `sim/array/bench_access.cir` before commit `6c154a2` added five ideal
+monitor sources to it. They draw no supply current, so the figures are kept without a re-run; the
+exception and both hashes are in that record's `closure_exceptions`, and `test_macro_post.py` fails
+on any other difference between a report's netlist closure and the tree.
+
 `bench_energy.cir` is the access-time bench itself, so the accesses are the access record's six:
 write 1, read, write 0, read, write 1, read at 8 ns period, CLK high 3 ns, inputs changing 3 ns
 before each edge, address constant, D[0] toggling, Q[0] unloaded beyond the out latch. For each

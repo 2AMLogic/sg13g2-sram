@@ -5,6 +5,8 @@ Run: python3 -I sim/macro/test_macro_post.py
 """
 from __future__ import annotations
 
+import gzip
+import hashlib
 import json
 import re
 import sys
@@ -331,6 +333,29 @@ def test_spec_table_matches_the_latest_record():
     block = text.split(mp.TABLE_BEGIN, 1)[1].split(mp.TABLE_END, 1)[0].strip("\n")
     assert block.startswith("\n") is False and block == mp.table(str(latest)), \
         f"spec/area-pulse-power-decision.md's table is stale against {latest.name} (regenerate: macro_post.py table {latest})"
+
+
+def test_latest_record_ran_the_netlists_in_the_tree():
+    """A report's netlist_closure names the bytes it simulated (bench, includes, macro netlist). If
+    one has changed since, the latest record's figures no longer describe this tree: re-run that kind
+    (run_macro.sh --only KIND --carry <record-dir>), or, only if the change cannot move a figure,
+    say why in record.json `closure_exceptions`, which names both hashes."""
+    latest = sorted(d for d in (HERE / "records").iterdir() if (d / "record.json").is_file())[-1]
+    record = json.loads((latest / "record.json").read_text())
+    excepted = {(e["report"], e["path"], e["recorded_sha256"], e["tree_sha256"])
+                for e in record.get("closure_exceptions", [])}
+    stale = []
+    for kind in mp.KINDS:
+        with gzip.open(latest / "reports" / f"{kind}.json.gz", "rt") as f:
+            closure = json.load(f)["environment"]["netlist_closure"]
+        assert closure, f"{latest.name}/{kind}: empty netlist_closure"
+        for item in closure:
+            if item["scope"] != "repo":
+                continue
+            now = hashlib.sha256((REPO / item["path"]).read_bytes()).hexdigest()
+            if now != item["sha256"] and (kind, item["path"], item["sha256"], now) not in excepted:
+                stale.append(f"{kind}: {item['path']}")
+    assert not stale, f"{latest.name} is stale against the tree: {stale}"
 
 
 def test_table_lists_every_corner_and_its_gaps():
