@@ -469,7 +469,8 @@ def verdict_pulse(m: dict, sweep: str) -> dict:
             continue
         if fails and any(per_width[k]["pass"] for k in idx if k < max(fails)):
             nonmono.append(p)          # a tested width passed below a later failure
-        mins[p] = min(k for k in idx if k > max(fails)) if fails else idx[0]
+        above = [k for k in idx if k > max(fails)] if fails else idx
+        mins[p] = min(above) if above else None   # None: the widest tested width fails
     both = [mins[p] for p in (1, 0) if mins[p] is not None]
     out = {"clk_phase_swept": sweep, "other_phase_ns": HIGH_SWEEP_LOW_NS if sweep == "high" else LOW_SWEEP_HIGH_NS,
            "grid_ns": list(PULSE_GRID_NS), "reference": ref, "pass_at_reference": bool(ref["read_ok"]),
@@ -491,7 +492,9 @@ def verdict_pulse(m: dict, sweep: str) -> dict:
             if mins[p] is not None:
                 continue
             rows = [r for r in per_width if r["polarity"] == p]
-            if any(r["write_ok"] and r["read"] == "unverified" for r in rows):
+            if not rows[-1]["pass"] and any(r["pass"] for r in rows):
+                why.append(f"{name} passes at a narrower width but fails at the widest tested one, {rows[-1]['clk_ns']} ns")
+            elif any(r["write_ok"] and r["read"] == "unverified" for r in rows):
                 why.append(f"{name} with readback is not verified at any grid width: its readback cannot be told "
                            "from a stuck output because Q already held the read value after the earlier failed reads "
                            f"(the write itself passes from {min(r['clk_ns'] for r in rows if r['write_ok'])} ns)")
@@ -563,6 +566,10 @@ def cmd_energy(report: str, leak_zeros: str, leak_one1: str, label: str) -> dict
             dur = LEAK_WINDOW_NS[1] - LEAK_WINDOW_NS[0]
             sb[(c["corner_id"], "zeros" if path == leak_zeros else "one1")] = \
                 (m.get("e_sb") / (dur * 1e-9)) if _num(m.get("e_sb")) else None
+    # records made before the access bench monitored the half-selected cell carry no hs_* cards
+    measured = [x["name"] for x in rep.get("measurements", [])]
+    measured += [x["name"] for c in rep["corners"] for x in c.get("measurements", [])]
+    half_select = any(n.startswith(("hs_", "twl_fall_")) for n in measured)
     out = {"label": label, "kind": "simulated", "window_ns": ENERGY_PERIOD_NS, "lead_ns": ENERGY_LEAD_NS,
            "definition": "E = integral of VDD x Isupply over one clock period opening 3.5 ns before the access's CLK edge "
                          "(input transitions, access, precharge recovery) minus the settled standby power of the same "
@@ -574,7 +581,7 @@ def cmd_energy(report: str, leak_zeros: str, leak_one1: str, label: str) -> dict
         if not m:
             entry.update(error=_err(c), read_energy_j=None, write_energy_j=None)
         else:
-            entry.update(verdict_energy(m, ap.verdict_access(m), {p: sb.get((c["corner_id"], p)) for p in ("zeros", "one1")}))
+            entry.update(verdict_energy(m, ap.verdict_access(m, half_select=half_select), {p: sb.get((c["corner_id"], p)) for p in ("zeros", "one1")}))
         out["corners"].append(entry)
     return _finish(out)
 
@@ -611,16 +618,15 @@ def _f(v, scale: float = 1.0, nd: int = 3) -> str:
     return "—" if not _num(v) else f"{v * scale:.{nd}f}"
 
 
-# The CLK-low minima are bimodal: {0.622, 0.746} ns, then a gap to {1.858, 2.229, 2.675} ns (the four
-# ratio-1.2 grid points between are never a minimum). At the low population the wordline is not
-# deasserted inside its own cycle, so the figure is not a pulse width; the table marks it.
-LOW_NOT_ESTABLISHED_NS = 0.746
+# A CLK-low minimum is a pulse width only where that corner's own record holds a wordline pulse measured
+# inside the write cycle at the minimum (wl_width_at_min_ns: a rise and a later fall, both before the
+# sample). Every other corner with a figure is marked.
 NOT_ESTABLISHED_MARK = "†"
 
 
-def _low_cell(v) -> str:
+def _low_cell(v, wl_width_ns) -> str:
     t = _f(v)
-    return f"{t} {NOT_ESTABLISHED_MARK}" if _num(v) and v <= LOW_NOT_ESTABLISHED_NS else t
+    return f"{t} {NOT_ESTABLISHED_MARK}" if _num(v) and not _num(wl_width_ns) else t
 
 
 def table(record_dir: str) -> str:
@@ -637,7 +643,7 @@ def table(record_dir: str) -> str:
         cid = c["corner_id"]
         a, b, e = c, blo.get(cid, {}), ben.get(cid, {})
         sb = " / ".join(_f((blk[p].get(cid) or {}).get("standby_power_nw"), 1.0, 2) for p in ("zeros", "one1", "ones"))
-        out.append(f"| `{cid}` | {_f(a.get('min_pulse_ns'))} | {_low_cell(b.get('min_pulse_ns'))} | "
+        out.append(f"| `{cid}` | {_f(a.get('min_pulse_ns'))} | {_low_cell(b.get('min_pulse_ns'), b.get('wl_width_at_min_ns'))} | "
                    f"{_f(a.get('wl_width_at_min_ns'))} / {_f(b.get('wl_width_at_min_ns'))} | "
                    f"{_f(e.get('read_energy_j'), 1e15, 1)} | {_f(e.get('write_energy_j'), 1e15, 1)} | {sb} |")
     missing = []
@@ -646,7 +652,7 @@ def table(record_dir: str) -> str:
         for c in d["corners"]:
             if not _num(c.get(key)):
                 missing.append(f"{name} at `{c['corner_id']}` ({c.get('error') or c.get('note') or 'not measured'})")
-    out += ["", f"{NOT_ESTABLISHED_MARK} CLK low minimum not established as a pulse width: the wordline is not deasserted inside its own cycle at this corner (see the decision record, item 4)."]
+    out += ["", f"{NOT_ESTABLISHED_MARK} CLK low minimum not established as a pulse width: no wordline rise and fall were both measured inside the write cycle at this corner's minimum (see the decision record, item 4)."]
     if missing:
         out += ["", "Corners without a figure, with the reason:", *[f"- {m}" for m in missing]]
     return "\n".join(out)

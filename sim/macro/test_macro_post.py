@@ -98,7 +98,7 @@ def test_requests():
     assert len(names) == len(set(names)) == 89
     en = mp.make_request("energy")
     assert [m["name"] for m in en["measurements"] if "energy" in m] == [f"e_{c}" for c in mp.ENERGY_PATTERN]
-    assert en["measurements"][0]["name"] == "vdd_check" and len(en["measurements"]) == 24
+    assert en["measurements"][0]["name"] == "vdd_check" and len(en["measurements"]) == 38
     for kind in mp.KINDS:
         p = mp.make_request(kind, probe=True)          # the probe runs the real cards, retimed
         assert p["analysis"]["args"].endswith(" 3n 0 50p") and len(p["corners"]["process"]) == 1
@@ -179,6 +179,16 @@ def test_pulse_non_monotonic_is_flagged_and_never_dropped():
     assert v["min_pulse_write0_read0_ns"] == mp.PULSE_GRID_NS[9]      # the next tested width of that polarity
     assert v["min_pulse_write1_read1_ns"] == mp.PULSE_GRID_NS[10]
     assert v["min_pulse_ns"] == mp.PULSE_GRID_NS[10]
+
+
+def test_pulse_widest_width_failing_is_recorded_not_raised():
+    m = _pulse_meas({1: 0, 0: 0})
+    k = max(i for i in range(len(mp.PULSE_GRID_NS)) if mp.sweep_schedule("high")[1 + 2 * i].value == 1)
+    m[f"c{1 + 2 * k}"] = -VDD                       # polarity 1's widest write does not flip the cell
+    v = mp.verdict_pulse(m, "high")
+    assert v["min_pulse_ns"] is None and v["min_pulse_write1_read1_ns"] is None
+    assert v["min_pulse_write0_read0_ns"] is not None
+    assert "fails at the widest tested one" in v["note"], v["note"]
 
 
 def test_pulse_missing_or_unreached_measurements_are_data():
@@ -271,6 +281,14 @@ def test_energy_subtracts_the_same_corner_and_patterns_standby_power():
         rep.write_text(json.dumps(_envelope([_corner("mos_tt/1.200V/25C", base)])))
         out = mp.cmd_energy(str(rep), leak_report("z.json", 1e-8), leak_report("o.json", 2e-8), "grid")
     assert out["corners"][0]["access_pass"] and out["corner_count"] == 1 and out["unmeasured_corners"] == []
+    # a report that does request half-select monitoring is not graded as a legacy one: missing values fail
+    with tempfile.TemporaryDirectory() as d:
+        rep = Path(d) / "e.json"
+        rep.write_text(json.dumps(_envelope([_corner("mos_tt/1.200V/25C", dict(base, hs_after_write1=-1.0))])))
+        leak = Path(d) / "z.json"
+        leak.write_text(json.dumps(_envelope([_corner("mos_tt/1.200V/25C", {"e_sb": 8e-17}, {"e_sb": {"net": 8e-17}})])))
+        out = mp.cmd_energy(str(rep), str(leak), str(leak), "grid")
+    assert not out["corners"][0]["access_pass"] and out["corners"][0]["read_energy_j"] is None
 
 
 def test_pulse_report_path_keeps_every_corner():
@@ -316,7 +334,7 @@ def test_table_lists_every_corner_and_its_gaps():
     assert lines[2] == ("| `mos_tt/1.200V/25C` | 0.746 | 0.896 | 0.746 / 0.746 | 100.0 | 200.0 | 50.00 / 50.00 / 50.00 |"), lines[2]
     assert lines[3] == "| `mos_ff/1.320V/125C` | — | — | — / — | — | — | — / — / — |", lines[3]
     assert lines[5].startswith(mp.NOT_ESTABLISHED_MARK + " CLK low minimum not established"), lines[5]
-    assert mp._low_cell(0.622) == "0.622 †" and mp._low_cell(0.746) == "0.746 †" and mp._low_cell(1.858) == "1.858"
+    assert mp._low_cell(0.622, None) == "0.622 †" and mp._low_cell(1.858, None) == "1.858 †" and mp._low_cell(1.858, 3.0) == "1.858"
     assert lines[7] == "Corners without a figure, with the reason:"
     assert lines[8] == "- CLK high minimum at `mos_ff/1.320V/125C` (missing or non-numeric measurement)"
     assert "- read/write energy at `mos_ff/1.320V/125C` (missing or non-numeric measurement)" in lines
