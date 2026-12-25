@@ -6,7 +6,7 @@ refreshes this file. Date the snapshot with `git log -1 -- WORK_PLAN.md`.
 Only the region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-25T04:46:03Z (snapshot; compare against live labels)_
+_Generated: 2026-12-25T11:16:45Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -31,6 +31,7 @@ _None._
 - **#108**: layout: connect macro pins, signals record, verify and README *(held)*
 - **#230**: T1 item 6, pilot: size the write-margin Monte Carlo cost at small n and move the level search onto klt's built-in bisection (feeds the #68 budget decision) *(held)*
 - **#359**: Measure worst-polarity write margin on one mismatched SRAM column
+- **#391**: layout: sram_256x32 macro.gds is offset from macro.lef by (-230.9, -154.81) um; supply pins are obstructed from above
 
 ## Ready
 
@@ -80,6 +81,7 @@ Issues carrying `loom:curated`.
 - **#373**: Measure full-word write and neighbor readback at all 45 PVT corners *(curated)* *(held)*
 - **#388**: Run the PDK's KLayout DRC deck on the bitcell, 2x2 tile and macro and compare it with the curated deck *(curated)*
 - **#389**: Add a behavioural Verilog model of the 256x32 macro with a self-checking bench *(curated)*
+- **#391**: layout: sram_256x32 macro.gds is offset from macro.lef by (-230.9, -154.81) um; supply pins are obstructed from above *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -96,13 +98,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 1 |
-| Important | 8 |
+| Important | 9 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 2 |
 | In Progress (`loom:building`) | 3 |
 | Held, no other bucket | 2 |
 | PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 11 |
+| Curated | 12 |
 | Architect / Hermit proposals | 2 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
