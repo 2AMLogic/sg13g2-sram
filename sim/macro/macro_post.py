@@ -423,6 +423,14 @@ def _edge_in_cycle(t_s, edge_ns: float, sample_ns: float):
     return t_s if edge_ns - 0.5 <= t_s * 1e9 <= sample_ns else None
 
 
+def demonstrated_failure(row: dict, vdd: float) -> bool:
+    """True when a per-width row shows a failure, not merely no pass: the cell does not hold the written value, or
+    Q[0] is not on the expected value. An "unverified" read is unknown, and `write_ok` False alone is not enough:
+    a cell that already held the value (after an earlier failed write) is not shown to have failed."""
+    s = 1 if row["polarity"] == 1 else -1
+    return _level(row["cell_after_write_v"], vdd) != s or row["read"] == "fail"
+
+
 def verdict_pulse(m: dict, sweep: str) -> dict:
     """Per-corner minimum clock pulse from a {measurement: value} dict of one sweep."""
     cycles = sweep_schedule(sweep)
@@ -481,7 +489,11 @@ def verdict_pulse(m: dict, sweep: str) -> dict:
     if len(both) == 2:
         k = max(mins[1], mins[0])
         failing_below = [i for i in range(k) if not per_width[i]["pass"]]
+        shown = [i for i in range(k) if demonstrated_failure(per_width[i], vdd)]
         out.update(min_pulse_ns=PULSE_GRID_NS[k],
+                   # the lower bound the sweep supports (either polarity: both must pass); the next field also counts
+                   # widths that are only unverified
+                   largest_demonstrated_failure_ns=PULSE_GRID_NS[max(shown)] if shown else None,
                    largest_failing_below_min_ns=PULSE_GRID_NS[max(failing_below)] if failing_below else None,
                    at_grid_lower_end=bool(mins[1] == 0 and mins[0] == 1),   # both polarities pass at their first tested width
                    wl_width_at_min_ns=per_width[k]["wl_width_ns"],

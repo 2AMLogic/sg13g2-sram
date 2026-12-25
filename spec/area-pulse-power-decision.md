@@ -5,7 +5,10 @@
 (market-key findings F2, F3 from the #37 ratification review)
 **Origin**: `gf180-sram` `spec/sram.md` @ `d0bacc0` has no area, minimum
 clock pulse or power row either (checked 2026-10-29); its hold SNM bullet is
-the only retention statement. Finding filed on the origin: 2AMLogic/gf180-sram#293.
+the only retention statement. Finding filed on the origin: 2AMLogic/gf180-sram#293. The origin has
+since added `spec/clock-pulse-bound-decision.md` (read at `9b6b11a4`), which
+states that its widths are not a bound an integrator may design the macro's
+clock against; the same limit is stated here (item 4).
 **Figures measured**: 2026-12-08 at the 45 corners of `spec/sram.md`, schematic level, on the
 representative-macro DUT of `sim/array/bench_access.cir` (#345): record
 `sim/macro/records/20261208T220408Z/` (`record.json`, `pulse_high.json`, `pulse_low.json`, `energy.json`,
@@ -33,7 +36,7 @@ voltage is a separate quantity, outside canary scope (see "Retention").
 | Quantity | Form | Measured where | Pass threshold |
 |---|---|---|---|
 | Area | recorded | drawn macro layout (GDS/LEF) | none; reference scale only |
-| Minimum clock pulse | recorded, no pass threshold: measured at the 45 corners, CLK high 1.075-3.210 ns, CLK low 1.858-2.675 ns at the 19 corners where a wordline pulse was measured inside the write cycle (23 corners not established as pulse widths, 3 open; see item 4) | per-corner macro clock-width sweep, `sim/macro/bench_pulse_high.cir`, `bench_pulse_low.cir` | none |
+| Minimum clock pulse | recorded, no pass threshold: measured at the 45 corners (upper bounds on the grid, not an integrator clock bound), CLK high 1.075-3.210 ns, CLK low 1.858-2.675 ns at the 19 corners where a wordline pulse was measured inside the write cycle (23 corners not established as pulse widths, 3 open; see item 4) | per-corner macro clock-width sweep, `sim/macro/bench_pulse_high.cir`, `bench_pulse_low.cir` | none |
 | Power | recorded, no pass threshold: measured at the 45 corners for the representative-macro DUT, read 9097.5-29642.7 fJ and write 9088.5-31881.3 fJ per access, standby 6.88-17539.99 nW; comp figures quoted below as the scale | `sim/macro/bench_energy.cir`, `bench_leak_*.cir` | none |
 | Retention | covered by hold SNM; data-retention voltage is an open item | hold SNM bench | hold SNM > 0 (existing row) |
 
@@ -126,20 +129,39 @@ voltage is a separate quantity, outside canary scope (see "Retention").
    along the grid, so each width tests one polarity, and both the cell and
    `Q[0]` must change for a pass. DUT scope as in the header: the
    representative macro, not the whole array.
-   - CLK high minimum (CLK low held at 2.5 ns): 1.075 ns (6 corners) to 3.210 ns (3 corners). At `mos_ss/1.080V/-40C`, `mos_ss/1.080V/25C`, `mos_ss/1.080V/125C` the minimum is the grid's top point, 3.210 ns: write-1 with its readback passes from 2.675 ns, write-0 failed at 2.229 ns and is next tested at 3.210 ns, so the figure is an upper bound for write-0's true minimum, which lies in (2.229, 3.210] ns.
+   - CLK high minimum (CLK low held at 2.5 ns): 1.075 ns (6 corners) to 3.210 ns (3 corners). At `mos_ss/1.080V/-40C`, `mos_ss/1.080V/25C`, `mos_ss/1.080V/125C` the minimum is the grid's top point, 3.210 ns: write-1 with its readback fails at 1.858 ns and passes from 2.675 ns; at 2.229 ns write-0 succeeded and its read is unverified, so the minimum for both polarities lies in (1.858, 3.210] ns.
    - CLK low minimum (CLK high held at 3 ns): 0.622 ns (2 corners) to 2.675 ns (9 corners). No CLK-low minimum is recorded at `mos_ss/1.080V/-40C`, `mos_ss/1.080V/25C`, `mos_ss/1.080V/125C`: write-0 with its readback fails up to 2.229 ns and passes at 3.210 ns, and write-1 with its readback is not verified at any grid width (the write itself passes from 0.300 ns, but once the earlier failed reads left `Q[0]` on a 1 its readback cannot be told from a stuck output); the figure there lies above 2.229 ns and is left open. **Established as a pulse width at 19 of the 42 corners with a figure (1.858-2.675 ns)**: those where the record holds a wordline rise and a later fall, both inside the write cycle at that corner's own minimum (`pulse_low.json` `wl_width_at_min_ns`). **Not established at the other 23**: the 22 corners with 0.622 or 0.746 ns minima (no in-cycle fall measured; at 4 of them no rise either) and `mos_fs/1.080V/125C` at 1.858 ns (rise measured, no fall before the sample point). The sample point is 0.2 ns before the next CLK edge, so a missing fall does not by itself show that the wordline stayed high; it means this record does not show a complete pulse. The bench does not yet require the wordline to fall inside its cycle, and the row stays open at those corners pending a bench change and re-run; the table marks the 23 with †. The 3 corners without a figure are unbounded above 2.229 ns (3.210 ns passes there), so 2.675 ns is not the worst case.
-   - The read limits the CLK high phase: at the largest failing width below a
-     corner's CLK-high minimum the write had already succeeded and the read had
-     not at 30 of 45 corners; at the other 15 both failed.
-   - Resolution: the true minimum lies between the recorded grid width and the
-     widest failing one below it (ratio 1.2); each polarity is tested on every
-     second grid point. In the CLK-high sweep each polarity behaved monotonically
+   - At the widest non-passing width below a corner's CLK-high minimum, the
+     write had succeeded and the read was unverified (not shown to fail) at 30
+     of 45 corners; at the other 15 `write_ok` is false and the read
+     unverified.
+   - Resolution: every figure here is an upper bound, assuming monotonic
+     behaviour. A lower bound comes only from a demonstrated failure (the cell
+     does not hold the written value, or the read is `fail`; an unverified
+     read is unknown). CLK high: at all 45 corners the widest demonstrated
+     failure is three grid steps below the figure (ratio 1.73), in the write-1
+     polarity; write-0, which sets the figure, has no demonstrated failure at
+     any corner. CLK low: the widest demonstrated failure of either polarity is
+     1.73 below the figure at 40 of the 42 corners and 1.44 below at 2; that of
+     the polarity that sets the figure is only 0.360-0.432 ns (ratio 1.44 to
+     6.19). These say nothing about whether a CLK-low figure is a pulse width
+     (previous item). Each polarity is tested on every second grid point. In
+     the CLK-high sweep each polarity behaved monotonically
      at every corner (no exceptions); in the
      CLK-low sweep 2 corners show a failure above a pass
      (`mos_tt/1.080V/125C`, `mos_sf/1.200V/25C`: the alternation after a
      failed read, item above), so their figure is the widest such failure's
      successor. The reference read passed at every corner
      (no exceptions).
+   - **These widths are not a bound an integrator may design the macro's clock
+     against**: schematic level with no wire parasitics, one representative
+     cell, no mismatch, and upper bounds on a coarse grid.
+   - Why no CLK-low fall is seen at the 22 corners with 0.622 or 0.746 ns
+     minima (an inference from the reference cycle, not measured at the narrow
+     widths): there the wordline falls 0.708-1.309 ns after the CLK fall, later
+     than the sample point (CLK low width less 0.2 ns) at all 22, and no
+     earlier than the next CLK edge at 20. The wordline would overhang the
+     whole low phase.
    - Wordline width (`WL[45]`, 50 % to 50 %): 1.077-3.253 ns at a corner's CLK-high
      minimum, 2.920-3.092 ns at its CLK-low minimum (only the 19 corners where the wordline fall lands inside the measured cycle; `—` in the table elsewhere, see `record.json` `wordline_width_at_min_ns.measured_corners`), and 2.862-3.120 ns
      at the 3 ns reference, where the wordline rises 0.682-1.628 ns after the CLK edge.

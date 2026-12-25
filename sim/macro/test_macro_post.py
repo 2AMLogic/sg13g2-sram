@@ -155,6 +155,25 @@ def test_pulse_minimum_is_the_smallest_width_both_polarities_pass():
     assert lo["other_phase_ns"] == mp.LOW_SWEEP_HIGH_NS and lo["at_grid_lower_end"] is True
 
 
+def test_demonstrated_failure_excludes_unverified_reads_and_already_held_values():
+    row = {"polarity": 0, "cell_after_write_v": -1.2, "read": "unverified", "write_ok": False}
+    assert not mp.demonstrated_failure(row, 1.2)                                   # cell already held the value
+    assert mp.demonstrated_failure(dict(row, read="fail"), 1.2)
+    assert mp.demonstrated_failure(dict(row, cell_after_write_v=1.2), 1.2)         # cell does not hold the value
+
+
+def test_clk_high_bounds_stated_in_the_spec_hold_in_the_latest_record():
+    latest = sorted(d for d in (HERE / "records").iterdir() if (d / "record.json").is_file())[-1]
+    corners = json.loads((latest / "pulse_high.json").read_text())["corners"]
+    assert len(corners) == 45
+    for c in corners:
+        vdd = float(c["corner_id"].split("/")[1].rstrip("V"))
+        below = [r for r in c["per_width"] if r["clk_ns"] < c["min_pulse_ns"] and mp.demonstrated_failure(r, vdd)]
+        widest = max(below, key=lambda r: r["clk_ns"])
+        assert round(c["min_pulse_ns"] / widest["clk_ns"], 2) == 1.73 and widest["polarity"] == 1, c["corner_id"]
+        assert all(r["polarity"] == 1 for r in below), c["corner_id"]              # write-0 never demonstrably fails
+
+
 def test_pulse_stuck_output_and_unflipped_cell_cannot_pass():
     for m in (_pulse_meas({1: 0, 0: 1}, stuck_q=True), _pulse_meas({1: 99, 0: 99})):
         v = mp.verdict_pulse(m, "high")

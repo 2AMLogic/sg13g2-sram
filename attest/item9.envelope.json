@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 34/34 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 44/44 attestation checks passed (klt signoff --attest)",
   "source": "attest/item9.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 34,
-    "passed_count": 34,
+    "check_count": 44,
+    "passed_count": 44,
     "checks": [
       {
         "check": "present",
@@ -218,6 +218,76 @@
       {
         "check": "present",
         "role": "testbench",
+        "path": "sim/macro/README.md",
+        "passed": true,
+        "content_hash": "sha256:b9c4c9a54173ba63726558c761b182fe64e64901550d96954f41d0b2092c088a"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/macro/bench_energy.cir",
+        "passed": true,
+        "content_hash": "sha256:3ab1123c1af554e4e815dc252ed8b4177bf3d055cfdd388c75cc2d67e8fd0bc4"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/macro/bench_leak_one1.cir",
+        "passed": true,
+        "content_hash": "sha256:e1df8f8023e5c59903009db33df7b3c193f5d5967a518e30af2f59c97d0c0ebd"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/macro/bench_leak_ones.cir",
+        "passed": true,
+        "content_hash": "sha256:d4f8b0ae923a40ccf96138c1e50f1d9f6976f00863e843addd132567abbf70aa"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/macro/bench_leak_zeros.cir",
+        "passed": true,
+        "content_hash": "sha256:651c5b7077eee7a50cf0b502996c9e4b38e84e2f77bf0ae77e0dbbe337463658"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/macro/bench_pulse_high.cir",
+        "passed": true,
+        "content_hash": "sha256:eb6569bc70f4a95a931cdb80c4601a7f2126b49c3469c3e7853fb542854b5514"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/macro/bench_pulse_low.cir",
+        "passed": true,
+        "content_hash": "sha256:04b2b229e2de0870b41dcb67cd7e77b70bff475c86a18f41efa05c7e4d7c18fd"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/macro/macro_post.py",
+        "passed": true,
+        "content_hash": "sha256:6c7c955d019531a27f79b831753e90334c0ed75ce0be7571344b8e0e9723c1a2"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/macro/run_macro.sh",
+        "passed": true,
+        "content_hash": "sha256:3f108829f6aa5fe105689615715e040455c34a045f01c21cfbea1e188c442754"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "sim/macro/test_macro_post.py",
+        "passed": true,
+        "content_hash": "sha256:23bc28ee2910266cfc7db1b97fa32d9d096a8189202ba5a1a5cb04d634d84456"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
         "path": "sim/pdk.json",
         "passed": true,
         "content_hash": "sha256:51070b4308eb9638b45c30a861027c89328b35705bde791d318a6f283446b21f"
@@ -271,7 +341,7 @@
         "path": "attest/item9.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:b87650de9ead71ccbc3a86826babe27fbb8ea2d7140989bd1c7e1258c2d24d37"
+      "content_hash": "sha256:0396514909dfc6de2f8d860f153a59e20dc7e44680375a1ad651a9629488fa9b"
     }
   }
 }

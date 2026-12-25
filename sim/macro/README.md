@@ -41,9 +41,11 @@ grid, so each width tests one write polarity and the read of it. A width passes 
 flips to the written value (cell Q - QB beyond 90 % of VDD) **and** Q[0] takes it, with both
 required to change: a stuck output or an unflipped cell cannot pass. The corner's minimum is the
 smallest grid width at which both polarities are known to pass (the larger of the two per-polarity
-minima, monotone behaviour assumed and checked per polarity); the true minimum lies between it and
-the widest failing width below it. Each polarity is tested on every second grid point, so the
-per-polarity resolution is the squared grid ratio, 1.44. A read is verified only when `Q[0]` takes a
+minima, monotone behaviour assumed and checked per polarity). That figure is an upper bound. A lower
+bound comes only from a demonstrated failure below it (`largest_demonstrated_failure_ns`: the cell
+does not hold the written value, or the read is `fail`); `largest_failing_below_min_ns` also counts
+widths whose read is only unverified, and the records up to `20261208T220408Z` carry only that field.
+Each polarity is tested on every second grid point (ratio 1.44 between its points). A read is verified only when `Q[0]` takes a
 value it did not hold: once failed reads leave `Q[0]` on the value a later read expects, that readback
 cannot be told from a stuck output and the corner is recorded without a figure, with the reason.
 
@@ -104,9 +106,10 @@ Latest record `records/20261208T220408Z/` (45 corners, batch fleet; runner klt 0
 controls held, no errored corner):
 
 - Minimum clock pulse, CLK high (CLK low 2.5 ns): 1.075 ns (`mos_ff/1.200V/-40C`) to 3.210 ns (`mos_ss/1.080V/-40C`, `mos_ss/1.080V/25C`, `mos_ss/1.080V/125C`, the
-  grid's top point, where write-1 with its readback passes from 2.675 ns and write-0 failed at 2.229 ns).
-  The read limits it: at the largest failing width below a corner's minimum the write had succeeded
-  and the read had not at 30 of 45 corners. Wordline width at the minimum 1.08-3.25 ns; at the 3 ns reference 2.86-3.12 ns.
+  grid's top point, where write-1 with its readback fails at 1.858 ns and passes from 2.675 ns; write-0 at 2.229 ns writes but its read is unverified).
+  These are upper bounds: the widest demonstrated failure is ratio 1.73 below at all 45 corners (write-1;
+  write-0, which sets the figure, has none), and at the widest non-passing width the write had succeeded
+  and the read was unverified at 30 of 45 corners. Wordline width at the minimum 1.08-3.25 ns; at the 3 ns reference 2.86-3.12 ns.
 - Minimum clock pulse, CLK low (CLK high 3 ns): 1.858 ns to 2.675 ns (2.675 ns at 9 corners) over the 19 corners where a wordline rise and fall were both measured inside the write cycle (the other 23 corners with a figure are not established as pulse widths, below); no figure at `mos_ss/1.080V/-40C`, `mos_ss/1.080V/25C`, `mos_ss/1.080V/125C`: write-0 with its readback fails up to 2.229 ns and passes at 3.210 ns there, and write-1 with its readback is not verified at any width (once the earlier failed reads left Q[0] on a 1, its readback cannot be told from a stuck output). The 0.622 and 0.746 ns minima (22 corners) and the 1.858 ns minimum at `mos_fs/1.080V/125C` are not established: no wordline fall was measured inside the write cycle before the sample point, and the bench does not yet require one. The 3 corners without a figure are unbounded above 2.229 ns, so 2.675 ns is not the worst case.
 - Energy per access: read 9098 fJ (`mos_ss/1.080V/-40C`) to 29643 fJ (`mos_ff/1.320V/-40C`); write 9089 fJ (`mos_ss/1.080V/-40C`) to
   31881 fJ (`mos_ff/1.320V/-40C`), standby-subtracted (the subtracted term, standby power x the 8 ns window, is 0.055 fJ to 140.3 fJ, at most 0.72 % of the access energy).

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "t1-attestation-inventory",
   "t1_item": 9,
-  "description": "Testbenches shipped: the bitcell, I/O column and array-level benches (read/hold SNM, write margin, access time and write completion), their run scripts, the shared setup/run_klt helpers and post-processors, one cold-start invocation (sim/run_all.sh, fleet batch backend), and the pinned PDK and tool versions.",
+  "description": "Testbenches shipped: the bitcell, I/O column, array-level and macro-level benches (read/hold SNM, write margin, access time and write completion; macro minimum clock pulse, energy per access and standby leakage), their run scripts, the shared setup/run_klt helpers and post-processors, one cold-start invocation (sim/run_all.sh, fleet batch backend), and the pinned PDK and tool versions. The macro family (sim/macro/) is deliberately not part of the cold start: the committed cold-start outcome predates it, and sim/macro/run_macro.sh has not completed in one unassisted run (record 20261208T220408Z carries reports from an earlier run and from a hand resubmission), so it is invoked on its own.",
   "testbenches": [
     "sim/pdk.json",
     "sim/README.md",
@@ -34,7 +34,17 @@
     "sim/array/array_post.py",
     "sim/array/run_array.sh",
     "sim/array/test_array_post.py",
-    "sim/array/README.md"
+    "sim/array/README.md",
+    "sim/macro/bench_pulse_high.cir",
+    "sim/macro/bench_pulse_low.cir",
+    "sim/macro/bench_leak_zeros.cir",
+    "sim/macro/bench_leak_one1.cir",
+    "sim/macro/bench_leak_ones.cir",
+    "sim/macro/bench_energy.cir",
+    "sim/macro/macro_post.py",
+    "sim/macro/run_macro.sh",
+    "sim/macro/test_macro_post.py",
+    "sim/macro/README.md"
   ],
   "cold_start": {
     "argv": [
