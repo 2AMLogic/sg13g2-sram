@@ -13,7 +13,8 @@ Bitcell layout for the SG13G2 6T SRAM (issue #27) and the macro layout generator
 | Generator tests (CI runs these: `layout-tests` in `ci.yml`; the slow macro tests in `layout-macro-tests.yml`, on `main` and PRs touching the macro) | `cd layout/bitcell && uv run --with pytest --with klayout pytest test_bitcell.py` |
 
 | Regenerate the macro GDS, socket descriptor | `uv run --with klayout python3 layout/sram_256x32/generate.py` |
-| Re-mint the current macro record (`macro-record-supply-terminals.json`), socket, LEF, DRC and ERC (~10 min, runs `klt extract`, `klt drc` and `klt erc`) | `./layout/reports/generate-macro-supply-terminals.sh` |
+| Re-mint the current macro record (`macro-record-lef-frame.json`), GDS, socket, LEF, DRC and ERC (~10 min, runs `klt extract`, `klt drc` and `klt erc`) | `./layout/reports/generate-macro-lef-frame.sh` |
+| Check `macro.lef` against `macro.gds` (frame, drawn ports, supply ports open from above; seconds, no klt or PDK) | `cd layout/sram_256x32 && uv run --with pytest --with klayout pytest -q test_lef_frame.py` |
 | Regenerate the macro supply spec (`macro.supply.json`, from the generator constants) | `uv run --with klayout python3 layout/sram_256x32/supply_spec.py` |
 | Check the macro supply spec is current (read-only; what `verify.sh` step 12 and the ERC mint run first) | `uv run --with klayout python3 layout/sram_256x32/supply_spec.py --check` |
 | Re-mint the as-built macro ERC report (`erc-macro.json`, pinned klt 0.9.2, ~20 s) | `./layout/reports/generate-erc-macro.sh` |
@@ -28,6 +29,7 @@ The same rule removed the per-stage scripts whose records no longer match the co
 - `generate-macro-latchnets.sh`: `git show a1d6291:layout/reports/generate-macro-latchnets.sh`
 - `generate-macro-decoder.sh`: `git show 50289f1:layout/reports/generate-macro-decoder.sh` (superseded by `generate-macro-blbm.sh`; its #105 record stays as evidence of that older layout)
 - `generate-macro-blbm.sh`: `git show 58a3959:layout/reports/generate-macro-blbm.sh` (superseded by `generate-macro-supply-terminals.sh`; its #159 record stays as evidence of that older layout)
+- `generate-macro-supply-terminals.sh`: `git show 54ef18f:layout/reports/generate-macro-supply-terminals.sh` (superseded by `generate-macro-lef-frame.sh`, #391; its #231 record stays as evidence of that older layout)
 
 Friction filed: 2AMLogic/klayout-tools#4605 (`.include` path with a hyphen truncated in `klt lvs`; the tile reference is inlined as a workaround).
 
@@ -78,10 +80,9 @@ Metal1 cross-coupling, and is not density-optimised.
   no Cont-on-GatPoly to Activ (Cnt.e), no Cont-to-gate (Cnt.f), no pSD
   enclosure or spacing to n+ Activ (pSD.c/d/e), and no Activ area rule. Those
   are met by construction from the PDK's `sg13g2_tech_default.json` values but
-  are **not machine-checked here**.
-- The PDK's native KLayout DRC (`run_drc.py`) requires KLayout >= 0.29.11;
-  this host has 0.28.16 (and host tools are not changed), so the native deck
-  was **not run**. Running it on both GDS files is the open follow-up.
+  are **not checked by the curated deck** (or by `verify.sh`).
+- The PDK's native KLayout decks check these rules; their results, which are
+  **not clean**, are in [PDK-native DRC](#pdk-native-drc-issue-388).
 - Layers 5/1 (GatPoly label), 8/25 (Metal1 text) and 189/4 (prBoundary) carry
   no rules. NW.b1 (net-aware well spacing) is reported unchecked by the engine.
 - Unmodeled by the deck: LU.a, LU.c, LU.c1, LU.d, LU.d1, Pad.* (listed in the
@@ -90,6 +91,79 @@ Metal1 cross-coupling, and is not density-optimised.
   stability, write margin); the cell is only checked for rule and netlist
   correctness. Q/QB labels are used in the single-cell run; the tile leaves
   them anonymous.
+
+## PDK-native DRC (issue #388)
+
+The curated deck's "clean" does **not** hold under the PDK's own decks. Findings are recorded
+as they are: no geometry was changed and nothing is waived. Fixes are tracked in #395.
+
+The PDK v0.3.0 rules are split between two entry files under
+`$PDK_ROOT/ihp-sg13g2/libs.tech/klayout/tech/drc/`, so both were run:
+`ihp-sg13g2.drc` (**main**, sha256 `0620b737…`, 590 rule categories) and
+`rule_decks/sg13g2_maximal.drc` (**maximal**, sha256 `95166123…`, 272 categories).
+
+`./layout/reports/generate-drc-native.sh` mints the records
+`layout/reports/drc-native-{main,maximal}-{bitcell,tile2x2,macro}.json`. Each names the deck,
+its entry-file and file-tree hashes (`provenance.deck`), the options and the tool versions.
+
+- **Options**: deck var `threads=2`; every other switch at the deck default (deep mode, FEOL,
+  BEOL, offgrid, angle, pin, forbidden and recommended rules on).
+- **Tools**: klt `0.10.12.dev16+g9ff9a5764e1a` (a development build; the commit is in
+  `provenance.klt_reinstall_spec`), standalone KLayout 0.30.12. klt warns that it was tested
+  against 0.30.14, so `provenance.klayout_version_mismatch` is `true`.
+- **Coverage**: each report asserts the declared rule list
+  (`drc-native-{main,maximal}.categories.txt`, taken from a run on an empty layout). A rule in
+  that list with no entry in `rule_counts` ran and found nothing.
+- **Counts are hierarchical** (one marker per cell, not per instance). Reports list at most 200
+  markers; `violation_count` and `rule_counts` are the full totals.
+- **Not run**: the density and antenna decks (`run_drc.py` runs density by default; both are
+  separate files and out of this issue's scope).
+- All six runs finished. The macro maximal run has exceeded klt's 300 s default timeout on a
+  loaded host (under a minute otherwise), so the script passes `--timeout-s 3000`.
+
+| Cell | main | maximal |
+|---|---|---|
+| bitcell | 0 | 2 |
+| 2x2 tile | 0 | 8 |
+| macro | 2 | 9,248 |
+
+**Negative control** (`drc_native_negative_control.py`, `drc-native-maximal-negctl.json`): a
+scratch copy of the bitcell with one diffusion contact moved 0.10 um toward a gate reports one
+`Cnt.f`; the committed bitcell reports none. The moved contact also trips `Cnt.h`, `M1.c` and
+`M1.c1`.
+
+### Curated against native, rule by rule
+
+Columns give native counts as bitcell / tile / macro. The curated deck reported no violation on
+any of the three, so **no finding is "found by both"**. Rules not listed found nothing natively.
+
+| Rule | Curated deck | Native deck: count | Outcome |
+|---|---|---|---|
+| `Gat.c` end-cap | not covered | maximal: 0 / 0 / 0 | checked natively, passes |
+| `Cnt.e` Cont on GatPoly to Activ | not covered | main: 0 / 0 / 0 | checked natively, passes |
+| `Cnt.f` Cont to gate | not covered | maximal: 0 / 0 / 0 | checked natively, passes (control above) |
+| `pSD.c`, `pSD.c1` pSD enclosure of p+ Activ | not covered | maximal `pSD.c`, main `pSD.c1`: 0 / 0 / 0 | checked natively, passes |
+| `pSD.d`, `pSD.d1` pSD to n+ Activ | not covered | maximal: 0 / 0 / 0 | checked natively, passes |
+| `pSD.e` abutted-tie overlap | not covered | maximal: 0 / 0 / 0 | checked natively, passes |
+| `Act.d` Activ area | not covered | maximal: 0 / 0 / 11 | **only native**: real violation |
+| `pSD.i` pSD enclosure of PFET gate | not covered | maximal: 2 / 8 / 18 | **only native**: periphery is a real violation; bitcell needs an `SRAM.drawing` decision |
+| `M1.d`, `M2.d`, `M3.d`, `M4.d` metal area | not covered | maximal: 0 / 0 / 233, 822, 2745, 128 | **only native**: real violations |
+| `M2.c1`, `M3.c1` metal endcap over the via below | not covered (basic enclosure only) | maximal: 0 / 0 / 712, 1748 | **only native**: real violations |
+| `V1.c1`, `V2.c1`, `V3.c1` metal endcap under the via above | not covered (basic enclosure only) | maximal: 0 / 0 / 253, 2376, 202 | **only native**: real violations |
+| `metal2_drw_Offgrid` 5 nm grid | not covered (Cont grid only) | main: 0 / 0 / 2 (`write_driver`) | **only native**: real violation |
+| `NW.b1` net-aware well spacing | unchecked | main: 0 / 0 / 0 | checked natively, passes |
+| `LU.*` latch-up | unmodeled | main `LU.b`, maximal `LU.a`, `LU.c*`, `LU.d*`: 0 / 0 / 0 | checked natively, passes |
+| density, antenna | not covered | not run | **not covered** by either |
+
+How the native-only findings sort:
+
+- **Real violations**: metal area and endcap, off-grid, `Act.d` (periphery device cells) and
+  `pSD.i` in the periphery PMOS cells.
+- **Needs chip-level context**: none of the findings. Density, which would, was not run.
+- **Needs an SRAM-layer decision**: `pSD.i` in the bitcell. The rule exempts shapes under
+  `SRAM.drawing`, which the cell does not draw
+  ([survey](reports/sram-rule-survey.md)). Enlarging pSD or drawing the marker is a decision
+  for #395, not made here.
 
 ## `SRAM.drawing` (25/0)
 
@@ -118,9 +192,20 @@ area and the klt/deck identity are in `layout/reports/macro-record.json`.
   names as Metal1 labels. Column-path cells sit under their bit-line pair at the
   slice pitch; the decoder, control and address latch sit left of the array; the
   data and output latches sit below the column path.
-- **Pins**: 0.5 um Metal2 squares on the boundary (D/Q on the bottom edge, A, CEN,
-  CLK, GWEN, WEN, VDD, VSS on the left), labelled on Metal2 text. `klt socket-check`
+- **Signal pins**: 0.5 um Metal2 squares on the boundary (D/Q on the bottom edge, A, CEN,
+  CLK, GWEN, WEN on the left), labelled on Metal2 text. `klt socket-check`
   passes; every LEF pin reports `geometry_source: drawn`.
+- **Supply ports** (#391): LEF `VDD` and `VSS` are the two Metal5 trunks (0.8 um wide, right of
+  the array). No `OBS` covers them on Metal5 or above, so a parent power grid can drop a via
+  stack onto them from TopMetal1. That is a property of the abstract: no parent PDN has been run
+  or DRC-checked against it. The `VDD`/`VSS` Metal2 squares on the left edge are still drawn and
+  labelled, but they are on no rail (#108) and are not LEF ports.
+- **Frame** (#391): `macro.gds`, `macro.socket.json` and `macro.lef` share one frame, the macro
+  bounding box lower-left at (0, 0) (`ORIGIN 0 0`, `FOREIGN macro 0 0`), so a flow that places
+  the GDS cell by its own origin puts the metal where the LEF says. The generator builds with the
+  array at the origin and `write_gds` moves only the written copy. The LEF is written by the
+  signoff-pinned klt (`KLT_VERSION` in `.github/workflows/signoff.yml`, 0.9.2 for the committed
+  file), which is what `./layout/verify.sh` step 6 reproduces it with.
 - **Area**: 314.59 x 561.855 um = 176,754 um2, **3.57x** the shipped macro's
   49,488.5 um2 (recorded, no threshold). The bitcells alone are 84,757 um2.
 
@@ -154,16 +239,16 @@ is the new record (`macro-record.json` is unchanged).
 It is **partly routed**. The array interface (wordlines, bit lines) is wired; every
 periphery transistor carries a body tie (n+ Activ in the PMOS well; p+ Activ in pSD for NMOS)
 with a Metal1 pad labelled with the netlist bulk net (#88 step 1, `macro-record-taps.json`); and
-every tie, every periphery supply D/S pad (#231, `macro-record-supply-terminals.json`) and every bitcell VDD/VSS riser reaches its VDD or VSS rail (#88 step 2, #92, re-planned
+every tie, every periphery supply D/S pad (#231, `macro-record-supply-terminals.json`; current: `macro-record-lef-frame.json`) and every bitcell VDD/VSS riser reaches its VDD or VSS rail (#88 step 2, #92, re-planned
 in #102; `macro-record-rails.json`). Every signal net inside the periphery cells is routed
-(#104-#106, #105, #159: `macro-record-blbm.json`). The `VDD`/`VSS` pin squares are **not connected to the
-rails**, and there is no signal wiring between the blocks
-and none to the macro pins. The LEF pins are drawn Metal2 but are not connected to the logic, so
+(#104-#106, #105, #159: `macro-record-blbm.json`). The `VDD`/`VSS` Metal2 squares are **not connected to the
+rails** (the LEF supply ports are the Metal5 trunks instead, #391), and there is no signal wiring between the blocks
+and none to the signal pins. The LEF signal pins are drawn Metal2 but are not connected to the logic, so
 the macro is not LVS-able yet. The wordline label on GatPoly text (5/1) sits mid-cell, off the
 poly row, and is not read by `klt extract`; the wordline nets take their names from the driver
-labels. Routing the rest is #95; #30 (LVS) and #31 (power ERC) cannot proceed past it. Unrun
-here: the PDK-native DRC, and DRC of the periphery against rules the curated
-deck lacks. `klt array-check` **has** now been run -- see "Array regularity" below for what it
+labels. Routing the rest is #95; #30 (LVS) and #31 (power ERC) cannot proceed past it. Under
+the PDK-native decks the macro is **not DRC clean** (see
+[PDK-native DRC](#pdk-native-drc-issue-388)). `klt array-check` **has** now been run -- see "Array regularity" below for what it
 does and does not establish.
 
 #### Supply rails (issue #92, re-planned in #102)
@@ -204,7 +289,7 @@ it, and `RAIL_LANE_PITCH` (4 um, the rail lane pitch) is named apart from `LANE_
 the host klt, whose dev build ships an unreleased deck (that is how #246's record
 drifted — see the history note below): `status: clean`, `violation_count: 0`, deck
 `sg13g2` hash `sha256:cf6dfeadf75bd95bf89beb0a64e06ed43b65f6ff782df10ae200ea200a73d8e9`
-(released, v0.9.2), input hash `sha256:abf46bc3…bbcf00`, the macro with every leaf-cell
+(released, v0.9.2), input hash `sha256:5d2e4e48…ac7f`, the macro with every leaf-cell
 signal net (#159) and every periphery supply D/S pad (#231) routed (plus the array interface
 wordlines and bit lines on Metal2/Metal3/Via1/Via2, periphery body ties, supply rails on
 Metal4/Metal5/Via3/Via4). **This is a clean DRC of what is drawn**: inter-block signal
@@ -232,8 +317,11 @@ reproducible from the pin by anyone. The worker-image skew behind the original
 mismatch (klayout resolving ahead of the pinned klt) is tracked as 2am#7369;
 host tools are not changed from this repo (issue #195).
 
-The latest record (issue #231, `layout/reports/macro-record-supply-terminals.json`, minted by
-`layout/reports/generate-macro-supply-terminals.sh`) joins all 1,038 VDD and 620 VSS periphery
+The latest record (issue #391, `layout/reports/macro-record-lef-frame.json`, minted by
+`layout/reports/generate-macro-lef-frame.sh`) moves the written stream into the LEF frame and
+declares the Metal5 trunks as the supply ports; no device or wire changed. The #231 record
+(issue #231, `layout/reports/macro-record-supply-terminals.json`, minted by
+`generate-macro-supply-terminals.sh`, since renamed to the #391 mint script) joins all 1,038 VDD and 620 VSS periphery
 supply D/S pads to their assigned supply rails (`net_count` 20,288 -> 18,630; `erc-macro.json`
 islands 1,040 -> 2 on VDD and 622 -> 2 on VSS, leaving only each supply's internal rail network and
 detached boundary pin square, #108). The #159 record (`layout/reports/macro-record-blbm.json`)

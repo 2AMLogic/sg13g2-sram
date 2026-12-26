@@ -9,7 +9,7 @@ The 256 x 32 macro is organised mux-2 (``design/macro/README.md``): 128 rows x
 
 Output (byte-stable; GDS timestamps are disabled): ``layout/sram_256x32/macro.gds``
 and ``layout/sram_256x32/macro.socket.json`` (the socket descriptor that
-``klt lef-abstract`` consumes).
+``klt lef-abstract`` consumes), both in the LEF frame: macro bbox lower-left at (0, 0) (``write_gds``).
 
 What is drawn
 -------------
@@ -95,8 +95,8 @@ whole macro (``flat_nets``), so it is dangling by design, and recorded as such i
 
 What is NOT drawn (disclosed, not hidden)
 -----------------------------------------
-No signal routing between blocks and none to the pins (#95): the fan-out between blocks (4) and the pins (5). The ``VDD``/``VSS`` pin squares are not
-connected to the rails (#108). Every leaf-cell net and every periphery supply D/S terminal (#231) is drawn. The array
+No signal routing between blocks and none to the pins (#95): the fan-out between blocks (4) and the pins (5). The ``VDD``/``VSS`` Metal2 squares are not
+connected to the rails (#108) and are not declared as ports: the supply ports are the Metal5 trunks (#391). Every leaf-cell net and every periphery supply D/S terminal (#231) is drawn. The array
 interface (wordlines, bit lines) is routed; the macro is placed, tapped and supplied, not fully
 signal-connected. LVS (#30) and power delivery checks (#31) are the checks that must be run once routing exists.
 
@@ -2122,6 +2122,13 @@ class Gen:
         before = top.bbox()
         self.pre_rail_bb = before
         self.rails(top, regions, arr_w)
+        # The supply ports are the Metal5 trunks (issue #391): the Metal2 supply squares ``pins``
+        # draws are not on the rails (#108), and a parent power grid cannot reach them from above.
+        for p in pins:
+            if p["name"] in self.trunks:
+                t = self.trunks[p["name"]]
+                p.update(x=t["x"], y=t["label_y"], layer=L_METAL5_LBL, metal_layer=L_METAL5,
+                         width_um=TRUNK_W, height_um=t["height"])
         after = top.bbox()
         assert (after.left, after.bottom, after.top) == (before.left, before.bottom, before.top), \
             "rails may extend the macro to the right only (pins sit on the left and bottom edges)"
@@ -2245,6 +2252,7 @@ class Gen:
         arr_um = arr_w * DBU
         trunk_x = {"VSS": round(arr_um + TRUNK_OFFSET, 3), "VDD": round(arr_um + TRUNK_OFFSET + TRUNK_PITCH, 3)}
         self.trunk_x = trunk_x
+        self.trunks: dict[str, dict] = {}
 
         def via(lp_lo, lp_via, lp_hi, x: float, y: float) -> None:
             self.box(rc, lp_via, x - VIA / 2, y - VIA / 2, x + VIA / 2, y + VIA / 2)
@@ -2688,6 +2696,7 @@ class Gen:
             tx = trunk_x[net]
             self.box(rc, L_METAL5, tx - TRUNK_W / 2, min(ys) - hp, tx + TRUNK_W / 2, max(ys) + hp)
             self.text(rc, L_METAL5_LBL, net, tx, min(ys))
+            self.trunks[net] = {"x": tx, "label_y": min(ys), "height": round(max(ys) - min(ys) + 2 * hp, 3)}
 
     def tie_maze(self, net: str, x: float, y: float, ri: int, rb_x: tuple[float, float], lanes: list[float],
                  obs: Obstacles, state: RailState, reach: int = 0, wiring_out: list[dict] | None = None) -> bool:
@@ -2815,15 +2824,19 @@ class Gen:
 
 
 def socket(gen: Gen, top: kdb.Cell) -> dict:
+    """Socket descriptor in the LEF frame (see ``write_gds``); ``top`` and ``gen`` are in the build frame."""
     bb = top.bbox()
+    x0, y0 = bb.left * DBU, bb.bottom * DBU
     return {
         "schema": "klt.socket/1",
         "name": "sg13g2-sram macro",
-        "outline": {"x0": bb.left * DBU, "y0": bb.bottom * DBU, "x1": bb.right * DBU, "y1": bb.top * DBU},
+        "outline": {"x0": 0.0, "y0": 0.0, "x1": round(bb.width() * DBU, 3), "y1": round(bb.height() * DBU, 3)},
         "pins": [
-            {"name": p["name"], "layer": list(L_METAL2_LBL), "metal_layer": list(L_METAL2),
-             "x": p["x"], "y": p["y"], "tolerance_um": 0.01,
-             "width_um": PIN, "height_um": PIN, "direction": p["direction"], "use": p["use"]}
+            {"name": p["name"], "layer": list(p.get("layer", L_METAL2_LBL)),
+             "metal_layer": list(p.get("metal_layer", L_METAL2)),
+             "x": round(p["x"] - x0, 3), "y": round(p["y"] - y0, 3), "tolerance_um": 0.01,
+             "width_um": p.get("width_um", PIN), "height_um": p.get("height_um", PIN),
+             "direction": p["direction"], "use": p["use"]}
             for p in gen.pin_list
         ],
     }
@@ -2841,10 +2854,23 @@ def save_options() -> kdb.SaveLayoutOptions:
     return opts
 
 
+def write_gds(layout: kdb.Layout, path: str) -> None:
+    """Write ``layout`` in the LEF frame: the macro bbox lower-left corner at (0, 0) (issue #391).
+
+    A place-and-route flow places the GDS cell by its own origin, so the stream and the LEF
+    (``ORIGIN 0 0``, ``FOREIGN 0 0``) must share it. The generator builds with the array at
+    the origin; only this copy is moved."""
+    out = layout.dup()
+    top = out.cell(TOP)
+    bb = top.bbox()
+    top.transform(kdb.Trans(-bb.left, -bb.bottom))
+    out.write(path, save_options())
+
+
 def main() -> None:
     out = sys.argv[1] if len(sys.argv) > 1 else GDS_PATH
     layout, gen, top = build()
-    layout.write(out, save_options())
+    write_gds(layout, out)
     if out == GDS_PATH:
         with open(SOCKET_PATH, "w") as f:
             json.dump(socket(gen, top), f, indent=2)

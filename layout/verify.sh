@@ -71,8 +71,10 @@ D=layout/sram_256x32
 cp $D/macro.gds "$WORK/macro.gds.committed"
 cp $D/macro.socket.json "$WORK/macro.socket.json.committed"
 $PY $D/generate.py
-klt lef-abstract $D/macro.gds --socket $D/macro.socket.json --macro-name macro \
-  --cell-library sg13g2_stdcell --pdk ihp-sg13g2 --obs-mode coarse -o "$WORK/macro.lef" > /dev/null
+# The LEF is written by the signoff-pinned klt, never the host klt: the committed macro.lef
+# must reproduce at a stated released version (issue #391).
+signoff_klt lef-abstract $D/macro.gds --socket $D/macro.socket.json --macro-name macro \
+  --cell-library sg13g2_stdcell --pdk ihp-sg13g2 --obs-mode coarse --require-power-pins -o "$WORK/macro.lef" > /dev/null
 if cmp -s "$WORK/macro.gds.committed" $D/macro.gds && cmp -s "$WORK/macro.socket.json.committed" $D/macro.socket.json \
    && cmp -s "$WORK/macro.lef" $D/macro.lef; then
   echo "PASS: regenerated macro GDS, socket and LEF are identical to the committed files"
@@ -82,7 +84,7 @@ fi
 
 hr "7. macro: socket-check and generator tests (8192 bitcells, LEF pins = netlist ports)"
 klt socket-check --socket $D/macro.socket.json $D/macro.gds
-(cd $D && uv run --with pytest --with klayout pytest -q test_macro.py)
+(cd $D && uv run --with pytest --with klayout pytest -q test_lef_frame.py test_macro.py)
 
 hr "8. macro: DRC of the full array (klt drc --deck sg13g2; coverage gaps are in the report)"
 klt drc --deck sg13g2 --top macro $D/macro.gds
@@ -93,10 +95,10 @@ klt drc --deck sg13g2 --top macro $D/macro.gds
 # not the layout's (same pattern as step 12).
 signoff_klt drc --check layout/reports/drc-macro.json
 
-hr "9. macro: the latest (supply-terminal routing, issue #231) record matches the committed layout; every tie, periphery supply D/S pad and riser reaches its rail; no rail below Metal4 in the wordline gap"
+hr "9. macro: the latest (LEF frame and supply ports, issue #391) record matches the committed layout; every tie, periphery supply D/S pad and riser reaches its rail; no rail below Metal4 in the wordline gap"
 python3 - <<'PYEOF'
 import hashlib, json, sys
-rec_path = "layout/reports/macro-record-supply-terminals.json"
+rec_path = "layout/reports/macro-record-lef-frame.json"
 rec = json.load(open(rec_path))
 for key in ("gds", "lef", "socket"):
     for path, want in rec[key].items():
