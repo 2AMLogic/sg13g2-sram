@@ -652,12 +652,16 @@ def _hier_split(name, erase_lp, pick):
 
 
 def test_hier_cell_trace_has_teeth_via2():
-    def pick(gen, layout):
-        sh = next(iter(layout.cell("control").shapes(layout.layer(*g.L_VIA2)).each()))
-        return sh.dbox.center().x, sh.dbox.center().y
-
-    after = _hier_split("control", g.L_VIA2, pick)
-    assert any(len(c) > 1 for c in after.values())
+    # Escape-only vias need not connect two device terminals. Find a via that
+    # carries an internal connection and confirm that breaking it splits a net.
+    layout, _, _ = _cached_build()
+    vias = layout.cell("control").shapes(layout.layer(*g.L_VIA2))
+    for shape in vias.each():
+        center = shape.dbox.center()
+        after = _hier_split("control", g.L_VIA2, lambda *_: (center.x, center.y))
+        if any(len(clusters) > 1 for clusters in after.values()):
+            return
+    pytest.fail("no control Via2 cut separated the terminals of a routed net")
 
 
 def test_hier_cell_trace_has_teeth_wire():
