@@ -23,6 +23,8 @@ source "$ROOT/scripts/klt_pin.sh"
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
+# mktemp returns a relative path under a relative TMPDIR; steps that cd elsewhere need it absolute.
+[[ $WORK == /* ]] || WORK="$PWD/$WORK"
 
 PY="uv run --with klayout python3"
 CELL=layout/bitcell/sg13g2_sram_bitcell_6t.gds
