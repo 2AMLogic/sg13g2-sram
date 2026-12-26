@@ -7,9 +7,11 @@ The 256 x 32 macro is organised mux-2 (``design/macro/README.md``): 128 rows x
 
     uv run --with klayout python3 layout/sram_256x32/generate.py
 
-Output (byte-stable; GDS timestamps are disabled): ``layout/sram_256x32/fanout/macro.gds``
-and ``layout/sram_256x32/fanout/macro.socket.json`` (the socket descriptor that
+Output (byte-stable; GDS timestamps are disabled): ``layout/sram_256x32/pin-routed/macro.gds``
+and ``layout/sram_256x32/pin-routed/macro.socket.json`` (the socket descriptor that
 ``klt lef-abstract`` consumes), both in the LEF frame: macro bbox lower-left at (0, 0) (``write_gds``).
+The #107 candidate under ``fanout/`` and the signoff views in this directory are earlier layouts, kept as
+evidence (``layout/reports/macro-record-*.json`` hash them); this generator no longer reproduces them.
 
 What is drawn
 -------------
@@ -28,7 +30,8 @@ What is drawn
   labelled with its net name. Devices are shelf-packed; the column-path cells
   are packed to fit the 2-column slice pitch directly under their bit lines.
 * **Macro pins**: Metal2 squares on the macro boundary, each labelled on
-  Metal2 text (10/25), named as in ``.subckt macro``.
+  Metal2 text (10/25), named as in ``.subckt macro``; D and Q sit on the bottom edge east of the
+  latch blocks, the rest on the left edge. ``route_pins`` wires every square to its net (below).
 
 Leaf-cell signal nets (issue #104)
 ---------------------------------
@@ -93,13 +96,22 @@ is first brought to an **escape pin** on the edge of its own cell.
 ``DOUTB[i]`` is not wired: the sense amplifier's complementary output has no terminal outside slice *i* in the
 whole macro (``flat_nets``), so it is dangling by design, and recorded as such in ``fanout_report``.
 
+Pin routes (issue #108)
+-----------------------
+``route_pins`` wires every pin square to the net it is a port of, with the same reserved-track scheme, after the
+rails. The address latch escapes its own inputs (``A``, ``CEN``, ``GWEN``, ``WEN``) off its left edge beside the
+fan-out's escapes; the data latch escapes ``D`` and the output latch ``Q`` off their right edges, toward the D / Q
+pins, which sit below the empty space east of those blocks. A left-edge pin reaches its escape on a private Metal2
+lane west of the fan-out's west lanes; ``CLK`` ends on its own trunk; a D / Q pin rises straight from its square.
+The ``VDD`` / ``VSS`` squares reach their Metal5 trunks on Metal4 lanes. Every shape is checked against everything
+already drawn before it is committed, and ``pin_report`` lists each pin's route.
+
 What is NOT drawn (disclosed, not hidden)
 -----------------------------------------
-Signal routing to the pins is pending (#108). The ``VDD``/``VSS`` Metal2 squares remain detached (#108).
-The supply ports are on the Metal5 trunks (#391). Every leaf-cell net and every periphery supply D/S
-terminal (#231) is drawn. The array
-interface (wordlines, bit lines) is routed; the macro is placed, tapped and supplied, not fully
-signal-connected. LVS (#30) and power delivery checks (#31) are the checks that must be run once routing exists.
+The supply ports are the Metal5 trunks (#391); the ``VDD``/``VSS`` Metal2 squares now reach them. Every leaf-cell
+net, every periphery supply D/S terminal (#231), every inter-block net (#107) and every macro pin is drawn, except
+the split internal wordline drivers, local bit lines and ``BLM``/``BLBM`` links of #401. The macro is routed, not
+LVS-verified: LVS (#30) and the power delivery checks (#31) are the checks that must be run on it.
 
 Supply rails (issues #92, #102, #231)
 -------------------------------------
@@ -144,6 +156,9 @@ SOCKET_PATH = os.path.join(HERE, "macro.socket.json")
 FANOUT_DIR = os.path.join(HERE, "fanout")
 FANOUT_GDS_PATH = os.path.join(FANOUT_DIR, "macro.gds")
 FANOUT_SOCKET_PATH = os.path.join(FANOUT_DIR, "macro.socket.json")
+PINROUTED_DIR = os.path.join(HERE, "pin-routed")
+PINROUTED_GDS_PATH = os.path.join(PINROUTED_DIR, "macro.gds")
+PINROUTED_SOCKET_PATH = os.path.join(PINROUTED_DIR, "macro.socket.json")
 TOP = "macro"
 
 _spec = importlib.util.spec_from_file_location(
@@ -233,8 +248,9 @@ LEAF_ROUTED = ("inv", "inv_x4", "dlatch", "nand2", "nand3", "nand4", "nor2",
 HIER_ROUTED = ("addr_latch", "data_latch", "out_latch", "control",
                "predec3", "predec4", "wl_drivers", "row_decoder")  # cells whose nets between child cells are routed (issues #106, #105)
 HIER_PACK_GAP = 2.0  # um between the child cells of those: room for their Metal2 / Metal3 nets
-LATCH_PACK_GAP = 4.0  # um between the child cells of data_latch / out_latch: 32 of the 33 children also escape a
-# port to the macro level (issue #107), so these two need room for their nets, those escapes and the rail stubs
+LATCH_PACK_GAP = 5.0  # um between the child cells of data_latch / out_latch: 32 of the 33 children also escape a
+# port to the macro level (issue #107) and, after the rails, their D / Q port to the pins (issue #108), so these
+# two need room for their nets, both escapes and the rail stubs (4.0 um left two data-latch escapes unroutable)
 WL_STUB_DX = -0.15  # um: the wordline Metal2 stub leaves its terminal sideways first, clear of the gate landing of the same driver
 WL_ROW_TRACKS = 16  # wordline Metal3 tracks stacked above one decoder terminal row (``route_wordlines``)
 COLPATH_CELLS = ("precharge", "column_mux", "sense_amp", "write_driver")
@@ -258,17 +274,36 @@ SLICE_PIN_X0 = 0.15
 SLICE_PIN_PITCH = 0.50  # um, 10 maze steps and greater than M2_W + M2_SPACE
 TIE_LANDING_REACH = 0.50  # um sideways search from a column-path tie pad
 TIE_CLEARANCE_ALLOWANCE = 3 * GRID  # dbu, leaves one grid beyond the rail check's 0.01 um allowance
-# Ports the macro-level fan-out brings out of each periphery block, and the edge it brings them out on.
-# ``row_decoder``'s ``A[6:0]`` are the latched address bits ``AL[7:1]``; ``control``'s ``A0L`` is ``AL[0]``.
+# Ports the macro-level fan-out brings out of each periphery block, and the edge it brings them out on:
+# ``{block: ((edge, ports), ...)}``. ``row_decoder``'s ``A[6:0]`` are the latched address bits ``AL[7:1]``;
+# ``control``'s ``A0L`` is ``AL[0]``.
 BLOCK_ESCAPES = {
-    "control": ("left", ("CLK", "CENL", "GWENL", "WENL", "A0L",
-                         "PRE_B", "WLEN", "SAE", "WE", "SEL0", "SEL0B", "SEL1", "SEL1B")),
-    "addr_latch": ("left", ("CLK", "AL[7]", "AL[6]", "AL[5]", "AL[4]", "AL[3]", "AL[2]", "AL[1]", "AL[0]",
-                            "CENL", "GWENL", "WENL")),
-    "row_decoder": ("bottom", ("WLEN",) + tuple(f"A[{i}]" for i in range(6, -1, -1))),
-    "data_latch": ("left", ("CLK",) + tuple(f"Q[{i}]" for i in range(SLICES))),
-    "out_latch": ("left", ("SAE",) + tuple(f"D[{i}]" for i in range(SLICES))),
+    "control": (("left", ("CLK", "CENL", "GWENL", "WENL", "A0L",
+                          "PRE_B", "WLEN", "SAE", "WE", "SEL0", "SEL0B", "SEL1", "SEL1B")),),
+    "addr_latch": (("left", ("CLK", "AL[7]", "AL[6]", "AL[5]", "AL[4]", "AL[3]", "AL[2]", "AL[1]", "AL[0]",
+                             "CENL", "GWENL", "WENL")),),
+    "row_decoder": (("bottom", ("WLEN",) + tuple(f"A[{i}]" for i in range(6, -1, -1))),),
+    "data_latch": (("left", ("CLK",) + tuple(f"Q[{i}]" for i in range(SLICES))),),
+    "out_latch": (("left", ("SAE",) + tuple(f"D[{i}]" for i in range(SLICES))),),
 }
+# The macro's own ports, brought out of their blocks by ``route_pin_escapes`` after the rails (issue #108): the
+# address latch's inputs off its left edge, beside the fan-out's; the data latch's ``D`` and the output latch's ``Q``
+# off their right edges, toward the D / Q pins below the empty space east of those blocks (``pins``).
+PIN_ESCAPES = {
+    "addr_latch": ("left", ("A[7]", "A[6]", "A[5]", "A[4]", "A[3]", "A[2]", "A[1]", "A[0]", "CEN", "GWEN", "WEN")),
+    "data_latch": ("right", tuple(f"D[{i}]" for i in range(SLICES))),
+    "out_latch": ("right", tuple(f"Q[{i}]" for i in range(SLICES))),
+}
+
+# ---- macro pin routes (issue #108; rule values from `klt deck rules --deck sg13g2`) ----
+M4_SPACE = 0.21  # M4.b
+V3_SPACE = 0.22  # V3.b
+V4_SPACE = 0.22  # V4.b
+RAIL_STUB_REACH = 6.0  # um a rail stub's landing may sit sideways of its tie (``rails`` searches 0.2 um steps to +-6 um)
+DQ_PIN_CLEAR = 6.5  # um between the latch blocks' right edge and the first D / Q pin square: the rails' sideways reach plus a
+# landing pad and M2.b, left to the rails; the D / Q entries cross this strip on rows clear of the rails' Metal3
+DQ_PIN_PITCH = PIN_PITCH  # um between the D / Q pin squares along the bottom edge, D[i] then Q[i] in index order
+M4_SEARCH = 2.5  # um a supply pin's Metal4 lane may sit from its pin square (the rails' lanes are 2 um apart)
 
 
 def dbu(v: float) -> int:
@@ -442,6 +477,16 @@ class MazeRouter:
 
     def inside(self, i: int, j: int) -> bool:
         return self.i0 <= i <= self.i1 and self.j0 <= j <= self.j1
+
+    def edge(self, side: str) -> tuple[set[tuple[int, int, int]], tuple[bool, int]]:
+        """The lattice nodes of one edge of the window, and the A* aim at it: the macro level carries on from a left
+        or right edge on Metal3, from a bottom one on Metal2."""
+        if side == "left":
+            return {(1, self.i0, j) for j in range(self.j0, self.j1 + 1)}, (False, self.i0)
+        if side == "right":
+            return {(1, self.i1, j) for j in range(self.j0, self.j1 + 1)}, (False, self.i1)
+        assert side == "bottom", side
+        return {(0, i, self.j0) for i in range(self.i0, self.i1 + 1)}, (True, self.j0)
 
     def _mark(self, layer: int, x0: int, y0: int, x1: int, y1: int, net: int) -> None:
         """Claim every node whose centre-line would sit within KEEP of the dbu rectangle."""
@@ -742,6 +787,9 @@ class Gen:
         self.escape_pins: dict[str, dict[str, tuple[float, float, int]]] = {}
         self.escape_report: dict[str, dict] = {}
         self.fanout_report: dict = {}
+        self.pin_list: list[dict] = []
+        self.pin_report: dict[str, dict] = {}  # pin -> its route and target (issue #108)
+        self.pin_escape_report: dict[str, dict] = {}
 
     def li(self, lp: tuple[int, int]) -> int:
         return self.layout.layer(*lp)
@@ -1051,7 +1099,7 @@ class Gen:
                     mz.pad(0, t, ids[n])
             failed = [n for n in order
                       if not mz.route_net(ids[n], sorted(set(node[n])), directed, (exits or {}).get(n),
-                                          exit_edge)]
+                                          exit_edge.get(n) if isinstance(exit_edge, dict) else exit_edge)]
             if best is None or len(failed) < len(best[1]):
                 best = (mz, failed)
             if not failed:
@@ -1138,11 +1186,12 @@ class Gen:
         shapes are obstacles, except the shapes of the nets being drawn, which the new wires may overlap. Nets that do
         not fit are listed in ``hier_report``.
 
-        A cell in ``BLOCK_ESCAPES`` also brings the ports named there out to an **escape pin** on one edge: the net
-        must reach a lattice node on that edge, on the layer the macro level continues in (Metal3 off a left edge,
-        Metal2 off a bottom one), so the two wires merge into one shape and no via sits on the boundary. The maze
-        picks the node, which is why a port with a single terminal in the cell is routed here too, and the pin is
-        recorded in ``escape_pins[name]`` for the macro-level fan-out (issue #107)."""
+        A cell in ``BLOCK_ESCAPES`` also brings the ports named there out to an **escape pin** on the edge named with
+        them: the net must reach a lattice node on that edge, on the layer the macro level continues in (Metal3 off
+        a left or right edge, Metal2 off a bottom one), so the two wires merge into one shape and no via sits on the
+        boundary. The maze picks the node, which is why a port with a single terminal in the cell is routed here
+        too, and the pin is recorded in ``escape_pins[name]`` for the macro-level fan-out (issue #107) and the pin
+        routes (issue #108)."""
         insts = [i for i in self.nl[name].insts if i.ref in self.nl and i.ref not in DEVICE_REFS]
         by_net: dict[str, list[tuple[str, str, tuple[float, float], bool]]] = {}
         for inst in insts:
@@ -1152,9 +1201,10 @@ class Gen:
                 if t is not None:
                     landed = self.port_landed(inst.ref, port)
                     by_net.setdefault(n, []).append((inst.name, port, (t[0] + dx, t[1] + dy), landed))
-        side, esc_ports = BLOCK_ESCAPES.get(name, (None, ()))
-        esc = tuple(p for p in esc_ports if p in by_net)
-        assert len(esc) == len(esc_ports), (name, "escape port with no terminal", set(esc_ports) - set(esc))
+        sides = BLOCK_ESCAPES.get(name, ())
+        esc = tuple(p for _, ports in sides for p in ports if p in by_net)
+        assert len(esc) == sum(len(ports) for _, ports in sides), \
+            (name, "escape port with no terminal", {p for _, ports in sides for p in ports} - set(esc))
         report = {"routed": {}, "single_terminal": [], "excluded": {}, "failed": [], "escaped": list(esc)}
         routed_here: dict[str, tuple[dict[int, kdb.Region], list[dict]]] = {}
         names = sorted(n for n, v in by_net.items() if not excluded_net(n) and (len(v) >= 2 or n in esc))
@@ -1167,16 +1217,13 @@ class Gen:
         ids = {n: k + 1 for k, n in enumerate(names)}
         bb = cell.bbox()
         mz = MazeRouter(bb.left, bb.bottom, bb.right, bb.top)
-        if side == "left":  # the macro level carries on westward on Metal3 from the leftmost column
-            edge = {(1, mz.i0, j) for j in range(mz.j0, mz.j1 + 1)}
-            exit_edge = (False, mz.i0)
-        elif side == "bottom":  # ... or downward on Metal2 from the bottom row
-            edge = {(0, i, mz.j0) for i in range(mz.i0, mz.i1 + 1)}
-            exit_edge = (True, mz.j0)
-        else:
-            assert side is None, (name, side)
-            edge, exit_edge = set(), (True, mz.j0)
-        exits = {n: edge for n in esc}
+
+        exits: dict[str, set[tuple[int, int, int]]] = {}
+        exit_edge: dict[str, tuple[bool, int]] = {}
+        for side, ports in sides:
+            edge, aim = mz.edge(side)
+            for p in ports:
+                exits[p], exit_edge[p] = edge, aim
         node = {n: [mz.node(x, y) for _, _, (x, y), _ in by_net[n]] for n in names}
         hp = VIA_PAD / 2
         own_boxes: list[tuple[int, int, kdb.Box]] = []  # (layer, net id, box in dbu) of leaf-cell shapes of the nets drawn here
@@ -1572,6 +1619,32 @@ class Gen:
                         add(n, t, dx, dy)
         wired = set(self.fanout_report["nets"])
         return {n: sorted(set(v)) for n, v in sorted(out.items()) if n in wired}
+
+    def pin_probes(self) -> dict[str, dict]:
+        """``{macro port: {"pin": (x, y) centre of its Metal2 square, "terminals": [(block, x, y) Metal1 device terminal]}}``
+        in the macro's frame, for every port of ``.subckt macro`` (issue #108).
+
+        The terminals are identified from the netlist and the placement record, not from the pin's label: the first
+        device terminal of the port's net in every top-level block the netlist wires it to (``CLK``: three blocks).
+        The supplies have no device terminal here: their target is the Metal5 trunk, the LEF supply port."""
+        out: dict[str, dict] = {p["name"]: {"pin": (p["x"], p["y"]), "terminals": []} for p in self.pin_list}
+        ports = set(self.nl[TOP].ports)
+        for inst in self.nl[TOP].insts:
+            if inst.ref not in self.nl:
+                continue
+            dx, dy = self.place_of[TOP][inst.name]
+            for port, n in zip(self.nl[inst.ref].ports, inst.nets):
+                t = self.terminal(inst.ref, port) if n in ports and not excluded_net(n) else None
+                if t is not None:
+                    out[n]["terminals"].append((inst.ref, round(t[0] + dx * DBU, 3), round(t[1] + dy * DBU, 3)))
+        assert all(v["terminals"] for n, v in out.items() if n not in SUPPLY_NETS), "a signal port with no device terminal"
+        return out
+
+    def schematic_device_count(self) -> int:
+        """Devices of the flattened ``.subckt macro``: every device instance down the hierarchy, the bitcells included."""
+        def count(sub: str) -> int:
+            return sum(1 if i.ref in DEVICE_REFS else count(i.ref) for i in self.nl[sub].insts)
+        return count(TOP)
 
     def m3_run(self, cell: kdb.Cell, x0: float, x1: float, y: float) -> None:
         if abs(x1 - x0) > 1e-9:
@@ -2137,10 +2210,39 @@ class Gen:
         after = top.bbox()
         assert (after.left, after.bottom, after.top) == (before.left, before.bottom, before.top), \
             "rails may extend the macro to the right only (pins sit on the left and bottom edges)"
+        self.route_pin_escapes(top)  # the macro's own ports leave their blocks (issue #108), in the space the rails left
+        assert not any(r["failed"] for r in self.pin_escape_report.values()), self.pin_escape_report
+        self.route_pins(top)  # every pin square to its net, after the rails: the supply squares need the trunks
+        assert top.bbox() == after, "the pin routes stay inside the outline"
         top.shapes(self.li(bc.L_PRBOUNDARY)).insert(top.bbox())
         return top
 
     # ---- supply rails (issues #92, #231) ------------------------------------
+    def latch_right_edges(self) -> list[float]:
+        """The right edge (um, the macro's frame) of the data latch and of the output latch."""
+        return [(self.cells[r].bbox().right + self.place_of[TOP][r][0]) * DBU for r in ("data_latch", "out_latch")]
+
+    def reserved_for_pin_routes(self) -> list[kdb.DBox]:
+        """Metal2 / Metal3 keep-outs for the supply rails: the tracks ``route_pins`` draws after them (issue #108), so no
+        stub, landing or maze path of a rail takes the space a pin route needs. East of the latch blocks beyond
+        ``DQ_PIN_CLEAR``, where the D / Q pins rise; west of the fan-out's west lanes, where the left pins' lanes and
+        runs are. The strip between a latch block and its pins stays open to the rails' straight stubs (their sideways
+        reach is ``RAIL_STUB_REACH``): the D / Q entries cross it on rows ``route_pin_escapes`` picks clear of them.
+        Metal4 lanes may cross both, as they cross everything."""
+        pb = self.pre_rail_bb
+        out: list[kdb.DBox] = []
+        bottom = [p for p in self.pin_list if p["edge"] == "bottom"]
+        if bottom:
+            yt = max((self.cells[r].bbox().top + self.place_of[TOP][r][1]) * DBU for r in ("data_latch", "out_latch"))
+            out.append(kdb.DBox(max(self.latch_right_edges()) + DQ_PIN_CLEAR, pb.bottom * DBU,
+                                max(p["x"] for p in bottom) + PIN / 2 + M2_SPACE, yt))
+        west = self.fanout_report.get("west_lanes")
+        if west:
+            xe = snap(min(west.values()) - LANE_CLEAR) + (PIN_LANE * 11 + M2_W / 2 + M2_SPACE)
+            yt = (self.cells["addr_latch"].bbox().top + self.place_of[TOP]["addr_latch"][1]) * DBU
+            out.append(kdb.DBox(pb.left * DBU, pb.bottom * DBU, xe, yt))
+        return out
+
     def ties(self, top: kdb.Cell) -> list[dict]:
         """Centre of every periphery tie (Metal1/Via1/Metal2 pad) under ``top``, by netlist bulk net."""
         found: list[dict] = []
@@ -2296,6 +2398,9 @@ class Gen:
             obs.add(None, ob)
         for ob in self.signal_boxes(top, L_METAL3, []):
             obs.add_m3(ob)
+        for b in self.reserved_for_pin_routes():  # issue #108: the pin routes are drawn after the rails, on these tracks
+            obs.add(None, b)
+            obs.add_m3(b)
         for t, tp in zip(ties, tie_pads):
             obs.add(t["net"], tp)
 
@@ -2802,30 +2907,343 @@ class Gen:
         return True
 
     def pins(self, top: kdb.Cell, bb: kdb.Box, ports: list[str], arr_w: int) -> list[dict]:
-        out: list[dict] = []
-        sl_w = 2 * bc.W_CELL
+        """The macro's pin squares: 0.5 um Metal2 on the boundary, labelled on Metal2 text, named as in ``.subckt macro``.
 
-        def add(name: str, x0: float, y0: float, direction: str, use: str) -> None:
+        D / Q sit on the bottom edge east of the latch blocks they connect to (``DQ_PIN_CLEAR``, ``DQ_PIN_PITCH``), where
+        each pin's route rises straight to its block (``route_pins``); the left edge carries control, address and supplies."""
+        out: list[dict] = []
+
+        def add(name: str, x0: float, y0: float, direction: str, use: str, edge: str) -> None:
             self.box(top, L_METAL2, x0, y0, x0 + PIN, y0 + PIN)
             self.text(top, L_METAL2_LBL, name, x0 + PIN / 2, y0 + PIN / 2)
             out.append({"name": name, "x": round(x0 + PIN / 2, 3), "y": round(y0 + PIN / 2, 3),
-                        "direction": direction, "use": use})
+                        "direction": direction, "use": use, "edge": edge,
+                        "box": (round(x0, 3), round(y0, 3), round(x0 + PIN, 3), round(y0 + PIN, 3))})
 
         left, bottom = bb.left * DBU, bb.bottom * DBU
-        # bottom edge: D[i], Q[i] either side of slice i's centre, M2.b outside the content so the
-        # periphery's Metal2 (issues #92, #104) keeps its spacing to them
+        # bottom edge: D[i], Q[i] east of the latch blocks, M2.b outside the content
+        x0 = round(max(self.latch_right_edges()) + DQ_PIN_CLEAR, 3)
         for i in range(SLICES):
-            xc = (i + 0.5) * sl_w
-            add(f"D[{i}]", round(xc - 1.5, 3), round(bottom - PIN - M2_SPACE, 3), "INPUT", "SIGNAL")
-            add(f"Q[{i}]", round(xc + 1.0, 3), round(bottom - PIN - M2_SPACE, 3), "OUTPUT", "SIGNAL")
+            add(f"D[{i}]", round(x0 + 2 * i * DQ_PIN_PITCH, 3), round(bottom - PIN - M2_SPACE, 3), "INPUT", "SIGNAL", "bottom")
+            add(f"Q[{i}]", round(x0 + (2 * i + 1) * DQ_PIN_PITCH, 3), round(bottom - PIN - M2_SPACE, 3), "OUTPUT", "SIGNAL", "bottom")
         # left edge: control, address, supplies
         left_pins = [(f"A[{i}]", "INPUT", "SIGNAL") for i in range(7, -1, -1)]
         left_pins += [("CEN", "INPUT", "SIGNAL"), ("CLK", "INPUT", "CLOCK"), ("GWEN", "INPUT", "SIGNAL"),
                       ("WEN", "INPUT", "SIGNAL"), ("VDD", "INOUT", "POWER"), ("VSS", "INOUT", "GROUND")]
         for k, (name, d, u) in enumerate(left_pins):
-            add(name, left, round(bottom + PIN_PITCH * (k + 1), 3), d, u)
+            add(name, left, round(bottom + PIN_PITCH * (k + 1), 3), d, u, "left")
         assert sorted(p["name"] for p in out) == sorted(ports), "pin set differs from .subckt macro"
         return out
+
+    # ---- the macro's own ports leave their blocks (issue #108) -----------------
+    def route_pin_escapes(self, top: kdb.Cell) -> dict:
+        """Bring the macro's own ports out of their blocks (``PIN_ESCAPES``) to the edges the pin routes start from.
+
+        This runs after the rails, so it changes none of the #107 routing or the rail stubs: the block's nets and
+        the rails' shapes are fixed obstacles and an escape takes only the space they left. The maze is the block's
+        (``MazeRouter`` over its bbox, as in ``route_hier``): the block's own shapes are marked per net -- a port's
+        net keeps its own shapes and their keep-out ring -- the rails' shapes and the macro level's inside the
+        window are blocked for every net, and every Via2 keeps V2.b. A port is joined from its landed terminal (the
+        leaf cell drew the Via1 landing) to a node on the edge, on Metal3 off a left or right edge; the wires are
+        drawn into the block's cell and the pin joins ``escape_pins``. Returns ``{block: {"escaped": [...], "failed": [...]}}``."""
+        rc = self.layout.cell("rails")
+        hp = VIA_PAD / 2
+        report: dict[str, dict] = {}
+        for name, (side, ports) in PIN_ESCAPES.items():
+            cell = self.cells[name]
+            dx, dy = self.place_of[TOP][name]
+            bb = cell.bbox()
+            mz = MazeRouter(bb.left, bb.bottom, bb.right, bb.top)
+            win = bb.moved(dx, dy).enlarged(2 * dbu(M2_W + M2_SPACE), 2 * dbu(M2_W + M2_SPACE))  # the macro's frame
+            ids = {p: k + 1 for k, p in enumerate(ports)}
+            for net, regs in self.leaf_shapes[name].items():
+                nid = ids.get(net, -1)
+                for l in (0, 1):
+                    for b in self.boxes_of(regs[l]):
+                        mz._mark(l, b.left, b.bottom, b.right, b.top, nid)
+            for x, y in self.leaf_ties[name]:
+                for l in (0, 1):
+                    mz.block(l, x - hp, y - hp, x + hp, y + hp)
+            def drawn_in(origin: kdb.Cell, lp, recursive: bool):
+                """Shapes of one layer ``origin`` holds in the window (dbu boxes, the macro's frame): everything under
+                the ``rails`` cell, or only the shapes ``top`` drew itself (the blocks are excluded: they are the
+                obstacles of the first loop, net by net)."""
+                li = self.li(lp)
+                if recursive:
+                    it = origin.begin_shapes_rec_overlapping(li, win)
+                    while not it.at_end():
+                        yield it.shape().bbox().transformed(it.trans())
+                        it.next()
+                else:
+                    for sh in origin.shapes(li).each():
+                        if sh.bbox().overlaps(win):
+                            yield sh.bbox()
+
+            for recursive, origin in ((True, rc), (False, top)):
+                for l, lp in ((0, L_METAL2), (1, L_METAL3)):
+                    for b in drawn_in(origin, lp, recursive):
+                        b = b.moved(-dx, -dy)
+                        mz._mark(l, b.left, b.bottom, b.right, b.top, -1)
+            near = dbu(V2 + V2_SPACE) // STEP
+            for recursive, origin in ((True, rc), (False, top)):
+                for b in drawn_in(origin, L_VIA2, recursive):
+                    vi, vj = mz.node((b.center().x - dx) * DBU, (b.center().y - dy) * DBU)
+                    mz.via_near.update((vi + a, vj + c) for a in range(-near, near + 1) for c in range(-near, near + 1))
+            node = {p: sorted({mz.node(x, y) for x, y in self.leaf_terms[name].get(p, [])}) for p in ports}
+            assert all(node.values()), (name, [p for p in ports if not node[p]])
+            for p in ports:
+                for l in (0, 1):
+                    for b in self.boxes_of(self.leaf_shapes[name][p][l]):
+                        mz.own(l, b.left * DBU, b.bottom * DBU, b.right * DBU, b.top * DBU, ids[p])
+                for t in node[p]:
+                    mz.own(0, t[0] * STEP * DBU - M2_W / 2, t[1] * STEP * DBU - M2_W / 2,
+                           t[0] * STEP * DBU + M2_W / 2, t[1] * STEP * DBU + M2_W / 2, ids[p])
+            edge, aim = mz.edge(side)
+            if side == "right":
+                # ``route_pins`` draws each escape's entry east through the strip beside the block (``DQ_PIN_CLEAR``),
+                # which the rails' straight stubs may use: offer only the edge rows on which that entry keeps M3.b to
+                # every Metal3 shape of the rails in the strip
+                xs0 = bb.right + dx
+                it = rc.begin_shapes_rec_overlapping(self.li(L_METAL3), kdb.Box(xs0, bb.bottom + dy, xs0 + dbu(DQ_PIN_CLEAR), bb.top + dy))
+                taken = []
+                while not it.at_end():
+                    taken.append(it.shape().bbox().transformed(it.trans()))
+                    it.next()
+
+                def row_clear(j: int) -> bool:
+                    band = kdb.Box(xs0, j * STEP + dy - dbu(M2_W / 2 + M3_SPACE), xs0 + dbu(DQ_PIN_CLEAR),
+                                   j * STEP + dy + dbu(M2_W / 2 + M3_SPACE))
+                    return not any(band.overlaps(b) for b in taken)
+
+                edge = {(l, i, j) for (l, i, j) in edge if row_clear(j)}
+            mz, failed = self.search_routes(bb, mz, ports, ids, node, directed=True,
+                                            exits={p: edge for p in ports}, exit_edge={p: aim for p in ports})
+            escaped = []
+            for p in ports:
+                if p in failed:
+                    continue
+                own = self.leaf_shapes[name][p]
+                drawn, vias = self.draw_net(cell, mz, ids[p], node[p], {l: own[l].dup() for l in (0, 1)})
+                self.leaf_shapes[name][p] = drawn
+                self.leaf_vias[name].extend({"net": p, **v} for v in vias)
+                l, i, j = mz.exits[ids[p]]
+                self.escape_pins[name][p] = (round(i * STEP * DBU, 3), round(j * STEP * DBU, 3), l)
+                escaped.append(p)
+            report[name] = {"escaped": escaped, "failed": list(failed), "edge": side}
+        self.pin_escape_report = report
+        return report
+
+    # ---- macro pin routes (issue #108) ----------------------------------------
+    def route_pins(self, top: kdb.Cell) -> dict:
+        """Wire every pin square to the net it is a port of, as reserved-track routes checked against everything drawn.
+
+        * **left edge** (``A``, ``CEN``, ``GWEN``, ``WEN``; ``CLK``): a Metal3 run east from the square to a private
+          Metal2 **lane** west of the fan-out's west lanes (``PIN_LANE`` apart, ``LANE_CLEAR`` from them), the lane up to
+          the target's row, and a Metal3 run east into the address latch's escape pin of that port (``BLOCK_ESCAPES``).
+          ``CLK`` needs no escape: its run ends on its own trunk, where the fan-out's ``CLK`` west lane starts.
+        * **bottom edge** (``D``, ``Q``): the square's own column is the lane: Metal2 straight up from the square to the
+          escape row, then Metal3 west into the data latch's (``D``) or output latch's (``Q``) right-edge escape pin.
+        * **supplies**: the ``VDD`` / ``VSS`` Metal2 squares reach their Metal5 trunk on a Metal4 lane of their own at the
+          nearest clear height (the rails' lanes are 2 um apart; a square not already clear of them jogs on Metal3), as
+          the rail lanes do: Via2 / Metal3 / Via3 off the square, Via4 on the trunk.
+
+        Every shape is checked before it is drawn -- the layer's spacing to every other net's shape on that layer
+        (spatial hashes built as ``Obstacles``; M3.b equals M2.b, so one rule serves both), V2.b to every Via2 -- and then claimed, so a later
+        route is checked against the earlier ones. A route may merge with its own net only where it is meant to: the pin
+        squares, the escape pins and the ``CLK`` trunk end are relabelled to their nets first. Nothing below Metal4
+        enters the wordline gap. ``pin_report`` lists, per pin, its target and its shapes."""
+        obs2, obs3 = Obstacles(), Obstacles()
+        for ob in self.signal_boxes(top, L_METAL2, []):
+            obs2.add(None, ob)
+        for ob in self.signal_boxes(top, L_METAL3, []):
+            obs3.add(None, ob)
+        via2 = self.boxes_of(self.cell_shapes(top, L_VIA2))
+        via3 = self.boxes_of(self.cell_shapes(top, L_VIA3))
+        via4 = self.boxes_of(self.cell_shapes(top, L_VIA4))
+        m4 = self.cell_shapes(top, L_METAL4)
+        hp = VIA_PAD / 2
+
+        def relabel(obs: Obstacles, net: str, probe: kdb.DBox) -> None:
+            """Give ``net`` every stored shape ``probe`` touches, so a route of that net may merge with it."""
+            for c in obs.cells_of(probe):
+                obs.m2[c] = [(net if (n is None and probe.touches(b)) else n, b) for n, b in obs.m2.get(c, ())]
+
+        def box(lp, w: float, x0: float, y0: float, x1: float, y1: float) -> kdb.DBox:
+            b = kdb.Box(dbu(snap(min(x0, x1) - w / 2)), dbu(snap(min(y0, y1) - w / 2)),
+                        dbu(snap(max(x0, x1) + w / 2)), dbu(snap(max(y0, y1) + w / 2)))
+            return kdb.DBox(b.left * DBU, b.bottom * DBU, b.right * DBU, b.top * DBU)
+
+        def clear(obs: Obstacles, net: str, b: kdb.DBox) -> bool:
+            """The shapes that block ``b`` are collected in ``clear.hits`` for the assertion."""
+            clear.hits = []
+            """``Obstacles.clear`` at the deck's M2.b / M3.b itself (one grid unit of float tolerance, as
+            ``route_bitlines``): the pin routes are laid out at exactly the wire pitch, which the rails' 0.01 um margin
+            would reject."""
+            e = b.enlarged(M2_SPACE - GRID * DBU, M2_SPACE - GRID * DBU)
+            for c in obs.cells_of(e):
+                for n, ob in obs.m2.get(c, ()):
+                    # other net within the spacing, or the same net neither merged nor a pitch apart. A route merges with
+                    # its net where it is meant to and may clip the corner of a neighbouring piece of that net there; the
+                    # union's geometry is klt drc's to judge (the mint asserts it clean)
+                    if e.overlaps(ob) and (n != net or not b.touches(ob)):
+                        clear.hits.append((n, ob))
+            return not clear.hits
+
+        def far(x: float, y: float, vias: list[kdb.Box], space: float) -> bool:
+            """No via of ``vias`` (dbu boxes) sits within ``VIA + space`` of (x, y), Chebyshev."""
+            px, py = dbu(x), dbu(y)
+            return all(max(abs(px - b.center().x), abs(py - b.center().y)) >= dbu(VIA + space) for b in vias)
+
+        report: dict[str, dict] = {}
+
+        def wire(net: str, cell: kdb.Cell, lp, w: float, x0: float, y0: float, x1: float, y1: float) -> kdb.DBox:
+            """Draw one checked wire segment; returns its box (um)."""
+            b = box(lp, w, x0, y0, x1, y1)
+            obs = obs2 if lp == L_METAL2 else obs3
+            assert clear(obs, net, b), (net, "spacing", b, clear.hits[:6])
+            self.seg(cell, lp, w, x0, y0, x1, y1)
+            obs.add(net, b)
+            return b
+
+        def turn(net: str, cell: kdb.Cell, x: float, y: float, l1, l2) -> tuple[kdb.DBox, kdb.DBox]:
+            """A checked Via2 with its landing pads on both layers (as ``stack2`` draws it); returns the pad boxes (um)."""
+            assert far(x, y, via2, V2_SPACE), (net, "Via2 spacing", x, y)
+            via2.append(kdb.Box(dbu(x - VIA / 2), dbu(y - VIA / 2), dbu(x + VIA / 2), dbu(y + VIA / 2)))
+            pads = []
+            for lp, obs in ((l1, obs2), (l2, obs3)):
+                b = box(lp, M2_W, x, y, x, y)
+                assert clear(obs, net, b), (net, "pad spacing", b, clear.hits[:6])
+                self.rect(cell, lp, x, y, M2_W, M2_W)
+                obs.add(net, b)
+                pads.append(b)
+            self.via_pad(cell, L_VIA2, x, y)
+            return pads[0], pads[1]
+
+        port_map = self.top_port_map()
+        fr = self.fanout_report
+        sq = {p["name"]: p for p in self.pin_list}
+        for p in self.pin_list:  # a route may merge with its own square
+            relabel(obs2, p["name"], kdb.DBox(*p["box"]))
+
+        def target(block: str, net: str) -> tuple[float, float]:
+            """The escape pin of ``net`` in ``block``, in the macro's frame: a route may merge with it."""
+            x, y, _ = self.escape_pin(block, net, port_map)
+            relabel(obs3, net, kdb.DBox(x - M2_W / 2, y - M2_W / 2, x + M2_W / 2, y + M2_W / 2))
+            return x, y
+
+        def route(net: str, px: float, py: float, lane_x: float, ty: float, tx: float) -> dict:
+            """Square centre (px, py) -> Metal3 to (lane_x, py) -> Metal2 lane to (lane_x, ty) -> Metal3 to (tx, ty)."""
+            shapes: list[tuple[str, tuple]] = []
+            vias: list[tuple[float, float]] = []
+            turns = ((px, py), (lane_x, py), (lane_x, ty)) if abs(lane_x - px) > 1e-9 else ((px, ty),)
+            for x, y in turns:
+                turn(net, top, x, y, L_METAL2, L_METAL3)
+                vias.append((round(x, 3), round(y, 3)))
+            for lp, x0, y0, x1, y1 in ((L_METAL3, px, py, lane_x, py), (L_METAL2, lane_x, py, lane_x, ty),
+                                       (L_METAL3, lane_x, ty, tx, ty)):
+                if abs(x1 - x0) + abs(y1 - y0) > 1e-9:
+                    b = wire(net, top, lp, M2_W, x0, y0, x1, y1)
+                    shapes.append(("Metal2" if lp == L_METAL2 else "Metal3",
+                                   (round(b.left, 3), round(b.bottom, 3), round(b.right, 3), round(b.top, 3))))
+            return {"shapes": shapes, "vias": vias}
+
+        # ---- left edge: the address latch's inputs and CLK ----
+        left = sorted((p for p in self.pin_list if p["edge"] == "left" and p["use"] in ("SIGNAL", "CLOCK")),
+                      key=lambda p: p["y"])
+        x_first = snap(min(fr["west_lanes"].values()) - LANE_CLEAR)
+        for k, p in enumerate(left):
+            lane_x = snap(x_first - k * PIN_LANE)
+            if p["name"] == "CLK":
+                tx, ty = fr["west_lanes"]["CLK"], fr["trunks"]["CLK"]
+                relabel(obs3, "CLK", kdb.DBox(tx - M2_W / 2, ty - M2_W / 2, tx + M2_W / 2, ty + M2_W / 2))
+                where = "CLK trunk"
+            else:
+                tx, ty = target("addr_latch", p["name"])
+                where = "addr_latch"
+            assert lane_x - M2_W / 2 > self.pre_rail_bb.left * DBU, (p["name"], "lane runs off the macro's left edge")
+            report[p["name"]] = {"edge": "left", "lane_x": round(lane_x, 3), "target": [where, round(tx, 3), round(ty, 3)],
+                                 **route(p["name"], p["x"], p["y"], lane_x, ty, tx)}
+
+        # ---- bottom edge: D into the data latch, Q into the output latch ----
+        for p in self.pin_list:
+            if p["edge"] != "bottom":
+                continue
+            block = "data_latch" if p["name"].startswith("D[") else "out_latch"
+            tx, ty = target(block, p["name"])
+            assert p["y"] < ty, (p["name"], "the lane must rise to its escape pin")
+            report[p["name"]] = {"edge": "bottom", "lane_x": p["x"], "target": [block, round(tx, 3), round(ty, 3)],
+                                 **route(p["name"], p["x"], p["y"], p["x"], ty, tx)}
+        x_end = max(p["x"] for p in self.pin_list if p["edge"] == "bottom")
+        assert x_end + PIN / 2 < SLICES * 2 * bc.W_CELL, "the D / Q pins run off the array's right edge"
+
+        # ---- the supply squares reach their Metal5 trunks ----
+        rc = self.layout.cell("rails")
+
+        def supply(net: str) -> dict:
+            """Via2 / Metal3 / Via3 off the square, a Metal4 lane of ``net`` to its trunk, Via4 on the trunk."""
+            p = sq[net]
+            px, py = p["x"], p["y"]
+            tx = self.trunk_x[net]
+            relabel(obs2, net, kdb.DBox(*p["box"]))
+
+            def lane_clear(ly: float) -> bool:
+                """M4.b from every Metal4 shape over the lane's length: the rails' lanes and their Via4 pads."""
+                probe = kdb.Box(dbu(px - LANE_W / 2), dbu(ly - LANE_W / 2 - M4_SPACE - 0.01), dbu(tx + hp),
+                                dbu(ly + LANE_W / 2 + M4_SPACE + 0.01))
+                return (m4 & kdb.Region(probe)).is_empty()
+
+            ly = None
+            for d in [round(GRID * DBU * k, 3) for k in range(int(M4_SEARCH / (GRID * DBU)) + 1)]:
+                for y in (round(py + d, 3), round(py - d, 3)):
+                    if lane_clear(y):
+                        ly = y
+                        break
+                if ly is not None:
+                    break
+            assert ly is not None, (net, "no clear Metal4 lane within", M4_SEARCH, "um of its pin square")
+            shapes: list[tuple[str, tuple]] = []
+            vias: list[tuple[float, float]] = []
+
+            def pad(lp, x: float, y: float, w: float) -> kdb.DBox:
+                """A landing pad: on Metal3 checked against the signal Metal3 (``obs3``); a Metal4 pad lies inside the lane
+                ``lane_clear`` checked, which covers it on every side."""
+                b = box(lp, w, x, y, x, y)
+                if lp == L_METAL3:
+                    assert clear(obs3, net, b), (net, "spacing", b, clear.hits[:6])
+                    obs3.add(net, b)
+                else:
+                    m4.insert(kdb.Box(dbu(b.left), dbu(b.bottom), dbu(b.right), dbu(b.top)))
+                self.rect(rc, lp, x, y, w, w)
+                shapes.append(("Metal3" if lp == L_METAL3 else "Metal4", (b.left, b.bottom, b.right, b.top)))
+                return b
+
+            def stack(via, space: float, pool: list[kdb.Box], x: float, y: float) -> None:
+                assert far(x, y, pool, space), (net, "via spacing", x, y)
+                pool.append(kdb.Box(dbu(x - VIA / 2), dbu(y - VIA / 2), dbu(x + VIA / 2), dbu(y + VIA / 2)))
+                self.via_pad(rc, via, x, y)
+                vias.append((round(x, 3), round(y, 3)))
+
+            pad(L_METAL3, px, py, VIA_PAD, obs3)
+            stack(L_VIA2, V2_SPACE, via2, px, py)
+            if abs(ly - py) > 1e-9:  # the square is not itself clear of the rails' lanes: jog on Metal3 to one that is
+                pad(L_METAL3, px, ly, VIA_PAD, obs3)
+                shapes.append(("Metal3", tuple(round(v, 3) for v in wire(net, rc, L_METAL3, M2_W, px, py, px, ly))))
+            pad(L_METAL4, px, ly, VIA_PAD)
+            stack(L_VIA3, V3_SPACE, via3, px, ly)
+            lane = kdb.DBox(px - LANE_W / 2, ly - LANE_W / 2, tx + hp, ly + LANE_W / 2)
+            self.box(rc, L_METAL4, lane.left, lane.bottom, lane.right, lane.top)
+            m4.insert(kdb.Box(dbu(lane.left), dbu(lane.bottom), dbu(lane.right), dbu(lane.top)))
+            shapes.append(("Metal4", (lane.left, lane.bottom, lane.right, lane.top)))
+            stack(L_VIA4, V4_SPACE, via4, tx, ly)
+            pad(L_METAL4, tx, ly, VIA_PAD)
+            return {"edge": "left", "lane_y": ly, "target": ["trunk", tx, self.trunks[net]["label_y"]],
+                    "shapes": [(l, tuple(round(v, 3) for v in b)) for l, b in shapes], "vias": vias}
+
+        for net in ("VSS", "VDD"):
+            report[net] = supply(net)
+        assert set(report) == set(sq), set(sq) ^ set(report)
+        self.pin_report = report
+        return report
 
 
 def socket(gen: Gen, top: kdb.Cell) -> dict:
@@ -2881,17 +3299,18 @@ def write_socket(gen: Gen, top: kdb.Cell, path: str) -> None:
 def main() -> None:
     import argparse
 
-    parser = argparse.ArgumentParser(description="Build the fan-out candidate macro")
-    parser.add_argument("gds", nargs="?", default=FANOUT_GDS_PATH)
+    parser = argparse.ArgumentParser(description="Build the pin-routed candidate macro")
+    parser.add_argument("gds", nargs="?", default=PINROUTED_GDS_PATH)
     parser.add_argument("--socket", dest="socket_path")
     args = parser.parse_args()
     out = os.path.abspath(args.gds)
     socket_path = args.socket_path
-    if out == GDS_PATH or (socket_path and os.path.abspath(socket_path) == SOCKET_PATH):
-        parser.error("choose a candidate output path outside the signoff views")
-    if out == FANOUT_GDS_PATH:
-        os.makedirs(FANOUT_DIR, exist_ok=True)
-        socket_path = socket_path or FANOUT_SOCKET_PATH
+    views = (GDS_PATH, FANOUT_GDS_PATH)
+    if out in views or (socket_path and os.path.abspath(socket_path) in (SOCKET_PATH, FANOUT_SOCKET_PATH)):
+        parser.error("choose a candidate output path outside the signoff views and the #107 candidate")
+    if out == PINROUTED_GDS_PATH:
+        os.makedirs(PINROUTED_DIR, exist_ok=True)
+        socket_path = socket_path or PINROUTED_SOCKET_PATH
     layout, gen, top = build()
     write_gds(layout, out)
     if socket_path:

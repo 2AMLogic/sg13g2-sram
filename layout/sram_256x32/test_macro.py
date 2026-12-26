@@ -18,7 +18,7 @@ import pytest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import generate as g  # noqa: E402
 
-LEF = os.path.join(g.FANOUT_DIR, "macro.lef")
+LEF = os.path.join(g.PINROUTED_DIR, "macro.lef")
 
 
 @cache
@@ -46,7 +46,7 @@ def test_deterministic(tmp_path):
 
 def test_committed_gds_is_current(tmp_path):
     generated = _bytes(_cached_build()[0], tmp_path / "c.gds")
-    assert generated == Path(g.FANOUT_GDS_PATH).read_bytes()
+    assert generated == Path(g.PINROUTED_GDS_PATH).read_bytes()
 
 
 def test_bitcell_count_and_top():
@@ -95,10 +95,11 @@ _STACK = dict(poly=g.bc.L_GATPOLY, cont=g.bc.L_CONT, m1=g.bc.L_METAL1, v1=g.L_VI
               m2=g.L_METAL2, v2=g.L_VIA2, m3=g.L_METAL3)
 
 
-def _probe_nets(layout, cell, start="poly"):
+def _probe_nets(layout, cell, start="poly", stack=None):
     """``net(layer, x, y) -> cluster id | None`` over ``cell``: the _STACK layers from ``start`` up to Metal3
-    (GatPoly-Cont-Metal1-Via1-Metal2-Via2-Metal3), adjacent layers connected, as are shapes on one layer."""
-    stack = list(_STACK)
+    (GatPoly-Cont-Metal1-Via1-Metal2-Via2-Metal3), adjacent layers connected, as are shapes on one layer.
+    ``stack`` defaults to ``_STACK``; ``_STACK_TOP`` continues the same way up to Metal5."""
+    stack = list(_STACK if stack is None else stack)
     names = stack[stack.index(start):]
     l2n = kdb.LayoutToNetlist(kdb.RecursiveShapeIterator(layout, cell, []))
     ly = {n: l2n.make_layer(layout.layer(*_STACK[n]), n) for n in names}
@@ -115,14 +116,14 @@ def _probe_nets(layout, cell, start="poly"):
     return net
 
 
-def _extract(mutate=None):
+def _extract(mutate=None, stack=None):
     """Flat connectivity of the generated layout (GatPoly-Cont-Metal1-Via1-Metal2-
-    Via2-Metal3). ``mutate(layout, top)`` may damage the layout first."""
+    Via2-Metal3; ``_STACK_TOP`` adds Via3-Metal4-Via4-Metal5). ``mutate(layout, top)`` may damage the layout first."""
     layout, gen, top = _built()
     if mutate:
         mutate(layout, top)
     top.flatten(True)
-    return gen, _probe_nets(layout, top)
+    return gen, _probe_nets(layout, top, stack=stack)
 
 
 def _wl_ids(gen, net, rows):
@@ -834,15 +835,21 @@ def test_doutb_is_dangling_by_design():
 
 
 def test_block_escape_pins_are_on_one_edge_and_keep_their_spacing():
+    """Every port of every ``BLOCK_ESCAPES`` edge has its escape pin on that edge, on the layer the macro level
+    continues in, and the pins of one edge keep the wire spacing."""
     _, gen, _ = _built()
-    for name, (side, ports) in sorted(g.BLOCK_ESCAPES.items()):
+    for name, sides in sorted(g.BLOCK_ESCAPES.items()):
         pins = gen.escape_pins[name]
-        assert set(pins) == set(ports), (name, set(pins) ^ set(ports))
-        want_layer, along = (1, 1) if side == "left" else (0, 0)
-        assert {p[2] for p in pins.values()} == {want_layer}, name
-        assert len({round(p[1 - along], 3) for p in pins.values()}) == 1, (name, "pins are not on one edge")
-        co = sorted(p[along] for p in pins.values())
-        assert all(round(b - a, 3) >= round(g.M2_W + g.M2_SPACE, 3) for a, b in zip(co, co[1:])), name
+        assert set(pins) == {p for _, ports in sides for p in ports}, name
+        bb = gen.cells[name].bbox()
+        for side, ports in sides:
+            want_layer, along, edge = {"left": (1, 1, bb.left), "right": (1, 1, bb.right), "bottom": (0, 0, bb.bottom)}[side]
+            mine = [pins[p] for p in ports]
+            assert {p[2] for p in mine} == {want_layer}, (name, side)
+            assert len({round(p[1 - along], 3) for p in mine}) == 1, (name, side, "pins are not on one edge")
+            assert all(abs(mine[0][1 - along] - edge * g.DBU) <= 0.15 for _ in (0,)), (name, side, mine[0])
+            co = sorted(p[along] for p in mine)
+            assert all(round(b - a, 3) >= round(g.M2_W + g.M2_SPACE, 3) for a, b in zip(co, co[1:])), (name, side)
 
 
 def test_fanout_tracks_and_lanes_keep_the_deck_spacing():
@@ -864,6 +871,165 @@ def test_fanout_tracks_and_lanes_keep_the_deck_spacing():
     assert round(2 * g.bc.W_CELL - (max(pins) - min(pins)), 3) >= round(g.M2_W + g.M2_SPACE, 3)
     # the channel is the gap the latch block was moved down by, to the track it holds
     assert r["channel_h"] == round(2 * g.CHANNEL_MARGIN + len(r["trunks"]) * g.TRACK_PITCH, 3)
+
+
+# ---- the macro pin routes (issue #108) --------------------------------------------------
+_STACK_TOP = dict(_STACK, v3=g.L_VIA3, m4=g.L_METAL4, v4=g.L_VIA4, m5=g.L_METAL5)
+
+
+def _pin_terminals(gen):
+    """``{macro port: [(x, y)]}``: the Metal1 device terminal of every block port the netlist wires to that port, in
+    the macro's frame -- read from ``macro.spice`` and the placement record, not from the pin's label."""
+    out: dict[str, list[tuple[float, float]]] = {}
+    ports = set(gen.nl[g.TOP].ports)
+    for inst in gen.nl[g.TOP].insts:
+        if inst.ref not in gen.nl:
+            continue
+        dx, dy = gen.place_of[g.TOP][inst.name]
+        for port, n in zip(gen.nl[inst.ref].ports, inst.nets):
+            t = gen.terminal(inst.ref, port) if n in ports and not g.excluded_net(n) else None
+            if t is not None:
+                out.setdefault(n, []).append((round(t[0] + dx * g.DBU, 3), round(t[1] + dy * g.DBU, 3)))
+    return out
+
+
+def _pins_ok(gen, net, names=None):
+    """``{pin: its square is on one cluster with every device terminal of its port}`` over ``names`` (default: every
+    signal pin), from the flat connectivity ``net``; also the squares' cluster ids."""
+    terms = _pin_terminals(gen)
+    pins = {p["name"]: p for p in gen.pin_list if p["use"] in ("SIGNAL", "CLOCK")}
+    assert set(pins) == set(terms), set(pins) ^ set(terms)
+    ok, ids = {}, {}
+    for name, p in pins.items():
+        if names is not None and name not in names:
+            continue
+        square = net("m2", p["x"], p["y"])
+        cl = {net("m1", x, y) for x, y in terms[name]}
+        ok[name] = square is not None and None not in cl and cl == {square}
+        ids[name] = square
+    return ok, ids
+
+
+def test_every_pin_square_is_on_its_port_net():
+    """Every signal pin square shares one cluster with the device terminal(s) of its net in every block the netlist
+    wires that port to -- both ends of each bus included -- and no two ports share a cluster."""
+    gen, net = _extract()
+    ok, ids = _pins_ok(gen, net)
+    assert all(ok.values()), [n for n, v in ok.items() if not v]
+    assert {"A[7]", "A[0]", "D[31]", "D[0]", "Q[31]", "Q[0]"} <= set(ok)
+    assert len(set(ids.values())) == len(ids), "two ports share a cluster"
+    terms = _pin_terminals(gen)  # the terminals the pins had to reach, from the netlist
+    assert len(terms["CLK"]) == 3
+    assert all(len(terms[n]) == 1 for n in ("A[7]", "A[0]", "CEN", "GWEN", "WEN", "D[31]", "D[0]", "Q[31]", "Q[0]"))
+    assert set(gen.pin_report) == set(terms) | {"VDD", "VSS"}
+
+
+def test_supply_pin_squares_reach_their_trunks():
+    """The VDD and VSS Metal2 squares are on their Metal5 trunk's cluster, through the whole stack, and the two
+    supplies stay apart."""
+    gen, net = _extract(stack=_STACK_TOP)
+    squares = {}
+    for name in ("VDD", "VSS"):
+        p = next(p for p in gen.pin_list if p["name"] == name)
+        trunk = net("m5", gen.trunk_x[name], gen.trunks[name]["label_y"])
+        squares[name] = net("m2", p["x"], p["y"])
+        assert trunk is not None and squares[name] == trunk, name
+        assert gen.pin_report[name]["target"][0] == "trunk"
+    assert squares["VDD"] != squares["VSS"]
+
+
+def test_supply_pin_route_has_teeth():
+    """Cutting the Via4 where a supply square's lane meets its trunk floats that square only."""
+    def cut(layout, top):
+        gen = _built()[1]
+        x, y = gen.pin_report["VDD"]["vias"][-1]
+        _erase_at(layout.cell("rails"), g.L_VIA4, x, y)
+
+    gen, net = _extract(stack=_STACK_TOP)
+    p = next(p for p in gen.pin_list if p["name"] == "VDD")
+    trunk = net("m5", gen.trunk_x["VDD"], gen.trunks["VDD"]["label_y"])
+    assert net("m2", p["x"], p["y"]) == trunk
+    gen, net = _extract(cut, stack=_STACK_TOP)
+    assert net("m5", gen.trunk_x["VDD"], gen.trunks["VDD"]["label_y"]) is not None  # the trunk itself is intact
+    assert net("m2", p["x"], p["y"]) != net("m5", gen.trunk_x["VDD"], gen.trunks["VDD"]["label_y"])
+    q = next(q for q in gen.pin_list if q["name"] == "VSS")
+    assert net("m2", q["x"], q["y"]) == net("m5", gen.trunk_x["VSS"], gen.trunks["VSS"]["label_y"])
+
+
+def test_pin_route_trace_has_teeth():
+    """Cutting one wire segment or one via of a pin route in a test copy -- the pin square and its label untouched --
+    makes the connectivity check see that pin as open and no other: a segment at A[7], D[31] and Q[0]; the turn via
+    at A[0], D[0] and Q[31]."""
+    def cut(name, kind):
+        def f(layout, top):
+            gen = _built()[1]
+            r = gen.pin_report[name]
+            if kind == "via":
+                x, y = r["vias"][-1]
+                _erase_at(top, g.L_VIA2, x, y)
+            else:
+                layer, (x0, y0, x1, y1) = next(s for s in reversed(r["shapes"]) if s[0] == "Metal2")
+                _erase_at(top, g.L_METAL2 if layer == "Metal2" else g.L_METAL3, (x0 + x1) / 2, (y0 + y1) / 2)
+            p = next(p for p in gen.pin_list if p["name"] == name)
+            labels = [s for s in top.shapes(layout.layer(*g.L_METAL2_LBL)).each()
+                      if s.is_text() and s.text_string == name]
+            assert any(abs(s.text.x * g.DBU - p["x"]) < 1e-6 and abs(s.text.y * g.DBU - p["y"]) < 1e-6 for s in labels)
+        return f
+
+    ends = ("A[7]", "A[0]", "D[31]", "D[0]", "Q[31]", "Q[0]")
+    for name, kind in (("A[7]", "segment"), ("D[31]", "segment"), ("Q[0]", "segment"),
+                       ("A[0]", "via"), ("D[0]", "via"), ("Q[31]", "via")):
+        gen, net = _extract(cut(name, kind))
+        ok, _ = _pins_ok(gen, net, ends)
+        assert not ok[name], (name, kind)
+        assert all(v for n, v in ok.items() if n != name), (name, kind, [n for n, v in ok.items() if not v])
+
+
+def test_pin_escapes_leave_their_blocks_after_the_rails():
+    """The macro's own ports are escaped, after the rails, to the edges the pin routes start from: the address latch's
+    inputs off its left edge, D and Q off the latch blocks' right edges, spaced as the fan-out's escapes, with the
+    #107 escapes still in place and no port left behind."""
+    _, gen, _ = _built()
+    rep = gen.pin_escape_report
+    assert {b: (r["edge"], len(r["escaped"])) for b, r in rep.items()} == {
+        "addr_latch": ("left", 11), "data_latch": ("right", 32), "out_latch": ("right", 32)}
+    assert not any(r["failed"] for r in rep.values())
+    for block, (side, ports) in g.PIN_ESCAPES.items():
+        pins = [gen.escape_pins[block][p] for p in ports]
+        assert {p[2] for p in pins} == {1} and len({p[0] for p in pins}) == 1, block  # Metal3, one edge
+        bb = gen.cells[block].bbox()
+        assert abs(pins[0][0] - (bb.right if side == "right" else bb.left) * g.DBU) <= 0.15, block
+        ys = sorted(p[1] for p in pins)
+        assert all(round(b - a, 3) >= round(g.M2_W + g.M2_SPACE, 3) for a, b in zip(ys, ys[1:])), block
+        assert set(ports) <= set(gen.hier_report[block]["single_terminal"])  # each had one terminal in its block
+    for block, (_, ports) in g.BLOCK_ESCAPES.items():
+        assert set(ports) <= set(gen.escape_pins[block]), block
+
+
+def test_pin_routes_are_reserved_tracks_inside_the_outline():
+    """The routes are reserved tracks: the left pins' lanes are ``PIN_LANE`` apart and clear of the fan-out's west
+    lanes, the D / Q pins rise from their squares east of the latch blocks, CLK ends on its trunk, and the supply
+    lanes are ``LANE_W`` wide and clear of each other."""
+    _, gen, _ = _built()
+    fr = gen.fanout_report
+    r = gen.pin_report
+    left = [p for p in gen.pin_list if p["edge"] == "left" and p["use"] in ("SIGNAL", "CLOCK")]
+    lanes = sorted(r[p["name"]]["lane_x"] for p in left)
+    assert len(lanes) == 12 and all(round(b - a, 3) >= round(g.PIN_LANE, 3) for a, b in zip(lanes, lanes[1:]))
+    assert max(lanes) + g.M2_W / 2 + g.M2_SPACE <= min(fr["west_lanes"].values()) - g.M2_W / 2
+    assert r["CLK"]["target"] == ["CLK trunk", fr["west_lanes"]["CLK"], fr["trunks"]["CLK"]]
+    bottom = [p for p in gen.pin_list if p["edge"] == "bottom"]
+    assert len(bottom) == 64 and all(r[p["name"]]["lane_x"] == p["x"] for p in bottom)
+    assert all(r[p["name"]]["target"][0] == ("data_latch" if p["name"][0] == "D" else "out_latch") for p in bottom)
+    blocks = max(gen.cells[b].bbox().right * g.DBU + gen.place_of[g.TOP][b][0] * g.DBU for b in ("data_latch", "out_latch"))
+    assert min(p["x"] for p in bottom) - g.PIN / 2 >= blocks + g.DQ_PIN_CLEAR - 1e-9
+    assert all(p["x"] + g.PIN / 2 < g.SLICES * 2 * g.bc.W_CELL for p in bottom)
+    assert all(p["y"] < r[p["name"]]["target"][2] for p in bottom)  # every lane rises to its escape pin
+    for net_name in ("VDD", "VSS"):
+        ly = r[net_name]["lane_y"]
+        lane = next(b for kind, b in r[net_name]["shapes"] if kind == "Metal4")
+        assert lane[1] < ly < lane[3] and abs(lane[3] - lane[1] - g.LANE_W) < 1e-9
+    assert abs(r["VDD"]["lane_y"] - r["VSS"]["lane_y"]) >= round(g.LANE_W + g.M3_SPACE, 3)
 
 
 # ---- periphery supply D/S terminal routing (issue #231) ---------------------------------
