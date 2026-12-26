@@ -69,9 +69,10 @@ hr "5. generator tests (determinism, W/L read-back, LVS teeth)"
 hr "6. fan-out candidate: regenerate GDS, socket and LEF"
 D=layout/sram_256x32
 CANDIDATE="$D/fanout"
+CANDIDATE_KLT=(uv run --with "klayout-tools==$(signoff_klt_pin)" --with klayout==0.30.12 klt)
 uv run --with klayout==0.30.12 python3 "$D/generate.py" "$WORK/macro.gds" \
   --socket "$WORK/macro.socket.json"
-uv run --with "klayout-tools==$(signoff_klt_pin)" --with klayout==0.30.12 klt lef-abstract \
+"${CANDIDATE_KLT[@]}" lef-abstract \
   "$WORK/macro.gds" --socket "$WORK/macro.socket.json" --macro-name macro \
   --cell-library sg13g2_stdcell --pdk ihp-sg13g2 --obs-mode coarse --require-power-pins \
   -o "$WORK/macro.lef" > /dev/null
@@ -95,8 +96,8 @@ klt drc --deck sg13g2 --top macro $D/macro.gds
 # dev-build host klt ships a different deck and would report drift that is the tool's,
 # not the layout's (same pattern as step 12).
 signoff_klt drc --check layout/reports/drc-macro.json
-signoff_klt drc --check layout/reports/drc-macro-fanout.json "$CANDIDATE/macro.gds"
-signoff_klt erc --check layout/reports/erc-macro-fanout.json
+"${CANDIDATE_KLT[@]}" drc --check layout/reports/drc-macro-fanout.json "$CANDIDATE/macro.gds"
+"${CANDIDATE_KLT[@]}" erc --check layout/reports/erc-macro-fanout.json
 
 hr "9. macro: signoff and fan-out records, supply connectivity and fan-out extraction coverage"
 for rec_path in layout/reports/macro-record-bitcell-psd.json layout/reports/macro-record-fanout.json; do
