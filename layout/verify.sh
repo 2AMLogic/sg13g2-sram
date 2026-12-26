@@ -95,10 +95,10 @@ klt drc --deck sg13g2 --top macro $D/macro.gds
 # not the layout's (same pattern as step 12).
 signoff_klt drc --check layout/reports/drc-macro.json
 
-hr "9. macro: the latest (LEF frame and supply ports, issue #391) record matches the committed layout; every tie, periphery supply D/S pad and riser reaches its rail; no rail below Metal4 in the wordline gap"
+hr "9. macro: the latest (bitcell pSD, issue #395) record matches the committed layout; every tie, periphery supply D/S pad and riser reaches its rail; no rail below Metal4 in the wordline gap"
 python3 - <<'PYEOF'
 import hashlib, json, sys
-rec_path = "layout/reports/macro-record-lef-frame.json"
+rec_path = "layout/reports/macro-record-bitcell-psd.json"
 rec = json.load(open(rec_path))
 for key in ("gds", "lef", "socket"):
     for path, want in rec[key].items():

@@ -279,18 +279,18 @@
   "probes": [],
   "pdk": null,
   "provenance": {
-    "klt_version": "0.8.1.dev738+gd73dc11df57f",
-    "klt_git_commit": "d73dc11df57f28f235fd08120041d05a5d624222",
-    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@d73dc11df57f28f235fd08120041d05a5d624222",
-    "klayout_version": "0.30.12",
+    "klt_version": "0.9.2",
+    "klt_git_commit": "046ba74652fc096bd97071fc3237f7159dd40183",
+    "klt_reinstall_spec": "klayout-tools==0.9.2",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": {
       "name": "sg13g2",
-      "content_hash": "sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15",
+      "content_hash": "sha256:cf6dfeadf75bd95bf89beb0a64e06ed43b65f6ff782df10ae200ea200a73d8e9",
       "released": true
     },
     "input": {
-      "content_hash": "sha256:8ee91cbc44ed393c0730b89c8e8e639859629302a21d9313cb32c46f2198046a",
+      "content_hash": "sha256:11ffd230b36f461794f02d47105869caa66f20ee457919ac7264c61b32b41091",
       "role": "layout"
     }
   },
@@ -304,14 +304,14 @@
   },
   "timing": {
     "stages": {
-      "read_layout": 0.0,
-      "device_extraction": 0.005,
+      "read_layout": 0.001,
+      "device_extraction": 0.149,
       "diagnostics": 0.0,
       "netlist_write": 0.0,
       "netlist_hash": 0.0,
       "netlist_normalized_hash": 0.0
     },
-    "total_seconds": 0.077,
-    "unattributed_seconds": 0.07
+    "total_seconds": 0.167,
+    "unattributed_seconds": 0.017
   }
 }
