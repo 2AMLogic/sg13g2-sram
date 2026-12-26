@@ -1,0 +1,2846 @@
+{
+ "label": "grid",
+ "kind": "simulated",
+ "window_ns": 8.0,
+ "lead_ns": 3.5,
+ "definition": "E = integral of VDD x Isupply over one clock period opening 3.5 ns before the access's CLK edge (input transitions, access, precharge recovery) minus the settled standby power of the same corner and stored pattern x 8 ns; read = mean of read0 and read1b, write = mean of write0 and write1b",
+ "corners": [
+  {
+   "corner_id": "mos_tt/1.080V/-40C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.064248137253781e-11,
+     "standby_j": 1.2913912268143004e-16,
+     "access_energy_j": 1.0642352233415128e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.1121280326291991e-11,
+     "standby_j": 1.2913906626102663e-16,
+     "access_energy_j": 1.112115118722573e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.1396163552661274e-11,
+     "standby_j": 1.2913906626102663e-16,
+     "access_energy_j": 1.1396034413595013e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.113400030329772e-11,
+     "standby_j": 1.2913912268143004e-16,
+     "access_energy_j": 1.1133871164175039e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.1379961451623772e-11,
+     "standby_j": 1.2913912268143004e-16,
+     "access_energy_j": 1.137983231250109e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.1137891054180592e-11,
+     "standby_j": 1.2913906626102663e-16,
+     "access_energy_j": 1.1137761915114332e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.59,
+   "read0_access_ns": 2.1725,
+   "write1_flip_after_clk_ns": 2.0466,
+   "write0_flip_after_clk_ns": 1.9626,
+   "read_energy_j": 1.1135816539644684e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 1.1387933363048052e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_tt/1.080V/25C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.0923315816456152e-11,
+     "standby_j": 4.567971280458643e-16,
+     "access_energy_j": 1.0922859019328106e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.131730595470062e-11,
+     "standby_j": 4.567971546203697e-16,
+     "access_energy_j": 1.1316849157546e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.1731039783557926e-11,
+     "standby_j": 4.567971546203697e-16,
+     "access_energy_j": 1.1730582986403306e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.1317493399466714e-11,
+     "standby_j": 4.567971280458643e-16,
+     "access_energy_j": 1.1317036602338669e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.171372830802428e-11,
+     "standby_j": 4.567971280458643e-16,
+     "access_energy_j": 1.1713271510896234e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.1317552858433167e-11,
+     "standby_j": 4.567971546203697e-16,
+     "access_energy_j": 1.1317096061278546e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.4876,
+   "read0_access_ns": 2.2037,
+   "write1_flip_after_clk_ns": 2.0089,
+   "write0_flip_after_clk_ns": 1.9461,
+   "read_energy_j": 1.1317066331808607e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 1.172192724864977e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_tt/1.080V/125C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.0964330524830274e-11,
+     "standby_j": 1.928089876314986e-14,
+     "access_energy_j": 1.0945049626067124e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.133860858688032e-11,
+     "standby_j": 1.9280898909313134e-14,
+     "access_energy_j": 1.1319327687971008e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.1800710774785338e-11,
+     "standby_j": 1.9280898909313134e-14,
+     "access_energy_j": 1.1781429875876026e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.1332799506275351e-11,
+     "standby_j": 1.928089876314986e-14,
+     "access_energy_j": 1.13135186075122e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.178401190642423e-11,
+     "standby_j": 1.928089876314986e-14,
+     "access_energy_j": 1.176473100766108e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.133967861291039e-11,
+     "standby_j": 1.9280898909313134e-14,
+     "access_energy_j": 1.1320397714001077e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.5673,
+   "read0_access_ns": 2.1559,
+   "write1_flip_after_clk_ns": 1.9572,
+   "write0_flip_after_clk_ns": 1.9255,
+   "read_energy_j": 1.1316958160756639e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 1.1773080441768552e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_tt/1.200V/-40C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.7463477559323566e-11,
+     "standby_j": 2.159661756015255e-16,
+     "access_energy_j": 1.7463261593147965e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.720901423999582e-11,
+     "standby_j": 2.1522571038714624e-16,
+     "access_energy_j": 1.720879901428543e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.8140920432004736e-11,
+     "standby_j": 2.1522571038714624e-16,
+     "access_energy_j": 1.8140705206294348e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.720887560124534e-11,
+     "standby_j": 2.159661756015255e-16,
+     "access_energy_j": 1.720865963506974e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.8119615113161696e-11,
+     "standby_j": 2.159661756015255e-16,
+     "access_energy_j": 1.8119399146986095e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.7209367615575618e-11,
+     "standby_j": 2.1522571038714624e-16,
+     "access_energy_j": 1.720915238986523e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 1.9734,
+   "read0_access_ns": 1.7521,
+   "write1_flip_after_clk_ns": 1.5909,
+   "write0_flip_after_clk_ns": 1.5354,
+   "read_energy_j": 1.7208906012467486e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 1.8130052176640223e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_tt/1.200V/25C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.7398699707947776e-11,
+     "standby_j": 6.324618293119676e-16,
+     "access_energy_j": 1.7398067246118465e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.7043287754163455e-11,
+     "standby_j": 6.324618308844441e-16,
+     "access_energy_j": 1.704265529233257e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.8088227100498383e-11,
+     "standby_j": 6.324618308844441e-16,
+     "access_energy_j": 1.8087594638667498e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.705863140083704e-11,
+     "standby_j": 6.324618293119676e-16,
+     "access_energy_j": 1.705799893900773e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.8066924446523246e-11,
+     "standby_j": 6.324618293119676e-16,
+     "access_energy_j": 1.8066291984693934e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.7066013008616037e-11,
+     "standby_j": 6.324618308844441e-16,
+     "access_energy_j": 1.7065380546785152e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.0894,
+   "read0_access_ns": 1.7559,
+   "write1_flip_after_clk_ns": 1.6042,
+   "write0_flip_after_clk_ns": 1.5565,
+   "read_energy_j": 1.7061689742896443e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 1.8076943311680715e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_tt/1.200V/125C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.685134710718561e-11,
+     "standby_j": 2.3400648549537215e-14,
+     "access_energy_j": 1.6827946458636073e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.640117460476447e-11,
+     "standby_j": 2.3400648698498192e-14,
+     "access_energy_j": 1.637777395606597e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.7666807943438192e-11,
+     "standby_j": 2.3400648698498192e-14,
+     "access_energy_j": 1.7643407294739693e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.6417527174346177e-11,
+     "standby_j": 2.3400648549537215e-14,
+     "access_energy_j": 1.639412652579664e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.7646478457627836e-11,
+     "standby_j": 2.3400648549537215e-14,
+     "access_energy_j": 1.76230778090783e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.642775357216348e-11,
+     "standby_j": 2.3400648698498192e-14,
+     "access_energy_j": 1.640435292346498e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.146,
+   "read0_access_ns": 1.7935,
+   "write1_flip_after_clk_ns": 1.6153,
+   "write0_flip_after_clk_ns": 1.587,
+   "read_energy_j": 1.639923972463081e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 1.7633242551908998e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_tt/1.320V/-40C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.6250774724441363e-11,
+     "standby_j": 3.45454810419636e-16,
+     "access_energy_j": 2.625042926963094e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.507818426528399e-11,
+     "standby_j": 3.45454827219289e-16,
+     "access_energy_j": 2.507783881045677e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.6733583646873826e-11,
+     "standby_j": 3.45454827219289e-16,
+     "access_energy_j": 2.6733238192046606e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.509652734369969e-11,
+     "standby_j": 3.45454810419636e-16,
+     "access_energy_j": 2.509618188888927e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.670755716175215e-11,
+     "standby_j": 3.45454810419636e-16,
+     "access_energy_j": 2.670721170694173e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.5106585011826842e-11,
+     "standby_j": 3.45454827219289e-16,
+     "access_energy_j": 2.5106239556999622e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 1.6979,
+   "read0_access_ns": 1.4252,
+   "write1_flip_after_clk_ns": 1.2956,
+   "write0_flip_after_clk_ns": 1.2538,
+   "read_energy_j": 2.5101210722944446e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 2.6720224949494168e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_tt/1.320V/25C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.5662932152339173e-11,
+     "standby_j": 9.204399448582315e-16,
+     "access_energy_j": 2.5662011712394316e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.4380618421424924e-11,
+     "standby_j": 9.20439950127342e-16,
+     "access_energy_j": 2.4379697981474797e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.621681019751323e-11,
+     "standby_j": 9.20439950127342e-16,
+     "access_energy_j": 2.6215889757563105e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.439932565004384e-11,
+     "standby_j": 9.204399448582315e-16,
+     "access_energy_j": 2.439840521009898e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.6189679012476676e-11,
+     "standby_j": 9.204399448582315e-16,
+     "access_energy_j": 2.618875857253182e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.441000272379232e-11,
+     "standby_j": 9.20439950127342e-16,
+     "access_energy_j": 2.4409082283842193e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 1.7576,
+   "read0_access_ns": 1.4627,
+   "write1_flip_after_clk_ns": 1.3265,
+   "write0_flip_after_clk_ns": 1.2916,
+   "read_energy_j": 2.4403743746970586e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 2.6202324165047462e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_tt/1.320V/125C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.425203548210622e-11,
+     "standby_j": 2.816649259349278e-14,
+     "access_energy_j": 2.422386898951273e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.281154136859712e-11,
+     "standby_j": 2.8166492743714647e-14,
+     "access_energy_j": 2.2783374875853407e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.493131195877063e-11,
+     "standby_j": 2.8166492743714647e-14,
+     "access_energy_j": 2.4903145466026916e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.2833755383265073e-11,
+     "standby_j": 2.816649259349278e-14,
+     "access_energy_j": 2.280558889067158e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.4905231491045044e-11,
+     "standby_j": 2.816649259349278e-14,
+     "access_energy_j": 2.487706499845155e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.2845694941842237e-11,
+     "standby_j": 2.8166492743714647e-14,
+     "access_energy_j": 2.2817528449098523e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 1.851,
+   "read0_access_ns": 1.545,
+   "write1_flip_after_clk_ns": 1.3726,
+   "write0_flip_after_clk_ns": 1.3545,
+   "read_energy_j": 2.281155866988505e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 2.4890105232239235e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_ss/1.080V/-40C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 7.969702162796544e-12,
+     "standby_j": 5.5040451092029737e-17,
+     "access_energy_j": 7.969647122345451e-12
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 9.094229535392468e-12,
+     "standby_j": 5.504043491086673e-17,
+     "access_energy_j": 9.094174494957557e-12
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 9.09652362323364e-12,
+     "standby_j": 5.504043491086673e-17,
+     "access_energy_j": 9.096468582798729e-12
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 9.09634382930569e-12,
+     "standby_j": 5.5040451092029737e-17,
+     "access_energy_j": 9.096288788854597e-12
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 9.080648598189404e-12,
+     "standby_j": 5.5040451092029737e-17,
+     "access_energy_j": 9.080593557738311e-12
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 9.098766368084856e-12,
+     "standby_j": 5.504043491086673e-17,
+     "access_energy_j": 9.098711327649945e-12
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 3.2206,
+   "read0_access_ns": 2.7006,
+   "write1_flip_after_clk_ns": 2.5509,
+   "write0_flip_after_clk_ns": 2.4398,
+   "read_energy_j": 9.097500058252271e-12,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 9.088531070268521e-12,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_ss/1.080V/25C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 8.104073568411335e-12,
+     "standby_j": 8.988503899391764e-17,
+     "access_energy_j": 8.10398368337234e-12
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 9.275688000588883e-12,
+     "standby_j": 8.988507553959828e-17,
+     "access_energy_j": 9.275598115513344e-12
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 9.268916754204056e-12,
+     "standby_j": 8.988507553959828e-17,
+     "access_energy_j": 9.268826869128517e-12
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 9.288179727724855e-12,
+     "standby_j": 8.988503899391764e-17,
+     "access_energy_j": 9.28808984268586e-12
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 9.253293408441254e-12,
+     "standby_j": 8.988503899391764e-17,
+     "access_energy_j": 9.25320352340226e-12
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 9.290536379113246e-12,
+     "standby_j": 8.988507553959828e-17,
+     "access_energy_j": 9.290446494037707e-12
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 3.2241,
+   "read0_access_ns": 2.7039,
+   "write1_flip_after_clk_ns": 2.5386,
+   "write0_flip_after_clk_ns": 2.438,
+   "read_energy_j": 9.289268168361785e-12,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 9.261015196265388e-12,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_ss/1.080V/125C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 8.128281097807734e-12,
+     "standby_j": 3.0756452759482643e-15,
+     "access_energy_j": 8.125205452531785e-12
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 9.464001821188881e-12,
+     "standby_j": 3.0756452878925094e-15,
+     "access_energy_j": 9.460926175900988e-12
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 9.438191198592675e-12,
+     "standby_j": 3.0756452878925094e-15,
+     "access_energy_j": 9.435115553304782e-12
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 9.45817168574035e-12,
+     "standby_j": 3.0756452759482643e-15,
+     "access_energy_j": 9.455096040464401e-12
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 9.421374306564699e-12,
+     "standby_j": 3.0756452759482643e-15,
+     "access_energy_j": 9.41829866128875e-12
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 9.45702621426501e-12,
+     "standby_j": 3.0756452878925094e-15,
+     "access_energy_j": 9.453950568977117e-12
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 3.0578,
+   "read0_access_ns": 2.71,
+   "write1_flip_after_clk_ns": 2.4675,
+   "write0_flip_after_clk_ns": 2.4021,
+   "read_energy_j": 9.45452330472076e-12,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 9.426707107296766e-12,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_ss/1.200V/-40C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.3944080645492456e-11,
+     "standby_j": 7.286923764960972e-17,
+     "access_energy_j": 1.3944007776254807e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.4389105277590135e-11,
+     "standby_j": 7.286923337369589e-17,
+     "access_energy_j": 1.438903240835676e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.4794561302656343e-11,
+     "standby_j": 7.286923337369589e-17,
+     "access_energy_j": 1.479448843342297e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.4404539372814197e-11,
+     "standby_j": 7.286923764960972e-17,
+     "access_energy_j": 1.4404466503576548e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.4775017507370363e-11,
+     "standby_j": 7.286923764960972e-17,
+     "access_energy_j": 1.4774944638132712e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.4409195493997557e-11,
+     "standby_j": 7.286923337369589e-17,
+     "access_energy_j": 1.4409122624764183e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.4525,
+   "read0_access_ns": 2.0521,
+   "write1_flip_after_clk_ns": 1.9203,
+   "write0_flip_after_clk_ns": 1.8473,
+   "read_energy_j": 1.4406794564170364e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 1.478471653577784e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_ss/1.200V/25C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.378112583123697e-11,
+     "standby_j": 1.2251715463046086e-16,
+     "access_energy_j": 1.378100331408234e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.4259027818996856e-11,
+     "standby_j": 1.225171436873528e-16,
+     "access_energy_j": 1.4258905301853168e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.468677133511333e-11,
+     "standby_j": 1.225171436873528e-16,
+     "access_energy_j": 1.4686648817969643e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.4274339925643262e-11,
+     "standby_j": 1.2251715463046086e-16,
+     "access_energy_j": 1.4274217408488632e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.4666164186619515e-11,
+     "standby_j": 1.2251715463046086e-16,
+     "access_energy_j": 1.4666041669464885e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.4280354407045145e-11,
+     "standby_j": 1.225171436873528e-16,
+     "access_energy_j": 1.4280231889901457e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.5396,
+   "read0_access_ns": 2.127,
+   "write1_flip_after_clk_ns": 1.9606,
+   "write0_flip_after_clk_ns": 1.8898,
+   "read_energy_j": 1.4277224649195044e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 1.4676345243717263e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_ss/1.200V/125C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.3279209376096207e-11,
+     "standby_j": 3.7773642911065915e-15,
+     "access_energy_j": 1.32754320118051e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.3909900296047782e-11,
+     "standby_j": 3.777364291142514e-15,
+     "access_energy_j": 1.390612293175664e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.4363746218477543e-11,
+     "standby_j": 3.777364291142514e-15,
+     "access_energy_j": 1.43599688541864e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.3908836993593461e-11,
+     "standby_j": 3.7773642911065915e-15,
+     "access_energy_j": 1.3905059629302354e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.4341594407775534e-11,
+     "standby_j": 3.7773642911065915e-15,
+     "access_energy_j": 1.4337817043484427e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.3909482938350241e-11,
+     "standby_j": 3.777364291142514e-15,
+     "access_energy_j": 1.3905705574059099e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.4925,
+   "read0_access_ns": 2.2019,
+   "write1_flip_after_clk_ns": 1.9802,
+   "write0_flip_after_clk_ns": 1.9337,
+   "read_energy_j": 1.3905382601680727e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 1.4348892948835414e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_ss/1.320V/-40C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.1536764991940735e-11,
+     "standby_j": 1.0629005854066569e-16,
+     "access_energy_j": 2.1536658701882195e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.1237114672664577e-11,
+     "standby_j": 1.0629002793662859e-16,
+     "access_energy_j": 2.123700838263664e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.2257570594625425e-11,
+     "standby_j": 1.0629002793662859e-16,
+     "access_energy_j": 2.225746430459749e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.125383144224619e-11,
+     "standby_j": 1.0629005854066569e-16,
+     "access_energy_j": 2.125372515218765e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.2232481486053746e-11,
+     "standby_j": 1.0629005854066569e-16,
+     "access_energy_j": 2.2232375195995207e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.126266830386694e-11,
+     "standby_j": 1.0629002793662859e-16,
+     "access_energy_j": 2.1262562013839002e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.001,
+   "read0_access_ns": 1.669,
+   "write1_flip_after_clk_ns": 1.541,
+   "write0_flip_after_clk_ns": 1.4856,
+   "read_energy_j": 2.1258143583013326e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 2.2244919750296348e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_ss/1.320V/25C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.0867441527958457e-11,
+     "standby_j": 1.894339995464299e-16,
+     "access_energy_j": 2.086725209395891e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.056156978290202e-11,
+     "standby_j": 1.8943400382283146e-16,
+     "access_energy_j": 2.0561380348898197e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.1696153771196588e-11,
+     "standby_j": 1.8943400382283146e-16,
+     "access_energy_j": 2.1695964337192764e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.0580070184695084e-11,
+     "standby_j": 1.894339995464299e-16,
+     "access_energy_j": 2.0579880750695538e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.167081859277371e-11,
+     "standby_j": 1.894339995464299e-16,
+     "access_energy_j": 2.1670629158774164e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.0588995952800495e-11,
+     "standby_j": 1.8943400382283146e-16,
+     "access_energy_j": 2.058880651879667e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.0975,
+   "read0_access_ns": 1.7558,
+   "write1_flip_after_clk_ns": 1.5984,
+   "write0_flip_after_clk_ns": 1.5503,
+   "read_energy_j": 2.0584343634746104e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 2.1683296747983464e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_ss/1.320V/125C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.9547881658187295e-11,
+     "standby_j": 4.621761799566481e-15,
+     "access_energy_j": 1.9543259896387727e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.9377739335079187e-11,
+     "standby_j": 4.6217618559759e-15,
+     "access_energy_j": 1.937311757322321e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.0587003113422885e-11,
+     "standby_j": 4.6217618559759e-15,
+     "access_energy_j": 2.0582381351566908e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.939616744174913e-11,
+     "standby_j": 4.621761799566481e-15,
+     "access_energy_j": 1.9391545679949563e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.056096677307047e-11,
+     "standby_j": 4.621761799566481e-15,
+     "access_energy_j": 2.0556345011270903e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.9407000173925656e-11,
+     "standby_j": 4.6217618559759e-15,
+     "access_energy_j": 1.940237841206968e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.2149,
+   "read0_access_ns": 1.8484,
+   "write1_flip_after_clk_ns": 1.6647,
+   "write0_flip_after_clk_ns": 1.6295,
+   "read_energy_j": 1.939696204600962e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 2.0569363181418907e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_ff/1.080V/-40C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.3862215794852717e-11,
+     "standby_j": 4.698539507424913e-16,
+     "access_energy_j": 1.3861745940901975e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.3685411634837323e-11,
+     "standby_j": 4.698539514209505e-16,
+     "access_energy_j": 1.3684941780885902e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.4409487349148291e-11,
+     "standby_j": 4.698539514209505e-16,
+     "access_energy_j": 1.4409017495196871e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.3697099941289244e-11,
+     "standby_j": 4.698539507424913e-16,
+     "access_energy_j": 1.3696630087338501e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.4392527224582174e-11,
+     "standby_j": 4.698539507424913e-16,
+     "access_energy_j": 1.4392057370631432e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.370308836177094e-11,
+     "standby_j": 4.698539514209505e-16,
+     "access_energy_j": 1.3702618507819519e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.0633,
+   "read0_access_ns": 1.7369,
+   "write1_flip_after_clk_ns": 1.6101,
+   "write0_flip_after_clk_ns": 1.5598,
+   "read_energy_j": 1.369962429757901e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 1.4400537432914152e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_ff/1.080V/25C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.4053403350891697e-11,
+     "standby_j": 2.9719932013003025e-15,
+     "access_energy_j": 1.4050431357690396e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.3768370100511612e-11,
+     "standby_j": 2.9719932079842452e-15,
+     "access_energy_j": 1.3765398107303628e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.464926760829114e-11,
+     "standby_j": 2.9719932079842452e-15,
+     "access_energy_j": 1.4646295615083157e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.3780714006435919e-11,
+     "standby_j": 2.9719932013003025e-15,
+     "access_energy_j": 1.3777742013234619e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.4631856285913852e-11,
+     "standby_j": 2.9719932013003025e-15,
+     "access_energy_j": 1.4628884292712553e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.3787063530419006e-11,
+     "standby_j": 2.9719932079842452e-15,
+     "access_energy_j": 1.3784091537211022e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.0602,
+   "read0_access_ns": 1.7306,
+   "write1_flip_after_clk_ns": 1.5844,
+   "write0_flip_after_clk_ns": 1.5402,
+   "read_energy_j": 1.378091677522282e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 1.4637589953897856e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_ff/1.080V/125C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.4002823827306502e-11,
+     "standby_j": 9.713554701366877e-14,
+     "access_energy_j": 1.3905688280292833e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.3551929965091308e-11,
+     "standby_j": 9.713555264282453e-14,
+     "access_energy_j": 1.3454794412448483e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.4647060700885593e-11,
+     "standby_j": 9.713555264282453e-14,
+     "access_energy_j": 1.4549925148242767e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.3568155084227885e-11,
+     "standby_j": 9.713554701366877e-14,
+     "access_energy_j": 1.3471019537214216e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.4633558314042584e-11,
+     "standby_j": 9.713554701366877e-14,
+     "access_energy_j": 1.4536422767028916e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.3577720145767778e-11,
+     "standby_j": 9.713555264282453e-14,
+     "access_energy_j": 1.3480584593124953e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.0624,
+   "read0_access_ns": 1.7278,
+   "write1_flip_after_clk_ns": 1.5512,
+   "write0_flip_after_clk_ns": 1.538,
+   "read_energy_j": 1.3475802065169584e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 1.454317395763584e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_ff/1.200V/-40C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.171419235948064e-11,
+     "standby_j": 7.751349112606486e-16,
+     "access_energy_j": 2.171341722456938e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.071197607832627e-11,
+     "standby_j": 7.75134919247342e-16,
+     "access_energy_j": 2.0711200943407024e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.2109721075531638e-11,
+     "standby_j": 7.75134919247342e-16,
+     "access_energy_j": 2.210894594061239e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.0727154007181496e-11,
+     "standby_j": 7.751349112606486e-16,
+     "access_energy_j": 2.0726378872270236e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.2088024937717008e-11,
+     "standby_j": 7.751349112606486e-16,
+     "access_energy_j": 2.208724980280575e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.073467579857482e-11,
+     "standby_j": 7.75134919247342e-16,
+     "access_energy_j": 2.0733900663655573e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 1.6662,
+   "read0_access_ns": 1.4005,
+   "write1_flip_after_clk_ns": 1.2808,
+   "write0_flip_after_clk_ns": 1.2433,
+   "read_energy_j": 2.0730139767962906e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 2.209809787170907e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_ff/1.200V/25C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.1479071348057862e-11,
+     "standby_j": 3.974706932881679e-15,
+     "access_energy_j": 2.147509664112498e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.0337487579955444e-11,
+     "standby_j": 3.974707069105235e-15,
+     "access_energy_j": 2.033351287288634e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.190769091051994e-11,
+     "standby_j": 3.974707069105235e-15,
+     "access_energy_j": 2.1903716203450836e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.0353474608087153e-11,
+     "standby_j": 3.974706932881679e-15,
+     "access_energy_j": 2.034949990115427e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.1885493498516272e-11,
+     "standby_j": 3.974706932881679e-15,
+     "access_energy_j": 2.188151879158339e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.036215579799715e-11,
+     "standby_j": 3.974707069105235e-15,
+     "access_energy_j": 2.0358181090928043e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 1.7042,
+   "read0_access_ns": 1.4325,
+   "write1_flip_after_clk_ns": 1.2885,
+   "write0_flip_after_clk_ns": 1.2603,
+   "read_energy_j": 2.0353840496041156e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 2.189261749751711e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_ff/1.200V/125C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.0673934621225275e-11,
+     "standby_j": 1.1717255852931597e-13,
+     "access_energy_j": 2.055676206269596e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.935392788713541e-11,
+     "standby_j": 1.171725612106105e-13,
+     "access_energy_j": 1.92367553259248e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.118165795244137e-11,
+     "standby_j": 1.171725612106105e-13,
+     "access_energy_j": 2.106448539123076e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.9375160939809053e-11,
+     "standby_j": 1.1717255852931597e-13,
+     "access_energy_j": 1.9257988381279738e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.116366546731246e-11,
+     "standby_j": 1.1717255852931597e-13,
+     "access_energy_j": 2.1046492908783145e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.9387362641366572e-11,
+     "standby_j": 1.171725612106105e-13,
+     "access_energy_j": 1.927019008015596e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 1.7569,
+   "read0_access_ns": 1.4716,
+   "write1_flip_after_clk_ns": 1.3061,
+   "write0_flip_after_clk_ns": 1.2974,
+   "read_energy_j": 1.926408923071785e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 2.1055489150006952e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_ff/1.320V/-40C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 3.1488277559212416e-11,
+     "standby_j": 1.3027902896398854e-15,
+     "access_energy_j": 3.148697476892278e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.962008996620236e-11,
+     "standby_j": 1.3027902772049407e-15,
+     "access_energy_j": 2.9618787175925155e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 3.1895615075495504e-11,
+     "standby_j": 1.3027902772049407e-15,
+     "access_energy_j": 3.18943122852183e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.963864077870447e-11,
+     "standby_j": 1.3027902896398854e-15,
+     "access_energy_j": 2.9637337988414833e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 3.186963153792901e-11,
+     "standby_j": 1.3027902896398854e-15,
+     "access_energy_j": 3.186832874763937e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.964937346531985e-11,
+     "standby_j": 1.3027902772049407e-15,
+     "access_energy_j": 2.9648070675042646e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 1.3965,
+   "read0_access_ns": 1.1757,
+   "write1_flip_after_clk_ns": 1.0618,
+   "write0_flip_after_clk_ns": 1.0283,
+   "read_energy_j": 2.9642704331728736e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 3.1881320516428835e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_ff/1.320V/25C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 3.0648836131136205e-11,
+     "standby_j": 5.4057852735291806e-15,
+     "access_energy_j": 3.0643430345862677e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.8566906418829056e-11,
+     "standby_j": 5.40578528016156e-15,
+     "access_energy_j": 2.8561500633548894e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 3.106598986424678e-11,
+     "standby_j": 5.40578528016156e-15,
+     "access_energy_j": 3.1060584078966624e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.8586038096148168e-11,
+     "standby_j": 5.4057852735291806e-15,
+     "access_energy_j": 2.858063231087464e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 3.1039469954410943e-11,
+     "standby_j": 5.4057852735291806e-15,
+     "access_energy_j": 3.1034064169137415e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.859850684165263e-11,
+     "standby_j": 5.40578528016156e-15,
+     "access_energy_j": 2.8593101056372467e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 1.451,
+   "read0_access_ns": 1.2114,
+   "write1_flip_after_clk_ns": 1.0828,
+   "write0_flip_after_clk_ns": 1.0624,
+   "read_energy_j": 2.8586866683623555e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 3.104732412405202e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_ff/1.320V/125C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.8895668630520282e-11,
+     "standby_j": 1.4031989191337315e-13,
+     "access_energy_j": 2.875534873860691e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.651343730456144e-11,
+     "standby_j": 1.4031989467723874e-13,
+     "access_energy_j": 2.6373117409884202e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.9330470634037504e-11,
+     "standby_j": 1.4031989467723874e-13,
+     "access_energy_j": 2.919015073936026e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.6539110254226015e-11,
+     "standby_j": 1.4031989191337315e-13,
+     "access_energy_j": 2.6398790362312643e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.93097459993117e-11,
+     "standby_j": 1.4031989191337315e-13,
+     "access_energy_j": 2.9169426107398325e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.655506070383754e-11,
+     "standby_j": 1.4031989467723874e-13,
+     "access_energy_j": 2.6414740809160304e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 1.5304,
+   "read0_access_ns": 1.2828,
+   "write1_flip_after_clk_ns": 1.1288,
+   "write0_flip_after_clk_ns": 1.122,
+   "read_energy_j": 2.6406765585736475e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 2.9179788423379294e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_sf/1.080V/-40C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 9.768168856510988e-12,
+     "standby_j": 1.7665992397156717e-16,
+     "access_energy_j": 9.767992196587016e-12
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.036316151853646e-11,
+     "standby_j": 1.7665999036678876e-16,
+     "access_energy_j": 1.0362984858546094e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.0561288468173934e-11,
+     "standby_j": 1.7665999036678876e-16,
+     "access_energy_j": 1.0561111808183568e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.0376596488217443e-11,
+     "standby_j": 1.7665992397156717e-16,
+     "access_energy_j": 1.037641982829347e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.0544764728302638e-11,
+     "standby_j": 1.7665992397156717e-16,
+     "access_energy_j": 1.0544588068378666e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.0380290493564635e-11,
+     "standby_j": 1.7665999036678876e-16,
+     "access_energy_j": 1.0380113833574269e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.5201,
+   "read0_access_ns": 2.097,
+   "write1_flip_after_clk_ns": 1.9744,
+   "write0_flip_after_clk_ns": 1.8996,
+   "read_energy_j": 1.037826683093387e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 1.0552849938281116e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_sf/1.080V/25C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.001091765210913e-11,
+     "standby_j": 8.1657884289776e-16,
+     "access_energy_j": 1.0010101073266233e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.0549160560334646e-11,
+     "standby_j": 8.165788459385664e-16,
+     "access_energy_j": 1.0548343981488708e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.0815083548130517e-11,
+     "standby_j": 8.165788459385664e-16,
+     "access_energy_j": 1.0814266969284579e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.0561414523270632e-11,
+     "standby_j": 8.1657884289776e-16,
+     "access_energy_j": 1.0560597944427735e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.0798294210112664e-11,
+     "standby_j": 8.1657884289776e-16,
+     "access_energy_j": 1.0797477631269767e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.0565515415865544e-11,
+     "standby_j": 8.165788459385664e-16,
+     "access_energy_j": 1.0564698837019606e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.4929,
+   "read0_access_ns": 2.0809,
+   "write1_flip_after_clk_ns": 1.9445,
+   "write0_flip_after_clk_ns": 1.8798,
+   "read_energy_j": 1.0562648390723671e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 1.0805872300277173e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_sf/1.080V/125C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.0095835016424677e-11,
+     "standby_j": 3.239963016641626e-14,
+     "access_energy_j": 1.006343538625826e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.0622068895697758e-11,
+     "standby_j": 3.2399630182710084e-14,
+     "access_energy_j": 1.0589669265515048e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.0993427722863263e-11,
+     "standby_j": 3.2399630182710084e-14,
+     "access_energy_j": 1.0961028092680553e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.0634123058161987e-11,
+     "standby_j": 3.239963016641626e-14,
+     "access_energy_j": 1.060172342799557e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.0976730726766095e-11,
+     "standby_j": 3.239963016641626e-14,
+     "access_energy_j": 1.0944331096599678e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.0639251752581994e-11,
+     "standby_j": 3.2399630182710084e-14,
+     "access_energy_j": 1.0606852122399283e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.4704,
+   "read0_access_ns": 2.0591,
+   "write1_flip_after_clk_ns": 1.9026,
+   "write0_flip_after_clk_ns": 1.8683,
+   "read_energy_j": 1.0604287775197427e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 1.0952679594640116e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_sf/1.200V/-40C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.6166658591071084e-11,
+     "standby_j": 2.7328697128360676e-16,
+     "access_energy_j": 1.61663853040998e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.6078629862471796e-11,
+     "standby_j": 2.7328697118918524e-16,
+     "access_energy_j": 1.6078356575500606e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.6855624032724685e-11,
+     "standby_j": 2.7328697118918524e-16,
+     "access_energy_j": 1.6855350745753494e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.6093054208167344e-11,
+     "standby_j": 2.7328697128360676e-16,
+     "access_energy_j": 1.609278092119606e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.6834848475123227e-11,
+     "standby_j": 2.7328697128360676e-16,
+     "access_energy_j": 1.6834575188151943e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.6099083586941942e-11,
+     "standby_j": 2.7328697118918524e-16,
+     "access_energy_j": 1.609881029997075e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 1.9842,
+   "read0_access_ns": 1.6533,
+   "write1_flip_after_clk_ns": 1.5359,
+   "write0_flip_after_clk_ns": 1.484,
+   "read_energy_j": 1.6095795610583405e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 1.6844962966952718e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_sf/1.200V/25C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.6111330417154442e-11,
+     "standby_j": 1.108051059506489e-15,
+     "access_energy_j": 1.6110222366094935e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.59394651091735e-11,
+     "standby_j": 1.1080510697760092e-15,
+     "access_energy_j": 1.5938357058103726e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.6854363609704173e-11,
+     "standby_j": 1.1080510697760092e-15,
+     "access_energy_j": 1.6853255558634398e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.595420994941415e-11,
+     "standby_j": 1.108051059506489e-15,
+     "access_energy_j": 1.5953101898354642e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.6833258322619776e-11,
+     "standby_j": 1.108051059506489e-15,
+     "access_energy_j": 1.683215027156027e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.596159225984994e-11,
+     "standby_j": 1.1080510697760092e-15,
+     "access_energy_j": 1.5960484208780164e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.0219,
+   "read0_access_ns": 1.6848,
+   "write1_flip_after_clk_ns": 1.5511,
+   "write0_flip_after_clk_ns": 1.5073,
+   "read_energy_j": 1.59567930535674e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 1.6842702915097335e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_sf/1.200V/125C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.5637091028068052e-11,
+     "standby_j": 3.9394356058055147e-14,
+     "access_energy_j": 1.5597696672009996e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.543205112005541e-11,
+     "standby_j": 3.939435608036173e-14,
+     "access_energy_j": 1.539265676397505e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.653329630668146e-11,
+     "standby_j": 3.939435608036173e-14,
+     "access_energy_j": 1.64939019506011e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.5448474344403986e-11,
+     "standby_j": 3.9394356058055147e-14,
+     "access_energy_j": 1.540907998834593e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.6512134060270215e-11,
+     "standby_j": 3.9394356058055147e-14,
+     "access_energy_j": 1.647273970421216e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.545604001233941e-11,
+     "standby_j": 3.939435608036173e-14,
+     "access_energy_j": 1.541664565625905e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.0654,
+   "read0_access_ns": 1.7194,
+   "write1_flip_after_clk_ns": 1.5704,
+   "write0_flip_after_clk_ns": 1.5416,
+   "read_energy_j": 1.541286282230249e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 1.6483320827406628e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_sf/1.320V/-40C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.4473929365738994e-11,
+     "standby_j": 4.014608555964416e-16,
+     "access_energy_j": 2.4473527904883398e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.3531161644035535e-11,
+     "standby_j": 4.014608173086445e-16,
+     "access_energy_j": 2.3530760183218225e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.5015375292736482e-11,
+     "standby_j": 4.014608173086445e-16,
+     "access_energy_j": 2.5014973831919173e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.3549890738400177e-11,
+     "standby_j": 4.014608555964416e-16,
+     "access_energy_j": 2.354948927754458e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.4988585720827083e-11,
+     "standby_j": 4.014608555964416e-16,
+     "access_energy_j": 2.4988184259971487e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.3558478895566462e-11,
+     "standby_j": 4.014608173086445e-16,
+     "access_energy_j": 2.3558077434749152e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 1.64,
+   "read0_access_ns": 1.3601,
+   "write1_flip_after_clk_ns": 1.2533,
+   "write0_flip_after_clk_ns": 1.2133,
+   "read_energy_j": 2.3553783356146867e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 2.500157904594533e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_sf/1.320V/25C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.3910258495282546e-11,
+     "standby_j": 1.484409554154443e-15,
+     "access_energy_j": 2.3908774085728392e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.2870690863334805e-11,
+     "standby_j": 1.4844095708588793e-15,
+     "access_energy_j": 2.2869206453763946e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.4528941302812955e-11,
+     "standby_j": 1.4844095708588793e-15,
+     "access_energy_j": 2.4527456893242096e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.2889709839498202e-11,
+     "standby_j": 1.484409554154443e-15,
+     "access_energy_j": 2.288822542994405e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.4501728900981297e-11,
+     "standby_j": 1.484409554154443e-15,
+     "access_energy_j": 2.4500244491427144e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.2898989773398888e-11,
+     "standby_j": 1.4844095708588793e-15,
+     "access_energy_j": 2.289750536382803e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 1.7,
+   "read0_access_ns": 1.4083,
+   "write1_flip_after_clk_ns": 1.2852,
+   "write0_flip_after_clk_ns": 1.2503,
+   "read_energy_j": 2.2892865396886038e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 2.451385069233462e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_sf/1.320V/125C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.2662389109918948e-11,
+     "standby_j": 4.746476242412305e-14,
+     "access_energy_j": 2.2614924347494823e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.149858562966979e-11,
+     "standby_j": 4.746476243392139e-14,
+     "access_energy_j": 2.145112086723587e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.344835128891633e-11,
+     "standby_j": 4.746476243392139e-14,
+     "access_energy_j": 2.340088652648241e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.1518670146587987e-11,
+     "standby_j": 4.746476242412305e-14,
+     "access_energy_j": 2.1471205384163862e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.3421326638515864e-11,
+     "standby_j": 4.746476242412305e-14,
+     "access_energy_j": 2.337386187609174e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.1529414480614312e-11,
+     "standby_j": 4.746476243392139e-14,
+     "access_energy_j": 2.148194971818039e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 1.7833,
+   "read0_access_ns": 1.4806,
+   "write1_flip_after_clk_ns": 1.3353,
+   "write0_flip_after_clk_ns": 1.3152,
+   "read_energy_j": 2.1476577551172125e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 2.3387374201287073e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_fs/1.080V/-40C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.1657853159443963e-11,
+     "standby_j": 1.3685784945099246e-16,
+     "access_energy_j": 1.1657716301594512e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.1992552552446568e-11,
+     "standby_j": 1.3683041413745734e-16,
+     "access_energy_j": 1.1992415722032431e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.236849792481964e-11,
+     "standby_j": 1.3683041413745734e-16,
+     "access_energy_j": 1.2368361094405504e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.2004963794888142e-11,
+     "standby_j": 1.3685784945099246e-16,
+     "access_energy_j": 1.200482693703869e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.2352319155623935e-11,
+     "standby_j": 1.3685784945099246e-16,
+     "access_energy_j": 1.2352182297774484e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.2009396334319856e-11,
+     "standby_j": 1.3683041413745734e-16,
+     "access_energy_j": 1.2009259503905719e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.6742,
+   "read0_access_ns": 2.2553,
+   "write1_flip_after_clk_ns": 2.099,
+   "write0_flip_after_clk_ns": 2.0165,
+   "read_energy_j": 1.2007043220472205e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 1.2360271696089993e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_fs/1.080V/25C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.1873066854830237e-11,
+     "standby_j": 4.722214427533089e-16,
+     "access_energy_j": 1.1872594633387483e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.2106941292064675e-11,
+     "standby_j": 4.722214471680059e-16,
+     "access_energy_j": 1.2106469070617507e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.2586606080476427e-11,
+     "standby_j": 4.722214471680059e-16,
+     "access_energy_j": 1.258613385902926e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.2119371589072839e-11,
+     "standby_j": 4.722214427533089e-16,
+     "access_energy_j": 1.2118899367630085e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.2569975201070916e-11,
+     "standby_j": 4.722214427533089e-16,
+     "access_energy_j": 1.2569502979628163e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.2125192986098336e-11,
+     "standby_j": 4.722214471680059e-16,
+     "access_energy_j": 1.2124720764651169e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.6857,
+   "read0_access_ns": 2.2626,
+   "write1_flip_after_clk_ns": 2.0708,
+   "write0_flip_after_clk_ns": 2.0099,
+   "read_energy_j": 1.2121810066140627e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 1.2577818419328711e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_fs/1.080V/125C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.179657618303828e-11,
+     "standby_j": 1.8342256459127745e-14,
+     "access_energy_j": 1.1778233926579152e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.2036980306489892e-11,
+     "standby_j": 1.834225722456084e-14,
+     "access_energy_j": 1.2018638049265331e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.2634179419332224e-11,
+     "standby_j": 1.834225722456084e-14,
+     "access_energy_j": 1.2615837162107662e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.203656659360489e-11,
+     "standby_j": 1.8342256459127745e-14,
+     "access_energy_j": 1.2018224337145762e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.2618403700508433e-11,
+     "standby_j": 1.8342256459127745e-14,
+     "access_energy_j": 1.2600061444049305e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.2040169113703955e-11,
+     "standby_j": 1.834225722456084e-14,
+     "access_energy_j": 1.2021826856479393e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.5867,
+   "read0_access_ns": 2.2718,
+   "write1_flip_after_clk_ns": 2.0166,
+   "write0_flip_after_clk_ns": 1.9874,
+   "read_energy_j": 1.2020025596812579e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 1.2607949303078483e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_fs/1.200V/-40C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.8840363600136213e-11,
+     "standby_j": 2.4783665178784114e-16,
+     "access_energy_j": 1.8840115763484424e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.8460307553700484e-11,
+     "standby_j": 2.485563120117327e-16,
+     "access_energy_j": 1.8460058997388473e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.9438702116426266e-11,
+     "standby_j": 2.485563120117327e-16,
+     "access_energy_j": 1.9438453560114254e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.8475034548956578e-11,
+     "standby_j": 2.4783665178784114e-16,
+     "access_energy_j": 1.847478671230479e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.9417980976256084e-11,
+     "standby_j": 2.4783665178784114e-16,
+     "access_energy_j": 1.9417733139604295e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.8482380489293757e-11,
+     "standby_j": 2.485563120117327e-16,
+     "access_energy_j": 1.8482131932981746e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.0967,
+   "read0_access_ns": 1.7663,
+   "write1_flip_after_clk_ns": 1.6305,
+   "write0_flip_after_clk_ns": 1.5661,
+   "read_energy_j": 1.8478459322643268e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 1.9428093349859273e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_fs/1.200V/25C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.8675798006946725e-11,
+     "standby_j": 7.028466330738916e-16,
+     "access_energy_j": 1.867509516031365e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.8181933537084827e-11,
+     "standby_j": 7.028466325096454e-16,
+     "access_energy_j": 1.8181230690452318e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.933001343851251e-11,
+     "standby_j": 7.028466325096454e-16,
+     "access_energy_j": 1.932931059188e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.819793627698496e-11,
+     "standby_j": 7.028466330738916e-16,
+     "access_energy_j": 1.8197233430351885e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.930841168224711e-11,
+     "standby_j": 7.028466330738916e-16,
+     "access_energy_j": 1.9307708835614036e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.8205722468969237e-11,
+     "standby_j": 7.028466325096454e-16,
+     "access_energy_j": 1.8205019622336728e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.1512,
+   "read0_access_ns": 1.8114,
+   "write1_flip_after_clk_ns": 1.6491,
+   "write0_flip_after_clk_ns": 1.5956,
+   "read_energy_j": 1.8201126526344307e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 1.9318509713747018e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_fs/1.200V/125C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.7932519757452253e-11,
+     "standby_j": 2.2117608045948623e-14,
+     "access_energy_j": 1.7910402149406305e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.7322437818666843e-11,
+     "standby_j": 2.2117608848862423e-14,
+     "access_energy_j": 1.730032020981798e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.8673019902141354e-11,
+     "standby_j": 2.2117608848862423e-14,
+     "access_energy_j": 1.865090229329249e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.734054199782686e-11,
+     "standby_j": 2.2117608045948623e-14,
+     "access_energy_j": 1.731842438978091e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 1.865399980419481e-11,
+     "standby_j": 2.2117608045948623e-14,
+     "access_energy_j": 1.8631882196148862e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 1.735247371846223e-11,
+     "standby_j": 2.2117608848862423e-14,
+     "access_energy_j": 1.7330356109613366e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 2.2158,
+   "read0_access_ns": 1.8627,
+   "write1_flip_after_clk_ns": 1.6596,
+   "write0_flip_after_clk_ns": 1.6344,
+   "read_energy_j": 1.732439024969714e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 1.8641392244720675e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_fs/1.320V/-40C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.8035594023591912e-11,
+     "standby_j": 4.474402553997243e-16,
+     "access_energy_j": 2.8035146583336512e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.676847688273431e-11,
+     "standby_j": 4.474402472461002e-16,
+     "access_energy_j": 2.6768029442487064e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.8516496082688863e-11,
+     "standby_j": 4.474402472461002e-16,
+     "access_energy_j": 2.851604864244162e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.6786865441250094e-11,
+     "standby_j": 4.474402553997243e-16,
+     "access_energy_j": 2.6786418000994693e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.8489656239633062e-11,
+     "standby_j": 4.474402553997243e-16,
+     "access_energy_j": 2.8489208799377662e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.6788619205409176e-11,
+     "standby_j": 4.474402472461002e-16,
+     "access_energy_j": 2.678817176516193e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 1.6758,
+   "read0_access_ns": 1.4894,
+   "write1_flip_after_clk_ns": 1.3252,
+   "write0_flip_after_clk_ns": 1.2835,
+   "read_energy_j": 2.6787294883078312e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 2.850262872090964e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_fs/1.320V/25C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.7271813573479882e-11,
+     "standby_j": 1.0860090923351975e-15,
+     "access_energy_j": 2.7270727564387548e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.58289714126745e-11,
+     "standby_j": 1.0860090947816587e-15,
+     "access_energy_j": 2.5827885403579718e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.777548737072251e-11,
+     "standby_j": 1.0860090947816587e-15,
+     "access_energy_j": 2.7774401361627727e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.5847406213113942e-11,
+     "standby_j": 1.0860090923351975e-15,
+     "access_energy_j": 2.584632020402161e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.7748455337515117e-11,
+     "standby_j": 1.0860090923351975e-15,
+     "access_energy_j": 2.7747369328422783e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.585913615887632e-11,
+     "standby_j": 1.0860090947816587e-15,
+     "access_energy_j": 2.5858050149781536e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 1.8126,
+   "read0_access_ns": 1.5158,
+   "write1_flip_after_clk_ns": 1.3582,
+   "write0_flip_after_clk_ns": 1.3244,
+   "read_energy_j": 2.585218517690157e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 2.7760885345025257e-11,
+   "write_energy_j_cycles_measured": 2
+  },
+  {
+   "corner_id": "mos_fs/1.320V/125C",
+   "klt_status": "pass",
+   "access_pass": true,
+   "per_access": {
+    "write1": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.558259077317319e-11,
+     "standby_j": 2.6482330073142364e-14,
+     "access_energy_j": 2.5556108443100045e-11
+    },
+    "read1": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.399001123688742e-11,
+     "standby_j": 2.6482330863522634e-14,
+     "access_energy_j": 2.39635289060239e-11
+    },
+    "write0": {
+     "kind": "write",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.6184568876110143e-11,
+     "standby_j": 2.6482330863522634e-14,
+     "access_energy_j": 2.6158086545246622e-11
+    },
+    "read0": {
+     "kind": "read",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.4014455518413596e-11,
+     "standby_j": 2.6482330073142364e-14,
+     "access_energy_j": 2.3987973188340452e-11
+    },
+    "write1b": {
+     "kind": "write",
+     "stored_pattern_before": "zeros",
+     "net_energy_j": 2.6159981598446153e-11,
+     "standby_j": 2.6482330073142364e-14,
+     "access_energy_j": 2.613349926837301e-11
+    },
+    "read1b": {
+     "kind": "read",
+     "stored_pattern_before": "one1",
+     "net_energy_j": 2.4028232202145303e-11,
+     "standby_j": 2.6482330863522634e-14,
+     "access_energy_j": 2.4001749871281782e-11
+    }
+   },
+   "access_checks": {
+    "read1_valid": true,
+    "read0_valid": true,
+    "write1_completed": true,
+    "write0_completed": true
+   },
+   "read1_access_ns": 1.9124,
+   "read0_access_ns": 1.6027,
+   "write1_flip_after_clk_ns": 1.4085,
+   "write0_flip_after_clk_ns": 1.394,
+   "read_energy_j": 2.3994861529811115e-11,
+   "read_energy_j_cycles_measured": 2,
+   "write_energy_j": 2.6145792906809816e-11,
+   "write_energy_j_cycles_measured": 2
+  }
+ ],
+ "corner_count": 45,
+ "unmeasured_corners": []
+}

@@ -13,6 +13,8 @@ Subcommands (reports are `klt sim` envelopes, plain or .json.gz):
       The `klt sim` request: the spec's 45-corner grid (5 process x 3 supply x 3 temperature,
       spec/sram.md), or with --typical the single point mos_tt / 1.20 V / 25 C. --probe writes a
       three-nanosecond deck-validation request (one corner, every measurement form of the kind).
+  check <kind> <report> [--typical]
+      Exit 1 unless the report holds exactly the expected corners, the kind's bench and measurements.
   pulse <report> high|low <label>
       Minimum clock pulse per corner from one sweep's report.
   energy <report> <leak_zeros report> <leak_one1 report> <label>
@@ -414,6 +416,13 @@ def _level(v, vdd: float) -> int:
     return 1 if v > 0.9 * vdd else -1 if v < 0.1 * vdd else 0
 
 
+def _diff_level(v, vdd: float) -> int:
+    """A cell differential Q - QB: +1 above +90 % of VDD, -1 below -90 %, 0 otherwise."""
+    if not _num(v):
+        return 0
+    return 1 if v > 0.9 * vdd else -1 if v < -0.9 * vdd else 0
+
+
 def _edge_in_cycle(t_s, edge_ns: float, sample_ns: float):
     """A WHEN crossing (s) counts only inside its own cycle, from 0.5 ns before the CLK edge to the
     Q/cell sample; a cycle whose wordline never reached 50 % reports the next cycle's crossing
@@ -423,12 +432,25 @@ def _edge_in_cycle(t_s, edge_ns: float, sample_ns: float):
     return t_s if edge_ns - 0.5 <= t_s * 1e9 <= sample_ns else None
 
 
+# The shortest CLK-low phase in which an input transition (starting EDGE_NS / 2 + T_INPUT_NS after the
+# CLK fall's 50 % point, EDGE_NS long) has finished before the next CLK edge starts to rise.
+MIN_STIMULUS_LOW_NS = EDGE_NS + T_INPUT_NS + EDGE_NS
+
+
+def stimulus_valid(sweep: str, k: int) -> bool:
+    """Whether grid point k of a sweep had both operations' inputs in place before their sampling edge.
+    The write's inputs switch in the low phase before it (the previous point's width), the read's in
+    the write's own low phase."""
+    cycles = sweep_schedule(sweep)
+    return all(cycles[c - 1].low >= MIN_STIMULUS_LOW_NS - 1e-9 for c in (1 + 2 * k, 2 + 2 * k))
+
+
 def demonstrated_failure(row: dict, vdd: float) -> bool:
     """True when a per-width row shows a failure, not merely no pass: the cell does not hold the written value, or
     Q[0] is not on the expected value. An "unverified" read is unknown, and `write_ok` False alone is not enough:
     a cell that already held the value (after an earlier failed write) is not shown to have failed."""
     s = 1 if row["polarity"] == 1 else -1
-    return _level(row["cell_after_write_v"], vdd) != s or row["read"] == "fail"
+    return _diff_level(row["cell_after_write_v"], vdd) != s or row["read"] == "fail"
 
 
 def verdict_pulse(m: dict, sweep: str) -> dict:
@@ -446,7 +468,7 @@ def verdict_pulse(m: dict, sweep: str) -> dict:
             p = cycles[wk].value
             s = 1 if p == 1 else -1
             before = m[f"c{wk - 1}"]
-            write_ok = _level(before, vdd) == -s and _level(m[f"c{wk}"], vdd) == s
+            write_ok = _diff_level(before, vdd) == -s and _diff_level(m[f"c{wk}"], vdd) == s
             q_before, q_after = _level(m[f"q{wk}"], vdd), _level(m[f"q{rk}"], vdd)
             # the read is verified only when Q took the value it did not hold before; Q already on the
             # expected value (after an earlier failed read left it there) cannot be told from a stuck output
@@ -454,7 +476,8 @@ def verdict_pulse(m: dict, sweep: str) -> dict:
             read_ok = read == "verified"
             row = {"clk_ns": w, "polarity": p, "cell_before_v": before, "cell_after_write_v": m[f"c{wk}"],
                    "q_before_read_v": m[f"q{wk}"], "q_after_read_v": m[f"q{rk}"], "read": read,
-                   "write_ok": bool(write_ok), "read_ok": bool(read_ok), "pass": bool(write_ok and read_ok)}
+                   "write_ok": bool(write_ok), "read_ok": bool(read_ok), "pass": bool(write_ok and read_ok),
+                   "stimulus_valid": stimulus_valid(sweep, k)}
             wr = _edge_in_cycle(m.get(f"wr{wk}"), cycles[wk].edge, samples[wk])
             wf = _edge_in_cycle(m.get(f"wf{wk}"), cycles[wk].edge, samples[wk])
             row["wl_rise_after_clk_ns"] = round((wr - cycles[wk].edge * 1e-9) * 1e9, 4) if _num(wr) else None
@@ -465,12 +488,13 @@ def verdict_pulse(m: dict, sweep: str) -> dict:
     wr0 = _edge_in_cycle(m.get("wr0"), E_FIRST_NS, samples[0])
     wf0 = _edge_in_cycle(m.get("wf0"), E_FIRST_NS, samples[0])
     ref = {"clk_high_ns": W_REF_NS, "clk_low_ns": L_REF_NS,
-           "read_ok": _level(m["q0"], vdd) == -1 and _level(m["c0"], vdd) == -1,
+           "read_ok": _level(m["q0"], vdd) == -1 and _diff_level(m["c0"], vdd) == -1,
            "wl_rise_after_clk_ns": round((wr0 - E_FIRST_NS * 1e-9) * 1e9, 4) if _num(wr0) else None,
            "wl_width_ns": round((wf0 - wr0) * 1e9, 4) if _num(wr0) and _num(wf0) else None}
     mins, nonmono = {}, []
     for p in (1, 0):
         idx = [k for k, row in enumerate(per_width) if row["polarity"] == p]
+        idx = [k for k in idx if per_width[k]["stimulus_valid"]]     # an invalid point bounds nothing
         fails = [k for k in idx if not per_width[k]["pass"]]
         if len(fails) == len(idx):
             mins[p] = None
@@ -488,14 +512,15 @@ def verdict_pulse(m: dict, sweep: str) -> dict:
            "non_monotonic_polarities": nonmono}
     if len(both) == 2:
         k = max(mins[1], mins[0])
-        failing_below = [i for i in range(k) if not per_width[i]["pass"]]
-        shown = [i for i in range(k) if demonstrated_failure(per_width[i], vdd)]
+        usable = [i for i in range(k) if per_width[i]["stimulus_valid"]]
+        failing_below = [i for i in usable if not per_width[i]["pass"]]
+        shown = [i for i in usable if demonstrated_failure(per_width[i], vdd)]
         out.update(min_pulse_ns=PULSE_GRID_NS[k],
                    # the lower bound the sweep supports (either polarity: both must pass); the next field also counts
                    # widths that are only unverified
                    largest_demonstrated_failure_ns=PULSE_GRID_NS[max(shown)] if shown else None,
                    largest_failing_below_min_ns=PULSE_GRID_NS[max(failing_below)] if failing_below else None,
-                   at_grid_lower_end=bool(mins[1] == 0 and mins[0] == 1),   # both polarities pass at their first tested width
+                   at_grid_lower_end=not failing_below,   # nothing fails below it among the valid points
                    wl_width_at_min_ns=per_width[k]["wl_width_ns"],
                    wl_rise_after_clk_at_min_ns=per_width[k]["wl_rise_after_clk_ns"])
     else:
@@ -503,7 +528,7 @@ def verdict_pulse(m: dict, sweep: str) -> dict:
         for p, name in ((1, "write-1"), (0, "write-0")):
             if mins[p] is not None:
                 continue
-            rows = [r for r in per_width if r["polarity"] == p]
+            rows = [r for r in per_width if r["polarity"] == p and r["stimulus_valid"]]
             if not rows[-1]["pass"] and any(r["pass"] for r in rows):
                 why.append(f"{name} passes at a narrower width but fails at the widest tested one, {rows[-1]['clk_ns']} ns")
             elif any(r["write_ok"] and r["read"] == "unverified" for r in rows):
@@ -514,6 +539,34 @@ def verdict_pulse(m: dict, sweep: str) -> dict:
                 why.append(f"{name} does not complete at any grid width")
         out.update(min_pulse_ns=None, note="no grid width verifies both polarities at this corner: " + "; ".join(why))
     return out
+
+
+def expected_corner_ids(typical: bool = False) -> set[str]:
+    c = _corners(typical)
+    return {f"{p}/{v:.3f}V/{t:g}C" for p in c["process"] for v in c["supply_v"]["vdd"] for t in c["temperature_c"]}
+
+
+def check_report(rep: dict, kind: str, typical: bool = False) -> list[str]:
+    """Why `rep` cannot be used as the `kind` report of a grid (or --typical) record; [] if it can:
+    it must hold exactly the expected corner IDs, once each, have simulated bench_<kind>.cir, and
+    carry every measurement the kind's request asks for."""
+    problems = []
+    ids = [c.get("corner_id") for c in rep.get("corners", [])]
+    want = expected_corner_ids(typical)
+    if set(ids) != want or len(ids) != len(want):
+        missing, extra = sorted(want - set(ids)), sorted(str(i) for i in set(ids) - want)
+        problems.append(f"{kind}: {len(ids)} corners, expected {len(want)} "
+                        f"(missing {missing[:5]}, unexpected {extra[:5]}, duplicates {len(ids) - len(set(ids))})")
+    paths = [i.get("path", "") for i in rep.get("environment", {}).get("netlist_closure", [])]
+    if f"sim/macro/bench_{kind}.cir" not in paths:
+        problems.append(f"{kind}: the report did not simulate sim/macro/bench_{kind}.cir")
+    names = {x["name"] for c in rep.get("corners", []) for x in c.get("measurements", [])}
+    lacking = sorted({m["name"] for m in _measurements(kind)} - names)
+    if kind == "energy":     # reports made before the half-select monitors carry none (see cmd_energy)
+        lacking = [n for n in lacking if not n.startswith(("hs_", "twl_fall_"))]
+    if lacking:
+        problems.append(f"{kind}: the report has no measurement {lacking[:5]}")
+    return problems
 
 
 def cmd_pulse(report: str, sweep: str, label: str) -> dict:
@@ -616,6 +669,10 @@ def verdict_energy(m: dict, access: dict, standby_w: dict) -> dict:
         vals = [row["per_access"][c]["access_energy_j"] for c in cycles if _num(row["per_access"][c].get("access_energy_j"))]
         row[key] = sum(vals) / len(vals) if vals and row["access_pass"] else None
         row[key + "_cycles_measured"] = len(vals)
+        if len(vals) != len(cycles):     # a mean of one polarity is not the figure: both named cycles or none
+            row[key] = None
+            gap = [c for c in cycles if not _num(row["per_access"][c].get("access_energy_j"))]
+            row["error"] = (row.get("error", "") + f"{key}: no standby-subtracted energy for {', '.join(gap)}; ").lstrip()
     return row
 
 
@@ -694,6 +751,11 @@ def main() -> int:
         Path(a[2]).write_text(json.dumps(make_request(a[1], "--typical" in a[3:], "--probe" in a[3:]), indent=2) + "\n")
     elif a[0] == "pulse" and len(a) == 4:
         print(json.dumps(cmd_pulse(a[1], a[2], a[3]), indent=1))
+    elif a[0] == "check" and len(a) >= 3:
+        problems = check_report(load_report(a[2]), a[1], "--typical" in a[3:])
+        for p in problems:
+            print(f"macro_post.py: {p}", file=sys.stderr)
+        return 1 if problems else 0
     elif a[0] == "leak" and len(a) == 3:
         print(json.dumps(cmd_leak(a[1], a[2]), indent=1))
     elif a[0] == "table" and len(a) == 2:

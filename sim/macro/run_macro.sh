@@ -8,6 +8,8 @@
 #   --typical   one corner (mos_tt, 1.20 V, 25 C) instead of the 45-corner grid (debug probe).
 #   --probe     deck validation only: every bench at that one corner for 3 ns, one request per
 #               bench, exercising each measurement form the real requests use; writes no record.
+#   --reprocess   with --carry <record-dir>: simulate nothing; post-process that record's six reports
+#               into a new record (for a post-processor fix).
 #   --only K ...  run only these kinds (pulse_high pulse_low energy leak_zeros leak_one1 leak_ones)
 #               and take every other kind's report unchanged from --carry <record-dir>, a record
 #               of this script: for re-running the grids a bench fix invalidated without
@@ -39,12 +41,14 @@ source "${HERE}/../harness/common/setup.sh"
 sim_setup --post macro_post.py
 TYPICAL=()
 PROBE=0
+REPROCESS=0
 ONLY=()
 CARRY=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --typical) TYPICAL=(--typical); shift ;;
     --probe) PROBE=1; shift ;;
+    --reprocess) REPROCESS=1; shift ;;
     --only)
       shift
       while [[ $# -gt 0 && "$1" != --* ]]; do ONLY+=("$1"); shift; done
@@ -60,11 +64,14 @@ for k in ${ONLY[@]+"${ONLY[@]}"}; do
 done
 if [[ ${#ONLY[@]} -gt 0 ]]; then
   [[ -n "${CARRY}" ]] || { echo "run_macro.sh: --only needs --carry <record-dir> for the other kinds' reports" >&2; exit 2; }
-elif [[ -n "${CARRY}" ]]; then
+elif [[ -n "${CARRY}" && "${REPROCESS}" != 1 ]]; then
   echo "run_macro.sh: --carry is only used with --only" >&2; exit 2
 fi
 RUN=(${ONLY[@]+"${ONLY[@]}"})
-[[ ${#ONLY[@]} -eq 0 ]] && RUN=("${KINDS[@]}")
+[[ ${#ONLY[@]} -eq 0 && "${REPROCESS}" != 1 ]] && RUN=("${KINDS[@]}")
+if [[ "${REPROCESS}" == 1 && ( -z "${CARRY}" || ${#ONLY[@]} -gt 0 ) ]]; then
+  echo "run_macro.sh: --reprocess needs --carry <record-dir> and no --only" >&2; exit 2
+fi
 # fleet capacity policy: every submit waits out a capacity refusal (2am#6872) instead of failing
 KLT_CAPACITY_WAIT_S=600
 
@@ -107,10 +114,10 @@ declare -A REQ
 if [[ "${PROBE}" == 1 ]]; then
   WORK="$(mktemp -d)"
   # shellcheck disable=SC2064
-  trap 'rm -rf "${WORK}"; rm -f "${HERE}"/.req_probe_*.json' EXIT
+  trap 'rm -rf "${WORK}"; rm -f "${HERE}"/.req_probe_*.$$.json' EXIT
   for k in "${KINDS[@]}"; do
-    "${POST[@]}" request "${k}" "${HERE}/.req_probe_${k}.json" --probe
-    REQ[$k]="${HERE}/.req_probe_${k}.json"
+    "${POST[@]}" request "${k}" "${HERE}/.req_probe_${k}.$$.json" --probe
+    REQ[$k]="${HERE}/.req_probe_${k}.$$.json"
   done
   REC="${WORK}/rec"; mkdir -p "${REC}/reports"
   run_group "${KINDS[@]}"
@@ -132,18 +139,22 @@ PY
   exit "${rc}"
 fi
 
-new_record --scratch .req_pulse_high.json --scratch .req_pulse_low.json --scratch .req_energy.json \
-  --scratch .req_leak_zeros.json --scratch .req_leak_one1.json --scratch .req_leak_ones.json \
-  "${HERE}/records" reports artifacts
+# request names carry the PID: a concurrent run in this checkout neither overwrites nor removes them
+# (they stay beside the benches because netlist includes resolve from the request's directory)
+SCRATCH=()
+for k in "${KINDS[@]}"; do SCRATCH+=(--scratch ".req_${k}.$$.json"); done
+new_record "${SCRATCH[@]}" "${HERE}/records" reports artifacts
 for k in "${RUN[@]}"; do
-  "${POST[@]}" request "${k}" "${HERE}/.req_${k}.json" "${TYPICAL[@]}"
-  REQ[$k]="${HERE}/.req_${k}.json"
+  "${POST[@]}" request "${k}" "${HERE}/.req_${k}.$$.json" "${TYPICAL[@]}"
+  REQ[$k]="${HERE}/.req_${k}.$$.json"
 done
 CARRIED=()
-if [[ ${#ONLY[@]} -gt 0 ]]; then
+if [[ ${#ONLY[@]} -gt 0 || "${REPROCESS}" == 1 ]]; then
   for k in "${KINDS[@]}"; do
     [[ " ${ONLY[*]} " == *" ${k} "* ]] && continue
     [[ -s "${CARRY}/reports/${k}.json.gz" ]] || { echo "run_macro.sh: --carry ${CARRY} has no report for ${k}" >&2; exit 2; }
+    "${POST[@]}" check "${k}" "${CARRY}/reports/${k}.json.gz" "${TYPICAL[@]}" \
+      || { echo "run_macro.sh: --carry ${CARRY}: the ${k} report cannot be used" >&2; exit 2; }
     cp "${CARRY}/reports/${k}.json.gz" "${REC}/reports/"
     [[ -f "${CARRY}/reports/${k}.stderr" ]] && cp "${CARRY}/reports/${k}.stderr" "${REC}/reports/"
     CARRIED+=("${k}")
@@ -157,6 +168,10 @@ G=(); for k in $(group pulse_low); do G+=("$k"); done; [[ ${#G[@]} -gt 0 ]] && r
 G=(); for k in $(group energy leak_zeros leak_one1 leak_ones); do G+=("$k"); done; [[ ${#G[@]} -gt 0 ]] && run_group "${G[@]}"
 
 # --- post-process and record --------------------------------------------------------------------
+for k in "${KINDS[@]}"; do
+  "${POST[@]}" check "${k}" "${REC}/reports/${k}.json.gz" "${TYPICAL[@]}" \
+    || { echo "run_macro.sh: the ${k} report is incomplete or of the wrong kind; nothing is aggregated" >&2; exit 1; }
+done
 "${POST[@]}" pulse "${REC}/reports/pulse_high.json.gz" high grid > "${REC}/pulse_high.json"
 "${POST[@]}" pulse "${REC}/reports/pulse_low.json.gz" low grid > "${REC}/pulse_low.json"
 for p in zeros one1 ones; do
@@ -208,7 +223,10 @@ for p, d in lk.items():
                "candidate_worst_corner_nw": at(d, "standby_power_nw", CAND), "unmeasured_corners": d["unmeasured_corners"],
                "standby_current_a": rng(d, "standby_current_a")}
 all_max = [(m["max_nw"][0], m["max_nw"][1], p) for p, m in leak.items() if m["max_nw"]]
-small_fail = all(not w["pass"] for d in (hi, lo) for c in d["corners"] for w in c.get("per_width", [])[:1])
+small_fail = all(not w["pass"] for c in hi["corners"] for w in c.get("per_width", [])[:1])
+# the low sweep's narrowest points have invalid stimulus (macro_post.stimulus_valid): where the minimum is the first
+# valid width nothing shows a failure below it, and that is listed rather than counted as a control
+lo_no_fail = [c["corner_id"] for c in lo["corners"] if c.get("min_pulse_ns") is not None and c.get("at_grid_lower_end")]
 acc_ok = all(c.get("access_pass") for c in en["corners"])
 sb_ok = all(c.get("in_standby_state") for d in lk.values() for c in d["corners"])
 out = {
@@ -249,7 +267,8 @@ out = {
     "candidate_worst_corner": CAND,
   },
   "carried_reports": {k: f"{carry}/reports/{k}.json.gz, copied unchanged by run_macro.sh --carry" for k in carried},
-  "controls": {"smallest_grid_width_fails_at_every_corner": small_fail,
+  "clk_low_corners_with_no_failure_at_a_valid_narrower_width": lo_no_fail,
+  "controls": {"smallest_high_sweep_width_fails_at_every_corner": small_fail,
                "energy_accesses_completed": acc_ok, "leakage_corners_in_standby_state": sb_ok},
   "not_established": ["whole-macro (32 bit slice) energy and leakage", "Monte Carlo", "parasitic-extracted timing and power",
                       "wire RC on wordline and bit lines", "a pulse grid finer than ratio 1.2 (each polarity every second point)",

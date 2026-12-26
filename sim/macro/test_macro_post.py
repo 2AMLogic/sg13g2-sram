@@ -153,8 +153,41 @@ def test_pulse_minimum_is_the_smallest_width_both_polarities_pass():
     assert [r["pass"] for r in v["per_width"]] == [False] * 4 + [True] * 10
     assert all(not r["write_ok"] for r in v["per_width"][:4]) and all(not r["read_ok"] for r in v["per_width"][:4])
     lo = mp.verdict_pulse(_pulse_meas({1: 0, 0: 1}, "low"), "low")
-    assert lo["min_pulse_ns"] == mp.PULSE_GRID_NS[1] and lo["largest_failing_below_min_ns"] is None   # nothing fails below it
+    assert lo["min_pulse_ns"] == mp.PULSE_GRID_NS[5] and lo["largest_failing_below_min_ns"] is None   # first valid points
     assert lo["other_phase_ns"] == mp.LOW_SWEEP_HIGH_NS and lo["at_grid_lower_end"] is True
+
+
+def test_low_sweep_stimulus_validity_follows_the_generated_waveform():
+    for sweep in ("high", "low"):
+        cyc = mp.sweep_schedule(sweep)
+        inputs = mp.grid_times(cyc)[1]
+        for k in range(len(mp.PULSE_GRID_NS)):
+            # inputs[c - 1] is where cycle c's inputs start to switch; they must be done before CLK starts to rise
+            settled = all(inputs[c - 1] + mp.EDGE_NS <= cyc[c].edge - mp.EDGE_NS / 2 + 1e-9 for c in (1 + 2 * k, 2 + 2 * k))
+            assert mp.stimulus_valid(sweep, k) == settled, (sweep, k)
+    assert [mp.stimulus_valid("low", k) for k in range(6)] == [False] * 4 + [True] * 2
+    assert all(mp.stimulus_valid("high", k) for k in range(len(mp.PULSE_GRID_NS)))
+
+
+def test_cell_differential_thresholds_are_symmetric():
+    assert [mp._diff_level(v, 1.2) for v in (1.2, 0.0, -0.876, -1.2)] == [1, 0, 0, -1]
+    row = {"polarity": 0, "cell_after_write_v": 0.0, "read": "verified", "write_ok": False}
+    assert mp.demonstrated_failure(row, 1.2)                        # Q == QB is not a stored zero
+
+
+def test_check_report_rejects_partial_wrong_and_incomplete_reports():
+    def report(kind, ids, names=None):
+        names = names or [m["name"] for m in mp._measurements(kind)]
+        return {"environment": {"netlist_closure": [{"path": f"sim/macro/bench_{kind}.cir"}]},
+                "corners": [{"corner_id": i, "measurements": [{"name": n} for n in names]} for i in ids]}
+    ids = sorted(mp.expected_corner_ids())
+    assert len(ids) == 45 and "mos_tt/1.080V/-40C" in ids
+    assert mp.check_report(report("leak_one1", ids), "leak_one1") == []
+    assert mp.check_report(report("leak_one1", ["mos_tt/1.200V/25C"]), "leak_one1", typical=True) == []
+    assert "expected 45" in mp.check_report(report("leak_one1", ["mos_tt/1.200V/25C"]), "leak_one1")[0]
+    assert mp.check_report(report("leak_one1", ids[1:] + ids[1:2]), "leak_one1")
+    assert "did not simulate" in mp.check_report(report("leak_zeros", ids), "leak_one1")[0]
+    assert "e_sb" in mp.check_report(report("leak_one1", ids, ["vdd_check"]), "leak_one1")[0]
 
 
 def test_demonstrated_failure_excludes_unverified_reads_and_already_held_values():
@@ -291,7 +324,8 @@ def test_energy_subtracts_the_same_corner_and_patterns_standby_power():
     assert not failed["access_pass"] and failed["read_energy_j"] is None and failed["write_energy_j"] is None
     missing = mp.verdict_energy(base, access, {"zeros": None, "one1": 2e-5})
     assert missing["per_access"]["read0"]["access_energy_j"] is None and missing["per_access"]["read1b"]["access_energy_j"] is not None
-    assert missing["read_energy_j"] == missing["per_access"]["read1b"]["access_energy_j"] and missing["read_energy_j_cycles_measured"] == 1
+    assert missing["read_energy_j"] is None and missing["read_energy_j_cycles_measured"] == 1     # no one-polarity mean
+    assert "read_energy_j" in missing["error"] and "read0" in missing["error"]
     assert mp.verdict_energy(base, access, {"zeros": None, "one1": None})["read_energy_j"] is None
     with tempfile.TemporaryDirectory() as d:
         def leak_report(name, p):
