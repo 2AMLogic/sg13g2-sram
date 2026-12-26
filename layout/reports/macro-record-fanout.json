@@ -1,66 +1,171 @@
 {
-  "generator_command": "uv run --with klayout python3 layout/sram_256x32/generate.py",
   "record_command": "./layout/reports/generate-macro-fanout.sh",
   "gds": {
-    "layout/sram_256x32/macro.gds": "5967dfc36b96232af32437e3c90761aa00fe822047efe22efc9daf1e2297f95c"
+    "layout/sram_256x32/fanout/macro.gds": "175e45c82510826e4478da158800439140b38fed99744977e679523a6fecefdd"
   },
   "lef": {
-    "layout/sram_256x32/macro.lef": "19b79f90444e5b368f4f9d18e1dbe57e9139d174d59c7d74c924c24414266762"
+    "layout/sram_256x32/fanout/macro.lef": "c4569eb31c9dd49b7689946a22c243544bb56dad07f00e80d994bebf9e3bd888"
   },
   "socket": {
-    "layout/sram_256x32/macro.socket.json": "b134fbcfeb8532d0e5426b7748eac4876f8aad2908bea807a3d6052ce5aeb92e"
+    "layout/sram_256x32/fanout/macro.socket.json": "a2296ebf306fd56000adab7f347cbaed9231a43c9c21d27994f598743dffa5e5"
   },
   "top_cell": "macro",
   "macro_size_um": {
     "x": 417.88,
     "y": 718.535
   },
-  "macro_area_um2": 300261.4,
-  "socket_check": {
-    "status": "pass"
-  },
-  "lef_pin_geometry_sources": [
-    "drawn"
-  ],
-  "extract": {
-    "status": "extracted",
-    "device_count": 51948,
-    "device_counts": {
-      "nfet": 34118,
-      "pfet": 17830
-    },
-    "net_count": 20241,
-    "pin_count": 3857
+  "klt_version": "0.9.2",
+  "deck": {
+    "name": "sg13g2",
+    "content_hash": "sha256:cf6dfeadf75bd95bf89beb0a64e06ed43b65f6ff782df10ae200ea200a73d8e9",
+    "released": true
   },
   "drc": {
     "status": "clean",
-    "violation_count": 0,
-    "rule_counts": {}
+    "violation_count": 0
+  },
+  "erc": {
+    "supplies": {
+      "VDD": {
+        "matched_islands": 2,
+        "unlabelled_islands": 0
+      },
+      "VSS": {
+        "matched_islands": 2,
+        "unlabelled_islands": 0
+      }
+    },
+    "findings": [
+      {
+        "rule": "erc.unconnected_net",
+        "net": "VDD"
+      },
+      {
+        "rule": "erc.unconnected_net",
+        "net": "VSS"
+      }
+    ]
   },
   "leaf_signal_routing": {
-    "router": "MazeRouter (generate.py): Metal2/Metal3 maze on a 0.05 um lattice, Via1 landings on the Metal1 terminals, nets of two or more D/G/S terminals; supply, bit-line and wordline nets are not routed here",
     "cells": {
+      "precharge": {
+        "routed": {
+          "PRE_B": 3
+        },
+        "single_terminal": [],
+        "excluded": {
+          "BL": {
+            "reason": "bit line",
+            "terminals": 2
+          },
+          "BLB": {
+            "reason": "bit line",
+            "terminals": 2
+          },
+          "VDD": {
+            "reason": "supply",
+            "terminals": 2
+          }
+        },
+        "failed": []
+      },
       "column_mux": {
-        "routed_nets": {
+        "routed": {
+          "BLBM": 4,
+          "BLM": 4,
           "SEL0": 2,
           "SEL0B": 2,
           "SEL1": 2,
           "SEL1B": 2
         },
-        "single_terminal_nets": [],
-        "excluded_nets": [
-          "BL0",
-          "BL1",
-          "BLB0",
-          "BLB1"
-        ],
-        "undrawn_nets": [
+        "single_terminal": [],
+        "excluded": {
+          "BL0": {
+            "reason": "bit line",
+            "terminals": 2
+          },
+          "BL1": {
+            "reason": "bit line",
+            "terminals": 2
+          },
+          "BLB0": {
+            "reason": "bit line",
+            "terminals": 2
+          },
+          "BLB1": {
+            "reason": "bit line",
+            "terminals": 2
+          }
+        },
+        "failed": []
+      },
+      "sense_amp": {
+        "routed": {
+          "OUT": 5,
+          "OUTB": 5,
+          "SAE": 3,
+          "TAIL": 3
+        },
+        "single_terminal": [
           "BLBM",
           "BLM"
-        ]
+        ],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 2
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 1
+          }
+        },
+        "failed": []
+      },
+      "write_driver": {
+        "routed": {
+          "DIN": 3,
+          "DINB": 3,
+          "WA": 2,
+          "WB": 2,
+          "WE": 2
+        },
+        "single_terminal": [
+          "BLBM",
+          "BLM"
+        ],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 1
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 3
+          }
+        },
+        "failed": []
+      },
+      "inv": {
+        "routed": {
+          "A": 2,
+          "Y": 2
+        },
+        "single_terminal": [],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 1
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 1
+          }
+        },
+        "failed": []
       },
       "dlatch": {
-        "routed_nets": {
+        "routed": {
           "D": 2,
           "EN": 2,
           "ENB": 2,
@@ -68,53 +173,79 @@
           "Q": 4,
           "QB": 4
         },
-        "single_terminal_nets": [],
-        "excluded_nets": [
-          "VDD",
-          "VSS"
-        ],
-        "undrawn_nets": []
-      },
-      "inv": {
-        "routed_nets": {
-          "A": 2,
-          "Y": 2
+        "single_terminal": [],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 2
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 2
+          }
         },
-        "single_terminal_nets": [],
-        "excluded_nets": [
-          "VDD",
-          "VSS"
-        ],
-        "undrawn_nets": []
+        "failed": []
       },
-      "inv_x4": {
-        "routed_nets": {
-          "A": 2,
-          "Y": 2
-        },
-        "single_terminal_nets": [],
-        "excluded_nets": [
-          "VDD",
-          "VSS"
-        ],
-        "undrawn_nets": []
-      },
-      "nand2": {
-        "routed_nets": {
+      "nor2": {
+        "routed": {
           "A": 2,
           "B": 2,
           "N1": 2,
           "Y": 3
         },
-        "single_terminal_nets": [],
-        "excluded_nets": [
-          "VDD",
-          "VSS"
-        ],
-        "undrawn_nets": []
+        "single_terminal": [],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 1
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 2
+          }
+        },
+        "failed": []
+      },
+      "nand2": {
+        "routed": {
+          "A": 2,
+          "B": 2,
+          "N1": 2,
+          "Y": 3
+        },
+        "single_terminal": [],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 2
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 1
+          }
+        },
+        "failed": []
+      },
+      "inv_x4": {
+        "routed": {
+          "A": 2,
+          "Y": 2
+        },
+        "single_terminal": [],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 1
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 1
+          }
+        },
+        "failed": []
       },
       "nand3": {
-        "routed_nets": {
+        "routed": {
           "A": 2,
           "B": 2,
           "C": 2,
@@ -122,15 +253,21 @@
           "N2": 2,
           "Y": 4
         },
-        "single_terminal_nets": [],
-        "excluded_nets": [
-          "VDD",
-          "VSS"
-        ],
-        "undrawn_nets": []
+        "single_terminal": [],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 3
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 1
+          }
+        },
+        "failed": []
       },
       "nand4": {
-        "routed_nets": {
+        "routed": {
           "A": 2,
           "B": 2,
           "C": 2,
@@ -140,59 +277,21 @@
           "N3": 2,
           "Y": 5
         },
-        "single_terminal_nets": [],
-        "excluded_nets": [
-          "VDD",
-          "VSS"
-        ],
-        "undrawn_nets": []
-      },
-      "nor2": {
-        "routed_nets": {
-          "A": 2,
-          "B": 2,
-          "N1": 2,
-          "Y": 3
+        "single_terminal": [],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 4
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 1
+          }
         },
-        "single_terminal_nets": [],
-        "excluded_nets": [
-          "VDD",
-          "VSS"
-        ],
-        "undrawn_nets": []
-      },
-      "precharge": {
-        "routed_nets": {
-          "PRE_B": 3
-        },
-        "single_terminal_nets": [],
-        "excluded_nets": [
-          "BL",
-          "BLB",
-          "VDD"
-        ],
-        "undrawn_nets": []
-      },
-      "sense_amp": {
-        "routed_nets": {
-          "OUTB": 5,
-          "SAE": 3,
-          "TAIL": 3
-        },
-        "single_terminal_nets": [
-          "BLBM",
-          "BLM"
-        ],
-        "excluded_nets": [
-          "VDD",
-          "VSS"
-        ],
-        "undrawn_nets": [
-          "OUT"
-        ]
+        "failed": []
       },
       "wl_driver": {
-        "routed_nets": {
+        "routed": {
           "N1": 2,
           "N2": 2,
           "WLB": 6,
@@ -200,46 +299,30 @@
           "X": 2,
           "Y": 2
         },
-        "single_terminal_nets": [],
-        "excluded_nets": [
-          "VDD",
-          "VSS",
-          "WL"
-        ],
-        "undrawn_nets": []
-      },
-      "write_driver": {
-        "routed_nets": {
-          "DIN": 3,
-          "DINB": 3,
-          "WA": 2,
-          "WB": 2,
-          "WE": 2
+        "single_terminal": [],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 4
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 2
+          },
+          "WL": {
+            "reason": "wordline",
+            "terminals": 2
+          }
         },
-        "single_terminal_nets": [
-          "BLBM",
-          "BLM"
-        ],
-        "excluded_nets": [
-          "VDD",
-          "VSS"
-        ],
-        "undrawn_nets": []
+        "failed": []
       }
     },
-    "routed_net_count": 51,
-    "undrawn": [
-      "column_mux/BLBM",
-      "column_mux/BLM",
-      "sense_amp/OUT"
-    ],
-    "connectivity_check": "test_macro.py::test_leaf_cell_nets_are_one_net_each_and_never_short (per-cell extraction)"
+    "undrawn": []
   },
   "hier_signal_routing": {
-    "router": "MazeRouter (generate.py) over the child cells of addr_latch, data_latch, out_latch, control, predec3, predec4, wl_drivers and row_decoder: one terminal per instance port; the children's own Metal2/Metal3, the body-tie pads and the wordline stubs and tracks are obstacles except the nets being joined; supply and wordline nets are not routed",
     "cells": {
       "addr_latch": {
-        "routed_nets": {
+        "routed": {
           "AL[0]": 1,
           "AL[1]": 1,
           "AL[2]": 1,
@@ -254,7 +337,7 @@
           "GWENL": 1,
           "WENL": 1
         },
-        "single_terminal_nets": [
+        "single_terminal": [
           "A[0]",
           "A[1]",
           "A[2]",
@@ -267,14 +350,34 @@
           "GWEN",
           "WEN"
         ],
-        "excluded_nets": [
-          "VDD",
-          "VSS"
-        ],
-        "undrawn_nets": []
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 12
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 12
+          }
+        },
+        "failed": [],
+        "escaped": [
+          "CLK",
+          "AL[7]",
+          "AL[6]",
+          "AL[5]",
+          "AL[4]",
+          "AL[3]",
+          "AL[2]",
+          "AL[1]",
+          "AL[0]",
+          "CENL",
+          "GWENL",
+          "WENL"
+        ]
       },
       "control": {
-        "routed_nets": {
+        "routed": {
           "A0L": 1,
           "ACT": 4,
           "CENL": 1,
@@ -307,15 +410,1258 @@
           "WRITE": 3,
           "WRITEB": 2
         },
-        "single_terminal_nets": [],
-        "excluded_nets": [
-          "VDD",
-          "VSS"
+        "single_terminal": [],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 26
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 26
+          }
+        },
+        "failed": [],
+        "escaped": [
+          "CLK",
+          "CENL",
+          "GWENL",
+          "WENL",
+          "A0L",
+          "PRE_B",
+          "WLEN",
+          "SAE",
+          "WE",
+          "SEL0",
+          "SEL0B",
+          "SEL1",
+          "SEL1B"
+        ]
+      },
+      "predec3": {
+        "routed": {
+          "A0B": 5,
+          "A1B": 5,
+          "A2B": 5,
+          "A[0]": 5,
+          "A[1]": 5,
+          "A[2]": 5,
+          "N0": 2,
+          "N1": 2,
+          "N2": 2,
+          "N3": 2,
+          "N4": 2,
+          "N5": 2,
+          "N6": 2,
+          "N7": 2
+        },
+        "single_terminal": [
+          "X[0]",
+          "X[1]",
+          "X[2]",
+          "X[3]",
+          "X[4]",
+          "X[5]",
+          "X[6]",
+          "X[7]"
         ],
-        "undrawn_nets": []
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 19
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 19
+          }
+        },
+        "failed": [],
+        "escaped": []
+      },
+      "predec4": {
+        "routed": {
+          "A0B": 9,
+          "A1B": 9,
+          "A2B": 9,
+          "A3B": 9,
+          "A[0]": 9,
+          "A[1]": 9,
+          "A[2]": 9,
+          "A[3]": 9,
+          "N0": 2,
+          "N1": 2,
+          "N10": 2,
+          "N11": 2,
+          "N12": 2,
+          "N13": 2,
+          "N14": 2,
+          "N15": 2,
+          "N2": 2,
+          "N3": 2,
+          "N4": 2,
+          "N5": 2,
+          "N6": 2,
+          "N7": 2,
+          "N8": 2,
+          "N9": 2
+        },
+        "single_terminal": [
+          "Y[0]",
+          "Y[10]",
+          "Y[11]",
+          "Y[12]",
+          "Y[13]",
+          "Y[14]",
+          "Y[15]",
+          "Y[1]",
+          "Y[2]",
+          "Y[3]",
+          "Y[4]",
+          "Y[5]",
+          "Y[6]",
+          "Y[7]",
+          "Y[8]",
+          "Y[9]"
+        ],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 36
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 36
+          }
+        },
+        "failed": [],
+        "escaped": []
+      },
+      "wl_drivers": {
+        "routed": {
+          "WLEN": 128,
+          "X[0]": 16,
+          "X[1]": 16,
+          "X[2]": 16,
+          "X[3]": 16,
+          "X[4]": 16,
+          "X[5]": 16,
+          "X[6]": 16,
+          "X[7]": 16,
+          "Y[0]": 8,
+          "Y[10]": 8,
+          "Y[11]": 8,
+          "Y[12]": 8,
+          "Y[13]": 8,
+          "Y[14]": 8,
+          "Y[15]": 8,
+          "Y[1]": 8,
+          "Y[2]": 8,
+          "Y[3]": 8,
+          "Y[4]": 8,
+          "Y[5]": 8,
+          "Y[6]": 8,
+          "Y[7]": 8,
+          "Y[8]": 8,
+          "Y[9]": 8
+        },
+        "single_terminal": [],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 128
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 128
+          },
+          "WL[0]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[100]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[101]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[102]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[103]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[104]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[105]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[106]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[107]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[108]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[109]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[10]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[110]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[111]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[112]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[113]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[114]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[115]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[116]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[117]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[118]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[119]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[11]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[120]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[121]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[122]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[123]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[124]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[125]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[126]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[127]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[12]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[13]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[14]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[15]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[16]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[17]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[18]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[19]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[1]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[20]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[21]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[22]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[23]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[24]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[25]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[26]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[27]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[28]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[29]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[2]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[30]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[31]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[32]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[33]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[34]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[35]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[36]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[37]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[38]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[39]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[3]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[40]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[41]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[42]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[43]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[44]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[45]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[46]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[47]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[48]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[49]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[4]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[50]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[51]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[52]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[53]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[54]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[55]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[56]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[57]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[58]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[59]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[5]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[60]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[61]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[62]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[63]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[64]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[65]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[66]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[67]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[68]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[69]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[6]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[70]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[71]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[72]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[73]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[74]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[75]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[76]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[77]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[78]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[79]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[7]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[80]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[81]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[82]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[83]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[84]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[85]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[86]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[87]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[88]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[89]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[8]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[90]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[91]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[92]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[93]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[94]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[95]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[96]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[97]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[98]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[99]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[9]": {
+            "reason": "wordline",
+            "terminals": 1
+          }
+        },
+        "failed": [],
+        "escaped": []
+      },
+      "row_decoder": {
+        "routed": {
+          "A[0]": 1,
+          "A[1]": 1,
+          "A[2]": 1,
+          "A[3]": 1,
+          "A[4]": 1,
+          "A[5]": 1,
+          "A[6]": 1,
+          "WLEN": 1,
+          "X[0]": 2,
+          "X[1]": 2,
+          "X[2]": 2,
+          "X[3]": 2,
+          "X[4]": 2,
+          "X[5]": 2,
+          "X[6]": 2,
+          "X[7]": 2,
+          "Y[0]": 2,
+          "Y[10]": 2,
+          "Y[11]": 2,
+          "Y[12]": 2,
+          "Y[13]": 2,
+          "Y[14]": 2,
+          "Y[15]": 2,
+          "Y[1]": 2,
+          "Y[2]": 2,
+          "Y[3]": 2,
+          "Y[4]": 2,
+          "Y[5]": 2,
+          "Y[6]": 2,
+          "Y[7]": 2,
+          "Y[8]": 2,
+          "Y[9]": 2
+        },
+        "single_terminal": [],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 3
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 3
+          },
+          "WL[0]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[100]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[101]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[102]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[103]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[104]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[105]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[106]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[107]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[108]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[109]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[10]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[110]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[111]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[112]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[113]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[114]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[115]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[116]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[117]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[118]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[119]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[11]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[120]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[121]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[122]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[123]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[124]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[125]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[126]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[127]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[12]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[13]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[14]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[15]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[16]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[17]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[18]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[19]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[1]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[20]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[21]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[22]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[23]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[24]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[25]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[26]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[27]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[28]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[29]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[2]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[30]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[31]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[32]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[33]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[34]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[35]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[36]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[37]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[38]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[39]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[3]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[40]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[41]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[42]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[43]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[44]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[45]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[46]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[47]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[48]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[49]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[4]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[50]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[51]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[52]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[53]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[54]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[55]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[56]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[57]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[58]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[59]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[5]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[60]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[61]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[62]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[63]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[64]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[65]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[66]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[67]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[68]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[69]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[6]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[70]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[71]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[72]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[73]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[74]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[75]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[76]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[77]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[78]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[79]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[7]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[80]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[81]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[82]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[83]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[84]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[85]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[86]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[87]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[88]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[89]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[8]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[90]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[91]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[92]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[93]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[94]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[95]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[96]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[97]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[98]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[99]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[9]": {
+            "reason": "wordline",
+            "terminals": 1
+          }
+        },
+        "failed": [],
+        "escaped": [
+          "WLEN",
+          "A[6]",
+          "A[5]",
+          "A[4]",
+          "A[3]",
+          "A[2]",
+          "A[1]",
+          "A[0]"
+        ]
       },
       "data_latch": {
-        "routed_nets": {
+        "routed": {
           "CLK": 33,
           "CLKB": 33,
           "Q[0]": 1,
@@ -351,7 +1697,7 @@
           "Q[8]": 1,
           "Q[9]": 1
         },
-        "single_terminal_nets": [
+        "single_terminal": [
           "D[0]",
           "D[10]",
           "D[11]",
@@ -385,14 +1731,55 @@
           "D[8]",
           "D[9]"
         ],
-        "excluded_nets": [
-          "VDD",
-          "VSS"
-        ],
-        "undrawn_nets": []
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 33
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 33
+          }
+        },
+        "failed": [],
+        "escaped": [
+          "CLK",
+          "Q[0]",
+          "Q[1]",
+          "Q[2]",
+          "Q[3]",
+          "Q[4]",
+          "Q[5]",
+          "Q[6]",
+          "Q[7]",
+          "Q[8]",
+          "Q[9]",
+          "Q[10]",
+          "Q[11]",
+          "Q[12]",
+          "Q[13]",
+          "Q[14]",
+          "Q[15]",
+          "Q[16]",
+          "Q[17]",
+          "Q[18]",
+          "Q[19]",
+          "Q[20]",
+          "Q[21]",
+          "Q[22]",
+          "Q[23]",
+          "Q[24]",
+          "Q[25]",
+          "Q[26]",
+          "Q[27]",
+          "Q[28]",
+          "Q[29]",
+          "Q[30]",
+          "Q[31]"
+        ]
       },
       "out_latch": {
-        "routed_nets": {
+        "routed": {
           "D[0]": 1,
           "D[10]": 1,
           "D[11]": 1,
@@ -428,7 +1815,7 @@
           "SAE": 33,
           "SAEB": 33
         },
-        "single_terminal_nets": [
+        "single_terminal": [
           "Q[0]",
           "Q[10]",
           "Q[11]",
@@ -462,437 +1849,57 @@
           "Q[8]",
           "Q[9]"
         ],
-        "excluded_nets": [
-          "VDD",
-          "VSS"
-        ],
-        "undrawn_nets": []
-      },
-      "predec3": {
-        "routed_nets": {
-          "A0B": 5,
-          "A1B": 5,
-          "A2B": 5,
-          "A[0]": 5,
-          "A[1]": 5,
-          "A[2]": 5,
-          "N0": 2,
-          "N1": 2,
-          "N2": 2,
-          "N3": 2,
-          "N4": 2,
-          "N5": 2,
-          "N6": 2,
-          "N7": 2
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 33
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 33
+          }
         },
-        "single_terminal_nets": [
-          "X[0]",
-          "X[1]",
-          "X[2]",
-          "X[3]",
-          "X[4]",
-          "X[5]",
-          "X[6]",
-          "X[7]"
-        ],
-        "excluded_nets": [
-          "VDD",
-          "VSS"
-        ],
-        "undrawn_nets": []
-      },
-      "predec4": {
-        "routed_nets": {
-          "A0B": 9,
-          "A1B": 9,
-          "A2B": 9,
-          "A3B": 9,
-          "A[0]": 9,
-          "A[1]": 9,
-          "A[2]": 9,
-          "A[3]": 9,
-          "N0": 2,
-          "N1": 2,
-          "N10": 2,
-          "N11": 2,
-          "N12": 2,
-          "N13": 2,
-          "N14": 2,
-          "N15": 2,
-          "N2": 2,
-          "N3": 2,
-          "N4": 2,
-          "N5": 2,
-          "N6": 2,
-          "N7": 2,
-          "N8": 2,
-          "N9": 2
-        },
-        "single_terminal_nets": [
-          "Y[0]",
-          "Y[10]",
-          "Y[11]",
-          "Y[12]",
-          "Y[13]",
-          "Y[14]",
-          "Y[15]",
-          "Y[1]",
-          "Y[2]",
-          "Y[3]",
-          "Y[4]",
-          "Y[5]",
-          "Y[6]",
-          "Y[7]",
-          "Y[8]",
-          "Y[9]"
-        ],
-        "excluded_nets": [
-          "VDD",
-          "VSS"
-        ],
-        "undrawn_nets": []
-      },
-      "row_decoder": {
-        "routed_nets": {
-          "A[0]": 1,
-          "A[1]": 1,
-          "A[2]": 1,
-          "A[3]": 1,
-          "A[4]": 1,
-          "A[5]": 1,
-          "A[6]": 1,
-          "WLEN": 1,
-          "X[0]": 2,
-          "X[1]": 2,
-          "X[2]": 2,
-          "X[3]": 2,
-          "X[4]": 2,
-          "X[5]": 2,
-          "X[6]": 2,
-          "X[7]": 2,
-          "Y[0]": 2,
-          "Y[10]": 2,
-          "Y[11]": 2,
-          "Y[12]": 2,
-          "Y[13]": 2,
-          "Y[14]": 2,
-          "Y[15]": 2,
-          "Y[1]": 2,
-          "Y[2]": 2,
-          "Y[3]": 2,
-          "Y[4]": 2,
-          "Y[5]": 2,
-          "Y[6]": 2,
-          "Y[7]": 2,
-          "Y[8]": 2,
-          "Y[9]": 2
-        },
-        "single_terminal_nets": [],
-        "excluded_nets": [
-          "VDD",
-          "VSS",
-          "WL[0]",
-          "WL[100]",
-          "WL[101]",
-          "WL[102]",
-          "WL[103]",
-          "WL[104]",
-          "WL[105]",
-          "WL[106]",
-          "WL[107]",
-          "WL[108]",
-          "WL[109]",
-          "WL[10]",
-          "WL[110]",
-          "WL[111]",
-          "WL[112]",
-          "WL[113]",
-          "WL[114]",
-          "WL[115]",
-          "WL[116]",
-          "WL[117]",
-          "WL[118]",
-          "WL[119]",
-          "WL[11]",
-          "WL[120]",
-          "WL[121]",
-          "WL[122]",
-          "WL[123]",
-          "WL[124]",
-          "WL[125]",
-          "WL[126]",
-          "WL[127]",
-          "WL[12]",
-          "WL[13]",
-          "WL[14]",
-          "WL[15]",
-          "WL[16]",
-          "WL[17]",
-          "WL[18]",
-          "WL[19]",
-          "WL[1]",
-          "WL[20]",
-          "WL[21]",
-          "WL[22]",
-          "WL[23]",
-          "WL[24]",
-          "WL[25]",
-          "WL[26]",
-          "WL[27]",
-          "WL[28]",
-          "WL[29]",
-          "WL[2]",
-          "WL[30]",
-          "WL[31]",
-          "WL[32]",
-          "WL[33]",
-          "WL[34]",
-          "WL[35]",
-          "WL[36]",
-          "WL[37]",
-          "WL[38]",
-          "WL[39]",
-          "WL[3]",
-          "WL[40]",
-          "WL[41]",
-          "WL[42]",
-          "WL[43]",
-          "WL[44]",
-          "WL[45]",
-          "WL[46]",
-          "WL[47]",
-          "WL[48]",
-          "WL[49]",
-          "WL[4]",
-          "WL[50]",
-          "WL[51]",
-          "WL[52]",
-          "WL[53]",
-          "WL[54]",
-          "WL[55]",
-          "WL[56]",
-          "WL[57]",
-          "WL[58]",
-          "WL[59]",
-          "WL[5]",
-          "WL[60]",
-          "WL[61]",
-          "WL[62]",
-          "WL[63]",
-          "WL[64]",
-          "WL[65]",
-          "WL[66]",
-          "WL[67]",
-          "WL[68]",
-          "WL[69]",
-          "WL[6]",
-          "WL[70]",
-          "WL[71]",
-          "WL[72]",
-          "WL[73]",
-          "WL[74]",
-          "WL[75]",
-          "WL[76]",
-          "WL[77]",
-          "WL[78]",
-          "WL[79]",
-          "WL[7]",
-          "WL[80]",
-          "WL[81]",
-          "WL[82]",
-          "WL[83]",
-          "WL[84]",
-          "WL[85]",
-          "WL[86]",
-          "WL[87]",
-          "WL[88]",
-          "WL[89]",
-          "WL[8]",
-          "WL[90]",
-          "WL[91]",
-          "WL[92]",
-          "WL[93]",
-          "WL[94]",
-          "WL[95]",
-          "WL[96]",
-          "WL[97]",
-          "WL[98]",
-          "WL[99]",
-          "WL[9]"
-        ],
-        "undrawn_nets": []
-      },
-      "wl_drivers": {
-        "routed_nets": {
-          "WLEN": 128,
-          "X[0]": 16,
-          "X[1]": 16,
-          "X[2]": 16,
-          "X[3]": 16,
-          "X[4]": 16,
-          "X[5]": 16,
-          "X[6]": 16,
-          "X[7]": 16,
-          "Y[0]": 8,
-          "Y[10]": 8,
-          "Y[11]": 8,
-          "Y[12]": 8,
-          "Y[13]": 8,
-          "Y[14]": 8,
-          "Y[15]": 8,
-          "Y[1]": 8,
-          "Y[2]": 8,
-          "Y[3]": 8,
-          "Y[4]": 8,
-          "Y[5]": 8,
-          "Y[6]": 8,
-          "Y[7]": 8,
-          "Y[8]": 8,
-          "Y[9]": 8
-        },
-        "single_terminal_nets": [],
-        "excluded_nets": [
-          "VDD",
-          "VSS",
-          "WL[0]",
-          "WL[100]",
-          "WL[101]",
-          "WL[102]",
-          "WL[103]",
-          "WL[104]",
-          "WL[105]",
-          "WL[106]",
-          "WL[107]",
-          "WL[108]",
-          "WL[109]",
-          "WL[10]",
-          "WL[110]",
-          "WL[111]",
-          "WL[112]",
-          "WL[113]",
-          "WL[114]",
-          "WL[115]",
-          "WL[116]",
-          "WL[117]",
-          "WL[118]",
-          "WL[119]",
-          "WL[11]",
-          "WL[120]",
-          "WL[121]",
-          "WL[122]",
-          "WL[123]",
-          "WL[124]",
-          "WL[125]",
-          "WL[126]",
-          "WL[127]",
-          "WL[12]",
-          "WL[13]",
-          "WL[14]",
-          "WL[15]",
-          "WL[16]",
-          "WL[17]",
-          "WL[18]",
-          "WL[19]",
-          "WL[1]",
-          "WL[20]",
-          "WL[21]",
-          "WL[22]",
-          "WL[23]",
-          "WL[24]",
-          "WL[25]",
-          "WL[26]",
-          "WL[27]",
-          "WL[28]",
-          "WL[29]",
-          "WL[2]",
-          "WL[30]",
-          "WL[31]",
-          "WL[32]",
-          "WL[33]",
-          "WL[34]",
-          "WL[35]",
-          "WL[36]",
-          "WL[37]",
-          "WL[38]",
-          "WL[39]",
-          "WL[3]",
-          "WL[40]",
-          "WL[41]",
-          "WL[42]",
-          "WL[43]",
-          "WL[44]",
-          "WL[45]",
-          "WL[46]",
-          "WL[47]",
-          "WL[48]",
-          "WL[49]",
-          "WL[4]",
-          "WL[50]",
-          "WL[51]",
-          "WL[52]",
-          "WL[53]",
-          "WL[54]",
-          "WL[55]",
-          "WL[56]",
-          "WL[57]",
-          "WL[58]",
-          "WL[59]",
-          "WL[5]",
-          "WL[60]",
-          "WL[61]",
-          "WL[62]",
-          "WL[63]",
-          "WL[64]",
-          "WL[65]",
-          "WL[66]",
-          "WL[67]",
-          "WL[68]",
-          "WL[69]",
-          "WL[6]",
-          "WL[70]",
-          "WL[71]",
-          "WL[72]",
-          "WL[73]",
-          "WL[74]",
-          "WL[75]",
-          "WL[76]",
-          "WL[77]",
-          "WL[78]",
-          "WL[79]",
-          "WL[7]",
-          "WL[80]",
-          "WL[81]",
-          "WL[82]",
-          "WL[83]",
-          "WL[84]",
-          "WL[85]",
-          "WL[86]",
-          "WL[87]",
-          "WL[88]",
-          "WL[89]",
-          "WL[8]",
-          "WL[90]",
-          "WL[91]",
-          "WL[92]",
-          "WL[93]",
-          "WL[94]",
-          "WL[95]",
-          "WL[96]",
-          "WL[97]",
-          "WL[98]",
-          "WL[99]",
-          "WL[9]"
-        ],
-        "undrawn_nets": []
+        "failed": [],
+        "escaped": [
+          "SAE",
+          "D[0]",
+          "D[1]",
+          "D[2]",
+          "D[3]",
+          "D[4]",
+          "D[5]",
+          "D[6]",
+          "D[7]",
+          "D[8]",
+          "D[9]",
+          "D[10]",
+          "D[11]",
+          "D[12]",
+          "D[13]",
+          "D[14]",
+          "D[15]",
+          "D[16]",
+          "D[17]",
+          "D[18]",
+          "D[19]",
+          "D[20]",
+          "D[21]",
+          "D[22]",
+          "D[23]",
+          "D[24]",
+          "D[25]",
+          "D[26]",
+          "D[27]",
+          "D[28]",
+          "D[29]",
+          "D[30]",
+          "D[31]"
+        ]
       }
     },
-    "routed_net_count": 207,
-    "undrawn": [],
-    "connectivity_check": "test_macro.py::test_hier_cell_nets_are_one_net_each_and_never_short (per-cell extraction)"
+    "undrawn": []
   },
   "inter_block_fanout": {
-    "router": "route_fanout (generate.py): a reserved-track channel router over the escape pins -- one horizontal Metal3 trunk per net in the channel below the slices, one vertical Metal2 lane per net and side (west of the address latch, and in the wordline fan-out gap below the array), one Metal3 track per net in the decoder approach band. A lane and a trunk cross on different layers; the only vias are where a net turns",
-    "escape_router": "MazeRouter: route_slice_escape brings the nine bit_slice ports to reserved Metal2 pins on the slice's bottom edge (drawn once for all 32 slices); route_hier brings the BLOCK_ESCAPES ports of addr_latch, control, row_decoder, data_latch and out_latch to a pin the maze picks on one block edge (connect_edge), on the layer the macro level carries on in, so the two wires merge with no via on the boundary",
     "nets_wired": [
       "AL[0]",
       "AL[1]",
@@ -979,7 +1986,6 @@
       "WENL",
       "WLEN"
     ],
-    "net_count": 84,
     "terminals_probed_per_net": {
       "AL[0]": 2,
       "AL[1]": 2,
@@ -1066,35 +2072,6 @@
       "WENL": 2,
       "WLEN": 2
     },
-    "trunk_tracks": 72,
-    "west_lanes": 20,
-    "gap_lanes": 66,
-    "decoder_approach_tracks": 8,
-    "channel_height_um": 31.52,
-    "slice_pin_offsets_um": {
-      "PRE_B": 0.15,
-      "DOUT": 0.6,
-      "SEL0": 1.05,
-      "SEL1": 1.5,
-      "SAE": 1.95,
-      "DIN": 2.4,
-      "WE": 2.85,
-      "SEL0B": 3.3,
-      "SEL1B": 3.75
-    },
-    "slice_pin_y_um": -88.7,
-    "escape_pins": {
-      "addr_latch": 12,
-      "bit_slice": 9,
-      "control": 13,
-      "data_latch": 33,
-      "out_latch": 33,
-      "predec3": 0,
-      "predec4": 0,
-      "row_decoder": 8,
-      "wl_drivers": 0
-    },
-    "escape_undrawn": {},
     "dangling_by_design": [
       "DOUTB[0]",
       "DOUTB[1]",
@@ -1129,16 +2106,34 @@
       "DOUTB[30]",
       "DOUTB[31]"
     ],
+    "dangling_outputs_probed": 32,
     "slice_internal_not_drawn": {
       "BLBM": 3,
       "BLM": 3
     },
-    "connectivity_check": "test_macro.py::test_fanout_nets_are_one_net_each_and_never_short (flat extraction at every Metal1 device terminal of every net, in every block and all 32 slices), with test_fanout_trace_has_teeth_across_the_whole_array and test_per_slice_data_nets_trace_to_both_ends_of_the_array for the teeth"
-  },
-  "tie_stubs": {
-    "Metal2": 2136,
-    "maze": 386,
-    "Metal3": 274
+    "escape_pins": {
+      "bit_slice": 9,
+      "addr_latch": 12,
+      "control": 13,
+      "predec3": 0,
+      "predec4": 0,
+      "wl_drivers": 0,
+      "row_decoder": 8,
+      "data_latch": 33,
+      "out_latch": 33
+    },
+    "slice_pin_offsets_um": {
+      "PRE_B": 1.0,
+      "DOUT": 1.5,
+      "SEL0": 4.0,
+      "SEL1": 4.5,
+      "SAE": 3.0,
+      "DIN": 2.5,
+      "WE": 2.0,
+      "SEL0B": 0.5,
+      "SEL1B": 5.0
+    },
+    "channel_height_um": 31.52
   },
   "rails_vs_wordline_gap": {
     "gap_um": [
@@ -1162,6 +2157,22 @@
     "ties_on_other_rail": 0,
     "ties_floating": 0,
     "floating_ties": [],
+    "supply_ds_pads": {
+      "VDD": {
+        "expected": 1038,
+        "on_own_rail": 1038,
+        "on_other_rail": 0,
+        "floating": 0,
+        "floating_samples": []
+      },
+      "VSS": {
+        "expected": 620,
+        "on_own_rail": 620,
+        "on_other_rail": 0,
+        "floating": 0,
+        "floating_samples": []
+      }
+    },
     "vdd_vss_short_polygons": 0,
     "bitcell_risers": {
       "VDD": {
@@ -1179,12 +2190,12 @@
       "VDD": {
         "m1": 5542,
         "v1": 5542,
-        "m2": 1411,
-        "v2": 1586,
-        "m3": 1548,
+        "m2": 1473,
+        "v2": 1584,
+        "m3": 1547,
         "v3": 1510,
-        "m4": 168,
-        "v4": 168,
+        "m4": 172,
+        "v4": 172,
         "m5": 1
       },
       "VSS": {
@@ -1194,28 +2205,10 @@
         "v2": 1566,
         "m3": 1522,
         "v3": 1478,
-        "m4": 156,
-        "v4": 156,
+        "m4": 158,
+        "v4": 158,
         "m5": 1
       }
     }
-  },
-  "not_drawn": [
-    "VDD/VSS pin connection to the rails",
-    "signal pin routing (issue #108)",
-    "bit_slice BLM and BLBM between the column mux, sense amplifier and write driver (inside the slice, so outside issue #107; listed in slice_internal_not_drawn)",
-    "column_mux BLBM (listed in undrawn)",
-    "DOUTB[i] (dangling by design: no terminal outside slice i)"
-  ],
-  "deck": {
-    "name": "sg13g2",
-    "content_hash": "sha256:cf6dfeadf75bd95bf89beb0a64e06ed43b65f6ff782df10ae200ea200a73d8e9",
-    "released": true,
-    "release": {
-      "git_tag": "v0.9.2",
-      "git_commit": null,
-      "package_version": "0.9.2"
-    }
-  },
-  "klt_version": "klt 0.9.2.dev1029+g76f47afa48f1"
+  }
 }
