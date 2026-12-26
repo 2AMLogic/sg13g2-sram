@@ -23,6 +23,8 @@ source "$ROOT/scripts/klt_pin.sh"
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
+# mktemp returns a relative path under a relative TMPDIR; steps that cd elsewhere need it absolute.
+[[ $WORK == /* ]] || WORK="$PWD/$WORK"
 
 PY="uv run --with klayout python3"
 CELL=layout/bitcell/sg13g2_sram_bitcell_6t.gds
@@ -86,7 +88,7 @@ echo "PASS: regenerated fan-out GDS, socket and LEF match the committed candidat
 
 hr "7. macro: socket-check and generator tests (8192 bitcells, LEF pins = netlist ports)"
 klt socket-check --socket "$CANDIDATE/macro.socket.json" "$CANDIDATE/macro.gds"
-(cd $D && uv run --with pytest --with klayout==0.30.12 pytest -q test_lef_frame.py test_macro.py)
+(cd $D && MACRO_DETERMINISM_GDS="$WORK/macro.gds" uv run --with pytest --with klayout==0.30.12 pytest -q test_lef_frame.py test_macro.py)
 
 hr "8. macro: DRC of the full array (klt drc --deck sg13g2; coverage gaps are in the report)"
 klt drc --deck sg13g2 --top macro $D/macro.gds
