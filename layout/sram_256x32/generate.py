@@ -190,11 +190,9 @@ PACK_GAP = 0.65  # um between packed cells (> NW.b 0.62; wells are inside the bb
 DECODER_CLEAR = 1.0  # um between the address latch / control and the wordline gap: room for their body-tie stubs (issue #104)
 LEAF_PACK_GAP = 1.2  # um between the devices of a signal-routed leaf cell: room for its Metal2/Metal3 nets (issue #104)
 BLOCK_GAP = 3.0  # um between floorplan blocks
-SLICE_MARGIN = 1.6  # um kept clear on each side of a slice's column path: the cell-building margin (the
-# ``max_w`` the column-path cells pack to) and their placement offset -- the escape channel of issue #107 is
-# strip between the cells' right edge and the neighbouring slice. It was 0.4, which routed the escape only by
-# running over the body-tie Metal2 pads; 1.6 folds the sense amp and write driver to one device column (a taller
-# slice, area cost accepted on PR #354) and leaves room to route with the ties honoured
+SLICE_MARGIN = 1.95  # um, sets the column-path device pack width and the offset from the slice edge
+# The narrower pack fits one device per row and leaves room beside it for the escape and tie stubs (#107).
+COLPATH_ROUTE_MARGIN = (0.55, 0.65)  # um, open space left/right of the leaf devices available for leaf routing
 PIN = 0.5  # um, macro pin square on Metal2
 PIN_PITCH = 1.0  # um between left-edge pins
 
@@ -243,20 +241,18 @@ TIE_MAZE_REACH = ((8.0, 5.0), (20.0, 10.0), (40.0, 16.0), (60.0, 24.0))  # um ha
 
 # ---- macro-level fan-out between blocks (issue #107) ----
 PIN_LANE = 0.45  # um between escape pins / routing lanes: >= M2.a + M2.b (0.41) and a whole number of STEP
-LANE_TRIES = 40  # lanes the slice escape tries per net at each search level (issue #107)
-TIE_ROUNDS = 6  # re-searches of the slice escape, each blocking the tie pads the last route hit (issue #107)
-SEARCH_ITERS = 40  # net orders the slice escape tries (a walled-off net moves to the front) before giving up
+EDGE_SEARCH_NODES = 180_000  # maximum maze expansions per escape connection
 SLICE_ESCAPE_H = 5.0  # um of clear band below a slice's column path: where its nine ports reach their escape pins
 DECODER_APPROACH = 5.0  # um between the control block's top and the row decoder: the decoder's escape band
 CHANNEL_MARGIN = 1.0  # um kept clear at each end of the fan-out channel (>= M3.b from the pins and the blocks)
 LANE_CLEAR = 1.5  # um between a block edge and the first routing lane beside it
 # The control block's outputs that fan out to all 32 slices: one Metal3 trunk each in the channel.
 GLOBAL_NETS = ("PRE_B", "SEL0", "SEL0B", "SEL1", "SEL1B", "SAE", "WE")
-# The nine ``bit_slice`` ports the macro connects. Their escape pins are not at fixed offsets: the search of
-# ``route_slice_escape`` puts each on a free Metal3 lane, PIN_LANE from the others. SLICE_PIN_X0 and the number of
-# ports only size the routing window, inside one slice pitch.
+# The nine ``bit_slice`` ports the macro connects. The maze assigns them to spaced Metal2 pins.
 SLICE_PORTS = ("PRE_B", "DOUT", "SEL0", "SEL1", "SAE", "DIN", "WE", "SEL0B", "SEL1B")
 SLICE_PIN_X0 = 0.15
+SLICE_PIN_PITCH = 0.50  # um, 10 maze steps and greater than M2_W + M2_SPACE
+TIE_LANDING_REACH = 0.50  # um sideways search from a column-path tie pad
 # Ports the macro-level fan-out brings out of each periphery block, and the edge it brings them out on.
 # ``row_decoder``'s ``A[6:0]`` are the latched address bits ``AL[7:1]``; ``control``'s ``A0L`` is ``AL[0]``.
 BLOCK_ESCAPES = {
@@ -481,21 +477,36 @@ class MazeRouter:
         0 and this *is* Dijkstra over the goal set. ``toward`` aims at *the one* goal: that heuristic is admissible
         only for the node it aims at, so an aimed call must pass ``goals == {(0, *toward)}`` — with other goals in
         the set a first-popped goal can cost more than the cheapest path, and the call is rejected."""
+        assert toward is None or goals == {(0, *toward)}, (toward, goals)
+        if toward is None:
+            return self._connect(net, tree, goals)
+        gi, gj = toward
+        return self._connect(net, tree, goals, lambda l, i, j: abs(i - gi) + abs(j - gj))
+
+    def connect_edge(self, net: int, tree: set[tuple[int, int, int]],
+                     goals: set[tuple[int, int, int]], horizontal: bool, at: int):
+        """Find a path to an edge, with an expansion limit independent of the window area."""
+        if horizontal:
+            def distance(layer, i, j):
+                return abs(j - at) + (VIA_COST if layer == 1 else 0)
+        else:
+            def distance(layer, i, j):
+                return abs(i - at) + (VIA_COST if layer == 0 else 0)
+        return self._connect(net, tree, goals, distance, EDGE_SEARCH_NODES)
+
+    def _connect(self, net, tree, goals, heuristic=None, limit=None):
         import heapq
 
-        assert toward is None or goals == {(0, *toward)}, (toward, goals)
-
-        aimed = toward is not None
-        gi, gj = toward if aimed else (0, 0)
         dist: dict[tuple, int] = {n: 0 for n in tree}
         prev: dict[tuple, tuple] = {}
         # Heap entries are (d + heuristic, d, layer, i, j). Unaimed the heuristic is 0, so the second element ties
         # wherever the first does and the pop order is the (d, layer, i, j) one a plain Dijkstra heap would give.
-        heap = [((abs(i - gi) + abs(j - gj)) if aimed else 0, 0, l, i, j) for l, i, j in sorted(tree)]
+        heap = [((heuristic(l, i, j) if heuristic else 0), 0, l, i, j) for l, i, j in sorted(tree)]
         heapq.heapify(heap)
         owner, i0, i1, j0, j1 = self.owner, self.i0, self.i1, self.j0, self.j1
         via_near = self.via_near
         big = 1 << 30
+        expanded = 0
         while heap:
             _, d, l, i, j = heapq.heappop(heap)
             if d > dist.get((l, i, j), big):
@@ -505,6 +516,9 @@ class MazeRouter:
                 while path[-1] in prev:
                     path.append(prev[path[-1]])
                 return path[::-1]
+            expanded += 1
+            if limit is not None and expanded > limit:
+                return None
             ch, cv = (WRONG_WAY, 1) if l == 0 else (1, WRONG_WAY)  # Metal2 prefers vertical, Metal3 horizontal
             own = owner[l]
             nxt = []
@@ -522,55 +536,8 @@ class MazeRouter:
                 if d + c < dist.get(n2, big):
                     dist[n2] = d + c
                     prev[n2] = (l, i, j)
-                    h = (abs(i2 - gi) + abs(j2 - gj)) if aimed else 0
+                    h = heuristic(l2, i2, j2) if heuristic else 0
                     heapq.heappush(heap, (d + c + h, d + c, l2, i2, j2))
-        return None
-
-    def connect_edge(self, net: int, tree: set[tuple[int, int, int]], goals: set[tuple[int, int, int]],
-                     horizontal: bool, at: int):
-        """``connect`` to the cheapest of ``goals``, all of which lie on one edge of the window, with A*.
-
-        An escape pin of issue #107 is any node of a whole window edge, which plain ``connect`` would search as an
-        undirected Dijkstra -- over the row decoder's 175 x 178 um window, millions of nodes. The lattice distance
-        to that edge (``at``: the row index if ``horizontal``, else the column index) never overestimates a path to
-        it, since a step costs at least 1, so the same search runs directed and still admissible."""
-        import heapq
-
-        dist: dict[tuple, int] = {n: 0 for n in tree}
-        prev: dict[tuple, tuple] = {}
-        hf = (lambda i, j: abs(j - at)) if horizontal else (lambda i, j: abs(i - at))
-        heap = [(hf(i, j), 0, l, i, j) for l, i, j in sorted(tree)]
-        heapq.heapify(heap)
-        owner, i0, i1, j0, j1 = self.owner, self.i0, self.i1, self.j0, self.j1
-        via_near = self.via_near
-        big = 1 << 30
-        while heap:
-            _, d, l, i, j = heapq.heappop(heap)
-            if d > dist.get((l, i, j), big):
-                continue
-            if (l, i, j) in goals:
-                path = [(l, i, j)]
-                while path[-1] in prev:
-                    path.append(prev[path[-1]])
-                return path[::-1]
-            ch, cv = (WRONG_WAY, 1) if l == 0 else (1, WRONG_WAY)
-            own = owner[l]
-            nxt = []
-            for c, i2, j2 in ((ch, i + 1, j), (ch, i - 1, j), (cv, i, j + 1), (cv, i, j - 1)):
-                if i0 <= i2 <= i1 and j0 <= j2 <= j1:
-                    o = own[i2 - i0][j2 - j0]
-                    if o == 0 or o == net:
-                        nxt.append((c, l, i2, j2))
-            if (i, j) not in via_near:
-                o = owner[1 - l][i - i0][j - j0]
-                if o == 0 or o == net:
-                    nxt.append((VIA_COST, 1 - l, i, j))
-            for c, l2, i2, j2 in nxt:
-                n2 = (l2, i2, j2)
-                if d + c < dist.get(n2, big):
-                    dist[n2] = d + c
-                    prev[n2] = (l, i, j)
-                    heapq.heappush(heap, (d + c + hf(i2, j2), d + c, l2, i2, j2))
         return None
 
     def commit(self, net: int, path: list[tuple[int, int, int]]) -> None:
@@ -595,23 +562,19 @@ class MazeRouter:
 
     def route_net(self, net: int, terminals: list[tuple[int, int]], directed: bool = False,
                   exits: set[tuple[int, int, int]] | None = None,
-                  exit_edge: tuple[bool, int] = (True, 0),
-                  m3_arrive: set[tuple[int, int]] | None = None) -> bool:
+                  exit_edge: tuple[bool, int] = (True, 0)) -> bool:
         """Join the terminals (Metal2 pads, already claimed with ``pad``) into one tree. ``directed``: join the terminal
         nearest the tree next, searching toward it only (nets of many terminals). ``exits``: the net must also reach
         one of these (layer, i, j) on the window's edge, the escape pin the cell above wires from (issue #107); the
         one it reached is recorded in ``self.exits``. ``exit_edge`` names that edge for the A* heuristic --
-        ``(True, j)`` for the lattice row ``j``, ``(False, i)`` for the column ``i``. ``m3_arrive``: terminals the
-        route may reach on Metal3 -- only where the caller draws a Metal3 pad over the terminal (the escape's lane
-        tops carry a Via2 stack, so the stub may arrive on Metal3; issue #107)."""
+        ``(True, j)`` for the lattice row ``j``, ``(False, i)`` for the column ``i``."""
         if len(terminals) < 2 and not exits:
             return True
         tree = {(0, *terminals[0])}
         todo = set(terminals[1:])
         todo -= {t for t in todo if (0, *t) in tree}
         while todo:
-            arrive = m3_arrive or set()
-            goals = {(0, *t) for t in todo} | {(1, *t) for t in todo if t in arrive}
+            goals = {(0, *t) for t in todo}
             if directed:
                 near = min(sorted(todo), key=lambda t: min(abs(t[0] - n[1]) + abs(t[1] - n[2]) for n in tree))
                 path = self.connect(net, tree, {(0, *near)}, toward=near)
@@ -636,16 +599,9 @@ class MazeRouter:
 
 
 def route_orders(names: list[str], size: dict[str, int]) -> list[list[str]]:
-    """Net orderings to try: short nets first, long first, then reversed alphabetical, then every rotation of
-    each (issue #107: two nets that each route alone can block each other, and a rotation changes who goes
-    first). The base orders come first, so a router that succeeds on one of them never sees a rotation."""
+    """Initial net orderings: short nets first, long first, then reversed alphabetical."""
     by = sorted(names, key=lambda n: (size[n], n))
-    bases = [by, by[::-1], sorted(names, reverse=True)]
-    orders = list(bases)
-    for base in bases:
-        for k in range(1, len(base)):
-            orders.append(base[k:] + base[:k])
-    return orders
+    return [by, by[::-1], sorted(names, reverse=True)]
 
 
 OBST_HASH_PITCH = 5.0  # um cell size of the supply-rail obstacle spatial hash
@@ -755,6 +711,7 @@ def lane_positions(regions: list[kdb.Box], trunk_x: dict[str, float],
 class Gen:
     def __init__(self) -> None:
         self.layout = kdb.Layout()
+        self.slice_tie_landings: dict[tuple[int, int], int] = {}
         self.layout.dbu = DBU
         for lp, name in LAYER_NAMES.items():
             self.layout.set_info(self.layout.layer(*lp), kdb.LayerInfo(lp[0], lp[1], name))
@@ -1031,6 +988,9 @@ class Gen:
                 report["single_terminal"].append(n)
         ids = {n: k + 1 for k, n in enumerate(names)}
         bb = cell.bbox()
+        if name in COLPATH_CELLS:
+            left, right = map(dbu, COLPATH_ROUTE_MARGIN)
+            bb = kdb.Box(bb.left - left, bb.bottom, bb.right + right, bb.top)
         mz = MazeRouter(bb.left, bb.bottom, bb.right, bb.top)
         # fixed obstacles: body-tie Metal2 pads, bit-line terminals (their Metal2 comes at slice level) and,
         # in the column path, the slice's bit-line Metal3 lanes
@@ -1328,49 +1288,6 @@ class Gen:
         self.hier_landed[name] = landed
 
     # ---- macro-level fan-out: escape a port to a reserved pin (issue #107) ------
-    @staticmethod
-    def _col_blocks(x: float, boxes: list[kdb.Box], keep: int) -> list[kdb.Box]:
-        """The boxes a column of half-width ``keep`` (dbu) at ``x`` (um) touches."""
-        c0, c1 = dbu(x) - keep, dbu(x) + keep
-        return [b for b in boxes if not (b.right < c0 or b.left > c1)]
-
-    def m3_lane_columns(self, box: kdb.Box, m3_boxes: list[kdb.Box], m2_boxes: list[kdb.Box],
-                        vias: list[tuple[float, float]],
-                        goals_y: float) -> list[tuple[float, float]]:
-        """The candidate reserved Metal3 **lane** columns for the slice escape (issue #107): one ``(x, top)`` per
-        column of the slice whose Metal3 is free from a top Via2 at ``top`` down to the pin's Via2 at ``goals_y``.
-        The bit-line jog structures hang from the top of the window, so a lane's free run starts below them -- as
-        low as the lowest Metal3 shape on its column.
-
-        Reserved tracks instead of a maze: nine nets must leave the column path side by side, and a maze routes
-        them one ordering at a time -- each takes the lane that is cheapest *then*, and no ordering lets them all
-        through. The escape routes each net onto the cheapest still-free of these columns, and a lane whose stub
-        failed goes back on the shelf (nothing was committed)."""
-        keep3 = dbu(M3_SPACE + M3_W / 2)
-        keep2 = dbu(M2_SPACE + M2_W / 2)
-        vmin = V2 + V2_SPACE
-        y_lo = dbu(goals_y)
-
-        def via2_ok(x: float, y: float) -> bool:
-            m2z = kdb.Box(dbu(x) - keep2, dbu(y) - keep2, dbu(x) + keep2, dbu(y) + keep2)
-            if any(not (b.right < m2z.left or b.left > m2z.right or b.top < m2z.bottom or b.bottom > m2z.top)
-                   for b in m2_boxes):
-                return False
-            return all(abs(x - vx) >= vmin - 1e-9 or abs(y - vy) >= vmin - 1e-9 for vx, vy in vias)
-
-        cols: list[tuple[float, float]] = []  # (x um, lane top y um): the free Metal3 run is [top, goals_y]
-        for i in range((box.width() - 2 * keep3) // STEP + 1):
-            x = (box.left + keep3 + i * STEP) * DBU
-            blocks = [b for b in self._col_blocks(x, m3_boxes, keep3) if b.top > y_lo]
-            top = (min(b.bottom for b in blocks) - keep3 - dbu(M3_W / 2)) if blocks else box.top - dbu(M3_W)
-            top = top // STEP * STEP  # the Via2 and its pads sit on the routing lattice
-            while top > y_lo + STEP and not via2_ok(x, top * DBU):
-                top -= STEP
-            if top > y_lo + STEP:
-                cols.append((x, round(top * DBU, 3)))
-        return cols
-
-
     def cell_shapes(self, cell: kdb.Cell, lp, recursive: bool = True) -> kdb.Region:
         rg = kdb.Region(cell.begin_shapes_rec(self.li(lp))) if recursive else kdb.Region(cell.shapes(self.li(lp)))
         return rg.merged()
@@ -1389,31 +1306,67 @@ class Gen:
             out.append((c.x * DBU, c.y * DBU))
         return out
 
-    def route_slice_escape(self, cell: kdb.Cell) -> None:
-        """Bring the nine ``bit_slice`` ports the macro fans out (``SLICE_PORTS``) down to a Metal2 escape
-        pin on the slice's own bottom edge, ``SLICE_ESCAPE_H`` below the column path (issue #107).
+    def plan_slice_ties(self, cell: kdb.Cell) -> None:
+        """Reserve each column-path tie's Metal2 stub and Via2/Via3 landing before signal routing.
 
-        The slice is one cell placed 32 times, so the escape is drawn once and each pin of slice *i* sits
-        ``i * 2 * W_CELL`` right of the same pin of slice 0. Its x within the slice is the Metal3 lane the search
-        chose; the macro level reads it from ``escape_report["bit_slice"]["pins"]``. The
-        column-path cells' own nets, the bit-line jogs and lanes and the tie pads are obstacles, and so is every
-        shape of the neighbouring slices (the same shapes a slice pitch away), which is what keeps a wire M2.b
-        clear of its own mirror image. ``PRE_B`` is the one port with two terminals in the slice (both
-        precharges). ``DOUTB`` has one terminal here and none outside the slice, so it is left dangling by design
-        (recorded in ``escape_report["bit_slice"]["dangling"]``) rather than routed."""
+        The column-path devices have separate rows. A Metal4 lane can cross every slice at
+        each tie's y; the landing shifts sideways when a bit-line Metal3 lane uses the tie's x.
+        """
+        h = dbu(VIA_PAD / 2)
+        pitch = dbu(2 * bc.W_CELL)
+        clearance = dbu(M2_SPACE + GRID * DBU)
+        metal2 = self.cell_shapes(cell, L_METAL2)
+        metal3 = self.cell_shapes(cell, L_METAL3)
+        existing_vias = self.via_centres(cell)
+        reach = dbu(TIE_LANDING_REACH)
+        offsets = sorted(range(-reach, reach + GRID, GRID), key=lambda d: (abs(d), -d))
+        for tie in self.ties(cell):
+            x, y = dbu(tie["x"]), dbu(tie["y"])
+            home = kdb.Box(x - h, y - h, x + h, y + h)
+            window = kdb.Region(home.enlarged(reach + clearance, clearance))
+            near2 = (metal2 & window) - kdb.Region(home)
+            near3 = metal3 & window
+            for dx in offsets:
+                landing = home.moved(dx, 0)
+                if landing.left < clearance or landing.right > pitch - clearance:
+                    continue
+                stub = home + landing
+                if not (kdb.Region(stub.enlarged(clearance, clearance)) & near2).is_empty():
+                    continue
+                if not (kdb.Region(landing.enlarged(clearance, clearance)) & near3).is_empty():
+                    continue
+                if any(abs(x + dx - dbu(vx)) < dbu(V2 + V2_SPACE)
+                       and abs(y - dbu(vy)) < dbu(V2 + V2_SPACE) for vx, vy in existing_vias):
+                    continue
+                self.slice_tie_landings[x, y] = x + dx
+                metal2.insert(stub)
+                metal3.insert(landing)
+                break
+            else:
+                raise RuntimeError(f"slice body tie at ({tie['x']}, {tie['y']}) has no clear rail landing")
+
+    def slice_tie_keepouts(self) -> list[tuple[int, kdb.Box]]:
+        h = dbu(VIA_PAD / 2)
+        out = []
+        for (x, y), landing_x in self.slice_tie_landings.items():
+            landing = kdb.Box(landing_x - h, y - h, landing_x + h, y + h)
+            home = kdb.Box(x - h, y - h, x + h, y + h)
+            out.extend(((0, home + landing), (1, landing)))
+        return out
+
+    def route_slice_escape(self, cell: kdb.Cell) -> None:
+        """Join the slice terminals to spaced Metal2 pins below the column path."""
         pitch = 2 * bc.W_CELL
         x_lo = SLICE_PIN_X0
-        x_hi = round(x_lo + ((dbu(pitch - M2_W - M2_SPACE)) // STEP) * STEP * DBU, 3)  # widest span one pitch allows
-        assert x_lo + (len(SLICE_PORTS) - 1) * PIN_LANE <= x_hi, "the escape pins do not fit in one slice pitch"
+        x_hi = ((dbu(pitch - x_lo)) // STEP) * STEP * DBU
         y_pin = ((self.colpath_bottom - dbu(SLICE_ESCAPE_H)) // STEP) * STEP
         box = kdb.Box(dbu(x_lo - M2_W / 2), y_pin - dbu(M2_W / 2), dbu(x_hi + M2_W / 2), self.colpath_top)
-        win = kdb.Box(box.left - KEEP, box.bottom - KEEP, box.right + KEEP, box.top + KEEP)
+        win = box.enlarged(KEEP, KEEP)
 
         by_net: dict[str, list[tuple[float, float, bool]]] = {}
         own_boxes: list[tuple[int, str, kdb.Box]] = []
         blocked: list[tuple[int, kdb.Box]] = []
         vias: list[tuple[float, float]] = []
-        own_vias: dict[str, list[tuple[float, float]]] = {}
         for inst in self.nl["bit_slice"].insts:
             off = self.place_of["bit_slice"].get(inst.name)
             if off is None or inst.ref not in COLPATH_CELLS:
@@ -1430,38 +1383,19 @@ class Gen:
                 key = port_net.get(n, f"{inst.name}/{n}")
                 for l in (0, 1):
                     own_boxes += [(l, key, b) for b in self.boxes_of(regs[l].moved(dx, dy), win)]
-            # body ties (``leaf_ties``) are Metal1 pads: Metal2 and Metal3 pass over them, so they are no
-            # obstacle to the escape (a Via1 would be, but the maze never places one -- landings happen on
-            # terminals only)
-            for v in self.leaf_vias.get(inst.ref, ()):
-                key = port_net.get(v["net"], f"{inst.name}/{v['net']}")
-                pt = (v["x"] + dx * DBU, v["y"] + dy * DBU)
-                vias.append(pt)
-                own_vias.setdefault(key, []).append(pt)
+            vias.extend((v["x"] + dx * DBU, v["y"] + dy * DBU)
+                        for v in self.leaf_vias.get(inst.ref, ()))
         for l, lp in ((0, L_METAL2), (1, L_METAL3)):  # the bit-line jogs, lanes and pads, drawn in the slice itself
             blocked += [(l, b) for b in self.boxes_of(self.cell_shapes(cell, lp, recursive=False), win)]
             flat = self.cell_shapes(cell, lp)
             for d in (-dbu(pitch), dbu(pitch)):  # ... and everything in the neighbouring slices
                 blocked += [(l, b) for b in self.boxes_of(flat.moved(d, 0), win)]
-        # the Metal2 pads of the column-path body ties are drawn later (the rails step, issue #92), so they are not
-        # shapes yet: keep the escape off them, with M2.b to spare, in this slice and in both neighbours
-        hp_tie = dbu(VIA_PAD / 2)
-        tie_boxes: list[kdb.Box] = []
-        for inst in self.nl["bit_slice"].insts:
-            off = self.place_of["bit_slice"].get(inst.name)
-            if off is None or inst.ref not in COLPATH_CELLS:
-                continue
-            for tx, ty in self.leaf_ties.get(inst.ref, ()):
-                cx, cy = dbu(tx) + off[0], dbu(ty) + off[1]
-                for d in (-dbu(pitch), 0, dbu(pitch)):
-                    tie_boxes.append(kdb.Box(cx + d - hp_tie, cy - hp_tie, cx + d + hp_tie, cy + hp_tie))
+        for layer, pad in self.slice_tie_keepouts():
+            blocked.extend((layer, pad.moved(shift, 0)) for shift in (-dbu(pitch), 0, dbu(pitch)))
+        vias.extend((x * DBU, y * DBU) for (_, y), x in self.slice_tie_landings.items())
         vias += self.via_centres(cell, recursive=False)
         vias += [(x + s * pitch, y) for x, y in list(vias) for s in (-1, 1)]
 
-        cols = self.m3_lane_columns(box,
-                                    [b for l, _, b in own_boxes if l == 1] + [b for l, b in blocked if l == 1],
-                                    [b for l, _, b in own_boxes if l == 0] + [b for l, b in blocked if l == 0],
-                                    vias, y_pin * DBU)
         ids = {n: k + 1 for k, n in enumerate(SLICE_PORTS)}
         mz = MazeRouter(box.left, box.bottom, box.right, box.top)
         for l, b in blocked:
@@ -1475,118 +1409,58 @@ class Gen:
         for vx, vy in vias:
             vi, vj = mz.node(vx, vy)
             mz.via_near.update((vi + a, vj + b) for a in range(-near, near + 1) for b in range(-near, near + 1))
-        pins: dict[str, tuple[float, float, int]] = {}
-        report = {"routed": {}, "failed": [], "pins": pins}
-        # A search over net orders (issue #107): on the BLBM-joined leaf field a fixed greedy order walls a net off
-        # behind the others' committed wires. Each trial routes on a clone of the router, so a failed one commits
-        # nothing. See the move-to-front loop below; its limits count trials, not the maze work inside one.
+        nodes = {n: sorted({mz.node(x, y) for x, y, _ in terms}) for n, terms in by_net.items()}
         for n in SLICE_PORTS:
             for x, y, landed in by_net[n]:
                 if not landed:
                     ti, tj = mz.node(x, y)
                     self.m1_via1(cell, ti * STEP * DBU, tj * STEP * DBU)
-        near_v = near
-
-        def lanes_for(n: str, used: list[float]) -> list[tuple[float, float]]:
-            tx, ty = by_net[n][0][:2]
-            ok = [c for c in cols if all(abs(c[0] - u) >= PIN_LANE - 1e-9 for u in used)]
-            return sorted(ok, key=lambda c: (abs(c[0] - tx) + abs(c[1] - ty), c[0], c[1]))[:LANE_TRIES]
-
-        def attempt(m: MazeRouter, n: str, lane: tuple[float, float]) -> bool:
-            terms = by_net[n]
-            nodes = [m.node(x, y) for x, y, _ in terms]
-            # a Via2 may land on the net's own leaf Via2 (the vias merge into one shape)
-            own_via_nodes = {m.node(x, y) for x, y in own_vias.get(n, ())}
-            saved = own_via_nodes & m.via_near
-            m.via_near -= own_via_nodes
-            lx, ltop = lane
-            top = m.node(lx, ltop)
-            nodes_top = nodes + [top]
-            for t in nodes_top:  # the terminal pads and the lane's top Via2 pad are this net's own
-                m.own(0, t[0] * STEP * DBU - M2_W / 2, t[1] * STEP * DBU - M2_W / 2,
-                      t[0] * STEP * DBU + M2_W / 2, t[1] * STEP * DBU + M2_W / 2, ids[n])
-            if not m.route_net(ids[n], sorted(set(nodes_top)), m3_arrive={top}):
-                return False
-            for vx, vy in (m.node(lx, y_pin * DBU), top):
-                m.via_near.update((vx + a, vy + b) for a in range(-near_v, near_v + 1)
-                                  for b in range(-near_v, near_v + 1))
-            m.via_near |= saved
-            return True
-
-        # Move-to-front on failure: route the nets in order on a clone; the net that gets walled off goes first
-        # next time (it is the most constrained), until every net routes or the iterations run out.
-        # The search runs on a base router; any tie pad the winning route comes within M2.b of is then blocked on
-        # the base and the search repeats, so only the ties that actually collide cost the escape any room.
-        tie_block: set[int] = set()
-        for _round in range(TIE_ROUNDS):
-            base = mz.clone()
-            for k in tie_block:
-                tb = tie_boxes[k]
-                base._mark(0, tb.left, tb.bottom, tb.right, tb.top, -1)
-            order = sorted(SLICE_PORTS, key=lambda k: (by_net[k][0][1], by_net[k][0][0], k), reverse=True)
-            found = None
-            seen: set[tuple[str, ...]] = set()
-            for _ in range(SEARCH_ITERS):
-                if tuple(order) in seen:
-                    break
-                seen.add(tuple(order))
-                m, used, plan, victim = base.clone(), [], [], None
-                for n in order:
-                    for lane in lanes_for(n, used):
-                        m2 = m.clone()
-                        if attempt(m2, n, lane):
-                            m, used, plan = m2, used + [lane[0]], plan + [(n, lane)]
-                            break
-                    else:
-                        victim = n
-                        break
-                if victim is None:
-                    found = (m, plan)
-                    break
-                order.remove(victim)
-                order.insert(0, victim)
-            if found is None:
+        first_pin = mz.node(SLICE_PIN_PITCH, 0)[0]
+        pin_step = dbu(SLICE_PIN_PITCH) // STEP
+        edge = {(0, i, mz.j0) for i in range(first_pin, mz.i1 - first_pin + 1, pin_step)}
+        # Route the longest escapes first, then promote any net that could not reach the edge.
+        order = sorted(SLICE_PORTS, key=lambda n: (-max(y for _, y, _ in by_net[n]), n))
+        seen = set()
+        for _ in range(MAX_ROUTE_TRIES):
+            if tuple(order) in seen:
                 break
-            wires = []
-            for net_id, shp in found[0].shapes.items():
-                for sh in shp:
-                    if sh[0] == "wire" and sh[1] == 0:
-                        (i0_, j0_), (i1_, j1_) = sh[2], sh[3]
-                        h_ = dbu(M2_W / 2)
-                        wires.append(kdb.Box(min(i0_, i1_) * STEP - h_, min(j0_, j1_) * STEP - h_,
-                                             max(i0_, i1_) * STEP + h_, max(j0_, j1_) * STEP + h_))
-            gap_ = dbu(M2_SPACE + 0.01)
-            bad = {k for k, tb in enumerate(tie_boxes) if any(tb.enlarged(gap_, gap_).overlaps(w) for w in wires)}
-            if not bad:
+            seen.add(tuple(order))
+            trial = mz.clone()
+            for n in order:
+                for i, j in nodes[n]:
+                    trial.own(0, i * STEP * DBU - M2_W / 2, j * STEP * DBU - M2_W / 2,
+                              i * STEP * DBU + M2_W / 2, j * STEP * DBU + M2_W / 2, ids[n])
+                    trial.pad(0, (i, j), ids[n])
+            for n in order:
+                nid = ids[n]
+                exits = {e for e in edge if trial.owner[0][e[1] - trial.i0][0] in (0, nid)}
+                if not exits or not trial.route_net(nid, nodes[n], directed=True, exits=exits,
+                                                     exit_edge=(True, trial.j0)):
+                    order = [n] + [other for other in order if other != n]
+                    break
+            else:
                 break
-            tie_block |= bad
-            found = None
-        report = {"routed": {}, "failed": [], "pins": pins}
-        if found is None:
-            report["failed"] = list(SLICE_PORTS)
-            print(f"slice escape: no net order routed all ports in {SEARCH_ITERS} tries; last victim {order[0]}")
-        else:
-            mz, plan = found
-            for n, (lx, ltop) in plan:
-                top = mz.node(lx, ltop)
-                nodes_top = [mz.node(x, y) for x, y, _ in by_net[n]] + [top]
-                own = {l: kdb.Region() for l in (0, 1)}
-                for l, nid, b in own_boxes:
-                    if nid == n:
-                        own[l].insert(b)
-                self.draw_net(cell, mz, ids[n], nodes_top, own)
-                # the lane: Via2 on the stub, straight Metal3 down, Via2 on the pin the macro level meets
-                self.stack2(cell, top[0] * STEP * DBU, top[1] * STEP * DBU)
-                pin = (lx, y_pin * DBU)
-                self.seg(cell, L_METAL3, M3_W, lx, top[1] * STEP * DBU, *pin)
-                self.stack2(cell, *pin)
-                report["routed"][n] = len(by_net[n]) + 1
-                pins[n] = (round(lx, 3), round(y_pin * DBU, 3), 0)  # Metal2: the macro runs on down
-        report["dangling"] = sorted(n for n, v in self.slice_port_terms().items()
-                                    if len(v) == 1 and n not in SLICE_PORTS)
-        assert not report["failed"], f"bit_slice escape failed for {report['failed']}"
+        missing = [n for n in SLICE_PORTS if ids[n] not in trial.exits]
+        if missing:
+            raise RuntimeError(f"slice escape could not route {', '.join(missing)} in {len(seen)} route orders")
+        pins = {}
+        for n in SLICE_PORTS:
+            nid = ids[n]
+            own = {l: kdb.Region() for l in (0, 1)}
+            for l, key, b in own_boxes:
+                if key == n:
+                    own[l].insert(b)
+            self.draw_net(cell, trial, nid, nodes[n], own)
+            _, i, j = trial.exits[nid]
+            pins[n] = (round(i * STEP * DBU, 3), round(j * STEP * DBU, 3), 0)
         self.escape_pins["bit_slice"] = pins
-        self.escape_report["bit_slice"] = report
+        self.escape_report["bit_slice"] = {
+            "pins": pins,
+            "routed": {n: len(nodes[n]) + 1 for n in SLICE_PORTS},
+            "failed": [],
+            "dangling": sorted(n for n, v in self.slice_port_terms().items()
+                               if len(v) == 1 and n not in SLICE_PORTS),
+        }
 
     def slice_port_terms(self) -> dict[str, list[tuple[str, str]]]:
         """``{net: [(instance, port)]}`` for every non-supply net of ``bit_slice`` that is a port of the slice."""
@@ -2160,6 +2034,8 @@ class Gen:
         self.colpath_bottom = y + dbu(PACK_GAP)
         assert arr_h > 0
         self.route_bitlines(cell)
+        self.plan_slice_ties(cell)
+        tie_keepouts = self.slice_tie_keepouts()
         # the column-path cells route around the jogs (a cell is shared by the slice's instances of it)
         jogs = [kdb.Region(cell.shapes(self.li(lp))) for lp in (L_METAL2, L_METAL3)]  # Metal2 jogs, Metal3 lanes
         for ref in COLPATH_CELLS:
@@ -2168,6 +2044,8 @@ class Gen:
                 off = self.place_of["bit_slice"].get(inst.name)
                 if inst.ref == ref and off is not None:
                     cb = self.cells[ref].bbox().moved(off[0], off[1]).enlarged(dbu(1.0), dbu(1.0))
+                    extra.extend((layer, b.moved(-off[0], -off[1]))
+                                 for layer, b in tie_keepouts if b.overlaps(cb))
                     for layer, rg in enumerate(jogs):
                         for poly in (rg & kdb.Region(cb)).each():
                             extra.append((layer, poly.bbox().moved(-off[0], -off[1])))
@@ -2589,10 +2467,55 @@ class Gen:
                                "stub": "Metal2"})
             return True
 
+        # The slice has already reserved these tie-to-lane connections. Install
+        # them before routing the remaining supply stubs, just as the signal router
+        # treated their landings as fixed obstacles.
+        slice_ties = {}
+        slice_pitch = dbu(2 * bc.W_CELL)
+        for t in ties:
+            x, y = dbu(t["x"]), dbu(t["y"])
+            if not 0 <= x < arr_w:
+                continue
+            lx = self.slice_tie_landings.get((x % slice_pitch, y))
+            if lx is None:
+                continue
+            xs = round((x - x % slice_pitch + lx) * DBU, 3)
+            ri = next(i for i, rb in enumerate(regions) if rb.contains(kdb.Point(x, y)))
+            slice_ties[(t["x"], t["y"])] = (ri, t["net"], xs)
+        reserved: dict[int, set[tuple[str, float]]] = {}
+        for (_, y), (ri, net, _) in slice_ties.items():
+            reserved.setdefault(ri, set()).add((net, y))
+        for ri, plan in reserved.items():
+            heights = sorted(y for _, y in plan)
+            if any(b - a < LANE_W + M3_SPACE for a, b in zip(heights, heights[1:])):
+                raise RuntimeError("reserved column-path Metal4 lanes overlap")
+            for net in SUPPLY_NETS:
+                lanes[ri, net] = sorted(
+                    [y for n, y in plan if n == net]
+                    + [y for y in lanes[ri, net] if all(abs(y - ry) >= LANE_W + M3_SPACE for ry in heights)]
+                )
+        for (x, y), (ri, net, xs) in slice_ties.items():
+            stub = kdb.DBox(min(x, xs) - hp, y - hp, max(x, xs) + hp, y + hp)
+            pad = kdb.DBox(xs - hp, y - hp, xs + hp, y + hp)
+            if not obs.clear(net, stub) or not obs.clear3(pad):
+                raise RuntimeError(f"reserved rail landing for {net} tie at ({x}, {y}) overlaps routing")
+            self.box(rc, L_METAL2, stub.left, stub.bottom, stub.right, stub.top)
+            via(None, L_VIA2, L_METAL3, xs, y)
+            via(None, L_VIA3, L_METAL4, xs, y)
+            obs.add(net, stub)
+            obs.add_m3(pad)
+            state.via2_at.setdefault((ri, net, y), []).append(xs)
+            state.used.setdefault((ri, net), set()).add(y)
+
         for t in ties:
             net, x, y = t["net"], t["x"], t["y"]
             ri = next((i for i, rb in enumerate(regions) if rb.contains(kdb.Point(dbu(x), dbu(y)))), None)
             assert ri is not None, (net, x, y, [str(r) for r in regions])
+            if (x, y) in slice_ties:
+                _, _, xs = slice_ties[x, y]
+                self.tie_wiring.append({"net": net, "x": x, "y": y, "lane_y": y, "lane_x": xs,
+                                        "region": ri, "stub": "reserved Metal2"})
+                continue
             if not connect_pad_to_lane(net, x, y, ri, self.tie_wiring):
                 raise AssertionError(
                     f"no clear Metal2 stub for {net} tie at ({x}, {y}); "
