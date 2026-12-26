@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
-# Mint the macro layout record of issue #391 (LEF and GDS in one frame, supply LEF ports on the
-# Metal5 trunks): regenerate the macro GDS, socket descriptor and LEF, re-mint
-# layout/reports/erc-macro.json against the committed supply spec and layout/reports/drc-macro.json
-# at the signoff pin (generate-drc-macro.sh, #251), and write
-# layout/reports/macro-record-lef-frame.json. Earlier records (macro-record.json through
-# macro-record-supply-terminals.json) pin earlier GDS hashes and are append-only evidence -- they
+# Mint the macro layout record of the bitcell pSD change (issue #395, the bitcell's pSD.i finding): the
+# bitcell's pSD now encloses its pull-up gates by 0.30 um where they end at the channel
+# (spec/psd-enclosure-decision.md), so the array inside the macro changed. Regenerate the macro GDS, socket
+# descriptor and LEF, re-mint layout/reports/erc-macro.json against the committed supply spec and
+# layout/reports/drc-macro.json at the signoff pin (generate-drc-macro.sh, #251), and write
+# layout/reports/macro-record-bitcell-psd.json. Earlier records (macro-record.json through
+# macro-record-lef-frame.json) pin earlier GDS hashes and are append-only evidence -- they
 # are not rewritten. The LEF is written by the signoff-pinned klt. `layout/verify.sh` step 9 reads
-# this record. Run from anywhere:
+# this record. The PDK-native DRC records of the same layout are minted by generate-drc-native.sh
+# (OUT_PREFIX=layout/reports/drc-native-395). Run from anywhere:
 #
-#     ./layout/reports/generate-macro-lef-frame.sh
+#     ./layout/reports/generate-macro-bitcell-psd.sh
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -112,8 +114,8 @@ for net_entry in erc["nets"]:
 
 print(json.dumps({
     "generator_command": "uv run --with klayout python3 layout/sram_256x32/generate.py",
-    "record_command": "./layout/reports/generate-macro-lef-frame.sh",
-    "issue": 391,
+    "record_command": "./layout/reports/generate-macro-bitcell-psd.sh",
+    "issue": 395,
     "lef_klt_version": json.load(open(f"{w}/lef.json"))["provenance"]["klt_version"],
     "gds": {f"{D}/macro.gds": sha(f"{D}/macro.gds")},
     "lef": {f"{D}/macro.lef": sha(f"{D}/macro.lef")},
@@ -200,5 +202,5 @@ print(json.dumps({
     "klt_version": subprocess.run(["klt", "--version"], capture_output=True, text=True).stdout.strip(),
 }, indent=2))
 PYEOF
-mv "$WORK/record.json" layout/reports/macro-record-lef-frame.json
-echo "record written to layout/reports/macro-record-lef-frame.json"
+mv "$WORK/record.json" layout/reports/macro-record-bitcell-psd.json
+echo "record written to layout/reports/macro-record-bitcell-psd.json"
