@@ -12,8 +12,8 @@ Bitcell layout for the SG13G2 6T SRAM (issue #27) and the macro layout generator
 | Re-mint the evidence reports | `./layout/reports/generate.sh` |
 | Generator tests (CI runs these: `layout-tests` in `ci.yml`; the slow macro tests in `layout-macro-tests.yml`, on `main` and PRs touching the macro) | `cd layout/bitcell && uv run --with pytest --with klayout pytest test_bitcell.py` |
 
-| Regenerate the macro GDS, socket descriptor | `uv run --with klayout python3 layout/sram_256x32/generate.py` |
-| Re-mint the current macro record (`macro-record-lef-frame.json`), GDS, socket, LEF, DRC and ERC (~10 min, runs `klt extract`, `klt drc` and `klt erc`) | `./layout/reports/generate-macro-lef-frame.sh` |
+| Regenerate the fan-out candidate GDS and socket | `uv run --with klayout==0.30.12 python3 layout/sram_256x32/generate.py` |
+| Mint the fan-out candidate views and extraction, DRC and ERC evidence | `./layout/reports/generate-macro-fanout.sh` |
 | Check `macro.lef` against `macro.gds` (frame, drawn ports, supply ports open from above; seconds, no klt or PDK) | `cd layout/sram_256x32 && uv run --with pytest --with klayout pytest -q test_lef_frame.py` |
 | Regenerate the macro supply spec (`macro.supply.json`, from the generator constants) | `uv run --with klayout python3 layout/sram_256x32/supply_spec.py` |
 | Check the macro supply spec is current (read-only; what `verify.sh` step 12 and the ERC mint run first) | `uv run --with klayout python3 layout/sram_256x32/supply_spec.py --check` |
@@ -30,6 +30,7 @@ The same rule removed the per-stage scripts whose records no longer match the co
 - `generate-macro-decoder.sh`: `git show 50289f1:layout/reports/generate-macro-decoder.sh` (superseded by `generate-macro-blbm.sh`; its #105 record stays as evidence of that older layout)
 - `generate-macro-blbm.sh`: `git show 58a3959:layout/reports/generate-macro-blbm.sh` (superseded by `generate-macro-supply-terminals.sh`; its #159 record stays as evidence of that older layout)
 - `generate-macro-supply-terminals.sh`: `git show 54ef18f:layout/reports/generate-macro-supply-terminals.sh` (superseded by `generate-macro-lef-frame.sh`, #391; its #231 record stays as evidence of that older layout)
+- The #391 LEF-frame evidence uses the generator at `c85d35e`. The #107 candidate views live in `layout/sram_256x32/fanout/` and have their own reports.
 
 Friction filed: 2AMLogic/klayout-tools#4605 (`.include` path with a hyphen truncated in `klt lvs`; the tile reference is inlined as a workaround).
 

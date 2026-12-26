@@ -18,7 +18,7 @@ import pytest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import generate as g  # noqa: E402
 
-LEF = os.path.join(g.HERE, "macro.lef")
+LEF = os.path.join(g.FANOUT_DIR, "macro.lef")
 
 
 @cache
@@ -46,7 +46,7 @@ def test_deterministic(tmp_path):
 
 def test_committed_gds_is_current(tmp_path):
     generated = _bytes(_cached_build()[0], tmp_path / "c.gds")
-    assert generated == Path(g.GDS_PATH).read_bytes()
+    assert generated == Path(g.FANOUT_GDS_PATH).read_bytes()
 
 
 def test_bitcell_count_and_top():
@@ -695,6 +695,40 @@ def test_decoder_trace_has_teeth_via2():
 
 
 # ---- the macro-level fan-out between the blocks (issue #107) ---------------------
+def test_slice_escape_connects_each_port_and_reserves_body_ties():
+    """Probe the repeated cell before routing the macro, including both PRE_B gates."""
+    gen = g.Gen()
+    cell = gen.bit_slice()
+    assert all(not report["failed"] for report in gen.leaf_report.values())
+    ties = gen.ties(cell)
+    assert len(gen.slice_tie_landings) == len(ties)
+    for layer, keepout in gen.slice_tie_keepouts():
+        if layer == 1:
+            # The reserved stack has not been drawn yet. There must be room for its full landing.
+            metal = gen.cell_shapes(cell, g.L_METAL3)
+            clearance = g.dbu(g.M3_SPACE) - 1
+            assert (metal & kdb.Region(keepout.enlarged(clearance, clearance))).is_empty()
+
+    cell.flatten(True)
+    probe = _probe_nets(gen.layout, cell)
+    ids = {n: probe("m2", x, y) for n, (x, y, _) in gen.escape_pins["bit_slice"].items()}
+    assert set(ids) == set(g.SLICE_PORTS)
+    assert None not in ids.values() and len(set(ids.values())) == len(ids)
+    for inst in gen.nl["bit_slice"].insts:
+        if inst.ref not in g.COLPATH_CELLS:
+            continue
+        dx, dy = gen.place_of["bit_slice"][inst.name]
+        for port, n in zip(gen.nl[inst.ref].ports, inst.nets):
+            if n not in ids and n != "DOUTB":
+                continue
+            x, y = gen.terminal(inst.ref, port)
+            device = probe("m1", x + dx * g.DBU, y + dy * g.DBU)
+            if n == "DOUTB":
+                assert device is not None and device not in ids.values()
+            else:
+                assert device == ids[n], (inst.name, port, n)
+
+
 def _slice_probes(gen, net_name, i):
     """The probe points of ``net_name`` that lie in slice ``i``."""
     w = 2 * g.bc.W_CELL

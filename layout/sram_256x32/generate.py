@@ -7,8 +7,8 @@ The 256 x 32 macro is organised mux-2 (``design/macro/README.md``): 128 rows x
 
     uv run --with klayout python3 layout/sram_256x32/generate.py
 
-Output (byte-stable; GDS timestamps are disabled): ``layout/sram_256x32/macro.gds``
-and ``layout/sram_256x32/macro.socket.json`` (the socket descriptor that
+Output (byte-stable; GDS timestamps are disabled): ``layout/sram_256x32/fanout/macro.gds``
+and ``layout/sram_256x32/fanout/macro.socket.json`` (the socket descriptor that
 ``klt lef-abstract`` consumes), both in the LEF frame: macro bbox lower-left at (0, 0) (``write_gds``).
 
 What is drawn
@@ -95,8 +95,9 @@ whole macro (``flat_nets``), so it is dangling by design, and recorded as such i
 
 What is NOT drawn (disclosed, not hidden)
 -----------------------------------------
-No signal routing between blocks and none to the pins (#95): the fan-out between blocks (4) and the pins (5). The ``VDD``/``VSS`` Metal2 squares are not
-connected to the rails (#108) and are not declared as ports: the supply ports are the Metal5 trunks (#391). Every leaf-cell net and every periphery supply D/S terminal (#231) is drawn. The array
+Signal routing to the pins is pending (#108). The ``VDD``/``VSS`` Metal2 squares remain detached (#108).
+The supply ports are on the Metal5 trunks (#391). Every leaf-cell net and every periphery supply D/S
+terminal (#231) is drawn. The array
 interface (wordlines, bit lines) is routed; the macro is placed, tapped and supplied, not fully
 signal-connected. LVS (#30) and power delivery checks (#31) are the checks that must be run once routing exists.
 
@@ -140,6 +141,9 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 NETLIST = os.path.join(ROOT, "design", "macro", "macro.spice")
 GDS_PATH = os.path.join(HERE, "macro.gds")
 SOCKET_PATH = os.path.join(HERE, "macro.socket.json")
+FANOUT_DIR = os.path.join(HERE, "fanout")
+FANOUT_GDS_PATH = os.path.join(FANOUT_DIR, "macro.gds")
+FANOUT_SOCKET_PATH = os.path.join(FANOUT_DIR, "macro.socket.json")
 TOP = "macro"
 
 _spec = importlib.util.spec_from_file_location(
@@ -253,6 +257,7 @@ SLICE_PORTS = ("PRE_B", "DOUT", "SEL0", "SEL1", "SAE", "DIN", "WE", "SEL0B", "SE
 SLICE_PIN_X0 = 0.15
 SLICE_PIN_PITCH = 0.50  # um, 10 maze steps and greater than M2_W + M2_SPACE
 TIE_LANDING_REACH = 0.50  # um sideways search from a column-path tie pad
+TIE_CLEARANCE_ALLOWANCE = 3 * GRID  # dbu, leaves one grid beyond the rail check's 0.01 um allowance
 # Ports the macro-level fan-out brings out of each periphery block, and the edge it brings them out on.
 # ``row_decoder``'s ``A[6:0]`` are the latched address bits ``AL[7:1]``; ``control``'s ``A0L`` is ``AL[0]``.
 BLOCK_ESCAPES = {
@@ -734,7 +739,7 @@ class Gen:
         self.hier_terms: dict[str, dict[str, list[tuple[float, float]]]] = {}
         # macro-level fan-out (issue #107): the escape pin each block port was brought out to, in the cell's own
         # frame, and the per-cell escape report
-        self.escape_pins: dict[str, dict[str, tuple[float, float]]] = {}
+        self.escape_pins: dict[str, dict[str, tuple[float, float, int]]] = {}
         self.escape_report: dict[str, dict] = {}
         self.fanout_report: dict = {}
 
@@ -1314,7 +1319,7 @@ class Gen:
         """
         h = dbu(VIA_PAD / 2)
         pitch = dbu(2 * bc.W_CELL)
-        clearance = dbu(M2_SPACE + GRID * DBU)
+        clearance = dbu(M2_SPACE) + TIE_CLEARANCE_ALLOWANCE
         metal2 = self.cell_shapes(cell, L_METAL2)
         metal3 = self.cell_shapes(cell, L_METAL3)
         existing_vias = self.via_centres(cell)
@@ -1391,7 +1396,8 @@ class Gen:
             for d in (-dbu(pitch), dbu(pitch)):  # ... and everything in the neighbouring slices
                 blocked += [(l, b) for b in self.boxes_of(flat.moved(d, 0), win)]
         for layer, pad in self.slice_tie_keepouts():
-            blocked.extend((layer, pad.moved(shift, 0)) for shift in (-dbu(pitch), 0, dbu(pitch)))
+            blocked.extend((layer, pad.enlarged(TIE_CLEARANCE_ALLOWANCE, TIE_CLEARANCE_ALLOWANCE).moved(shift, 0))
+                           for shift in (-dbu(pitch), 0, dbu(pitch)))
         vias.extend((x * DBU, y * DBU) for (_, y), x in self.slice_tie_landings.items())
         vias += self.via_centres(cell, recursive=False)
         vias += [(x + s * pitch, y) for x, y in list(vias) for s in (-1, 1)]
@@ -1538,7 +1544,6 @@ class Gen:
         These are the points the fan-out has to join: a transistor terminal in each block and, for a net that
         reaches the array, in every one of the 32 slices. The connectivity test probes *these*, not the escape
         pins, so a route that stops short inside a block cannot pass it."""
-        sl_w = dbu(2 * bc.W_CELL)
         out: dict[str, list[tuple[float, float]]] = {}
 
         def add(net: str, t: tuple[float, float], dx: int, dy: int) -> None:
@@ -1549,7 +1554,7 @@ class Gen:
                 continue
             m = re.fullmatch(r"XS\[(\d+)\]", inst.name)
             if m:
-                sx = int(m.group(1)) * sl_w
+                sx, sy = self.place_of[TOP][inst.name]
                 port_net = dict(zip(self.nl[inst.ref].ports, inst.nets))
                 for ci in self.nl["bit_slice"].insts:
                     off = self.place_of["bit_slice"].get(ci.name)
@@ -1558,7 +1563,7 @@ class Gen:
                     for port, n in zip(self.nl[ci.ref].ports, ci.nets):
                         t = self.terminal(ci.ref, port) if n in port_net else None
                         if t is not None and not excluded_net(port_net[n]):
-                            add(port_net[n], t, off[0] + sx, off[1])
+                            add(port_net[n], t, off[0] + sx, off[1] + sy)
             else:
                 dx, dy = self.place_of[TOP][inst.ref]
                 for port, n in zip(self.nl[inst.ref].ports, inst.nets):
@@ -2044,7 +2049,7 @@ class Gen:
                 off = self.place_of["bit_slice"].get(inst.name)
                 if inst.ref == ref and off is not None:
                     cb = self.cells[ref].bbox().moved(off[0], off[1]).enlarged(dbu(1.0), dbu(1.0))
-                    extra.extend((layer, b.moved(-off[0], -off[1]))
+                    extra.extend((layer, b.enlarged(TIE_CLEARANCE_ALLOWANCE, TIE_CLEARANCE_ALLOWANCE).moved(-off[0], -off[1]))
                                  for layer, b in tie_keepouts if b.overlaps(cb))
                     for layer, rg in enumerate(jogs):
                         for poly in (rg & kdb.Region(cb)).each():
@@ -2867,14 +2872,30 @@ def write_gds(layout: kdb.Layout, path: str) -> None:
     out.write(path, save_options())
 
 
+def write_socket(gen: Gen, top: kdb.Cell, path: str) -> None:
+    with open(path, "w") as f:
+        json.dump(socket(gen, top), f, indent=2)
+        f.write("\n")
+
+
 def main() -> None:
-    out = sys.argv[1] if len(sys.argv) > 1 else GDS_PATH
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Build the fan-out candidate macro")
+    parser.add_argument("gds", nargs="?", default=FANOUT_GDS_PATH)
+    parser.add_argument("--socket", dest="socket_path")
+    args = parser.parse_args()
+    out = os.path.abspath(args.gds)
+    socket_path = args.socket_path
+    if out == GDS_PATH or (socket_path and os.path.abspath(socket_path) == SOCKET_PATH):
+        parser.error("choose a candidate output path outside the signoff views")
+    if out == FANOUT_GDS_PATH:
+        os.makedirs(FANOUT_DIR, exist_ok=True)
+        socket_path = socket_path or FANOUT_SOCKET_PATH
     layout, gen, top = build()
     write_gds(layout, out)
-    if out == GDS_PATH:
-        with open(SOCKET_PATH, "w") as f:
-            json.dump(socket(gen, top), f, indent=2)
-            f.write("\n")
+    if socket_path:
+        write_socket(gen, top, socket_path)
     bb = top.dbbox()
     print(f"wrote {out}")
     print(f"macro bbox: {bb.width():.3f} x {bb.height():.3f} um  ({bb.width() * bb.height():.1f} um^2)")

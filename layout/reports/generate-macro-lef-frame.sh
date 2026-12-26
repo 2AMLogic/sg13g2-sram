@@ -24,6 +24,10 @@ import json, sys
 sys.path.insert(0, ".")
 import generate as g, rails_check as rc
 
+if hasattr(g, "FANOUT_DIR"):
+    sys.exit("Reproduce the #391 signoff views from the #391 revision (c85d35e). "
+             "Use generate-macro-fanout.sh to mint the candidate from this revision.")
+
 layout, gen, top = g.build()
 g.write_gds(layout, g.GDS_PATH)
 with open(g.SOCKET_PATH, "w") as f:
