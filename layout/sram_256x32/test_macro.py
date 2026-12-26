@@ -40,8 +40,13 @@ def _bytes(layout, path):
 
 
 def test_deterministic(tmp_path):
+    """Two independent generations serialize to the same bytes: this session's build against a second build, or
+    against the GDS a caller names in ``MACRO_DETERMINISM_GDS`` -- one its own ``generate.py`` run wrote
+    (``layout/verify.sh`` step 6). A named file must be readable and must match; nothing falls back to a build."""
     first = _bytes(_cached_build()[0], tmp_path / "a.gds")
-    assert first == _bytes(g.build()[0], tmp_path / "b.gds")
+    supplied = os.environ.get("MACRO_DETERMINISM_GDS")
+    second = Path(supplied).read_bytes() if supplied is not None else _bytes(g.build()[0], tmp_path / "b.gds")
+    assert first == second
 
 
 def test_committed_gds_is_current(tmp_path):
