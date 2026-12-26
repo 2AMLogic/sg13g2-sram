@@ -35,10 +35,14 @@ Leaf-cell signal nets (issue #104)
 ``MazeRouter`` is the net-aware router the periphery nets are drawn with: a two-layer (Metal2 vertical-
 preferred, Metal3 horizontal-preferred, joined by Via2) maze on a 0.05 um lattice. Wires are M2.a wide, a
 net keeps M2.b / M3.b to every other net's shape (and V2.b between vias), and nets cross on different layers.
+Each terminal carries a VIA_PAD Metal2 square under its Via1 and each Via2 a PAD square on both layers
+(issue #395: the PDK deck's endcap rules M2.c1 / M3.c1 / V2.c1 need 0.05 of metal beyond a via on both
+sides of one axis, and its area rules M2.d / M3.d need 0.144 um2 of metal where nothing else joins the pad).
 ``flat_nets`` resolves the hierarchical nets of ``design/macro/macro.spice`` to flat nets per instance path
 (supply, bit-line and wordline nets flagged as excluded). Every net with two or more D/G/S terminals inside
 ``inv``, ``inv_x4``, ``dlatch``, ``nand2/3/4``, ``nor2``, ``precharge``, ``column_mux``, ``sense_amp`` and
-``write_driver`` is joined: Via1 on the terminal's Metal1, then the router. The routes stay inside the cell
+``write_driver`` is joined: Via1 on the terminal's Metal1 pad (an M1_PAD square each D/S/G terminal carries,
+M1.d), then the router. The routes stay inside the cell
 bounding box. The column-path cells are routed after the bit-line jogs and lanes, which are obstacles to them;
 the other cells are packed ``LEAF_PACK_GAP`` apart to leave room. ``leaf_report`` lists, per cell, the nets
 routed, the nets with one terminal, the nets excluded by rule and the nets the router could not join.
@@ -83,7 +87,8 @@ Metal1-Metal3 or Via1-Via3 there; only Metal4 crosses it.
 * **Periphery**: each device's tie Metal1 pad carries a Via1 and a Metal2 pad. A Metal2 stub,
   clear of the signal Metal2/Metal3, runs from it to a Via2/Metal3 pad/Via3 on the nearest Metal4
   lane of its net inside the same floorplan region (lanes every ``RAIL_LANE_PITCH``, VDD/VSS
-  interleaved); lanes reach the trunk through a Via4. Where the Metal2 around a tie is taken by the leaf-cell
+  interleaved); lanes reach the trunk through a Via4. Every stack landing (Via2 / Via3 / Via4) draws a
+  ``PAD`` square on each of its metals (issue #395). Where the Metal2 around a tie is taken by the leaf-cell
   nets, the stub leaves on Metal3 from a Via2 on the tie's pad, or is maze-routed (``tie_maze``) to a Via3 on
   the lane; ``tie_wiring`` records which. Each placed periphery D/S terminal whose resolved flat net in
   ``macro.spice`` is ``VDD`` or ``VSS`` (across repeated instances, independent of device polarity) is joined to
@@ -145,8 +150,15 @@ LAYER_NAMES[L_METAL5] = "Metal5"
 LAYER_NAMES[L_METAL5_LBL] = "Metal5_text"
 
 VIA = 0.19  # V1.a / V2.a / V3.a: fixed 0.19 square
-VIA_ENC = 0.05  # metal enclosure of a via, kept at 0.05 on all sides (deck minimum is smaller)
-VIA_PAD = VIA + 2 * VIA_ENC  # 0.29
+VIA_ENC = 0.05  # M*.c1 / V*.c1: endcap enclosure of a via, kept at 0.05 on all sides (the rule needs it on both
+# sides of one axis; the deck's plain enclosure M*.c / V*.c is smaller)
+VIA_PAD = VIA + 2 * VIA_ENC  # 0.29: a Via1 landing's Metal2 pad, merged with the net's wire (M2.d needs more only
+# where nothing else joins the pad)
+PAD = 0.40  # Metal2-5 pad of a Via2 / Via3 / Via4 landing, alone if no wire joins it: >= sqrt(M2.d..M5.d 0.144) = 0.38
+# with margin, and VIA_PAD of endcap on every side
+M1_PAD = 0.32  # Metal1 pad of a device terminal or a Via1 landing: >= sqrt(M1.d 0.09) = 0.30 with margin, and
+# VIA_PAD of endcap on every side
+TIE_ACT = 0.36  # tie Activ square: >= sqrt(Act.d 0.122) = 0.349 with margin
 LANE_W = 0.40  # Metal4 lane
 RAIL_LANE_PITCH = 4.0  # um between lanes of one net inside a region (VDD and VSS interleave at pitch / 2)
 TRUNK_W = 0.80  # Metal5 trunk
@@ -168,8 +180,6 @@ M1_MIN_W = 0.16  # M1.a: minimum Metal1 width
 M1_SPACE = 0.18  # M1.b: minimum Metal1 space or notch
 V1 = 0.19  # V1.a: Via1 is a fixed 0.19 square
 V1_SPACE = 0.22  # V1.b: minimum Via1 spacing (enforced on fallback supply landings; klt drc checks everywhere)
-M1_ENC_V1 = 0.01  # V1.c: Metal1 enclosure of Via1
-M1_V1_PAD = V1 + 2 * M1_ENC_V1  # 0.21: Metal1 landing pad for a Via1 on a 0.20 wire
 M2_W = 0.20  # M2.a
 M2_SPACE = 0.21  # M2.b
 V2 = 0.19  # V2.a
@@ -182,14 +192,23 @@ LANE_PITCH = 0.42  # Metal2 lane pitch in the wordline gap (>= M2_W + M2_SPACE)
 TRACK_OFFSET = 0.5  # first private track above its decoder terminal row
 LANE_MARGIN = 1.0  # um clear of the decoder edge / the array edge
 WL_PAD_X = -0.25  # x of the wordline contact column, left of the array edge
+WL_PAD_LEN = 0.80  # Metal2 of the wordline contact column (M2_W wide, the array-side lanes 0.21 away): >= M2.d / M2_W
 BL_VIA_Y = -0.15  # y of the Via1 stack under each bit-line stripe
 WL_FANOUT_GAP = round(2 * LANE_MARGIN + (ROWS - 1) * LANE_PITCH, 3)  # decoder-to-array gap
 STUB_W = M2_W  # Metal2 stub from a tie to its lane
+# a device's gate landing sits above its D/S terminal pads: the pads' half sizes plus M1_SPACE (Metal1) or M2_SPACE
+# (Metal2, the same sum), with a margin
+GATE_TERM_CLEAR = round(M1_PAD + M1_SPACE + 0.05, 3)  # 0.55: gate landing centre above the D/S terminal centre
+GATE_BAR_CLEAR = round(-(bc.CO_ENC_ACT - bc.CO_ENC_M1) + M1_SPACE + 0.02 + M1_PAD / 2, 3)  # 0.34: above the Activ top
 
 # ---- signal router (issue #104) ----
 STEP = 50  # dbu: routing lattice pitch (0.05 um); wires are M2_W wide, centred on lattice nodes
 WRONG_WAY = 4  # cost of a lattice step against a layer's preferred direction (Metal2 vertical, Metal3 horizontal)
-MAX_ROUTE_TRIES = 12  # orderings tried per cell before a net is reported undrawn
+MAX_ROUTE_TRIES = 30  # orderings tried per cell before a net is reported undrawn (issue #395: the via pads need more room)
+MAX_EXPANSIONS = 400_000  # lattice nodes one search may settle before it is treated as cut off (an unreachable goal would
+# otherwise settle the whole cell, and the rip-up orderings would each pay for it again)
+ROUTE_MARGIN = 0.30  # um outside the devices' bbox a routed cell's wires may use (not the column path: its cells abut at the
+# slice pitch, SLICE_MARGIN apart); the cell's bbox grows by what is drawn there, and the parent packs that bbox
 VIA_COST = 16  # lattice steps a Via2 is worth (0.8 um): hopping layers for a short run is never worth it, so vias stay V2.b apart
 LEAF_ROUTED = ("inv", "inv_x4", "dlatch", "nand2", "nand3", "nand4", "nor2",
                "precharge", "column_mux", "sense_amp", "write_driver", "wl_driver")
@@ -202,7 +221,7 @@ COLPATH_CELLS = ("precharge", "column_mux", "sense_amp", "write_driver")
 BLBM_CROSSING_CLEAR = M3_W + M3_SPACE  # M3.a + M3.b: Metal3 room a bit-line jog's lane must leave under a ``BLBM`` terminal band for the crossing ``route_leaf`` joins the net with
 BLBM_JOGLANE_CLEAR = M2_W / 2 + M2_SPACE  # M2.a/2 + M2.b: how far right of the jog's own M2 terminal column the ``BLBM`` reserve starts (the reserve blocks a jog's lane landing, never its descent)
 SUPPLY_NETS = ("VDD", "VSS")
-TIE_MAZE_REACH = ((8.0, 5.0), (20.0, 10.0), (40.0, 16.0))  # um half-width / half-height of the tie maze window, smallest first
+TIE_MAZE_REACH = ((8.0, 5.0), (20.0, 10.0), (40.0, 16.0), (80.0, 40.0))  # um half-width / half-height of the tie maze window, smallest first
 
 
 def dbu(v: float) -> int:
@@ -215,6 +234,8 @@ def snap(v: float) -> float:
 
 
 KEEP = dbu(M2_SPACE + M2_W / 2)  # centre-line keep-out around another net's Metal2/Metal3 shape (M2.b / M3.b)
+VIA_REACH = dbu(PAD + M2_SPACE) // STEP  # Chebyshev reach of a Via2 on the lattice: two PADs stay M2.b apart
+PREACH = dbu(PAD / 2 + M2_SPACE)  # keep-out of a via's centre-line around another net's shape: its PAD stays M2.b away
 
 
 # ---------------------------------------------------------------------------
@@ -348,7 +369,9 @@ class MazeRouter:
     Wires are ``M2_W`` wide and centred on lattice nodes ``STEP`` apart. Every committed shape marks the nodes
     within ``KEEP`` of it as that net's (``owner`` = net id); a node claimed by two nets is blocked for both
     (-1), so a wire of another net never comes within the M2.b / M3.b spacing, and two nets cross only by using
-    different layers. Vias keep a Chebyshev distance of ``KEEP`` from one another. Terminals are Metal2 pads."""
+    different layers. A via draws a ``PAD`` square on both layers, so it is placed only where a node and its
+    ``PREACH`` surroundings are free of every other net on both layers (``powner``), and vias keep a Chebyshev
+    distance of ``VIA_REACH`` from one another whatever their net. Terminals are Metal2 pads."""
 
     def __init__(self, left: int, bottom: int, right: int, top: int) -> None:
         h = dbu(M2_W / 2)
@@ -356,6 +379,7 @@ class MazeRouter:
         self.j0, self.j1 = -(-(bottom + h) // STEP), (top - h) // STEP
         self.nx, self.ny = self.i1 - self.i0 + 1, self.j1 - self.j0 + 1
         self.owner = [[[0] * self.ny for _ in range(self.nx)] for _ in range(2)]
+        self.powner = [[[0] * self.ny for _ in range(self.nx)] for _ in range(2)]
         self.via_near: set[tuple[int, int]] = set()
         self.shapes: dict[int, list[tuple]] = {}  # net id -> [("wire", layer, a, b) | ("via", node)]
 
@@ -363,37 +387,51 @@ class MazeRouter:
     def node(x: float, y: float) -> tuple[int, int]:
         return math.floor(dbu(x) / STEP + 0.5), math.floor(dbu(y) / STEP + 0.5)  # ties round up in every frame
 
+    @staticmethod
+    def via_box(node: tuple[int, int]) -> tuple[int, int, int, int]:
+        """dbu box of the PAD square a via at ``node`` draws."""
+        i, j = node
+        h = dbu(PAD / 2)
+        return i * STEP - h, j * STEP - h, i * STEP + h, j * STEP + h
+
     def inside(self, i: int, j: int) -> bool:
         return self.i0 <= i <= self.i1 and self.j0 <= j <= self.j1
 
-    def _mark(self, layer: int, x0: int, y0: int, x1: int, y1: int, net: int) -> None:
-        """Claim every node whose centre-line would sit within KEEP of the dbu rectangle."""
-        lo_i, hi_i = (x0 - KEEP) // STEP + 1, -(-(x1 + KEEP) // STEP) - 1
-        lo_j, hi_j = (y0 - KEEP) // STEP + 1, -(-(y1 + KEEP) // STEP) - 1
-        own = self.owner[layer]
+    def _mark(self, own: list[list[int]], x0: int, y0: int, x1: int, y1: int, net: int, reach: int = KEEP) -> None:
+        """On one layer's map (``owner``: wires, reach ``KEEP``; ``powner``: via PADs, reach ``PREACH``), claim every
+        node whose centre-line would sit within ``reach`` of the dbu rectangle."""
+        lo_i, hi_i = (x0 - reach) // STEP + 1, -(-(x1 + reach) // STEP) - 1
+        lo_j, hi_j = (y0 - reach) // STEP + 1, -(-(y1 + reach) // STEP) - 1
         for i in range(max(lo_i, self.i0), min(hi_i, self.i1) + 1):
             col = own[i - self.i0]
             for j in range(max(lo_j, self.j0), min(hi_j, self.j1) + 1):
                 o = col[j - self.j0]
                 col[j - self.j0] = net if (o == 0 or o == net) and net > 0 else -1
 
+    def _claim(self, layer: int, x0: int, y0: int, x1: int, y1: int, net: int) -> None:
+        """A shape of ``net`` (dbu box) on ``layer``: its wire keep-out on the wire map and its via keep-out on the via map."""
+        self._mark(self.owner[layer], x0, y0, x1, y1, net)
+        self._mark(self.powner[layer], x0, y0, x1, y1, net, PREACH)
+
     def block(self, layer: int, x0: float, y0: float, x1: float, y1: float) -> None:
         """A hard obstacle (um box) on one layer, for every net."""
-        self._mark(layer, dbu(x0), dbu(y0), dbu(x1), dbu(y1), -1)
+        self._claim(layer, dbu(x0), dbu(y0), dbu(x1), dbu(y1), -1)
 
     def own(self, layer: int, x0: float, y0: float, x1: float, y1: float, net: int) -> None:
         """Give ``net`` the nodes a wire could occupy inside its own shape (um box) on one layer: a wire there adds no
         geometry, so another net's keep-out around the shape does not apply to it."""
         h = M2_W / 2
-        for i in range(max(-(-dbu(x0 + h) // STEP), self.i0), min(dbu(x1 - h) // STEP, self.i1) + 1):
-            for j in range(max(-(-dbu(y0 + h) // STEP), self.j0), min(dbu(y1 - h) // STEP, self.j1) + 1):
-                if self.owner[layer][i - self.i0][j - self.j0] in (0, -1, net):
-                    self.owner[layer][i - self.i0][j - self.j0] = net
+        for own in (self.owner, self.powner):
+            for i in range(max(-(-dbu(x0 + h) // STEP), self.i0), min(dbu(x1 - h) // STEP, self.i1) + 1):
+                for j in range(max(-(-dbu(y0 + h) // STEP), self.j0), min(dbu(y1 - h) // STEP, self.j1) + 1):
+                    if own[layer][i - self.i0][j - self.j0] in (0, -1, net):
+                        own[layer][i - self.i0][j - self.j0] = net
 
     def pad(self, layer: int, node: tuple[int, int], net: int) -> None:
-        h = dbu(M2_W / 2)
+        """Claim the nodes around a terminal (its Metal2 landing is a VIA_PAD square)."""
+        h = dbu(VIA_PAD / 2)
         i, j = node
-        self._mark(layer, i * STEP - h, j * STEP - h, i * STEP + h, j * STEP + h, net)
+        self._claim(layer, i * STEP - h, j * STEP - h, i * STEP + h, j * STEP + h, net)
 
     def connect(self, net: int, tree: set[tuple[int, int, int]], goals: set[tuple[int, int, int]],
                 toward: tuple[int, int] | None = None):
@@ -403,11 +441,13 @@ class MazeRouter:
         direction, for a net of many terminals: the Manhattan distance to a node never overestimates a path to it (a
         lattice step costs at least 1), so the path found is still a cheapest one. Left at ``None`` the heuristic is
         0 and this *is* Dijkstra over the goal set. ``toward`` aims at *the one* goal: that heuristic is admissible
-        only for the node it aims at, so an aimed call must pass ``goals == {(0, *toward)}`` — with other goals in
-        the set a first-popped goal can cost more than the cheapest path, and the call is rejected."""
+        only for the node it aims at, so an aimed call passes ``goals == {(0, *toward)}`` — with other goals in
+        the set a first-popped goal can cost more than the cheapest path. ``route_net`` adds such goals (``alt``:
+        the child cell's own shapes of the net, inside the child); without them the aimed and the unaimed search
+        must agree, which ``test_router_aimed_and_unaimed_searches_agree`` checks."""
         import heapq
 
-        assert toward is None or goals == {(0, *toward)}, (toward, goals)
+        assert toward is None or (0, *toward) in goals, (toward, goals)
 
         aimed = toward is not None
         gi, gj = toward if aimed else (0, 0)
@@ -418,12 +458,17 @@ class MazeRouter:
         heap = [((abs(i - gi) + abs(j - gj)) if aimed else 0, 0, l, i, j) for l, i, j in sorted(tree)]
         heapq.heapify(heap)
         owner, i0, i1, j0, j1 = self.owner, self.i0, self.i1, self.j0, self.j1
+        powner = self.powner
         via_near = self.via_near
         big = 1 << 30
+        budget = MAX_EXPANSIONS  # a search that has spread this far and found nothing is treated as cut off
         while heap:
             _, d, l, i, j = heapq.heappop(heap)
             if d > dist.get((l, i, j), big):
                 continue
+            budget -= 1
+            if budget < 0:
+                return None
             if (l, i, j) in goals:
                 path = [(l, i, j)]
                 while path[-1] in prev:
@@ -437,9 +482,9 @@ class MazeRouter:
                     o = own[i2 - i0][j2 - j0]
                     if o == 0 or o == net:
                         nxt.append((c, l, i2, j2))
-            if (i, j) not in via_near:
-                o = owner[1 - l][i - i0][j - j0]
-                if o == 0 or o == net:
+            if (i, j) not in via_near:  # the via's PAD needs its PREACH surroundings free of other nets on both layers
+                o = powner[0][i - i0][j - j0]
+                if (o == 0 or o == net) and powner[l][i - i0][j - j0] in (0, net):
                     nxt.append((VIA_COST, 1 - l, i, j))
             for c, l2, i2, j2 in nxt:
                 n2 = (l2, i2, j2)
@@ -456,11 +501,12 @@ class MazeRouter:
         for (l, i, j), (l2, i2, j2) in zip(path, path[1:]):
             if l != l2:
                 out.append(("via", (i, j)))
-                near = dbu(V2 + V2_SPACE) // STEP  # Chebyshev reach of a Via2 on the lattice
-                for di in range(-near, near + 1):
-                    for dj in range(-near, near + 1):
+                for di in range(-VIA_REACH, VIA_REACH + 1):
+                    for dj in range(-VIA_REACH, VIA_REACH + 1):
                         self.via_near.add((i + di, j + dj))
-                self.pad(1 - l, (i, j), net)
+                x0, y0, x1, y1 = self.via_box((i, j))
+                for lay in (0, 1):  # the via's PAD square is drawn on both layers
+                    self._mark(self.owner[lay], x0, y0, x1, y1, net)
             else:
                 last = out[-1] if out else None
                 if (last and last[0] == "wire" and last[1] == l and last[3] == (i, j)
@@ -468,11 +514,13 @@ class MazeRouter:
                     out[-1] = ("wire", l, last[2], (i2, j2))  # extend a straight run
                 else:
                     out.append(("wire", l, (i, j), (i2, j2)))
-                self._mark(l, min(i, i2) * STEP - h, min(j, j2) * STEP - h, max(i, i2) * STEP + h, max(j, j2) * STEP + h, net)
+                self._claim(l, min(i, i2) * STEP - h, min(j, j2) * STEP - h, max(i, i2) * STEP + h, max(j, j2) * STEP + h, net)
 
-    def route_net(self, net: int, terminals: list[tuple[int, int]], directed: bool = False) -> bool:
+    def route_net(self, net: int, terminals: list[tuple[int, int]], directed: bool = False,
+                  alt: dict[tuple[int, int], list[tuple[int, int, int]]] | None = None) -> bool:
         """Join the terminals (Metal2 pads, already claimed with ``pad``) into one tree. ``directed``: join the terminal
-        nearest the tree next, searching toward it only (nets of many terminals)."""
+        nearest the tree next, searching toward it only (nets of many terminals). ``alt``: extra goal nodes per terminal
+        (the same node on Metal3, where a child cell already draws this net's Metal3 there)."""
         if len(terminals) < 2:
             return True
         tree = {(0, *terminals[0])}
@@ -481,7 +529,7 @@ class MazeRouter:
         while todo:
             if directed:
                 near = min(sorted(todo), key=lambda t: min(abs(t[0] - n[1]) + abs(t[1] - n[2]) for n in tree))
-                path = self.connect(net, tree, {(0, *near)}, toward=near)
+                path = self.connect(net, tree, {(0, *near)} | set((alt or {}).get(near, ())), toward=near)
             else:
                 path = self.connect(net, tree, {(0, *t) for t in todo})
             if path is None:
@@ -565,7 +613,7 @@ def lane_positions(regions: list[kdb.Box], trunk_x: dict[str, float],
     """Metal4 lane y positions per (region, net): per region, VDD at y0 + 0.6 + j * pitch, VSS half a pitch above.
     A lane keeps clear of every strap pad (Metal4 pad at a trunk) inside its x-range and of the other net's lanes;
     it moves (nearest free spot) rather than the pitch."""
-    hp = VIA_PAD / 2
+    hp = PAD / 2  # the Metal4 pads at the trunk
     lanes: dict[tuple[int, str], list[float]] = {}
     for ri, rb in enumerate(regions):
         y0, y1 = rb.bottom * DBU, rb.top * DBU
@@ -654,38 +702,42 @@ class Gen:
                 break
             n -= 1
         ys = [m + i * (bc.CO + 0.18) for i in range(n)]
+        # each D/S terminal: its contacts' bar, at least an M1_PAD square centred on the terminal (M1.d; the bar is
+        # one box so the terminal reads as one pad)
         for xs in (x_s, x_d):
             cx = 0.5 * (xs[0] + xs[1])
             for y in ys:
                 self.box(c, bc.L_CONT, cx - bc.CO / 2, y, cx + bc.CO / 2, y + bc.CO)
-            self.box(c, bc.L_METAL1, cx - bc.M1_W / 2, ys[0] - bc.CO_ENC_M1, cx + bc.M1_W / 2, ys[-1] + bc.CO + bc.CO_ENC_M1)
-        # gate: poly over the channel with a landing pad above
+            self.box(c, bc.L_METAL1, cx - M1_PAD / 2, min(ys[0] - bc.CO_ENC_M1, h / 2 - M1_PAD / 2),
+                     cx + M1_PAD / 2, max(ys[-1] + bc.CO + bc.CO_ENC_M1, h / 2 + M1_PAD / 2))
+        # gate: poly over the channel with a landing pad above. The landing clears the D/S pads by M1_SPACE
+        # (GATE_TERM_CLEAR, its Metal1 and Metal2 pads) and the top of the bars by M1_SPACE (GATE_BAR_CLEAR)
         gx = 0.5 * (x_g[0] + x_g[1])
-        y_pad0 = h + bc.GATE_ENDCAP
+        gcy = snap(max(h + GATE_BAR_CLEAR, h / 2 + GATE_TERM_CLEAR))
+        y_pad0 = snap(gcy - bc.POLY_PAD / 2)
         self.box(c, bc.L_GATPOLY, x_g[0], -bc.GATE_ENDCAP, x_g[1], y_pad0 + 0.02)
         self.box(c, bc.L_GATPOLY, gx - 0.15, y_pad0, gx + 0.15, y_pad0 + bc.POLY_PAD)
-        gcy = y_pad0 + bc.POLY_PAD / 2
         self.box(c, bc.L_CONT, gx - bc.CO / 2, gcy - bc.CO / 2, gx + bc.CO / 2, gcy + bc.CO / 2)
-        self.box(c, bc.L_METAL1, gx - bc.CO / 2 - bc.CO_ENC_M1, gcy - bc.CO / 2 - bc.CO_ENC_M1, gx + bc.CO / 2 + bc.CO_ENC_M1, gcy + bc.CO / 2 + bc.CO_ENC_M1)
-        # body tie: one PAD-square Activ with one Cont and a Metal1 pad, to the right of
+        self.box(c, bc.L_METAL1, gx - M1_PAD / 2, gcy - M1_PAD / 2, gx + M1_PAD / 2, gcy + M1_PAD / 2)
+        # body tie: one TIE_ACT-square Activ with one Cont and a Metal1 pad, to the right of
         # the drain. pSD of the device (PMOS) or of the tie (NMOS p-tap) is kept
         # PSD_TO_NACT from the other polarity's Activ (pSD.e class), which sets the offset.
         tx0 = xw + bc.PSD_ENC_ACT + bc.PSD_TO_NACT
         tx0 = math.ceil(tx0 / 0.005 - 1e-9) * 0.005
-        tx1 = tx0 + bc.PAD
-        ty0 = (h - bc.PAD) / 2 if h > bc.PAD else 0.0
+        tx1 = tx0 + TIE_ACT
+        ty0 = (h - TIE_ACT) / 2 if h > TIE_ACT else 0.0
         ty0 = math.floor(ty0 / 0.005 + 1e-9) * 0.005
-        ty1 = ty0 + bc.PAD
+        ty1 = ty0 + TIE_ACT
         self.box(c, bc.L_ACTIV, tx0, ty0, tx1, ty1)
         tcx, tcy = 0.5 * (tx0 + tx1), 0.5 * (ty0 + ty1)
         self.box(c, bc.L_CONT, tcx - bc.CO / 2, tcy - bc.CO / 2, tcx + bc.CO / 2, tcy + bc.CO / 2)
-        # Metal1 pad grown to hold a Via1 (VIA_PAD square), then Via1 and a Metal2 pad (issue #92)
-        hp = VIA_PAD / 2
-        self.box(c, bc.L_METAL1, tcx - hp, tcy - hp, tcx + hp, tcy + hp)
+        # Metal1 pad (M1_PAD), a Via1, and the Metal2 PAD the rails leave from (issue #92)
+        self.box(c, bc.L_METAL1, tcx - M1_PAD / 2, tcy - M1_PAD / 2, tcx + M1_PAD / 2, tcy + M1_PAD / 2)
         self.box(c, L_VIA1, tcx - VIA / 2, tcy - VIA / 2, tcx + VIA / 2, tcy + VIA / 2)
-        self.box(c, L_METAL2, tcx - hp, tcy - hp, tcx + hp, tcy + hp)
+        self.box(c, L_METAL2, tcx - PAD / 2, tcy - PAD / 2, tcx + PAD / 2, tcy + PAD / 2)
         if kind == "pmos":
-            self.box(c, bc.L_PSD, -bc.PSD_ENC_ACT, -bc.PSD_ENC_ACT, xw + bc.PSD_ENC_ACT, h + bc.PSD_ENC_ACT)
+            # pSD encloses the PFET gate by PSD_ENC_GATE where it ends at the Activ (pSD.i), by PSD_ENC_ACT elsewhere
+            self.box(c, bc.L_PSD, -bc.PSD_ENC_ACT, -bc.PSD_ENC_GATE, xw + bc.PSD_ENC_ACT, h + bc.PSD_ENC_GATE)
             # n-well tie (n+ Activ, no pSD) inside the device's well
             self.box(c, bc.L_NWELL, -bc.NW_ENC_PACT, -bc.NW_ENC_PACT, tx1 + bc.NW_ENC_NACT, h + bc.NW_ENC_PACT)
         else:
@@ -829,15 +881,15 @@ class Gen:
             else:
                 x, y = sh[1][0] * STEP * DBU, sh[1][1] * STEP * DBU
                 self.via_pad(cell, L_VIA2, x, y)
-                self.rect(cell, L_METAL2, x, y, M2_W, M2_W)
-                self.rect(cell, L_METAL3, x, y, M3_W, M3_W)
+                self.rect(cell, L_METAL2, x, y, PAD, PAD)
+                self.rect(cell, L_METAL3, x, y, PAD, PAD)
                 vias.append({"x": round(x, 3), "y": round(y, 3)})
         return drawn, vias
 
-    def draw_landings(self, cell: kdb.Cell, nodes: list[tuple[int, int]]) -> None:
-        """A net's Via1 landings (Metal1 pad, Via1, Metal2 pad) on its snapped terminal nodes."""
-        for t in sorted(set(nodes)):
-            self.m1_via1(cell, t[0] * STEP * DBU, t[1] * STEP * DBU)
+    def draw_landings(self, cell: kdb.Cell, terms: list[tuple[float, float]]) -> None:
+        """A net's Via1 landings on its terminal points (the device drew each point's M1_PAD square)."""
+        for x, y in sorted(set(terms)):
+            self.m1_via1(cell, x, y)
 
     def route_leaf(self, name: str, cell: kdb.Cell, extra: list[tuple[int, kdb.Box]] = (), phase: str = "all") -> None:
         """Draw the intra-cell signal nets of a leaf cell on Metal2/Metal3 (Via1 landings on the Metal1 terminals).
@@ -856,9 +908,10 @@ class Gen:
                     by_net.setdefault(n, []).append((inst.name, t, pts[inst.name][t]))
         names = sorted(n for n, v in by_net.items() if not excluded_net(n) and len(v) >= 2)
         node = {n: [MazeRouter.node(x, y) for _, _, (x, y) in by_net[n]] for n in names}
+        terms = {n: [p for _, _, p in by_net[n]] for n in names}
         if phase == "pads":
             for n in names:
-                self.draw_landings(cell, node[n])
+                self.draw_landings(cell, terms[n])
             return
         report = {"routed": {}, "single_terminal": [], "excluded": {}, "failed": []}
         for n, v in sorted(by_net.items()):
@@ -869,31 +922,40 @@ class Gen:
                 report["single_terminal"].append(n)
         ids = {n: k + 1 for k, n in enumerate(names)}
         bb = cell.bbox()
+        if name not in COLPATH_CELLS:
+            bb = bb.enlarged(dbu(ROUTE_MARGIN), dbu(ROUTE_MARGIN))
         mz = MazeRouter(bb.left, bb.bottom, bb.right, bb.top)
         # fixed obstacles: body-tie Metal2 pads, bit-line terminals (their Metal2 comes at slice level) and,
         # in the column path, the slice's bit-line Metal3 lanes
         hp = VIA_PAD / 2
+        hpp = PAD / 2
         for inst in self.nl[name].insts:
             if inst.name in pts:
                 tx, ty = pts[inst.name]["B"]
                 self.leaf_ties.setdefault(name, []).append((tx, ty))
-                mz.block(0, tx - hp, ty - hp, tx + hp, ty + hp)
-                mz.block(1, tx - hp, ty - hp, tx + hp, ty + hp)  # room for a Via2 + Metal3 pad on the tie (rails)
+                mz.block(0, tx - hpp, ty - hpp, tx + hpp, ty + hpp)
+                mz.block(1, tx - hpp, ty - hpp, tx + hpp, ty + hpp)  # room for a Via2 + Metal3 pad on the tie (rails)
         for n, v in by_net.items():
             if excluded_net(n) == "bit line":
-                for _, _, (x, y) in v:
-                    mz.block(0, x - M2_W / 2, y - M2_W / 2, x + M2_W / 2, y + M2_W / 2)
+                for _, _, (x, y) in v:  # the slice's bit-line jog lands a VIA_PAD square here
+                    mz.block(0, x - hp, y - hp, x + hp, y + hp)
         for layer, eb in extra:  # Metal2 jogs and Metal3 lanes the parent already drew over the cell (bit lines)
             mz.block(layer, eb.left * DBU, eb.bottom * DBU, eb.right * DBU, eb.top * DBU)
+        # a port's terminal keeps its VIA_REACH surroundings free of vias, so the cell above can land one there
+        ports = set(self.nl[name].ports)
+        for n in names:
+            if n in ports:
+                for t in node[n]:
+                    mz.via_near.update((t[0] + a, t[1] + b) for a in range(-VIA_REACH, VIA_REACH + 1) for b in range(-VIA_REACH, VIA_REACH + 1))
         mz, failed = self.search_routes(bb, mz, names, ids, node)
         for n in names:
             if phase == "all":
-                self.draw_landings(cell, node[n])
+                self.draw_landings(cell, terms[n])
             if n in failed:
                 report["failed"].append(n)
                 continue
             report["routed"][n] = len(by_net[n])
-            drawn, vias = self.draw_net(cell, mz, ids[n], node[n])
+            drawn, vias = self.draw_net(cell, mz, ids[n], terms[n])
             self.leaf_shapes.setdefault(name, {})[n] = drawn
             self.leaf_vias.setdefault(name, []).extend({"net": n, **v} for v in vias)
         self.leaf_terms[name] = {n: [(t[0] * STEP * DBU, t[1] * STEP * DBU) for t in sorted(set(node[n]))]
@@ -901,7 +963,8 @@ class Gen:
         self.leaf_report[name] = report
 
     def search_routes(self, bb: kdb.Box, base: MazeRouter, names: list[str], ids: dict[str, int],
-                      node: dict[str, list[tuple[int, int]]], directed: bool = False) -> tuple[MazeRouter, list[str]]:
+                      node: dict[str, list[tuple[int, int]]], directed: bool = False,
+                      alt: dict | None = None) -> tuple[MazeRouter, list[str]]:
         """Route ``names`` over ``base`` (its obstacles and claims), trying up to ``MAX_ROUTE_TRIES`` orderings; returns
         the router of the ordering that left the fewest nets undrawn, and those nets."""
         size = {n: max(1, sum(abs(a[0] - b[0]) + abs(a[1] - b[1]) for a in node[n] for b in node[n])) for n in names}
@@ -915,11 +978,17 @@ class Gen:
             tried.append(order)
             mz = MazeRouter(bb.left, bb.bottom, bb.right, bb.top)
             mz.owner = [[col[:] for col in lay] for lay in base.owner]
+            mz.powner = [[col[:] for col in lay] for lay in base.powner]
             mz.via_near = set(base.via_near)
             for n in names:
                 for t in node[n]:
                     mz.pad(0, t, ids[n])
-            failed = [n for n in order if not mz.route_net(ids[n], sorted(set(node[n])), directed)]
+            failed = []
+            for n in order:
+                if best is not None and len(failed) >= len(best[1]):
+                    break  # more undrawn nets than the best ordering already: this one cannot replace it
+                if not mz.route_net(ids[n], sorted(set(node[n])), directed, alt):
+                    failed.append(n)
             if best is None or len(failed) < len(best[1]):
                 best = (mz, failed)
             if not failed:
@@ -929,15 +998,15 @@ class Gen:
             orders.append([n for n in order if n not in failed] + failed[::-1])
         return best if best else (base, [])
 
-    def draw_net(self, cell: kdb.Cell, mz: MazeRouter, nid: int, pts: list[tuple[int, int]],
+    def draw_net(self, cell: kdb.Cell, mz: MazeRouter, nid: int, terms: list[tuple[float, float]],
                  own: dict[int, kdb.Region] | None = None) -> tuple[dict[int, kdb.Region], list[dict]]:
-        """Draw one routed net into ``cell``; returns its regions per layer and its Via2s. ``own``: shapes of the same
+        """Draw one routed net into ``cell``; returns its regions per layer and its Via2s. ``terms``: the net's
+        terminal points, each carrying its Via1 landing's VIA_PAD Metal2 square. ``own``: shapes of the same
         net already in the cell (a leaf cell's, in this cell's frame); every gap under the layer's spacing between
         them and the new wires is filled (a morphological closing), as the net is one shape."""
         drawn, vias = self.draw_shapes(cell, mz.shapes.get(nid, []))
-        for t in sorted(set(pts)):
-            drawn[0].insert(kdb.Box(dbu(t[0] * STEP * DBU - M2_W / 2), dbu(t[1] * STEP * DBU - M2_W / 2),
-                                    dbu(t[0] * STEP * DBU + M2_W / 2), dbu(t[1] * STEP * DBU + M2_W / 2)))
+        for x, y in sorted(set(terms)):
+            drawn[0].insert(kdb.Box(dbu(x - VIA_PAD / 2), dbu(y - VIA_PAD / 2), dbu(x + VIA_PAD / 2), dbu(y + VIA_PAD / 2)))
         for l in (0, 1):
             if own:
                 drawn[l] += own[l]
@@ -953,8 +1022,13 @@ class Gen:
                 continue
             gaps = rg.space_check(dbu(M2_SPACE)) + rg.notch_check(dbu(M2_SPACE))
             for ep in gaps.each():
-                cell.shapes(self.li(lp)).insert(ep.bbox())
-                drawn[l].insert(ep.bbox())
+                # the check clips the facing edges where the gap opens, at off-grid points: grow the box outward to
+                # the manufacturing grid (the deck's off-grid rule, issue #395)
+                b = ep.bbox()
+                fill = kdb.Box(b.left // GRID * GRID, b.bottom // GRID * GRID,
+                               -(-b.right // GRID) * GRID, -(-b.top // GRID) * GRID)
+                cell.shapes(self.li(lp)).insert(fill)
+                drawn[l].insert(fill)
         return drawn, vias
 
     # ---- wordline room (issue #105) -------------------------------------------
@@ -977,13 +1051,14 @@ class Gen:
         terms = [t for t in terms if t is not None]
         out: list[tuple[int, float, float, float, float]] = []
         hw3 = M3_W / 2
+        hv = VIA_PAD / 2
         if worst:
             top = TRACK_OFFSET + (WL_ROW_TRACKS - 1) * TRACK_PITCH
             for tx, ty in terms:
                 sx = snap(tx + WL_STUB_DX)
-                out.append((0, sx - M2_W / 2, ty - M2_W / 2, tx + M2_W / 2, ty + M2_W / 2))
+                out.append((0, tx - hv, ty - hv, tx + hv, ty + hv))  # the landing's Metal2 pad
                 out.append((0, sx - M2_W / 2, ty - M2_W / 2, sx + M2_W / 2, ty + top + M2_W / 2))
-                out.append((1, bb.left * DBU, ty + TRACK_OFFSET - hw3, bb.right * DBU, ty + top + hw3))
+                out.append((1, bb.left * DBU - ROUTE_MARGIN, ty + TRACK_OFFSET - hw3, bb.right * DBU + ROUTE_MARGIN, ty + top + hw3))
             return out
         rows: dict[float, list[tuple[float, float]]] = {}
         for t in terms:
@@ -993,9 +1068,9 @@ class Gen:
             for k, (tx, ty) in enumerate(sorted(row, key=lambda t: -t[0])):
                 yt = ty + TRACK_OFFSET + k * TRACK_PITCH
                 sx = snap(tx + WL_STUB_DX)
-                out.append((0, sx - M2_W / 2, ty - M2_W / 2, tx + M2_W / 2, ty + M2_W / 2))
+                out.append((0, tx - hv, ty - hv, tx + hv, ty + hv))  # the landing's Metal2 pad
                 out.append((0, sx - M2_W / 2, ty - M2_W / 2, sx + M2_W / 2, yt + M2_W / 2))
-                out.append((1, sx - M2_W / 2, yt - hw3, bb.right * DBU, yt + hw3))
+                out.append((1, sx - M2_W / 2, yt - hw3, bb.right * DBU + ROUTE_MARGIN, yt + hw3))
         return out
 
     def route_hier(self, name: str, cell: kdb.Cell) -> None:
@@ -1024,11 +1099,12 @@ class Gen:
             elif len(v) < 2:
                 report["single_terminal"].append(n)
         ids = {n: k + 1 for k, n in enumerate(names)}
-        bb = cell.bbox()
+        bb = cell.bbox().enlarged(dbu(ROUTE_MARGIN), dbu(ROUTE_MARGIN))
         mz = MazeRouter(bb.left, bb.bottom, bb.right, bb.top)
         node = {n: [mz.node(x, y) for _, _, (x, y), _ in by_net[n]] for n in names}
-        hp = VIA_PAD / 2
+        hp = PAD / 2
         own_boxes: list[tuple[int, int, kdb.Box]] = []  # (layer, net id, box in dbu) of leaf-cell shapes of the nets drawn here
+        own_by_inst: dict[str, list[tuple[int, int, kdb.Box]]] = {}
         for inst in insts:
             dx, dy = self.place_of[name][inst.name]
             port_net = dict(zip(self.nl[inst.ref].ports, inst.nets))
@@ -1041,11 +1117,12 @@ class Gen:
                 for l in (0, 1):
                     for b in (r for poly in regs[l].merged().each() for r in poly.decompose_trapezoids(kdb.Polygon.TD_simple)):
                         bx = b.bbox().moved(dx, dy)
-                        mz._mark(l, bx.left, bx.bottom, bx.right, bx.top, nid)
+                        mz._claim(l, bx.left, bx.bottom, bx.right, bx.top, nid)
                         if nid > 0:
                             own_boxes.append((l, nid, bx))
-        near = dbu(V2 + V2_SPACE) // STEP
-        for inst in insts:  # a new Via2 keeps V2.b from the leaf cells' own
+                            own_by_inst.setdefault(inst.name, []).append((l, nid, bx))
+        near = VIA_REACH  # a new Via2's PAD keeps M2.b / M3.b from the leaf cells' own
+        for inst in insts:
             dx, dy = self.place_of[name][inst.name]
             for v in self.leaf_vias.get(inst.ref, []):
                 vi, vj = mz.node(v["x"] + dx * DBU, v["y"] + dy * DBU)
@@ -1054,15 +1131,27 @@ class Gen:
             mz.own(l, bx.left * DBU, bx.bottom * DBU, bx.right * DBU, bx.top * DBU, nid)
         for n in names:
             for t in node[n]:
-                mz.own(0, t[0] * STEP * DBU - M2_W / 2, t[1] * STEP * DBU - M2_W / 2,
-                       t[0] * STEP * DBU + M2_W / 2, t[1] * STEP * DBU + M2_W / 2, ids[n])
+                mz.own(0, t[0] * STEP * DBU - VIA_PAD / 2, t[1] * STEP * DBU - VIA_PAD / 2,
+                       t[0] * STEP * DBU + VIA_PAD / 2, t[1] * STEP * DBU + VIA_PAD / 2, ids[n])
+        # a wire may also arrive anywhere on the child cell's own Metal2 / Metal3 of the net, not only on the terminal
+        # node: a child via within VIA_REACH of the terminal keeps a new one away, and the terminal's Metal2 pocket
+        # may be closed. These goals lie inside the child, so the aimed search stays close to admissible
+        alt: dict[tuple[int, int], list[tuple[int, int, int]]] = {}
+        hh = dbu(M2_W / 2)
+        for n in names:
+            for (iname, _, _, _), t in zip(by_net[n], node[n]):
+                goals = alt.setdefault(t, [])
+                for l, nid, bx in own_by_inst.get(iname, ()):
+                    if nid == ids[n]:
+                        goals.extend((l, i, j) for i in range(max(-(-(bx.left + hh) // STEP), mz.i0), min((bx.right - hh) // STEP, mz.i1) + 1)
+                                     for j in range(max(-(-(bx.bottom + hh) // STEP), mz.j0), min((bx.top - hh) // STEP, mz.j1) + 1))
         for l, x0, y0, x1, y1 in self.wl_reserve(name, "WL"):  # what ``route_wordlines`` draws over the wordline terminals
             mz.block(l, x0, y0, x1, y1)
-        mz, failed = self.search_routes(bb, mz, names, ids, node, directed=True)
+        mz, failed = self.search_routes(bb, mz, names, ids, node, directed=True, alt=alt)
         for n in names:
-            for (_, _, (x, y), landed), t in zip(by_net[n], node[n]):
+            for (_, _, (x, y), landed) in by_net[n]:
                 if not landed:
-                    self.m1_via1(cell, t[0] * STEP * DBU, t[1] * STEP * DBU)
+                    self.m1_via1(cell, x, y)
             if n in failed:
                 report["failed"].append(n)
                 continue
@@ -1071,7 +1160,7 @@ class Gen:
             for l, nid, bx in own_boxes:
                 if nid == ids[n]:
                     own[l].insert(bx)
-            drawn, vias = self.draw_net(cell, mz, ids[n], node[n], own)
+            drawn, vias = self.draw_net(cell, mz, ids[n], [p for _, _, p, _ in by_net[n]], own)
             routed_here[n] = (drawn, vias)
         # Metal1 landings (um) made here, per drawn net, for the connectivity check (the others are the leaf cells' own)
         self.hier_terms[name] = {n: [(t[0] * STEP * DBU, t[1] * STEP * DBU)
@@ -1145,10 +1234,9 @@ class Gen:
                  snap(max(x0, x1) + w / 2), snap(max(y0, y1) + w / 2))
 
     def m1_via1(self, cell: kdb.Cell, x: float, y: float) -> None:
-        """Via1 on a Metal1 landing pad, with a Metal2 pad over it."""
-        self.rect(cell, bc.L_METAL1, x, y, M1_V1_PAD, M1_V1_PAD)
+        """Via1 on a device terminal's Metal1 pad (``mos`` drew the M1_PAD square there), with a VIA_PAD Metal2 pad over it."""
         self.via_pad(cell, L_VIA1, x, y)
-        self.rect(cell, L_METAL2, x, y, M2_W, M2_W)
+        self.rect(cell, L_METAL2, x, y, VIA_PAD, VIA_PAD)
 
     def blbm_reserve(self) -> list[kdb.Box]:
         """Metal2 boxes (``bit_slice`` frame, um) over the ``column_mux`` ``BLBM`` terminal bands that
@@ -1212,13 +1300,13 @@ class Gen:
                     assert t is not None, (inst.name, port)
                     sl[n][1].append((snap(t[0] + off[0] * DBU), snap(t[1] + off[1] * DBU)))
         # every net's Metal2 pads are obstacles for the others from the start
-        def pad_region(x: float, y: float) -> kdb.Region:
-            return kdb.Region(kdb.Box(dbu(x - M2_W / 2), dbu(y - M2_W / 2), dbu(x + M2_W / 2), dbu(y + M2_W / 2)))
+        def pad_region(x: float, y: float, size: float = VIA_PAD) -> kdb.Region:
+            return kdb.Region(kdb.Box(dbu(x - size / 2), dbu(y - size / 2), dbu(x + size / 2), dbu(y + size / 2)))
 
         # the periphery tie pads (Metal2, issue #92) are obstacles for every net
         supply = kdb.Region()
         for t in self.ties(cell):
-            h = dbu(VIA_PAD / 2)
+            h = dbu(PAD / 2)
             supply.insert(kdb.Box(dbu(t["x"]) - h, dbu(t["y"]) - h, dbu(t["x"]) + h, dbu(t["y"]) + h))
         # the column-path cells' terminal landings (issue #104) are obstacles for every bit-line jog
         for inst in self.nl["bit_slice"].insts:
@@ -1232,7 +1320,7 @@ class Gen:
             supply.insert(b)
         placed: dict[str, kdb.Region] = {}
         for net, (xs, terms) in sl.items():
-            placed[net] = pad_region(xs, BL_VIA_Y)
+            placed[net] = pad_region(xs, BL_VIA_Y, PAD)
             for tx, ty in terms:
                 placed[net] += pad_region(tx, ty)
         for net, (xs, terms) in sl.items():
@@ -1243,7 +1331,7 @@ class Gen:
                 self.m1_via1(cell, tx, ty)
                 for k in range(0, 40):
                     yh = snap(ty - 0.1 * k)
-                    cand = kdb.Region()
+                    cand = pad_region(xs, yh, PAD)  # the Via2 landing on the lane
                     for (x0, y0, x1, y1) in ((tx, ty, tx, yh), (tx, yh, xs, yh)):
                         w = M2_W
                         cand.insert(kdb.Box(dbu(min(x0, x1) - w / 2), dbu(min(y0, y1) - w / 2),
@@ -1259,20 +1347,23 @@ class Gen:
                 self.seg(cell, L_METAL2, M2_W, tx, ty, tx, yh)
                 self.seg(cell, L_METAL2, M2_W, tx, yh, xs, yh)
                 self.via_pad(cell, L_VIA2, xs, yh)
+                self.rect(cell, L_METAL2, xs, yh, PAD, PAD)
                 mine += cand
                 lane_bot = min(lane_bot, yh)
                 self.bl_terms.setdefault(net, []).append((tx, ty))
-            self.seg(cell, L_METAL3, M3_W, xs, BL_VIA_Y, xs, lane_bot)
+            # the lane's ends sit VIA_ENC past the Via2s on them (V2.c1 endcap)
+            self.box(cell, L_METAL3, snap(xs - M3_W / 2), snap(lane_bot - VIA_PAD / 2), snap(xs + M3_W / 2), snap(BL_VIA_Y + VIA_PAD / 2))
             placed[net] = placed[net] + mine
         self.bl_stripe_x = {n: v[0] for n, v in sl.items()}
 
     def m1_via1_stripe(self, cell: kdb.Cell, xs: float) -> None:
         """Via1/Via2 stack just below the bottom of a Metal1 stripe (the stripe
         itself is not altered; the pad abuts its bottom end)."""
-        pad_bot = BL_VIA_Y - V1 / 2 - M1_ENC_V1
-        self.box(cell, bc.L_METAL1, snap(xs - M1_V1_PAD / 2), snap(pad_bot), snap(xs + M1_V1_PAD / 2), 0.0)
+        # the pad is VIA_PAD wide and reaches VIA_ENC below the Via1 (V1.c1 endcap on both axes)
+        pad_bot = BL_VIA_Y - V1 / 2 - VIA_ENC
+        self.box(cell, bc.L_METAL1, snap(xs - VIA_PAD / 2), snap(pad_bot), snap(xs + VIA_PAD / 2), 0.0)
         self.via_pad(cell, L_VIA1, xs, BL_VIA_Y)
-        self.rect(cell, L_METAL2, xs, BL_VIA_Y, M2_W, M2_W)
+        self.rect(cell, L_METAL2, xs, BL_VIA_Y, PAD, PAD)
         self.via_pad(cell, L_VIA2, xs, BL_VIA_Y)
 
     def wl_y(self, r: int) -> float:
@@ -1301,8 +1392,8 @@ class Gen:
             nets = sorted(rows[ty], key=lambda r: -self.wl_terms[r][0])
             for k, r in enumerate(nets):
                 track[r] = snap(self.wl_terms[r][1] + TRACK_OFFSET + k * TRACK_PITCH)
-            if i + 1 < len(ys_sorted):  # the next row's Metal2 pad must stay clear
-                assert track[nets[-1]] + M2_W / 2 + M2_SPACE <= ys_sorted[i + 1] - M2_W / 2, ty
+            if i + 1 < len(ys_sorted):  # the next row's Metal2 landing pad must stay clear
+                assert track[nets[-1]] + VIA_PAD / 2 + M2_SPACE <= ys_sorted[i + 1] - VIA_PAD / 2, ty
         # lane order: a before b when a's decoder track is within Metal3 spacing of
         # b's array-side run (so a's run ends before b's starts)
         pitch = M3_W + M3_SPACE
@@ -1321,7 +1412,7 @@ class Gen:
         lane = {r: snap(x_e + LANE_MARGIN + i * LANE_PITCH) for i, r in enumerate(order)}
         assert max(lane.values()) + M2_W / 2 + M2_SPACE <= WL_PAD_X - M2_W / 2, "lanes overrun the array pad column"
         # periphery tie pads (Metal2, issue #92) the terminal stub must keep M2.b clear of
-        tie_pads = [kdb.DBox(t["x"] - VIA_PAD / 2, t["y"] - VIA_PAD / 2, t["x"] + VIA_PAD / 2, t["y"] + VIA_PAD / 2)
+        tie_pads = [kdb.DBox(t["x"] - PAD / 2, t["y"] - PAD / 2, t["x"] + PAD / 2, t["y"] + PAD / 2)
                     for t in self.ties(top)]
         for r in range(ROWS):
             tx, ty = self.wl_terms[r]
@@ -1350,16 +1441,20 @@ class Gen:
                 self.seg(top, L_METAL3, M3_W, xl, yt, xl, ya)
             else:
                 self.via_pad(top, L_VIA2, xl, yt)
-                self.seg(top, L_METAL2, M2_W, xl, yt, xl, ya)  # private lane to the wordline's y
-                self.via_pad(top, L_VIA2, xl, ya)
+            # the private lane runs VIA_ENC past the Via2s at both its ends (V2.c1 endcap; the lanes are M2_W wide,
+            # so the pad cannot grow sideways)
+            self.box(top, L_METAL2, snap(xl - M2_W / 2), snap(ya - VIA_ENC), snap(xl + M2_W / 2), snap(yt + VIA_PAD / 2))
+            self.via_pad(top, L_VIA2, xl, ya)
             self.seg(top, L_METAL3, M3_W, xl, ya, WL_PAD_X, ya)
             self.via_pad(top, L_VIA2, WL_PAD_X, ya)
-            self.m1_via1(top, WL_PAD_X, ya)
+            # the contact column: Cont on M1_PAD, Via1, a M2_W-wide Metal2 bar (M2.d) carrying the Via2
+            self.rect(top, bc.L_METAL1, WL_PAD_X, ya, M1_PAD, M1_PAD)
+            self.via_pad(top, L_VIA1, WL_PAD_X, ya)
+            self.rect(top, L_METAL2, WL_PAD_X, ya, M2_W, WL_PAD_LEN)
             # Cont on a GatPoly landing pad, joined to the row's left end
             self.rect(top, bc.L_GATPOLY, WL_PAD_X, ya, bc.POLY_PAD, bc.POLY_PAD)
             self.box(top, bc.L_GATPOLY, snap(WL_PAD_X + bc.POLY_PAD / 2), snap(ya - 0.08), 0.0, snap(ya + 0.08))
             self.rect(top, bc.L_CONT, WL_PAD_X, ya, bc.CO, bc.CO)
-            self.rect(top, bc.L_METAL1, WL_PAD_X, ya, bc.CO + 2 * bc.CO_ENC_M1, bc.CO + 2 * bc.CO_ENC_M1)
         self.wl_lane = lane
         self.wl_track = track
 
@@ -1396,7 +1491,7 @@ class Gen:
             if k == 0:
                 # the bottom seam sits on the bit-line Via1/Via2 stacks below the array: a full-width
                 # strap would short every bit line, so it is a pad and the rails leave on Metal4
-                self.box(cell, L_METAL2, xcp - hp, ys - hp, xcp + hp, ys + hp)
+                self.box(cell, L_METAL2, xcp - PAD / 2, ys - PAD / 2, xcp + PAD / 2, ys + PAD / 2)
             else:
                 self.box(cell, L_METAL2, 0.0, ys - hp, bc.W_CELL, ys + hp)
         return cell
@@ -1619,13 +1714,14 @@ class Gen:
         rc = self.layout.create_cell("rails")
         top.insert(kdb.CellInstArray(rc.cell_index(), kdb.Trans()))
         self.rails_top = top
-        hp = VIA_PAD / 2
+        hp = PAD / 2  # a stack pad; a strap of width VIA_PAD ends hp above its via's centre (endcap)
         arr_um = arr_w * DBU
         trunk_x = {"VSS": round(arr_um + TRUNK_OFFSET, 3), "VDD": round(arr_um + TRUNK_OFFSET + TRUNK_PITCH, 3)}
         self.trunk_x = trunk_x
         self.trunks: dict[str, dict] = {}
 
         def via(lp_lo, lp_via, lp_hi, x: float, y: float) -> None:
+            """A via with a PAD on each of its metals (M2.d .. M5.d: the pad may be the layer's only shape)."""
             self.box(rc, lp_via, x - VIA / 2, y - VIA / 2, x + VIA / 2, y + VIA / 2)
             for lp in (lp_lo, lp_hi):
                 if lp is not None:
@@ -1645,9 +1741,9 @@ class Gen:
                     for xc0 in xs0:
                         via(None, L_VIA2, L_METAL3, xc0, y)
                         via(None, L_VIA3, L_METAL4, xc0, y)
-                    self.box(rc, L_METAL4, min(xs0) - hp, y - hp, tx + hp, y + hp)
+                    self.box(rc, L_METAL4, min(xs0) - LANE_W / 2, y - LANE_W / 2, tx + hp, y + LANE_W / 2)
                 else:
-                    self.box(rc, L_METAL2, arr_um, y - hp, tx + hp, y + hp)
+                    self.box(rc, L_METAL2, arr_um, y - VIA_PAD / 2, tx + VIA_PAD / 2, y + VIA_PAD / 2)
                     via(None, L_VIA2, L_METAL3, tx, y)
                     via(None, L_VIA3, L_METAL4, tx, y)
                 self.box(rc, L_VIA4, tx - VIA / 2, y - VIA / 2, tx + VIA / 2, y + VIA / 2)
@@ -1678,10 +1774,10 @@ class Gen:
             for ly in sorted(lanes[(ri, net)], key=lambda ly: abs(ly - y))[:8]:
                 for dx in sorted([round(0.2 * i, 3) for i in range(-30, 31)], key=abs):
                     xs = round(x + dx, 3)
-                    if xs - hp < self.pre_rail_bb.left * DBU:
+                    if xs - hp < self.pre_rail_bb.left * DBU:  # the lane's PAD stays inside the macro
                         continue  # the lane pad stays inside the macro (rails extend it to the right only)
                     # Via2 (and its Metal3 pad) keep V2.b / M3.b to the other Via2 on the same lane
-                    if any(0 < abs(xs - ox) < VIA_PAD + M3_SPACE for ox in state.via2_at.get((ri, net, ly), ())):
+                    if any(0 < abs(xs - ox) < PAD + M3_SPACE for ox in state.via2_at.get((ri, net, ly), ())):
                         continue
                     yield ly, xs, dx
 
@@ -1689,6 +1785,7 @@ class Gen:
             """Connect a Metal2 supply pad at ``(x, y)`` in region ``ri`` to a Metal4 lane of ``net``."""
             chosen = None
             hw = STUB_W / 2
+            he = VIA_PAD / 2  # a stub end reaches this far past its via's centre
             for ly, xs, dx in tie_candidates(net, ri, x, y):
                 lo, hi = min(y, ly), max(y, ly)
                 # a stub beside its own pad must clear it by M2.b (otherwise the joint is a notch or a sliver)
@@ -1699,14 +1796,14 @@ class Gen:
                 # vertical first (up/down from the pad, then along the lane's height), else sideways first
                 for variant in (0, 1):
                     if variant == 0:  # horizontal at the tie's height, vertical at xs
-                        parts = [kdb.DBox(xs - hw, lo - hp, xs + hw, hi + hp)]
+                        parts = [kdb.DBox(xs - hw, lo - he, xs + hw, hi + he)]
                         if dx:
-                            parts.append(kdb.DBox(min(x, xs) - hp, y - hw, max(x, xs) + hp, y + hw))
+                            parts.append(kdb.DBox(min(x, xs) - he, y - hw, max(x, xs) + he, y + hw))
                     else:  # vertical at the tie's x, horizontal at the lane height
                         if not dx or abs(ly - y) < hp + M2_SPACE + STUB_W / 2 + 0.01:
                             continue
-                        parts = [kdb.DBox(x - hw, lo - hp, x + hw, hi + hp),
-                                 kdb.DBox(min(x, xs) - hp, ly - hw, max(x, xs) + hp, ly + hw)]
+                        parts = [kdb.DBox(x - hw, lo - he, x + hw, hi + he),
+                                 kdb.DBox(min(x, xs) - he, ly - hw, max(x, xs) + he, ly + hw)]
                     if any(in_wl_gap(pt.left, pt.right) for pt in parts + [kdb.DBox(xs - hp, ly - hp, xs + hp, ly + hp)]):
                         continue  # nothing below Metal4 in the wordline gap
                     if all(obs.clear(net, pt) for pt in parts):
@@ -1752,6 +1849,7 @@ class Gen:
             via(None, L_VIA2, L_METAL3, xs, ly)
             via(None, L_VIA3, L_METAL4, xs, ly)
             pad3 = kdb.DBox(xs - hp, ly - hp, xs + hp, ly + hp)
+            obs.add_m3(pad3)  # the stub's checks above were against the signal Metal3; keep the PAD for what follows
             obs.add_m3(pad3)
             state.via2_at.setdefault((ri, net, ly), []).append(xs)
             state.used.setdefault((ri, net), set()).add(ly)
@@ -1882,7 +1980,8 @@ class Gen:
                 v1_q = kdb.Box(dbu(lx) - v1_margin, dbu(ly1) - v1_margin, dbu(lx) + v1_margin, dbu(ly1) + v1_margin)
                 if not top.begin_shapes_rec_overlapping(lv1, v1_q).at_end():
                     continue
-                pad1 = kdb.Box(dbu(lx - hp), dbu(ly1 - hp), dbu(lx + hp), dbu(ly1 + hp))
+                hm = dbu(M1_PAD / 2)
+                pad1 = kdb.Box(dbu(lx) - hm, dbu(ly1) - hm, dbu(lx) + hm, dbu(ly1) + hm)
                 m1_parts = [pad1]
                 if dx1:
                     m1_parts.append(kdb.Box(min(dbu(x), dbu(lx)) - hw1, dbu(y) - hw1, max(dbu(x), dbu(lx)) + hw1, dbu(y) + hw1))
@@ -1901,7 +2000,7 @@ class Gen:
                     rc.shapes(lm1).insert(pt)
                     same_m1_drawn[net].append(pt)
                 self.box(rc, L_VIA1, lx - VIA / 2, ly1 - VIA / 2, lx + VIA / 2, ly1 + VIA / 2)
-                self.box(rc, L_METAL2, lx - hp, ly1 - hp, lx + hp, ly1 + hp)
+                self.box(rc, L_METAL2, lx - PAD / 2, ly1 - PAD / 2, lx + PAD / 2, ly1 + PAD / 2)
                 self.ds_wiring.append({
                     "net": net,
                     "path": d["path"],
@@ -1967,8 +2066,8 @@ class Gen:
                     mz.block(1, b.left, b.bottom, b.right, b.top)
         for layer in (0, 1):  # nothing below Metal4 in the wordline gap: a wire edge may reach its boundary, not enter
             mz.block(layer, -WL_FANOUT_GAP + KEEP * DBU - M2_W / 2, win.bottom, 0.0, win.top)
-        near = dbu(V2 + V2_SPACE) // STEP  # a Via2 of the path keeps V2.b from every Via2 already drawn in the window
-        halo = dbu(V2 + V2_SPACE)
+        near = VIA_REACH  # a Via2 PAD of the path keeps M2.b / M3.b from every via already drawn in the window
+        halo = dbu(PAD + M2_SPACE)
         it = kdb.RecursiveShapeIterator(self.layout, self.rails_top, self.li(L_VIA2),
                                         kdb.Box(dbu(win.left) - halo, dbu(win.bottom) - halo, dbu(win.right) + halo, dbu(win.top) + halo))
         while not it.at_end():
@@ -1978,16 +2077,16 @@ class Gen:
             it.next()
         start = mz.node(x, y)
         mz.pad(0, start, 1)
-        hp = VIA_PAD / 2
+        hp = PAD / 2
         goals = set()
         for ly in lanes:
             for i in range(mz.i0, mz.i1 + 1):
                 gx, gy = i * STEP * DBU, round(ly / (STEP * DBU)) * STEP * DBU
                 if abs(gy - ly) > 0.055 or gx < rb_x[0] + 0.3 or in_wl_gap(gx - hp, gx + hp):
                     continue
-                if any(abs(gx - ox) < VIA_PAD + M3_SPACE for ox in state.via2_at.get((ri, net, ly), ())):
+                if any(abs(gx - ox) < PAD + M3_SPACE for ox in state.via2_at.get((ri, net, ly), ())):
                     continue
-                if mz.inside(i, round(ly / (STEP * DBU))) and obs.clear3(kdb.DBox(gx - M3_W / 2, gy - M3_W / 2, gx + M3_W / 2, gy + M3_W / 2)):
+                if mz.inside(i, round(ly / (STEP * DBU))) and obs.clear3(kdb.DBox(gx - hp, gy - hp, gx + hp, gy + hp)):
                     goals.add((1, i, round(ly / (STEP * DBU))))
         if not goals:
             return retry()
@@ -2013,10 +2112,10 @@ class Gen:
                 vx, vy = sh[1][0] * STEP * DBU, sh[1][1] * STEP * DBU
                 self.via_pad(state.rc, L_VIA2, vx, vy)
                 for lp in (L_METAL2, L_METAL3):
-                    self.rect(state.rc, lp, vx, vy, M2_W, M2_W)
+                    self.rect(state.rc, lp, vx, vy, PAD, PAD)
         gx, gy = path[-1][1] * STEP * DBU, path[-1][2] * STEP * DBU
         self.via_pad(state.rc, L_VIA3, gx, gy)
-        self.rect(state.rc, L_METAL3, gx, gy, M3_W, M3_W)
+        self.rect(state.rc, L_METAL3, gx, gy, PAD, PAD)
         pad3 = kdb.DBox(gx - hp, gy - hp, gx + hp, gy + hp)
         obs.add_m3(pad3)
         state.via2_at.setdefault((ri, net, ly), []).append(round(gx, 3))
