@@ -132,8 +132,13 @@ minted with `OUT_PREFIX=layout/reports/drc-native-395`.
   markers; `violation_count` and `rule_counts` are the full totals.
 - **Not run**: the density and antenna decks (`run_drc.py` runs density by default; both are
   separate files and were out of #388's scope).
-- All six runs finished. The macro maximal run has exceeded klt's 300 s default timeout on a
-  loaded host (under a minute otherwise), so the script passes `--timeout-s 3000`.
+- The macro maximal run has exceeded klt's 300 s default timeout on a loaded host (under a
+  minute otherwise), so the script passes `--timeout-s 3000`. On the #395 mint it crashed the
+  engine once (KLayout SIGSEGV in a deep-mode worker thread at `threads=2` under host load,
+  [klayout-tools#11340](https://github.com/2AMLogic/klayout-tools/issues/11340)) and the script
+  stopped after the main-deck set and the two small maximal runs; `drc-native-395-maximal-macro.json`
+  and `drc-native-395-maximal-negctl.json` were then produced with the script's own two
+  invocations and its `Cnt.f` check, which printed its PASS line.
 
 | Cell | main: #388 -> #395 | maximal: #388 -> #395 |
 |---|---|---|
