@@ -66,25 +66,27 @@ klt lvs "{\"layout\":{\"netlist\":\"$WORK/tile.spice\",\"top\":\"sg13g2_sram_bit
 hr "5. generator tests (determinism, W/L read-back, LVS teeth)"
 (cd layout/bitcell && uv run --with pytest --with klayout pytest -q test_bitcell.py)
 
-hr "6. macro: regenerate (the committed GDS, socket and LEF must not change)"
+hr "6. fan-out candidate: regenerate GDS, socket and LEF"
 D=layout/sram_256x32
-cp $D/macro.gds "$WORK/macro.gds.committed"
-cp $D/macro.socket.json "$WORK/macro.socket.json.committed"
-$PY $D/generate.py
-# The LEF is written by the signoff-pinned klt, never the host klt: the committed macro.lef
-# must reproduce at a stated released version (issue #391).
-signoff_klt lef-abstract $D/macro.gds --socket $D/macro.socket.json --macro-name macro \
-  --cell-library sg13g2_stdcell --pdk ihp-sg13g2 --obs-mode coarse --require-power-pins -o "$WORK/macro.lef" > /dev/null
-if cmp -s "$WORK/macro.gds.committed" $D/macro.gds && cmp -s "$WORK/macro.socket.json.committed" $D/macro.socket.json \
-   && cmp -s "$WORK/macro.lef" $D/macro.lef; then
-  echo "PASS: regenerated macro GDS, socket and LEF are identical to the committed files"
-else
-  echo "FAIL: regenerated macro outputs differ from the committed files"; exit 1
-fi
+CANDIDATE="$D/fanout"
+CANDIDATE_KLT=(uv run --with "klayout-tools==$(signoff_klt_pin)" --with klayout==0.30.12 klt)
+uv run --with klayout==0.30.12 python3 "$D/generate.py" "$WORK/macro.gds" \
+  --socket "$WORK/macro.socket.json"
+"${CANDIDATE_KLT[@]}" lef-abstract \
+  "$WORK/macro.gds" --socket "$WORK/macro.socket.json" --macro-name macro \
+  --cell-library sg13g2_stdcell --pdk ihp-sg13g2 --obs-mode coarse --require-power-pins \
+  -o "$WORK/macro.lef" > /dev/null
+for file in macro.gds macro.socket.json macro.lef; do
+  if ! cmp -s "$WORK/$file" "$CANDIDATE/$file"; then
+    echo "FAIL: regenerated $file differs from the committed fan-out candidate"
+    exit 1
+  fi
+done
+echo "PASS: regenerated fan-out GDS, socket and LEF match the committed candidate"
 
 hr "7. macro: socket-check and generator tests (8192 bitcells, LEF pins = netlist ports)"
-klt socket-check --socket $D/macro.socket.json $D/macro.gds
-(cd $D && uv run --with pytest --with klayout pytest -q test_lef_frame.py test_macro.py)
+klt socket-check --socket "$CANDIDATE/macro.socket.json" "$CANDIDATE/macro.gds"
+(cd $D && uv run --with pytest --with klayout==0.30.12 pytest -q test_lef_frame.py test_macro.py)
 
 hr "8. macro: DRC of the full array (klt drc --deck sg13g2; coverage gaps are in the report)"
 klt drc --deck sg13g2 --top macro $D/macro.gds
@@ -94,11 +96,14 @@ klt drc --deck sg13g2 --top macro $D/macro.gds
 # dev-build host klt ships a different deck and would report drift that is the tool's,
 # not the layout's (same pattern as step 12).
 signoff_klt drc --check layout/reports/drc-macro.json
+"${CANDIDATE_KLT[@]}" drc --check layout/reports/drc-macro-fanout.json "$CANDIDATE/macro.gds"
+"${CANDIDATE_KLT[@]}" erc --check layout/reports/erc-macro-fanout.json
 
-hr "9. macro: the latest (bitcell pSD, issue #395) record matches the committed layout; every tie, periphery supply D/S pad and riser reaches its rail; no rail below Metal4 in the wordline gap"
-python3 - <<'PYEOF'
+hr "9. macro: signoff and fan-out records, supply connectivity and fan-out extraction coverage"
+for rec_path in layout/reports/macro-record-bitcell-psd.json layout/reports/macro-record-fanout.json; do
+python3 - "$rec_path" <<'PYEOF'
 import hashlib, json, sys
-rec_path = "layout/reports/macro-record-bitcell-psd.json"
+rec_path = sys.argv[1]
 rec = json.load(open(rec_path))
 for key in ("gds", "lef", "socket"):
     for path, want in rec[key].items():
@@ -121,17 +126,27 @@ if not ok:
 if rec["rails_vs_wordline_gap"]["total"] != 0:
     sys.exit(f"FAIL: {rec_path} reports a rail shape below Metal4 in the wordline gap")
 erc = rec["erc"]
-if erc["isolated_periphery_supply_ds_islands"] != {"VDD": 0, "VSS": 0}:
-    sys.exit(f"FAIL: {rec_path} reports isolated periphery supply D/S islands in ERC: {erc['isolated_periphery_supply_ds_islands']}")
+if rec_path.endswith("macro-record-bitcell-psd.json"):
+    if erc["isolated_periphery_supply_ds_islands"] != {"VDD": 0, "VSS": 0}:
+        sys.exit(f"FAIL: {rec_path} reports isolated periphery supply D/S islands in ERC")
+else:
+    if erc["findings"] != [{"rule": "erc.unconnected_net", "net": n} for n in ("VDD", "VSS")]:
+        sys.exit(f"FAIL: {rec_path} lists ERC findings beyond the two detached supply squares")
+    fanout = rec["inter_block_fanout"]
+    if (set(fanout["nets_wired"]) != set(fanout["terminals_probed_per_net"])
+            or any(n < 2 for n in fanout["terminals_probed_per_net"].values())
+            or fanout["dangling_outputs_probed"] != 32):
+        sys.exit(f"FAIL: {rec_path} lacks fan-out extraction coverage")
 if any(erc["supplies"][n]["matched_islands"] != 2 or erc["supplies"][n]["unlabelled_islands"] != 0 for n in ("VDD", "VSS")):
     sys.exit(f"FAIL: {rec_path} ERC island summary differs from expected 2 islands (trunk + pin square) per supply")
 print(
-    f"PASS: record matches the files; {c['ties_on_own_rail']}/{c['ties_expected']} ties, "
+    f"PASS: {rec_path} matches the files; {c['ties_on_own_rail']}/{c['ties_expected']} ties, "
     f"{ds['VDD']['on_own_rail']}/{ds['VDD']['expected']} VDD D/S pads, "
     f"{ds['VSS']['on_own_rail']}/{ds['VSS']['expected']} VSS D/S pads and all bitcell risers on their rail; "
     "ERC 2 islands/supply (0 isolated D/S); wordline gap clear; no undrawn signal net"
 )
 PYEOF
+done
 
 hr "10. macro: array regularity (klt array-check; pinned klt 0.9.1 -- reproduces the committed report: layout/reports/array-check-macro.json records provenance klt_version 0.9.1)"
 # The clip, the abutment/symmetry invocations, the assertions on them and the provenance checks

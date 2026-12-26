@@ -11,6 +11,8 @@
 # (OUT_PREFIX=layout/reports/drc-native-395). Run from anywhere:
 #
 #     ./layout/reports/generate-macro-bitcell-psd.sh
+#     ./layout/reports/generate-macro-bitcell-psd.sh --gds-hash
+# The hash-only mode regenerates in scratch space and prints the item 2 digest.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -18,16 +20,30 @@ cd "$ROOT"
 # shellcheck source=/dev/null
 source "$ROOT/scripts/klt_pin.sh"
 D=layout/sram_256x32
+MODE="${1:-}"
+if [[ $# != 0 && ( $# != 1 || "$MODE" != --gds-hash ) ]]; then
+  echo "Usage: $0 [--gds-hash]" >&2
+  exit 2
+fi
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-(cd "$D" && uv run --with klayout python3 -I - "$WORK/analysis.json" <<'PYEOF'
+# #395's signoff stream was generated before #107's fan-out routing. Use the
+# #395 source tree for both the report mint and the item 2 regeneration.
+SIGNOFF_REV=c4241945be21e3581dd8581ac4fd83642af04499
+git archive "$SIGNOFF_REV" "$D/generate.py" "$D/rails_check.py" \
+  layout/bitcell/generate.py design/macro/macro.spice | tar -x -C "$WORK"
+
+(cd "$WORK/$D" && uv run --with klayout==0.30.12 python3 -I - "$WORK/analysis.json" "$MODE" <<'PYEOF'
 import json, sys
 sys.path.insert(0, ".")
 import generate as g, rails_check as rc
 
 layout, gen, top = g.build()
 g.write_gds(layout, g.GDS_PATH)
+if sys.argv[2] == "--gds-hash":
+    sys.exit(0)
+
 with open(g.SOCKET_PATH, "w") as f:
     json.dump(g.socket(gen, top), f, indent=2)
     f.write("\n")
@@ -46,6 +62,13 @@ with open(sys.argv[1], "w") as f:
 PYEOF
 )
 
+if [[ "$MODE" == --gds-hash ]]; then
+  hash="$(sha256sum -- "$WORK/$D/macro.gds")"
+  printf 'sha256:%s\n' "${hash%% *}"
+  exit 0
+fi
+
+cp "$WORK/$D/macro.gds" "$WORK/$D/macro.socket.json" "$D/"
 klt socket-check --socket $D/macro.socket.json $D/macro.gds --format json > "$WORK/socket.json" || true
 signoff_klt lef-abstract $D/macro.gds --socket $D/macro.socket.json --macro-name macro \
   --cell-library sg13g2_stdcell --pdk ihp-sg13g2 --obs-mode coarse --require-power-pins -o $D/macro.lef --format json > "$WORK/lef.json"
