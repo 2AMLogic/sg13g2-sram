@@ -39,7 +39,7 @@
       "intent": "the 32 bit_slice columns abut along x at the slice pitch",
       "command": "klt array-check layout/sram_256x32/macro.gds --cell bit_slice --pitch 5.74 --count 32 --direction x --tolerance 0.48 --format json",
       "input": "layout/sram_256x32/macro.gds",
-      "input_content_hash": "sha256:5d2e4e487a5fee2b0b8ca98f06ff318273693b195fdb9114078eb0e8fa4fac7f",
+      "input_content_hash": "sha256:14516e853e1c1c9013604dc9c7769464814cee30c484a729bcf32e33e5bde8fe",
       "tolerance_rationale": "0.48 um is the measured shared-edge overlap of the column seam -- the mirror abutment of the two bl_pair halves shares that edge by design (layout/README.md, 'Supply rails'). At --tolerance 0 the same run reports that 0.48 um as an overlap. It is not slack.",
       "expectation": "clean",
       "result": {
@@ -65,9 +65,9 @@
       "intent": "the 128 bitcells of one column abut along y at the mirrored-pair half pitch",
       "command": "klt clip layout/sram_256x32/macro.gds --cell bl_pair -o <work>/bl_pair.gds && klt array-check <work>/bl_pair.gds --cell bitcell --pitch 3.605 --count 128 --direction y --tolerance 0.27 --format json",
       "input": "(derived) bl_pair column clipped from layout/sram_256x32/macro.gds",
-      "input_content_hash": "sha256:9b1bcec0f9c3a5482fa562e96068894d6a9a612367663ec357a263877fb89067",
+      "input_content_hash": "sha256:0287e03a51ac432363df84f555837a19d74ca2a4733b3e0f72c8b02a8be37596",
       "input_derived_from": {
-        "layout/sram_256x32/macro.gds": "sha256:5d2e4e487a5fee2b0b8ca98f06ff318273693b195fdb9114078eb0e8fa4fac7f"
+        "layout/sram_256x32/macro.gds": "sha256:14516e853e1c1c9013604dc9c7769464814cee30c484a729bcf32e33e5bde8fe"
       },
       "tolerance_rationale": "0.27 um is the measured shared-edge overlap of the row seam, where the mirror abutment merges the bitcell VDD/VSS risers (layout/README.md, 'Supply rails'). At --tolerance 0 the run reports 0.27 um / 0.15 um seam overlaps and a 0.15 um length error; a sweep gives 64 violations at 0.15 and clean at 0.27. It is not slack.",
       "expectation": "clean",
@@ -94,9 +94,9 @@
       "intent": "one column is invariant under a one-mirrored-pair (+7.21 um) y translation",
       "command": "klt clip layout/sram_256x32/macro.gds --cell bl_pair -o <work>/bl_pair.gds && klt array-check <work>/bl_pair.gds --cell bl_pair --translate '0,7.21' --layers '[[1,0],[5,0],[8,0],[10,0]]' --format json",
       "input": "(derived) bl_pair column clipped from layout/sram_256x32/macro.gds",
-      "input_content_hash": "sha256:9b1bcec0f9c3a5482fa562e96068894d6a9a612367663ec357a263877fb89067",
+      "input_content_hash": "sha256:0287e03a51ac432363df84f555837a19d74ca2a4733b3e0f72c8b02a8be37596",
       "input_derived_from": {
-        "layout/sram_256x32/macro.gds": "sha256:5d2e4e487a5fee2b0b8ca98f06ff318273693b195fdb9114078eb0e8fa4fac7f"
+        "layout/sram_256x32/macro.gds": "sha256:14516e853e1c1c9013604dc9c7769464814cee30c484a729bcf32e33e5bde8fe"
       },
       "expectation": "characterized: 8 residuals in exactly two y bands, both explained below. NOT a pass, and NOT to be tolerance-tuned away -- raising --tolerance until this reports clean would mask a future break of interior symmetry. The residual count and the two bands are the regression guard.",
       "characterization": {
@@ -295,7 +295,7 @@
       "intent": "minimal reproducer of the one-dimensional abutment model, on the committed 2x2 mirror tile (4 bitcell_leaf placements, 2 x 2)",
       "command": "klt array-check layout/bitcell/sg13g2_sram_bitcell_tile2x2.gds --cell bitcell_leaf --pitch 2.87 --count 2 --direction x --format json",
       "input": "layout/bitcell/sg13g2_sram_bitcell_tile2x2.gds",
-      "input_content_hash": "sha256:47bd8c76698e37e9e5c540c173cad8128f9b789112457b20029a3a5123d7cc1d",
+      "input_content_hash": "sha256:9d64854d7a398960d2ba7f32b207e683e5504952274963fff8b14e7224e9b2e7",
       "expectation": "violated: a tool limitation, not a layout defect. The check counts every placement in the 2-D tile (4) against the per-row count (2), measures array length across both rows (6.22 um != 2 x 2.87 um), and projects the two y-stacked placements onto x as spurious full-cell 3.35 um overlaps. The same shape at 128 x 64 scale is why the whole-array abutment check is not expressible. Filed upstream as klayout-tools#5698.",
       "result": {
         "schema_version": 1,
@@ -415,9 +415,9 @@
     "deck": null,
     "note": "array-check is deck-independent (purely geometric: no PDK deck, no compact models, no SPICE). klt emits no provenance block for this verb, so this block is added by ./layout/reports/generate-array-check.sh from `klt env-provenance emit`; its host_id/os/python_version fields are dropped so the record reproduces on any host.",
     "inputs": {
-      "layout/sram_256x32/macro.gds": "sha256:5d2e4e487a5fee2b0b8ca98f06ff318273693b195fdb9114078eb0e8fa4fac7f",
-      "layout/bitcell/sg13g2_sram_bitcell_tile2x2.gds": "sha256:47bd8c76698e37e9e5c540c173cad8128f9b789112457b20029a3a5123d7cc1d",
-      "(derived) bl_pair column clipped from layout/sram_256x32/macro.gds": "sha256:9b1bcec0f9c3a5482fa562e96068894d6a9a612367663ec357a263877fb89067"
+      "layout/sram_256x32/macro.gds": "sha256:14516e853e1c1c9013604dc9c7769464814cee30c484a729bcf32e33e5bde8fe",
+      "layout/bitcell/sg13g2_sram_bitcell_tile2x2.gds": "sha256:9d64854d7a398960d2ba7f32b207e683e5504952274963fff8b14e7224e9b2e7",
+      "(derived) bl_pair column clipped from layout/sram_256x32/macro.gds": "sha256:0287e03a51ac432363df84f555837a19d74ca2a4733b3e0f72c8b02a8be37596"
     }
   }
 }

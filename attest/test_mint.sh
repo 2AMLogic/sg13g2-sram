@@ -139,17 +139,29 @@ else fail "ATTEST_MINT_CI_WORKFLOW unparseable: rc=$RC calls=$(calls)"; fi
 #    the pin, --attest 2, --input and the hash given as the second argument
 #    (never derived from the committed stream); no --inventory
 PIN="$(cd "$SRC" && bash -c 'source scripts/klt_pin.sh && signoff_klt_pin')"
-HASH="sha256:$(printf '%064d' 0)"
 fresh_root i2
 mkdir -p "$R/layout/sram_256x32"
-: >"$R/layout/sram_256x32/macro.gds"
+cp "$SRC/layout/sram_256x32/macro.gds" "$R/layout/sram_256x32/"
+HASH="$(sha256sum -- "$R/layout/sram_256x32/macro.gds")"
+HASH="sha256:${HASH%% *}"
 if run_mint_item2 "$HASH" && [ "$(calls)" = 1 ] \
-   && grep -q -- "--from klayout-tools==$PIN klt signoff --attest 2 --input layout/sram_256x32/macro.gds --generator " "$STUB_LOG" \
+   && grep -Fq -- "--from klayout-tools==$PIN klt signoff --attest 2 --input layout/sram_256x32/macro.gds --generator ./layout/reports/generate-macro-bitcell-psd.sh --gds-hash" "$STUB_LOG" \
    && grep -q -- " --regenerated-hash $HASH " "$STUB_LOG" \
    && ! grep -q -- '--inventory' "$STUB_LOG" \
    && [ "$(cat "$R/attest/item2.envelope.json")" = '{"minted":true}' ]; then
   ok "item 2: one pinned --input mint, hash carried, no --inventory"
 else fail "item 2: unexpected arguments"; fi
+
+fresh_root i2-candidate-hash
+mkdir -p "$R/layout/sram_256x32"
+cp "$SRC/layout/sram_256x32/macro.gds" "$R/layout/sram_256x32/"
+cp "$SRC/attest/item2.envelope.json" "$R/attest/"
+FANOUT_HASH="$(sha256sum -- "$SRC/layout/sram_256x32/fanout/macro.gds")"
+if ! run_mint_item2 "sha256:${FANOUT_HASH%% *}" && [ "$(calls)" = 0 ] \
+   && cmp -s "$SRC/attest/item2.envelope.json" "$R/attest/item2.envelope.json" \
+   && grep -q 'regenerated hash .* does not match layout/sram_256x32/macro.gds' "$TMP/out"; then
+  ok "item 2 candidate hash: refused, no stub call, envelope intact"
+else fail "item 2 candidate hash: did not reject it without minting"; fi
 
 fresh_root i2-nohash
 run_mint 2; RC=$?

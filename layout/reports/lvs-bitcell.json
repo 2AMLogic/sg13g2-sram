@@ -1,11 +1,14 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "engine": "klayout",
   "layout": {
     "path": "layout/reports/bitcell-extracted.spice",
     "scope": "repo"
   },
-  "reference": "/home/ubuntu/GitHub/sg13g2-sram/.loom/worktrees/issue-27/design/bitcell/bitcell.spice",
+  "reference": {
+    "path": "design/bitcell/bitcell.spice",
+    "scope": "repo"
+  },
   "top": "SG13G2_SRAM_BITCELL_6T",
   "reference_top": "BITCELL",
   "reference_conversion": {
@@ -27,6 +30,7 @@
     "anchor_top_level_pins": null,
     "strict_top_level_pin_count": false,
     "compare_mos_flavour": false,
+    "ignore_mos_bulk": false,
     "supply_nets": [
       "GND",
       "VCC",
@@ -85,24 +89,24 @@
   "device_classes": null,
   "environment": {
     "engine": "klayout",
-    "engine_version": "0.30.12",
+    "engine_version": "0.30.14",
     "netgen_binary": null,
     "layout_sha256": "87c82f51a19af35ec2d45d5c10725e2d489addaeecd1020e9a46ee10c71b0df6",
     "reference_sha256": "1fdf13f2753259b1c751a19f21fed5b57487d71883ad935a604b957a0c959fda",
     "extracted_netlist": null
   },
   "provenance": {
-    "klt_version": "0.8.1.dev738+gd73dc11df57f",
-    "klt_git_commit": "d73dc11df57f28f235fd08120041d05a5d624222",
-    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@d73dc11df57f28f235fd08120041d05a5d624222",
-    "klayout_version": "0.30.12",
+    "klt_version": "0.9.2",
+    "klt_git_commit": "046ba74652fc096bd97071fc3237f7159dd40183",
+    "klt_reinstall_spec": "klayout-tools==0.9.2",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
     "input": {
       "content_hash": "sha256:87c82f51a19af35ec2d45d5c10725e2d489addaeecd1020e9a46ee10c71b0df6",
       "role": "netlist"
     },
-    "klayout_version_mismatch": false
+    "klayout_version_mismatch": true
   },
   "mismatches": [],
   "net_correspondence": [

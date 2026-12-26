@@ -82,11 +82,9 @@ Mints attest/item<item>.envelope.json with the CI-pinned klayout-tools.
   1    refresh-mints the design-checks envelope (--skip-local-only carries
        the 25 local_only entries' committed outcomes; no PDK needed)
   2    mints the layout envelope from layout/sram_256x32/macro.gds. Needs
-       REGENERATED_HASH: the sha256:<64 lowercase hex digits> your own run of
-       the generator produced, pinned as
-       provenance.regeneration.regenerated_hash. It is never derived here
-       from the committed stream -- that would attest a regeneration nobody
-       observed
+       REGENERATED_HASH from a run of
+       ./layout/reports/generate-macro-bitcell-psd.sh --gds-hash
+       This observed digest must match the signoff stream.
   9    refresh-mints the sim envelope (--skip-local-only skips the fleet
        cold start, carrying its committed outcome; no fleet submit)
   10   mints the repo-hygiene envelope
@@ -130,8 +128,13 @@ SKIP_LOCAL_ONLY=()
 
 if [ "$ITEM" = 2 ]; then
   STREAM="layout/sram_256x32/macro.gds"
-  GENERATOR="uv run --with klayout python3 layout/sram_256x32/generate.py"
+  GENERATOR="./layout/reports/generate-macro-bitcell-psd.sh --gds-hash"
   [ -f "$STREAM" ] || die "layout stream not found: $STREAM"
+  STREAM_HASH="$(sha256sum -- "$STREAM")"
+  STREAM_HASH="sha256:${STREAM_HASH%% *}"
+  [ "$REGENERATED_HASH" = "$STREAM_HASH" ] || die \
+    "refusing to mint item 2: regenerated hash $REGENERATED_HASH does not match $STREAM ($STREAM_HASH)." \
+    "Regenerate the signoff stream with $GENERATOR."
   ATTEST_ARGS=(--input "$STREAM" --generator "$GENERATOR" \
     --regenerated-hash "$REGENERATED_HASH")
   VERIFY_ARGS="--input $STREAM --generator \"$GENERATOR\" --regenerated-hash $REGENERATED_HASH"
