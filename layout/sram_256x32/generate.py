@@ -3223,10 +3223,10 @@ class Gen:
                 self.via_pad(rc, via, x, y)
                 vias.append((round(x, 3), round(y, 3)))
 
-            pad(L_METAL3, px, py, VIA_PAD, obs3)
+            pad(L_METAL3, px, py, VIA_PAD)
             stack(L_VIA2, V2_SPACE, via2, px, py)
             if abs(ly - py) > 1e-9:  # the square is not itself clear of the rails' lanes: jog on Metal3 to one that is
-                pad(L_METAL3, px, ly, VIA_PAD, obs3)
+                pad(L_METAL3, px, ly, VIA_PAD)
                 shapes.append(("Metal3", tuple(round(v, 3) for v in wire(net, rc, L_METAL3, M2_W, px, py, px, ly))))
             pad(L_METAL4, px, ly, VIA_PAD)
             stack(L_VIA3, V3_SPACE, via3, px, ly)
