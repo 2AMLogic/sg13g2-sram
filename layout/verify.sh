@@ -98,8 +98,8 @@ signoff_klt drc --check layout/reports/drc-macro.json
 signoff_klt drc --check layout/reports/drc-macro-fanout.json "$CANDIDATE/macro.gds"
 signoff_klt erc --check layout/reports/erc-macro-fanout.json
 
-hr "9. macro: the latest (LEF frame and supply ports, issue #391) record matches the committed layout; every tie, periphery supply D/S pad and riser reaches its rail; no rail below Metal4 in the wordline gap"
-for rec_path in layout/reports/macro-record-lef-frame.json layout/reports/macro-record-fanout.json; do
+hr "9. macro: signoff and fan-out records, supply connectivity and fan-out extraction coverage"
+for rec_path in layout/reports/macro-record-bitcell-psd.json layout/reports/macro-record-fanout.json; do
 python3 - "$rec_path" <<'PYEOF'
 import hashlib, json, sys
 rec_path = sys.argv[1]
@@ -125,7 +125,7 @@ if not ok:
 if rec["rails_vs_wordline_gap"]["total"] != 0:
     sys.exit(f"FAIL: {rec_path} reports a rail shape below Metal4 in the wordline gap")
 erc = rec["erc"]
-if "isolated_periphery_supply_ds_islands" in erc:
+if rec_path.endswith("macro-record-bitcell-psd.json"):
     if erc["isolated_periphery_supply_ds_islands"] != {"VDD": 0, "VSS": 0}:
         sys.exit(f"FAIL: {rec_path} reports isolated periphery supply D/S islands in ERC")
 else:
@@ -139,7 +139,7 @@ else:
 if any(erc["supplies"][n]["matched_islands"] != 2 or erc["supplies"][n]["unlabelled_islands"] != 0 for n in ("VDD", "VSS")):
     sys.exit(f"FAIL: {rec_path} ERC island summary differs from expected 2 islands (trunk + pin square) per supply")
 print(
-    f"PASS: record matches the files; {c['ties_on_own_rail']}/{c['ties_expected']} ties, "
+    f"PASS: {rec_path} matches the files; {c['ties_on_own_rail']}/{c['ties_expected']} ties, "
     f"{ds['VDD']['on_own_rail']}/{ds['VDD']['expected']} VDD D/S pads, "
     f"{ds['VSS']['on_own_rail']}/{ds['VSS']['expected']} VSS D/S pads and all bitcell risers on their rail; "
     "ERC 2 islands/supply (0 isolated D/S); wordline gap clear; no undrawn signal net"

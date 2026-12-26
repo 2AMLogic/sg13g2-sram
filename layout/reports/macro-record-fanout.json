@@ -1,7 +1,7 @@
 {
   "record_command": "./layout/reports/generate-macro-fanout.sh",
   "gds": {
-    "layout/sram_256x32/fanout/macro.gds": "175e45c82510826e4478da158800439140b38fed99744977e679523a6fecefdd"
+    "layout/sram_256x32/fanout/macro.gds": "8528cf7a9a43d592bab174988e7ecfef2dd078ee281fda77860ff1ca719d1276"
   },
   "lef": {
     "layout/sram_256x32/fanout/macro.lef": "c4569eb31c9dd49b7689946a22c243544bb56dad07f00e80d994bebf9e3bd888"

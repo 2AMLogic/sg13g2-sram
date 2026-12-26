@@ -134,9 +134,12 @@ In dependency order after #107:
   sequential macro
   ([`spec/views-and-liberty-corners-decision.md`](spec/views-and-liberty-corners-decision.md))?
   A gap is filed on klayout-tools, not worked around here.
-- **Fix the PDK-native DRC findings** (#395). The PDK decks have been run and
-  are not clean on the bitcell, tile or macro
-  ([`layout/README.md`](layout/README.md#pdk-native-drc-issue-388)).
+- **Fix the macro's PDK-native DRC findings** (#395). The bitcell and the 2x2
+  tile are clean under the PDK's own decks since #395 (the bitcell's `pSD.i`,
+  [`spec/psd-enclosure-decision.md`](spec/psd-enclosure-decision.md)); the
+  macro's metal endcap, metal area, `Act.d` and off-grid findings remain, with
+  the fix direction and its two open blockers in
+  [`layout/README.md`](layout/README.md#pdk-native-drc-issues-388-395).
 - **Signoff envelope and table tools.** When there is a multi-record corner
   sweep to render, re-import the scripts from `gf180-sram` and adapt them to
   `sim/<block>/records`. [Signoff tooling decision](spec/signoff-tooling-decision.md)

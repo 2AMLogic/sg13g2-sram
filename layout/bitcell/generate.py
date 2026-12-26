@@ -93,6 +93,7 @@ ACT_SPACE = 0.21  # Act.b
 M1_W = 0.20  # >= M1.a 0.16
 M1_STRAP_W = 0.16  # M1.a
 PSD_ENC_ACT = 0.18  # pSD.c / pSD.d
+PSD_ENC_GATE = 0.30  # pSD.i: pSD enclosure of the PFET gate (Activ x GatPoly inside pSD)
 PSD_TO_NACT = 0.30  # pSD.e class: pSD to n+ Activ, kept at 0.30
 NW_ENC_PACT = 0.31  # NW.c
 NW_ENC_NACT = 0.24  # NW.e
@@ -220,7 +221,9 @@ def shapes() -> dict[tuple[int, int], list[kdb.DBox]]:
     # ---- implants / well ----
     px0 = X["pad_q"][0] - PSD_ENC_ACT
     px1 = X["pad_qb"][1] + PSD_ENC_ACT
-    out[L_PSD].append(_b(r(px0), r(Y_P[0] - PSD_ENC_ACT), r(px1), r(Y_P[1] + PSD_ENC_ACT)))
+    # the pull-up gates end at the channel necks, so pSD encloses them by PSD_ENC_GATE there
+    # (pSD.i) and by PSD_ENC_ACT around the pads
+    out[L_PSD].append(_b(r(px0), r(Y_P[0] - PSD_ENC_GATE), r(px1), r(Y_P[1] + PSD_ENC_ACT)))
     out[L_PSD].append(
         _b(-PSD_ENC_ACT, r(Y_PTIE[0] - PSD_ENC_ACT), r(W_CELL + PSD_ENC_ACT), r(Y_PTIE[1] + PSD_ENC_ACT))
     )
