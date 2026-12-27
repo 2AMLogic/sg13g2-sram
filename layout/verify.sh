@@ -68,9 +68,9 @@ klt lvs "{\"layout\":{\"netlist\":\"$WORK/tile.spice\",\"top\":\"sg13g2_sram_bit
 hr "5. generator tests (determinism, W/L read-back, LVS teeth)"
 (cd layout/bitcell && uv run --with pytest --with klayout pytest -q test_bitcell.py)
 
-hr "6. fan-out candidate: regenerate GDS, socket and LEF"
+hr "6. candidate (fan-out, #107; every device terminal joined, #401): regenerate GDS, socket and LEF"
 D=layout/sram_256x32
-CANDIDATE="$D/fanout"
+CANDIDATE="$D/joins"
 CANDIDATE_KLT=(uv run --with "klayout-tools==$(signoff_klt_pin)" --with klayout==0.30.12 klt)
 uv run --with klayout==0.30.12 python3 "$D/generate.py" "$WORK/macro.gds" \
   --socket "$WORK/macro.socket.json"
@@ -80,17 +80,17 @@ uv run --with klayout==0.30.12 python3 "$D/generate.py" "$WORK/macro.gds" \
   -o "$WORK/macro.lef" > /dev/null
 for file in macro.gds macro.socket.json macro.lef; do
   if ! cmp -s "$WORK/$file" "$CANDIDATE/$file"; then
-    echo "FAIL: regenerated $file differs from the committed fan-out candidate"
+    echo "FAIL: regenerated $file differs from the committed candidate"
     exit 1
   fi
 done
-echo "PASS: regenerated fan-out GDS, socket and LEF match the committed candidate"
+echo "PASS: regenerated candidate GDS, socket and LEF match the committed candidate"
 
 hr "7. macro: socket-check and generator tests (8192 bitcells, LEF pins = netlist ports)"
 klt socket-check --socket "$CANDIDATE/macro.socket.json" "$CANDIDATE/macro.gds"
 (cd $D && MACRO_DETERMINISM_GDS="$WORK/macro.gds" uv run --with pytest --with klayout==0.30.12 pytest -q test_lef_frame.py test_macro.py)
 
-hr "8. macro: DRC of the full array (klt drc --deck sg13g2; coverage gaps are in the report)"
+hr "8. macro: DRC of the full array (klt drc --deck sg13g2; coverage gaps are in the report), candidate and #107 records"
 klt drc --deck sg13g2 --top macro $D/macro.gds
 # The record check runs at the signoff pin (the report's provenance), never whichever
 # klt is on PATH: --check's cheap mode re-hashes the deck from the running klt, and the
@@ -98,11 +98,15 @@ klt drc --deck sg13g2 --top macro $D/macro.gds
 # dev-build host klt ships a different deck and would report drift that is the tool's,
 # not the layout's (same pattern as step 12).
 signoff_klt drc --check layout/reports/drc-macro.json
-"${CANDIDATE_KLT[@]}" drc --check layout/reports/drc-macro-fanout.json "$CANDIDATE/macro.gds"
+# The #401 candidate's DRC and ERC reports, then the preserved #107 stream's (its views under fanout/ are committed
+# as they were and so are their hash-bound reports, issue #401).
+"${CANDIDATE_KLT[@]}" drc --check layout/reports/drc-macro-joins.json "$CANDIDATE/macro.gds"
+"${CANDIDATE_KLT[@]}" erc --check layout/reports/erc-macro-joins.json
+"${CANDIDATE_KLT[@]}" drc --check layout/reports/drc-macro-fanout.json "$D/fanout/macro.gds"
 "${CANDIDATE_KLT[@]}" erc --check layout/reports/erc-macro-fanout.json
 
-hr "9. macro: signoff and fan-out records, supply connectivity and fan-out extraction coverage"
-for rec_path in layout/reports/macro-record-bitcell-psd.json layout/reports/macro-record-fanout.json; do
+hr "9. macro: signoff, #107 and #401 records, supply connectivity, fan-out and array-interface extraction coverage"
+for rec_path in layout/reports/macro-record-bitcell-psd.json layout/reports/macro-record-fanout.json layout/reports/macro-record-joins.json; do
 python3 - "$rec_path" <<'PYEOF'
 import hashlib, json, sys
 rec_path = sys.argv[1]
@@ -139,6 +143,12 @@ else:
             or any(n < 2 for n in fanout["terminals_probed_per_net"].values())
             or fanout["dangling_outputs_probed"] != 32):
         sys.exit(f"FAIL: {rec_path} lacks fan-out extraction coverage")
+    if "array_interface" in rec:  # issue #401: every device terminal of the 320 wordline / bit-line / BLM-BLBM nets, plus the array side
+        ai = rec["array_interface"]
+        if (ai["nets"] != 320 or ai["opens"] != 0 or ai["shorts"] != 0
+                or sum(ai["terminals_probed_per_net"].values()) != 128 * 3 + 128 * 5 + 64 * 6
+                or sorted(ai["terminals_probed_per_net"].values()) != sorted([3] * 128 + [5] * 128 + [6] * 64)):
+            sys.exit(f"FAIL: {rec_path} lacks array-interface extraction coverage")
 if any(erc["supplies"][n]["matched_islands"] != 2 or erc["supplies"][n]["unlabelled_islands"] != 0 for n in ("VDD", "VSS")):
     sys.exit(f"FAIL: {rec_path} ERC island summary differs from expected 2 islands (trunk + pin square) per supply")
 print(

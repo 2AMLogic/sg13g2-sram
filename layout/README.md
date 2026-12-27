@@ -12,8 +12,8 @@ Bitcell layout for the SG13G2 6T SRAM (issue #27) and the macro layout generator
 | Re-mint the evidence reports | `./layout/reports/generate.sh` |
 | Generator tests (CI runs these: `layout-tests` in `ci.yml`; the slow macro tests in `layout-macro-tests.yml`, on `main` and PRs touching the macro) | `cd layout/bitcell && uv run --with pytest --with klayout pytest test_bitcell.py` |
 
-| Regenerate the fan-out candidate GDS and socket | `uv run --with klayout==0.30.12 python3 layout/sram_256x32/generate.py` |
-| Mint the fan-out candidate views and extraction, DRC and ERC evidence | `./layout/reports/generate-macro-fanout.sh` |
+| Regenerate the candidate GDS and socket (fan-out plus every device terminal joined, #107 and #401) | `uv run --with klayout==0.30.12 python3 layout/sram_256x32/generate.py` |
+| Mint the candidate views and extraction, DRC and ERC evidence | `./layout/reports/generate-macro-joins.sh` |
 | Regenerate the signoff GDS in scratch space and print its digest for item 2 | `./layout/reports/generate-macro-bitcell-psd.sh --gds-hash` |
 | Re-mint the #395 signoff GDS, socket, LEF, DRC, ERC and `macro-record-bitcell-psd.json` (~15 min) | `./layout/reports/generate-macro-bitcell-psd.sh` |
 | Mint the PDK-native DRC records of the committed bitcell, tile and macro under both PDK decks (needs a standalone KLayout >= 0.29.11 and `PDK_ROOT`; records are append-only, so each mint takes a new `OUT_PREFIX`) | `OUT_PREFIX=layout/reports/drc-native-<name> ./layout/reports/generate-drc-native.sh` |
@@ -34,10 +34,16 @@ The same rule removed the per-stage scripts whose records no longer match the co
 - `generate-macro-blbm.sh`: `git show 58a3959:layout/reports/generate-macro-blbm.sh` (superseded by `generate-macro-supply-terminals.sh`; its #159 record stays as evidence of that older layout)
 - `generate-macro-supply-terminals.sh`: `git show 54ef18f:layout/reports/generate-macro-supply-terminals.sh` (superseded by `generate-macro-lef-frame.sh`, #391; its #231 record stays as evidence of that older layout)
 - `generate-macro-lef-frame.sh`: `git show c85d35e:layout/reports/generate-macro-lef-frame.sh` (superseded by `generate-macro-bitcell-psd.sh`, #395; its #391 record `macro-record-lef-frame.json` stays as evidence of that older layout)
+- `generate-macro-fanout.sh`: `git show 9f17662:layout/reports/generate-macro-fanout.sh` (superseded by `generate-macro-joins.sh`, #401; its #107 record `macro-record-fanout.json`, its reports `drc-` / `erc-macro-fanout.json` *and its stream* `layout/sram_256x32/fanout/` stay as committed, hash-bound evidence of that layout; `layout/verify.sh` steps 8 and 9 still check them against those files)
 
 The bitcell and the 2x2 tile are also clean under the PDK's own KLayout decks since #395 ([PDK-native DRC](#pdk-native-drc-issues-388-395)); the bitcell's `pSD.i` finding was fixed by enlarging pSD, not by drawing `SRAM.drawing` ([decision record](../spec/psd-enclosure-decision.md)).
 
-The #107 candidate uses that bitcell and has its views under `layout/sram_256x32/fanout/`.
+The #107 candidate uses that bitcell and has its views under `layout/sram_256x32/fanout/`, preserved as
+committed since #401. The current candidate (the #107 fan-out with every split device terminal joined: the two
+drains of each wordline driver, the second precharge and column-mux terminal of each local bit line, and the
+`BLM` / `BLBM` links across the column mux, sense amplifier and write driver) has its views under
+`layout/sram_256x32/joins/`; `layout/reports/macro-record-joins.json` records its GDS hash, tool, deck and the
+extraction result over all 1,152 device terminals of those 320 nets (`array_interface`).
 
 Friction filed: 2AMLogic/klayout-tools#4605 (`.include` path with a hyphen truncated in `klt lvs`; the tile reference is inlined as a workaround).
 

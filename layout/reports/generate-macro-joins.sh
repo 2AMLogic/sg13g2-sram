@@ -1,20 +1,26 @@
 #!/usr/bin/env bash
-# Mint the fan-out candidate views and evidence for #107 at the signoff tool pin.
-# LEF abstraction uses the installed IHP SG13G2 PDK's technology LEF.
+# Mint the #401 candidate views and evidence at the signoff tool pin: the fan-out candidate of #107 with every
+# split device terminal joined (wordline driver drains, local bit lines, BLM / BLBM links). The #107 stream under
+# layout/sram_256x32/fanout/ and its reports (drc-/erc-macro-fanout.json, macro-record-fanout.json) are preserved
+# as committed; this script writes its own (drc-/erc-macro-joins.json, macro-record-joins.json). Earlier records
+# pin earlier GDS hashes and are append-only evidence -- they are not rewritten. `layout/verify.sh` steps 8 and 9
+# read these. LEF abstraction uses the installed IHP SG13G2 PDK's technology LEF. Run from anywhere:
+#
+#     ./layout/reports/generate-macro-joins.sh
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 source scripts/klt_pin.sh
 D=layout/sram_256x32
-OUT="$D/fanout"
+OUT="$D/joins"
 REPORTS=layout/reports
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 PIN="$(signoff_klt_pin)"
 K=(uv run --with "klayout-tools==$PIN" --with klayout==0.30.12 klt)
 
-mkdir "$WORK/fanout"
+mkdir "$WORK/joins"
 (cd "$D" && uv run --with klayout==0.30.12 python - "$WORK" <<'PY'
 import json
 from pathlib import Path
@@ -25,8 +31,8 @@ import rails_check
 
 work = Path(sys.argv[1])
 layout, gen, top = g.build()
-g.write_gds(layout, str(work / "fanout/macro.gds"))
-g.write_socket(gen, top, str(work / "fanout/macro.socket.json"))
+g.write_gds(layout, str(work / "joins/macro.gds"))
+g.write_socket(gen, top, str(work / "joins/macro.socket.json"))
 
 probes = gen.fanout_probes()
 # DOUTB has terminals in only one slice. Check that every complementary
@@ -36,6 +42,16 @@ x, y = gen.terminal("sense_amp", "OUTB")
 for i in range(g.SLICES):
     sx, sy = gen.place_of[g.TOP][f"XS[{i}]"]
     probes[f"DOUTB[{i}]"] = [(x + (off[0] + sx) * g.DBU, y + (off[1] + sy) * g.DBU)]
+# The array interface (issue #401): every periphery device terminal of each wordline, local bit line and BLM / BLBM
+# link from the flattened schematic and the placement (``interface_probes``), plus the array side of the wordlines
+# and bit lines (the GatPoly row's Metal1 landing at the array edge, the Metal1 stripe inside the array).
+interface = gen.interface_probes()
+for r in range(g.ROWS):
+    interface[f"WL[{r}]"].append((g.WL_PAD_X, gen.wl_y(r)))
+for i in range(g.SLICES):
+    for nm in ("BL0", "BLB0", "BL1", "BLB1"):
+        interface[f"XS[{i}]/{nm}"].append((gen.bl_stripe_x[nm] + i * 2 * g.bc.W_CELL, 100.3))
+probes.update(interface)
 bb = top.dbbox()
 with (work / "probe-args").open("wb") as f:
     for net, points in probes.items():
@@ -52,12 +68,13 @@ analysis = {
     "escape_pins": {k: len(v) for k, v in gen.escape_pins.items()},
     "fanout": gen.fanout_report,
     "probe_counts": {n: len(v) for n, v in probes.items()},
+    "interface_probe_counts": {n: len(v) for n, v in interface.items()},
 }
 (work / "analysis.json").write_text(json.dumps(analysis))
 PY
 )
 
-CANDIDATE="$WORK/fanout"
+CANDIDATE="$WORK/joins"
 "${K[@]}" socket-check --socket "$CANDIDATE/macro.socket.json" "$CANDIDATE/macro.gds" \
   --format json > "$WORK/socket.json"
 "${K[@]}" lef-abstract "$CANDIDATE/macro.gds" --socket "$CANDIDATE/macro.socket.json" --macro-name macro \
@@ -121,7 +138,7 @@ for net, ids in clusters.items():
         sys.exit(f"FAIL: {net} is shorted to {owners[cluster]}")
     owners[cluster] = net
 
-gds = work / "fanout/macro.gds"
+gds = work / "joins/macro.gds"
 drc = read("drc.json")
 erc = read("erc.json")
 for report in (drc, erc):
@@ -145,10 +162,10 @@ def routing_record(reports):
         sys.exit(f"FAIL: candidate has unrouted leaf or hierarchical nets: {undrawn}")
     return {"cells": reports, "undrawn": undrawn}
 
-outline = read("fanout/macro.socket.json")["outline"]
-artifact = lambda name: {str(out / name): sha(work / "fanout" / name)}
+outline = read("joins/macro.socket.json")["outline"]
+artifact = lambda name: {str(out / name): sha(work / "joins" / name)}
 record = {
-    "record_command": "./layout/reports/generate-macro-fanout.sh",
+    "record_command": "./layout/reports/generate-macro-joins.sh",
     "gds": artifact("macro.gds"),
     "lef": artifact("macro.lef"),
     "socket": artifact("macro.socket.json"),
@@ -164,12 +181,20 @@ record = {
     },
     "leaf_signal_routing": routing_record(analysis["leaf"]),
     "hier_signal_routing": routing_record(analysis["hier"]),
+    "array_interface": {
+        "nets": len(analysis["interface_probe_counts"]),
+        "terminals_probed_per_net": {n: counts[n] for n in analysis["interface_probe_counts"]},
+        "device_terminals_per_net": {"WL[r]": 2, "XS[i]/BL0, BLB0, BL1, BLB1": 4, "XS[i]/BLM, BLBM": 6},
+        "array_side_probed": "WL[r]: Metal1 landing of the GatPoly row at the array edge; XS[i]/BL*, BLB*: Metal1 stripe in the array",
+        "opens": 0,
+        "shorts": 0,
+    },
     "inter_block_fanout": {
         "nets_wired": fanout["nets"],
         "terminals_probed_per_net": {n: counts[n] for n in fanout["nets"]},
         "dangling_by_design": fanout["dangling_by_design"],
         "dangling_outputs_probed": len(fanout["dangling_by_design"]),
-        "slice_internal_not_drawn": fanout["slice_internal_not_drawn"],
+        "slice_internal_links": fanout["slice_internal_links"],
         "escape_pins": analysis["escape_pins"],
         "slice_pin_offsets_um": fanout["slice_pins"],
         "channel_height_um": fanout["channel_h"],
@@ -188,6 +213,6 @@ mkdir -p "$OUT"
 for file in macro.gds macro.socket.json macro.lef; do
   mv "$CANDIDATE/$file" "$OUT/$file"
 done
-mv "$WORK/drc.json" "$REPORTS/drc-macro-fanout.json"
-mv "$WORK/erc.json" "$REPORTS/erc-macro-fanout.json"
-mv "$WORK/record.json" "$REPORTS/macro-record-fanout.json"
+mv "$WORK/drc.json" "$REPORTS/drc-macro-joins.json"
+mv "$WORK/erc.json" "$REPORTS/erc-macro-joins.json"
+mv "$WORK/record.json" "$REPORTS/macro-record-joins.json"
