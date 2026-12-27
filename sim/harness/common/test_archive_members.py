@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -132,6 +133,30 @@ def test_refuses_an_ambiguous_envelope_before_replacing_any_archive():
         assert not list(out.iterdir())
 
 
+def test_unreadable_second_report_preserves_archives():
+    with tempfile.TemporaryDirectory() as d:
+        scratch, out, members = _settlement(Path(d))
+        envelope = scratch / "set.json"
+        envelope.write_text(json.dumps({"requests": members}))
+        (out / "grid.json.gz").write_bytes(gzip.compress(b"previous grid"))
+        before = {p.name: p.read_bytes() for p in out.iterdir()}
+
+        # chmod(0) would still allow a privileged test runner to read the report.
+        def open_report(path, mode):
+            if Path(path) == scratch / "b.json":
+                raise PermissionError(path)
+            return open(path, mode)
+
+        with patch.object(am, "open", open_report, create=True):
+            try:
+                am.archive_members(envelope, out, MAPPING)
+            except PermissionError as exc:
+                assert exc.args == (members[1]["report"],)
+            else:
+                raise AssertionError("archived an unreadable report")
+        assert {p.name: p.read_bytes() for p in out.iterdir()} == before, "recorded archives changed"
+
+
 def test_mapping_arguments_are_checked():
     with tempfile.TemporaryDirectory() as d:
         scratch, out, members = _settlement(Path(d))
@@ -142,8 +167,9 @@ def test_mapping_arguments_are_checked():
             assert "usage:" in _refused(am.main, argv), argv
         for pairs in (("request_a.json=grid", "request_b.json=grid"),
                       ("request_a.json=grid", "request_a.json=other"),
-                      ("request_a.json=sub/grid"), ("dir/request_a.json=grid")):
-            assert "malformed or repeated mapping" in _refused(am.main, [str(envelope), str(out), *pairs]), pairs
+                      ("request_a.json=sub/grid",), ("dir/request_a.json=grid",)):
+            message = _refused(am.main, [str(envelope), str(out), *pairs])
+            assert f"malformed or repeated mapping '{pairs[-1]}'" in message, message
         assert not list(out.iterdir())
         envelope.write_text(json.dumps({"requests": [_member("/x/requests/.req_a.json", scratch / "a.json")]}))
         am.main([str(envelope), str(out), ".req_a.json=grid"])

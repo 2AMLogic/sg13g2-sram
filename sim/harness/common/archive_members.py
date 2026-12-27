@@ -11,8 +11,8 @@ is matched to its archive name by request basename, exactly
 (`request_negctl.json` is not `bad-prefix-request_negctl.json`), and its report
 is gzipped to <report-dir>/<archive-name>.json.gz.
 
-The envelope is checked as a whole before any archive file is written, so an
-ambiguous one never replaces recorded evidence. A member whose submit failed
+The envelope is checked as a whole and all reports are compressed in a staging
+directory before any recorded archive is replaced. A member whose submit failed
 (`error` set, or no report) is reported with klt's own message. Otherwise the
 envelope must hold exactly one member per mapping entry and no other, each with
 a report that exists. A member whose run failed electrically but left a report
@@ -26,6 +26,7 @@ import json
 import shutil
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 NAME = Path(__file__).name
 USAGE = f"usage: {NAME} <envelope.json> <report-dir> <request-basename>=<archive-name> ..."
@@ -57,17 +58,22 @@ def member_reports(members: list[dict], mapping: dict[str, str]) -> dict[str, st
 
 
 def archive_members(envelope: Path, report_dir: Path, mapping: dict[str, str]) -> list[Path]:
-    """Gzip every expected member's report into <report-dir>; nothing is written unless all verify."""
+    """Replace the recorded archives after every member report has been compressed."""
     members = json.loads(Path(envelope).read_text()).get("requests")
     if not isinstance(members, list):
         raise SystemExit(f"{NAME}: {envelope}: no request list in the batch-set envelope")
-    written = []
-    for name, report in member_reports(members, mapping).items():
-        dest = Path(report_dir) / f"{name}.json.gz"
-        with open(report, "rb") as src, gzip.open(dest, "wb") as dst:
-            shutil.copyfileobj(src, dst)
-        written.append(dest)
-    return written
+    reports = member_reports(members, mapping)
+    destinations = []
+    with TemporaryDirectory(dir=report_dir, prefix=".archive-") as tmp:
+        stage = Path(tmp)
+        for name, report in reports.items():
+            dest = Path(report_dir) / f"{name}.json.gz"
+            with open(report, "rb") as src, gzip.open(stage / dest.name, "wb") as dst:
+                shutil.copyfileobj(src, dst)
+            destinations.append(dest)
+        for dest in destinations:
+            (stage / dest.name).replace(dest)
+    return destinations
 
 
 def main(argv: list[str]) -> None:
