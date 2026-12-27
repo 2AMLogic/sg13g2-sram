@@ -972,6 +972,24 @@ class Gen:
         return None
 
     # ---- leaf-cell signal routing (issue #104) ------------------------------
+    @staticmethod
+    def wire_box(a: tuple[int, int], b: tuple[int, int]) -> kdb.DBox:
+        """The box (um) of a ``MazeRouter`` wire between two lattice nodes: ``M2_W`` wide, square ends."""
+        return kdb.DBox(min(a[0], b[0]) * STEP * DBU - M2_W / 2, min(a[1], b[1]) * STEP * DBU - M2_W / 2,
+                        max(a[0], b[0]) * STEP * DBU + M2_W / 2, max(a[1], b[1]) * STEP * DBU + M2_W / 2)
+
+    def draw_wire(self, cell: kdb.Cell, layer: int, a: tuple[int, int], b: tuple[int, int]) -> kdb.DBox:
+        """Draw a ``MazeRouter`` wire (layer 0: Metal2, 1: Metal3) into ``cell``; returns its box in um."""
+        self.seg(cell, L_METAL2 if layer == 0 else L_METAL3, M2_W,
+                 a[0] * STEP * DBU, a[1] * STEP * DBU, b[0] * STEP * DBU, b[1] * STEP * DBU)
+        return self.wire_box(a, b)
+
+    def draw_via2(self, cell: kdb.Cell, x: float, y: float) -> None:
+        """A Via2 at (x, y) um with its Metal2 and Metal3 pads."""
+        self.via_pad(cell, L_VIA2, x, y)
+        self.rect(cell, L_METAL2, x, y, M2_W, M2_W)
+        self.rect(cell, L_METAL3, x, y, M3_W, M3_W)
+
     def draw_shapes(self, cell: kdb.Cell, shapes: list[tuple]) -> tuple[dict[int, kdb.Region], list[dict]]:
         """Draw a ``MazeRouter`` net's wires (Metal2 / Metal3) and Via2s into ``cell``; returns the net's regions per
         layer and its vias."""
@@ -980,15 +998,11 @@ class Gen:
         for sh in shapes:
             if sh[0] == "wire":
                 _, l, a, b = sh
-                self.seg(cell, L_METAL2 if l == 0 else L_METAL3, M2_W,
-                         a[0] * STEP * DBU, a[1] * STEP * DBU, b[0] * STEP * DBU, b[1] * STEP * DBU)
-                drawn[l].insert(kdb.Box(dbu(min(a[0], b[0]) * STEP * DBU - M2_W / 2), dbu(min(a[1], b[1]) * STEP * DBU - M2_W / 2),
-                                        dbu(max(a[0], b[0]) * STEP * DBU + M2_W / 2), dbu(max(a[1], b[1]) * STEP * DBU + M2_W / 2)))
+                bx = self.draw_wire(cell, l, a, b)
+                drawn[l].insert(kdb.Box(dbu(bx.left), dbu(bx.bottom), dbu(bx.right), dbu(bx.top)))
             else:
                 x, y = sh[1][0] * STEP * DBU, sh[1][1] * STEP * DBU
-                self.via_pad(cell, L_VIA2, x, y)
-                self.rect(cell, L_METAL2, x, y, M2_W, M2_W)
-                self.rect(cell, L_METAL3, x, y, M3_W, M3_W)
+                self.draw_via2(cell, x, y)
                 vias.append({"x": round(x, 3), "y": round(y, 3)})
         return drawn, vias
 
@@ -996,6 +1010,20 @@ class Gen:
         """A net's Via1 landings (Metal1 pad, Via1, Metal2 pad) on its snapped terminal nodes."""
         for t in sorted(set(nodes)):
             self.m1_via1(cell, t[0] * STEP * DBU, t[1] * STEP * DBU)
+
+    def setup_route(self, by_net: dict[str, list], names: list[str], bb: kdb.Box) -> tuple[dict, dict[str, int], MazeRouter]:
+        """Assign IDs to nets selected for routing and classify the remaining nets in the report."""
+        ids = {name: k + 1 for k, name in enumerate(names)}
+        report = {"routed": {}, "single_terminal": [], "excluded": {}, "failed": []}
+        for n, v in sorted(by_net.items()):
+            if n in ids:
+                continue
+            why = excluded_net(n)
+            if why:
+                report["excluded"][n] = {"reason": why, "terminals": len(v)}
+            else:
+                report["single_terminal"].append(n)
+        return report, ids, MazeRouter(bb.left, bb.bottom, bb.right, bb.top)
 
     def route_leaf(self, name: str, cell: kdb.Cell, extra: list[tuple] = (), phase: str = "all") -> None:
         """Draw the intra-cell signal nets of a leaf cell on Metal2/Metal3 (Via1 landings on the Metal1 terminals).
@@ -1026,21 +1054,11 @@ class Gen:
                 self.draw_landings(cell, node[n])
             self.leaf_landed[name] = {n: sorted(set(node[n])) for n in names}
             return
-        report = {"routed": {}, "single_terminal": [], "excluded": {}, "failed": []}
-        for n, v in sorted(by_net.items()):
-            if n in names:
-                continue
-            why = excluded_net(n)
-            if why:
-                report["excluded"][n] = {"reason": why, "terminals": len(v)}
-            elif len(v) < 2:
-                report["single_terminal"].append(n)
-        ids = {n: k + 1 for k, n in enumerate(names)}
         bb = cell.bbox()
         if name in COLPATH_CELLS:
             left, right = map(dbu, COLPATH_ROUTE_MARGIN.get(name, COLPATH_ROUTE_MARGIN["default"]))
             bb = kdb.Box(bb.left - left, bb.bottom, bb.right + right, bb.top)
-        mz = MazeRouter(bb.left, bb.bottom, bb.right, bb.top)
+        report, ids, mz = self.setup_route(by_net, names, bb)
         # fixed obstacles: body-tie Metal2 pads, the terminals the slice lands on for a net not joined here (a bit
         # line with one terminal in the cell, a BLM / BLBM link), and, in the column path, the slice's Metal3 lanes
         hp = VIA_PAD / 2
@@ -1223,18 +1241,11 @@ class Gen:
         side, esc_ports = BLOCK_ESCAPES.get(name, (None, ()))
         esc = tuple(p for p in esc_ports if p in by_net)
         assert len(esc) == len(esc_ports), (name, "escape port with no terminal", set(esc_ports) - set(esc))
-        report = {"routed": {}, "single_terminal": [], "excluded": {}, "failed": [], "escaped": list(esc)}
         routed_here: dict[str, tuple[dict[int, kdb.Region], list[dict]]] = {}
         names = sorted(n for n, v in by_net.items() if not excluded_net(n) and (len(v) >= 2 or n in esc))
-        for n, v in sorted(by_net.items()):
-            why = excluded_net(n)
-            if why:
-                report["excluded"][n] = {"reason": why, "terminals": len(v)}
-            elif len(v) < 2 and n not in esc:
-                report["single_terminal"].append(n)
-        ids = {n: k + 1 for k, n in enumerate(names)}
         bb = cell.bbox()
-        mz = MazeRouter(bb.left, bb.bottom, bb.right, bb.top)
+        report, ids, mz = self.setup_route(by_net, names, bb)
+        report["escaped"] = list(esc)
         if side == "left":  # the macro level carries on westward on Metal3 from the leftmost column
             edge = {(1, mz.i0, j) for j in range(mz.j0, mz.j1 + 1)}
             exit_edge = (False, mz.i0)
@@ -2074,26 +2085,16 @@ class Gen:
         tie_pads = [kdb.DBox(t["x"] - VIA_PAD / 2, t["y"] - VIA_PAD / 2, t["x"] + VIA_PAD / 2, t["y"] + VIA_PAD / 2)
                     for t in self.ties(top)]
         for r in range(ROWS):
-            tx, ty = self.wl_terms[r]
+            # The fixed stub starts on the Via1 landing shared by the driver drains.
+            tx, ty = self.wl_landing(r)
             ya, yt, xl = self.wl_y(r), track[r], lane[r]
-            # the stub leaves from the landing ``wl_driver`` drew on the terminal's lattice point, where it joined its
-            # two drains (issue #401); the landing is the leaf cell's, so none is drawn here
-            nx, ny = self.wl_landing(r)
-            # stub up to the private track; if a tie pad sits beside it, jog right (toward the track) first
-            for jog in [WL_STUB_DX, 0.0] + [round(0.2 * i, 3) for i in range(2, 16)]:
-                sx = snap(nx + jog)
-                parts = [kdb.DBox(sx - M2_W / 2, ny - M2_W / 2, sx + M2_W / 2, yt + M2_W / 2)]
-                if jog:
-                    parts.append(kdb.DBox(nx - M2_W / 2, ny - M2_W / 2, sx + M2_W / 2, ny + M2_W / 2))
-                grown = [pt.enlarged(M2_SPACE, M2_SPACE) for pt in parts]
-                if not any(gr.overlaps(tp) for gr in grown for tp in tie_pads):
-                    break
-            else:
-                raise AssertionError(f"no tie-clear Metal2 stub for wordline {r}")
-            assert jog == WL_STUB_DX, (r, jog)  # ``wl_reserve`` kept this stub's room clear in the decoder cells
-            if jog:
-                self.seg(top, L_METAL2, M2_W, nx, ny, sx, ny)
-            self.seg(top, L_METAL2, M2_W, sx, ny, sx, yt)
+            sx = snap(tx + WL_STUB_DX)
+            for x0, y0, x1, y1 in ((tx, ty, sx, ty), (sx, ty, sx, yt)):
+                stub = kdb.DBox(min(x0, x1) - M2_W / 2, min(y0, y1) - M2_W / 2, max(x0, x1) + M2_W / 2, max(y0, y1) + M2_W / 2)
+                near = [tp for tp in tie_pads if stub.enlarged(M2_SPACE, M2_SPACE).overlaps(tp)]
+                assert not near, f"wordline {r} stub {stub} is within M2.b of tie pads {near}"
+            self.seg(top, L_METAL2, M2_W, tx, ty, sx, ty)
+            self.seg(top, L_METAL2, M2_W, sx, ty, sx, yt)
             self.via_pad(top, L_VIA2, sx, yt)
             self.seg(top, L_METAL3, M3_W, sx, yt, xl, yt)
             if abs(yt - ya) < V2 + V2_SPACE - 1e-6:
@@ -2112,8 +2113,6 @@ class Gen:
             self.box(top, bc.L_GATPOLY, snap(WL_PAD_X + bc.POLY_PAD / 2), snap(ya - 0.08), 0.0, snap(ya + 0.08))
             self.rect(top, bc.L_CONT, WL_PAD_X, ya, bc.CO, bc.CO)
             self.rect(top, bc.L_METAL1, WL_PAD_X, ya, bc.CO + 2 * bc.CO_ENC_M1, bc.CO + 2 * bc.CO_ENC_M1)
-        self.wl_lane = lane
-        self.wl_track = track
 
     # ---- array ------------------------------------------------------------
     def bitcell(self) -> kdb.Cell:
@@ -2161,7 +2160,6 @@ class Gen:
         self.cells["bit_slice"] = cell
         w = dbu(bc.W_CELL)
         pair = self.bl_pair()
-        arr_h = dbu(ROWS * bc.H_CELL)
         for inst in self.nl["bit_slice"].insts:
             if inst.ref == "bl_pair":
                 col = int(inst.name[-1])
@@ -2187,7 +2185,6 @@ class Gen:
             self.place_of["bit_slice"][inst.name] = (dx, dy)
             y = y - bb.height() - dbu(PACK_GAP)
         self.colpath_bottom = y + dbu(PACK_GAP)
-        assert arr_h > 0
         self.route_bitlines(cell)
         self.plan_slice_ties(cell)
         tie_keepouts = self.slice_tie_keepouts()
@@ -2283,7 +2280,7 @@ class Gen:
 
         # pins on the content bounding box
         bb = top.bbox()
-        pins = self.pins(top, bb, ports, arr_w)
+        pins = self.pins(top, bb, ports)
         self.pin_list = pins
         before = top.bbox()
         self.pre_rail_bb = before
@@ -2922,36 +2919,29 @@ class Gen:
         if path is None:
             return retry()
         mz.commit(1, path)
+        shapes = mz.shapes.get(1, [])
         # the tie's own pad is not an obstacle to its own path (the path starts on it), so a path that leaves it
         # and runs back underneath merges with it and leaves a notch: reject that and let the window grow, or
         # the tie fall through to a lane of its own (issue #107)
-        m2 = [kdb.DBox(min(a[0], b[0]) * STEP * DBU - M2_W / 2, min(a[1], b[1]) * STEP * DBU - M2_W / 2,
-                       max(a[0], b[0]) * STEP * DBU + M2_W / 2, max(a[1], b[1]) * STEP * DBU + M2_W / 2)
-              for kind, l, a, b in (sh for sh in mz.shapes.get(1, []) if sh[0] == "wire") if l == 0]
+        m2 = [self.wire_box(a, b) for _, l, a, b in (sh for sh in shapes if sh[0] == "wire") if l == 0]
         m2 += [kdb.DBox(sh[1][0] * STEP * DBU - M2_W / 2, sh[1][1] * STEP * DBU - M2_W / 2,
                         sh[1][0] * STEP * DBU + M2_W / 2, sh[1][1] * STEP * DBU + M2_W / 2)
-               for sh in mz.shapes.get(1, []) if sh[0] == "via"]
+               for sh in shapes if sh[0] == "via"]
         if not self.notch_free(obs, net, x, y, m2):
             return retry()
         ly = min(lanes, key=lambda v: abs(v - path[-1][2] * STEP * DBU))
         # the Metal2 pad of the tie to the path start (lattice nodes are 0.05 apart, the pad is on the 0.005 grid)
         self.seg(state.rc, L_METAL2, M2_W, x, y, start[0] * STEP * DBU, start[1] * STEP * DBU)
-        for sh in mz.shapes.get(1, []):
+        for sh in shapes:
             if sh[0] == "wire":
                 _, l, a, b = sh
-                lp = L_METAL2 if l == 0 else L_METAL3
-                self.seg(state.rc, lp, M2_W, a[0] * STEP * DBU, a[1] * STEP * DBU, b[0] * STEP * DBU, b[1] * STEP * DBU)
-                bx = kdb.DBox(min(a[0], b[0]) * STEP * DBU - M2_W / 2, min(a[1], b[1]) * STEP * DBU - M2_W / 2,
-                              max(a[0], b[0]) * STEP * DBU + M2_W / 2, max(a[1], b[1]) * STEP * DBU + M2_W / 2)
+                bx = self.draw_wire(state.rc, l, a, b)
                 if l == 0:
                     obs.add(net, bx)
                 else:
                     obs.add_m3(bx)
             else:
-                vx, vy = sh[1][0] * STEP * DBU, sh[1][1] * STEP * DBU
-                self.via_pad(state.rc, L_VIA2, vx, vy)
-                for lp in (L_METAL2, L_METAL3):
-                    self.rect(state.rc, lp, vx, vy, M2_W, M2_W)
+                self.draw_via2(state.rc, sh[1][0] * STEP * DBU, sh[1][1] * STEP * DBU)
         gx, gy = path[-1][1] * STEP * DBU, path[-1][2] * STEP * DBU
         self.via_pad(state.rc, L_VIA3, gx, gy)
         self.rect(state.rc, L_METAL3, gx, gy, M3_W, M3_W)
@@ -2962,7 +2952,7 @@ class Gen:
         target.append({"net": net, "x": x, "y": y, "lane_y": ly, "lane_x": round(gx, 3), "region": ri, "stub": "maze"})
         return True
 
-    def pins(self, top: kdb.Cell, bb: kdb.Box, ports: list[str], arr_w: int) -> list[dict]:
+    def pins(self, top: kdb.Cell, bb: kdb.Box, ports: list[str]) -> list[dict]:
         out: list[dict] = []
         sl_w = 2 * bc.W_CELL
 

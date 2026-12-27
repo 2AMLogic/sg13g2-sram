@@ -631,6 +631,8 @@ def test_leaf_cell_undrawn_nets_are_listed():
         nets = {n for inst in gen.nl[name].insts if inst.ref in g.DEVICE_REFS for n in inst.nets[:3]}
         listed = set(rep["routed"]) | set(rep["failed"]) | set(rep["single_terminal"]) | set(rep["excluded"])
         assert listed == nets, (name, nets ^ listed)
+        # Each leaf net has one status, including ports explicitly joined in their leaf.
+        assert len(nets) == sum(len(rep[group]) for group in ("routed", "failed", "single_terminal", "excluded")), name
     # every leaf-cell net is drawn (issue #159 joined the column mux's BLBM, the last undrawn one)
     undrawn = {(name, n) for name in g.LEAF_ROUTED for n in gen.leaf_report[name]["failed"]}
     assert undrawn == set(), undrawn
