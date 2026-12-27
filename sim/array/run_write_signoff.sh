@@ -48,33 +48,11 @@ klt sim --batch-set \
   > "${REC}/reports/campaign.json" 2> "${WORK}/campaign.stderr" || rc=$?
 _klt_finish campaign "${REC}/reports/campaign.json" "${rc}" 1 "klt sim --batch-set campaign"
 
-python3 -I - "${REC}" <<'PY'
-import gzip, json, shutil, sys
-rec = sys.argv[1]
-agg = json.load(open(f"{rec}/reports/campaign.json"))
-mapping = {
-    "request_paired_trip_tt.json": "paired_trip_tt",
-    "request_paired_trip_fs.json": "paired_trip_fs",
-    "request_paired_fine_tt.json": "paired_fine_tt",
-    "request_paired_fine_fs.json": "paired_fine_fs",
-    "request_negctl_write.json": "negctl_write",
-    "request_write_grid.json": "write_grid",
-    "request_access_grid.json": "access_grid",
-}
-seen = set()
-for m in agg.get("requests", []):
-    req = m.get("request", "")
-    if m.get("error") or not m.get("report"):
-        sys.exit(f"run_write_signoff.sh: {req}: {m.get('error')}")
-    for suffix, name in mapping.items():
-        if req.endswith(suffix):
-            with open(m["report"], "rb") as src, gzip.open(f"{rec}/reports/{name}.json.gz", "wb") as dst:
-                shutil.copyfileobj(src, dst)
-            seen.add(name)
-missing = sorted(set(mapping.values()) - seen)
-if missing:
-    sys.exit(f"run_write_signoff.sh: missing reports from batch set: {missing}")
-PY
+python3 -I "${SIM_DIR}/harness/common/archive_members.py" "${REC}/reports/campaign.json" "${REC}/reports" \
+  request_paired_trip_tt.json=paired_trip_tt request_paired_trip_fs.json=paired_trip_fs \
+  request_paired_fine_tt.json=paired_fine_tt request_paired_fine_fs.json=paired_fine_fs \
+  request_negctl_write.json=negctl_write request_write_grid.json=write_grid \
+  request_access_grid.json=access_grid
 
 "${POST[@]}" assemble-record "${REC}" "${STAMP}"
 echo "run_write_signoff.sh: wrote ${REC}/record.json and ${REC}/SUMMARY.md"

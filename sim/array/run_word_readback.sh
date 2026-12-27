@@ -256,24 +256,17 @@ PY
       [[ "${rc}" -eq 124 || "${rc}" -eq 130 ]] && echo "${0##*/}: rerun \`$0 grid ${REC}\` to resume" >&2
       exit 6
     fi
+    python3 -I "${SIM_DIR}/harness/common/archive_members.py" "${WORK}/campaign.json" "${stage}/reports" \
+      request_word_grid.json=word_grid request_word_negctl.json=negctl_word
     python3 -I - "${REC}" "${WORK}/campaign.json" "${stage}" <<'PY'
-import gzip, json, shutil, sys
+import shutil, sys
 from pathlib import Path
 rec = Path(sys.argv[1])
-campaign_path = Path(sys.argv[2])
-stage = Path(sys.argv[3])
-campaign = json.loads(campaign_path.read_text())
-reports = {Path(m["request"]).stem: m.get("report") for m in campaign["requests"]}
-members = {"request_word_grid": "word_grid", "request_word_negctl": "negctl_word"}
-for stem in members:
-    if not reports.get(stem) or not Path(reports[stem]).is_file():
-        sys.exit(f"run_word_readback.sh: missing batch report for {stem}.json")
-for stem, member in members.items():
-    with open(reports[stem], "rb") as src, gzip.open(stage / "reports" / f"{member}.json.gz", "wb") as dst:
-        shutil.copyfileobj(src, dst)
-    member_dir = rec / "work/campaign" / stem
-    for path in member_dir.rglob("batch-receipt*.json"):
-        dest = stage / "receipts" / member / path.relative_to(member_dir)
+campaign_path, stage = Path(sys.argv[2]), Path(sys.argv[3])
+work = rec / "work/campaign"
+for stem, member in (("request_word_grid", "word_grid"), ("request_word_negctl", "negctl_word")):
+    for path in (work / stem).rglob("batch-receipt*.json"):
+        dest = stage / "receipts" / member / path.relative_to(work / stem)
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, dest)
 shutil.copyfile(campaign_path, stage / "reports/campaign.json")

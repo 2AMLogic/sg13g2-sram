@@ -1325,7 +1325,17 @@ esac
                                 capture_output=True, text=True)
         assert failed.returncode != 0 and "missing batch report for request_word_negctl" in failed.stderr
         assert (rec / "reports/campaign.json").read_bytes() == evidence[rec / "reports/campaign.json"]
-        assert not list(scratch.iterdir())
+        # A second grid row carrying the control's report must not become the archived grid either.
+        published_reports = {name: (rec / "reports" / name).read_bytes()
+                             for name in ("campaign.json", "word_grid.json.gz", "negctl_word.json.gz")}
+        shutil.rmtree(work)
+        (fleet / "aggregate.json").write_text(json.dumps({"requests": [
+            *members, {**members[0], "report": str(work / "request_word_negctl/report.json")}]}))
+        failed = subprocess.run([HERE / "run_word_readback.sh", "grid", rec], cwd=root, env=env,
+                                capture_output=True, text=True)
+        assert failed.returncode != 0 and "duplicate batch members for request_word_grid" in failed.stderr
+        assert {name: (rec / "reports" / name).read_bytes() for name in published_reports} == published_reports
+        assert not list(rec.glob(".grid.*")) and not list(scratch.iterdir())
 
 
 def ws_ids(corners: dict) -> set:
