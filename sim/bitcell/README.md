@@ -140,7 +140,10 @@ python3 sim/bitcell/test_measure_pex.py
   the typical point (`mos_fs`/1.08 V/125 C read, `mos_sf`/1.08 V/-40 C write,
   `mos_ff`/1.08 V/125 C hold, `mos_tt`/1.20 V/27 C): 12 delta rows, all `pass`.
 - Batch fleet only; job ids are in the record. `layout/verify.sh` step 11
-  re-runs the PDK-free extraction and checks its digest against the record.
+  re-runs the PDK-free extraction and checks its digest against the record --
+  through the same helper as the mint's first stage (`pex_free.sh`), so the two
+  paths cannot drift apart. Neither needs a host `klt`: the mint runs both
+  extractions and the measurement command at the signoff pin through `uvx`.
 
 Results (record `records/20261120T230551Z/`, envelope status `pass`, 12 rows,
 0 failed, 0 errored; the run was minted twice against the fleet -- the first

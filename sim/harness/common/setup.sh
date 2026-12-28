@@ -28,7 +28,9 @@ unset _sim_common_dir
 #
 #   --no-klt         skip the `klt`-on-PATH guard and do not source run_klt.sh.
 #                    sim/pdk-smoke/run_smoke.sh is a local `ngspice -b` check,
-#                    not a batch run, and must stay runnable without klt.
+#                    not a batch run, and must stay runnable without klt;
+#                    sim/bitcell/run_pex.sh reaches klt only through the signoff
+#                    pin (uvx), never the host tool.
 #   --post <script>  set POST=(python3 -I "${HERE}/<script>").
 #
 # Sources env.sh (the PDK resolution shared with design/xschemrc), then
