@@ -6,18 +6,18 @@ refreshes this file. Date the snapshot with `git log -1 -- WORK_PLAN.md`.
 Only the region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-25T18:04:58Z (snapshot; compare against live labels)_
+_Generated: 2026-12-28T00:07:58Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-_None._
+- **#355**: feat(sim/macro): record minimum clock pulse, energy per access and standby leakage at 45 corners *(held: champion ratification hold)*
 
 ## Very Important
 
 `loom:very-important` (one counts per workspace); every stage takes these first.
 
-- **#107**: layout: route global control fan-out and per-slice DL/DOUT *(held)*
+_None._
 
 ## Important
 
@@ -28,10 +28,12 @@ _None._
 - **#68**: spec: margins row has no Monte Carlo evidence *(held)*
 - **#88**: Macro layout: route periphery, array-to-column-path and pins so the macro is extractable
 - **#95**: layout: macro periphery signal nets and pin connection *(held)*
-- **#108**: layout: connect macro pins, signals record, verify and README *(held)*
+- **#108**: layout: connect macro pins, signals record, verify and README
 - **#230**: T1 item 6, pilot: size the write-margin Monte Carlo cost at small n and move the level search onto klt's built-in bisection (feeds the #68 budget decision) *(held)*
 - **#359**: Measure worst-polarity write margin on one mismatched SRAM column
-- **#391**: layout: sram_256x32 macro.gds is offset from macro.lef by (-230.9, -154.81) um; supply pins are obstructed from above
+- **#372**: Expose all 32 write-mask pins in the generated GDS, socket and LEF *(held)*
+- **#373**: Measure full-word write and neighbor readback at all 45 PVT corners *(held)*
+- **#374**: Compare schematic and extracted macro measurements for T1 item 7 *(held)*
 
 ## Ready
 
@@ -49,26 +51,23 @@ _None._
 
 Issues currently being built (`loom:building`).
 
+- **#108**: layout: connect macro pins, signals record, verify and README
 - **#126**: netlist: scalar WEN vs the origin's per-bit WEN[31:0]; Views row ratified by #79 assumes the per-bit interface
 - **#345**: Measure min clock pulse, read/write energy and standby leakage for the ratified sram record
 - **#359**: Measure worst-polarity write margin on one mismatched SRAM column
-- **#388**: Run the PDK's KLayout DRC deck on the bitcell, 2x2 tile and macro and compare it with the curated deck
-- **#391**: layout: sram_256x32 macro.gds is offset from macro.lef by (-230.9, -154.81) um; supply pins are obstructed from above
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#354**: WIP: inter-block fan-out routing (issue #107, prior builder work)
-- **#355**: feat(sim/macro): record minimum clock pulse, energy per access and standby leakage at 45 corners
 - **#364**: feat: pair single-column write-margin Monte Carlo across PVT *(held)*
-- **#396**: layout: record PDK-native DRC on the bitcell, 2x2 tile and macro (#388)
+- **#403**: layout: connect macro pins, signals record, verify and README (#108) *(held)*
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-_None._
+- **#355**: feat(sim/macro): record minimum clock pulse, energy per access and standby leakage at 45 corners — closes #345 *(held: champion ratification hold)*
 
 ## Proposed
 
@@ -77,19 +76,19 @@ Issues carrying `loom:curated`.
 - **#30**: T1 item 4 (LVS clean): klt lvs of the full macro vs the item-1 netlist *(curated)* *(held)*
 - **#68**: spec: margins row has no Monte Carlo evidence *(curated)* *(held)*
 - **#88**: Macro layout: route periphery, array-to-column-path and pins so the macro is extractable *(curated)*
-- **#107**: layout: route global control fan-out and per-slice DL/DOUT *(curated)* *(held)*
+- **#108**: layout: connect macro pins, signals record, verify and README *(curated)*
 - **#126**: netlist: scalar WEN vs the origin's per-bit WEN[31:0]; Views row ratified by #79 assumes the per-bit interface *(curated)*
 - **#230**: T1 item 6, pilot: size the write-margin Monte Carlo cost at small n and move the level search onto klt's built-in bisection (feeds the #68 budget decision) *(curated)* *(held)*
 - **#345**: Measure min clock pulse, read/write energy and standby leakage for the ratified sram record *(curated)*
 - **#359**: Measure worst-polarity write margin on one mismatched SRAM column *(curated)*
 - **#373**: Measure full-word write and neighbor readback at all 45 PVT corners *(curated)* *(held)*
-- **#388**: Run the PDK's KLayout DRC deck on the bitcell, 2x2 tile and macro and compare it with the curated deck *(curated)*
-- **#391**: layout: sram_256x32 macro.gds is offset from macro.lef by (-230.9, -154.81) um; supply pins are obstructed from above *(curated)*
 
 ## Proposed (Architect / Hermit)
 
 - **#372**: Expose all 32 write-mask pins in the generated GDS, socket and LEF *(architect)* *(held)*
 - **#374**: Compare schematic and extracted macro measurements for T1 item 7 *(architect)* *(held)*
+- **#402**: Isolate transient simulation requests in each run’s work directory *(hermit)* *(held)*
+- **#412**: Share the pinned bitcell PEX extraction between mint and verify *(hermit)*
 
 ## Epics
 
@@ -99,15 +98,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 0 |
-| Very important | 1 |
-| Important | 9 |
+| Operator merge-risk holds | 1 |
+| Very important | 0 |
+| Important | 11 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 5 |
-| Held, no other bucket | 2 |
-| PRs awaiting review | 4 |
-| Approved PRs awaiting merge | 0 |
-| Curated | 11 |
-| Architect / Hermit proposals | 2 |
+| In Progress (`loom:building`) | 4 |
+| Held, no other bucket | 1 |
+| PRs awaiting review | 2 |
+| Approved PRs awaiting merge | 1 |
+| Curated | 9 |
+| Architect / Hermit proposals | 4 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
