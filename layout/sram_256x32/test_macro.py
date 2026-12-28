@@ -18,7 +18,7 @@ import pytest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import generate as g  # noqa: E402
 
-LEF = os.path.join(g.FANOUT_DIR, "macro.lef")
+LEF = os.path.join(g.CANDIDATE_DIR, "macro.lef")
 
 
 @cache
@@ -40,13 +40,18 @@ def _bytes(layout, path):
 
 
 def test_deterministic(tmp_path):
+    """Two independent generations serialize to the same bytes: this session's build against a second build, or
+    against the GDS a caller names in ``MACRO_DETERMINISM_GDS`` -- one its own ``generate.py`` run wrote
+    (``layout/verify.sh`` step 6). A named file must be readable and must match; nothing falls back to a build."""
     first = _bytes(_cached_build()[0], tmp_path / "a.gds")
-    assert first == _bytes(g.build()[0], tmp_path / "b.gds")
+    supplied = os.environ.get("MACRO_DETERMINISM_GDS")
+    second = Path(supplied).read_bytes() if supplied is not None else _bytes(g.build()[0], tmp_path / "b.gds")
+    assert first == second
 
 
 def test_committed_gds_is_current(tmp_path):
     generated = _bytes(_cached_build()[0], tmp_path / "c.gds")
-    assert generated == Path(g.FANOUT_GDS_PATH).read_bytes()
+    assert generated == Path(g.CANDIDATE_GDS_PATH).read_bytes()
 
 
 def test_bitcell_count_and_top():
@@ -200,6 +205,106 @@ def test_bitline_trace_has_teeth():
     gen, net = _extract(cut)
     ok = _bl_ok(_bl_ids(gen, net, [0, 63]))
     assert not ok[(0, "BL0")] and ok[(0, "BLB0")]
+
+
+# ---- every device terminal of the array interface (issue #401) ----------------------
+_WL_RE = re.compile(r"WL\[(\d+)\]")
+_BL_RE = re.compile(r"XS\[(\d+)\]/(BLB?[01])")
+
+
+def _extract_flat(mutate=None):
+    """``_extract`` with the mutation applied to the flattened macro (a cut at macro-frame coordinates)."""
+    layout, gen, top = _built()
+    top.flatten(True)
+    if mutate:
+        mutate(layout, top, gen)
+    return gen, _probe_nets(layout, top)
+
+
+def _interface_ids(gen, net, probes, names):
+    """``{net: [array-side cluster, cluster of each expected device terminal]}`` for the named interface nets: the
+    wordline's GatPoly row, the bit line's Metal1 stripe, or nothing for ``BLM`` / ``BLBM`` (no array side)."""
+    out = {}
+    for n in names:
+        cl = [net("m1", x, y) for x, y in probes[n]]
+        m = _BL_RE.fullmatch(n)
+        if _WL_RE.fullmatch(n):
+            cl.insert(0, net("poly", 1.0, gen.wl_y(int(_WL_RE.fullmatch(n)[1]))))
+        elif m:
+            cl.insert(0, net("m1", gen.bl_stripe_x[m[2]] + int(m[1]) * 2 * g.bc.W_CELL, 100.3))
+        out[n] = cl
+    return out
+
+
+def _interface_ok(ids):
+    return {n: None not in cl and len(set(cl)) == 1 for n, cl in ids.items()}
+
+
+def test_array_interface_joins_every_device_terminal():
+    """Every wordline, local bit line and BLM / BLBM link is one extracted cluster at *all* of its periphery device
+    terminals (``interface_probes``: 320 nets, 1,152 terminals, from the flattened schematic and the placement),
+    each wordline and bit line together with its array row or stripe, and no two of them share a cluster."""
+    gen, net = _extract()
+    probes = gen.interface_probes()
+    assert len(probes) == g.ROWS + 2 * g.SLICES * 2 + 2 * g.SLICES == 320
+    assert sorted(map(len, probes.values())) == sorted([2] * g.ROWS + [4] * (4 * g.SLICES) + [6] * (2 * g.SLICES))
+    ids = _interface_ids(gen, net, probes, probes)
+    ok = _interface_ok(ids)
+    assert all(ok.values()), [n for n, v in ok.items() if not v]
+    reps = [cl[0] for cl in ids.values()]
+    assert len(set(reps)) == len(reps), "two interface nets share a cluster"
+    # the fan-out nets stay clear of the interface nets
+    fan = {net("m1", *p) for pts in gen.fanout_probes().values() for p in pts}
+    assert not (set(reps) & fan), "an inter-block net is shorted to an array-interface net"
+
+
+def test_array_interface_trace_detects_a_disconnected_extra_terminal():
+    """Teeth for the extra terminals: with the Via1 landing of WL[0]'s second driver drain removed, that drain is on
+    its own cluster while the representative endpoint (the first drain, ``wl_terms``) still reaches the array row,
+    and the other wordlines are untouched. The pre-#401 check probed the representative endpoint alone."""
+    def cut(layout, top, gen):
+        first, second = gen.leaf_terms["wl_driver"]["WL"]
+        x, y = gen.wl_landing(0)
+        _erase_at(top, g.L_VIA1, round(x + second[0] - first[0], 3), round(y + second[1] - first[1], 3))
+
+    gen, net = _extract_flat(cut)
+    probes = gen.interface_probes()
+    names = ["WL[0]", "WL[1]", "WL[127]"]
+    ids = _interface_ids(gen, net, probes, names)
+    ok = _interface_ok(ids)
+    assert ok == {"WL[0]": False, "WL[1]": True, "WL[127]": True}, ids
+    # ... and the representative endpoint of WL[0] is still on the array row's cluster
+    assert ids["WL[0]"][0] == ids["WL[0]"][1] and ids["WL[0]"][2] is not None and ids["WL[0]"][2] != ids["WL[0]"][0]
+
+
+def _erase_in(cell, lp, x0, y0, x1, y1):
+    layer = cell.layout().layer(*lp)
+    box = kdb.DBox(x0, y0, x1, y1)
+    hit = [sh for sh in cell.shapes(layer).each() if sh.dbbox().overlaps(box)]
+    assert hit, (cell.name, lp, box)
+    for sh in hit:
+        cell.shapes(layer).erase(sh)
+
+
+def test_array_interface_trace_detects_a_broken_blm_link():
+    """Teeth for the links: with every Metal2 / Metal3 shape cut out of the band between slice 0's sense amplifier
+    and write driver, that slice's BLM and BLBM are split between the column-path cells while slice 31's links stay
+    one cluster."""
+    def cut(layout, top, gen):
+        sa = gen.cells["sense_amp"].bbox().moved(*gen.place_of["bit_slice"]["XSA"])
+        wd = gen.cells["write_driver"].bbox().moved(*gen.place_of["bit_slice"]["XWR"])
+        y0, y1 = wd.top * g.DBU, sa.bottom * g.DBU
+        assert y0 < y1, (y0, y1)  # the band is the gap between the two cells
+        for lp in (g.L_METAL2, g.L_METAL3):
+            _erase_in(top, lp, 0.0, y0, 2 * g.bc.W_CELL, y1)
+
+    gen, net = _extract_flat(cut)
+    probes = gen.interface_probes()
+    names = [f"XS[{i}]/{n}" for i in (0, 31) for n in ("BLM", "BLBM")]
+    ids = _interface_ids(gen, net, probes, names)
+    ok = _interface_ok(ids)
+    assert ok == {f"XS[0]/{n}": False for n in ("BLM", "BLBM")} | {f"XS[31]/{n}": True for n in ("BLM", "BLBM")}, ids
+    assert all(len(set(ids[f"XS[0]/{n}"])) >= 2 for n in ("BLM", "BLBM"))
 
 
 def test_every_periphery_device_has_a_body_tie():
@@ -514,7 +619,8 @@ def test_leaf_cell_nets_are_one_net_each_and_never_short():
         reps = [cl[0] for cl in ids.values()]
         assert len(set(reps)) == len(reps), (name, "two netlist nets share a cluster")
         n_checked += len(ids)
-    assert n_checked == sum(len(r["routed"]) for r in gen.leaf_report.values()) == 54
+    # +1 wl_driver WL, +2 precharge BL/BLB, +4 column_mux bit lines since issue #401
+    assert n_checked == sum(len(r["routed"]) for r in gen.leaf_report.values()) == 54 + 7
 
 
 def test_leaf_cell_undrawn_nets_are_listed():
@@ -525,12 +631,19 @@ def test_leaf_cell_undrawn_nets_are_listed():
         nets = {n for inst in gen.nl[name].insts if inst.ref in g.DEVICE_REFS for n in inst.nets[:3]}
         listed = set(rep["routed"]) | set(rep["failed"]) | set(rep["single_terminal"]) | set(rep["excluded"])
         assert listed == nets, (name, nets ^ listed)
+        # Each leaf net has one status, including ports explicitly joined in their leaf.
+        assert len(nets) == sum(len(rep[group]) for group in ("routed", "failed", "single_terminal", "excluded")), name
     # every leaf-cell net is drawn (issue #159 joined the column mux's BLBM, the last undrawn one)
     undrawn = {(name, n) for name in g.LEAF_ROUTED for n in gen.leaf_report[name]["failed"]}
     assert undrawn == set(), undrawn
     assert gen.leaf_report["column_mux"]["routed"]["BLBM"] == 4
     assert gen.leaf_report["inv"]["routed"] == {"A": 2, "Y": 2}
-    assert gen.leaf_report["precharge"]["excluded"]["BL"]["reason"] == "bit line"
+    # the bit lines and the wordline are joined in their leaf cells (issue #401): routed, no longer excluded
+    assert {n: gen.leaf_report["precharge"]["routed"][n] for n in ("BL", "BLB")} == {"BL": 2, "BLB": 2}
+    assert {n: gen.leaf_report["column_mux"]["routed"][n] for n in ("BL0", "BLB0", "BL1", "BLB1")} == {n: 2 for n in ("BL0", "BLB0", "BL1", "BLB1")}
+    assert gen.leaf_report["wl_driver"]["routed"]["WL"] == 2
+    assert not {"BL", "BLB"} & set(gen.leaf_report["precharge"]["excluded"]) and "WL" not in gen.leaf_report["wl_driver"]["excluded"]
+    assert gen.leaf_report["wl_driver"]["excluded"] == {"VDD": {"reason": "supply", "terminals": 4}, "VSS": {"reason": "supply", "terminals": 2}}
 
 
 def test_column_path_ties_recorded_once_per_device():

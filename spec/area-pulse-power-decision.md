@@ -9,6 +9,11 @@ the only retention statement. Finding filed on the origin: 2AMLogic/gf180-sram#2
 since added `spec/clock-pulse-bound-decision.md` (read at `9b6b11a4`), which
 states that its widths are not a bound an integrator may design the macro's
 clock against; the same limit is stated here (item 4).
+The origin also resolved 2AMLogic/gf180-sram#293 with
+`spec/area-clock-pulse-power-decision.md` (read at `8a538d27`), the direct
+precedent for these three "recorded, no pass threshold" rows. Its Power row
+there is "not yet measured", so the energy and standby figures here have no
+origin figure to inherit or be compared with: they are first of their class.
 **Figures measured**: 2026-12-08 at the 45 corners of `spec/sram.md`, schematic level, on the
 representative-macro DUT of `sim/array/bench_access.cir` (#345): record
 `sim/macro/records/20261226T013735Z/` (`record.json`, `pulse_high.json`, `pulse_low.json`, `energy.json`,
@@ -192,8 +197,9 @@ voltage is a separate quantity, outside canary scope (see "Retention").
      at the 3 ns reference, where the wordline rises 0.682-1.628 ns after the CLK edge.
      Through the macro's control and decoder the wordline window is the CLK
      high phase shifted, not shortened by the delay: its width is the CLK high
-     width plus the fall delay less the rise delay, and the fall lags the CLK
-     fall by 0.708-1.309 ns. At the 3.000 ns reference it is wider than the
+     width plus the fall delay less the rise delay, and at the 3.000 ns
+     reference the fall lags the CLK fall by 0.708-1.565 ns over the 45
+     corners (0.708-1.309 ns at the 22 above). At the 3.000 ns reference it is wider than the
      CLK high phase at 25 of the 45 corners and narrower at 20. The
      write-margin bench's
      1 ns plateau is a wordline driven directly on a loaded column
@@ -261,6 +267,10 @@ windows and stimuli in `sim/macro/README.md`), no pass threshold:
   the VDD source the energy is integrated from. This is argued from the netlist,
   not re-simulated (the fleet refused the re-run on 2026-12-25,
   `batch_no_capacity`, and again on 2026-12-26); `record.json` `closure_exceptions` carries both hashes.
+  The request changed too: the recorded run carried 24 `.meas` cards and
+  `macro_post.energy_measurements()` now emits 38 (the same commit added two
+  `twl_fall_*` and twelve `hs_*` half-select cards to the access bench's list).
+  The six `e_*` energy cards are the same.
 - Read energy per access (mean of the `read0` and `read1b` accesses):
   9097.5 fJ (`mos_ss/1.080V/-40C`) to 29642.7 fJ (`mos_ff/1.320V/-40C`). Write energy per access
   (mean of `write0` and `write1b`): 9088.5 fJ (`mos_ss/1.080V/-40C`) to 31881.3 fJ (`mos_ff/1.320V/-40C`).
@@ -274,7 +284,11 @@ windows and stimuli in `sim/macro/README.md`), no pass threshold:
   and stored pattern, 8 ns of it.
 - The leakage runs sample no storage node: each pattern label names how the
   cells were initialized (`.ic`), not a state witnessed in the measurement
-  window. A re-run with cell-state witnesses is open.
+  window. A re-run with cell-state witnesses is open. It has to resolve an
+  unexplained asymmetry: at `mos_tt/1.200V/-40C`, flipping only the addressed
+  cell (one1) moves the figure from 27.00 to 26.90 nW, about one cell's share of
+  318, while flipping all 318 (ones) leaves it at 27.00 nW. Symmetry would
+  explain ones matching zeros, not one1 reading below both.
 - Standby leakage, per stored pattern: zeros 6.88 nW to 17539.99 nW (17.54 uW)
   (`mos_ff/1.320V/125C` highest), one1 6.88 nW to 17539.99 nW (17.54 uW), ones
   6.88 nW to 17539.99 nW (17.54 uW); the three patterns agree within 3.1956 nW at

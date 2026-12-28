@@ -283,7 +283,7 @@
         "role": "testbench",
         "path": "sim/macro/test_macro_post.py",
         "passed": true,
-        "content_hash": "sha256:e0a91a0843b7c8f9727d375388f484d75092d96610a5974408ca16e3ab7f70f6"
+        "content_hash": "sha256:80b7055518f6f2965b52a3f45dc56226806f19f65dac2d54b6e2aa9b499f2343"
       },
       {
         "check": "present",

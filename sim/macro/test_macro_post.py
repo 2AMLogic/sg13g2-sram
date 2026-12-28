@@ -369,6 +369,16 @@ def test_spec_table_matches_the_latest_record():
         f"spec/area-pulse-power-decision.md's table is stale against {latest.name} (regenerate: macro_post.py table {latest})"
 
 
+def test_spec_fall_lag_range_covers_every_corner():
+    """The wordline fall lag after the CLK fall at the reference cycle, as the spec quotes it."""
+    latest = sorted(d for d in (HERE / "records").iterdir() if (d / "record.json").is_file())[-1]
+    refs = [c["reference"] for c in json.loads((latest / "pulse_high.json").read_text())["corners"]]
+    lags = [r["wl_width_ns"] + r["wl_rise_after_clk_ns"] - r["clk_high_ns"] for r in refs]
+    text = " ".join((REPO / "spec/area-pulse-power-decision.md").read_text().split())
+    quoted = f"fall lags the CLK fall by {min(lags):.3f}-{max(lags):.3f} ns over the {len(lags)} corners"
+    assert quoted in text, f"spec does not quote: {quoted}"
+
+
 def test_latest_record_ran_the_netlists_in_the_tree():
     """A report's netlist_closure names the bytes it simulated (bench, includes, macro netlist). If
     one has changed since, the latest record's figures no longer describe this tree: re-run that kind
