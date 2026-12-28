@@ -132,9 +132,9 @@ impractical.
   area per bit and bitcell area alongside; the comp figures below are the
   reference scale. Minimum clock pulse and power (dynamic energy per access,
   standby leakage) are measured at every corner for the access bench's
-  representative macro (`sim/macro/records/20261226T013735Z/`; the clock widths are upper bounds on a coarse grid, not a bound an integrator may design the clock against: CLK high 1.075-3.210 ns, CLK low
-  1.858-2.675 ns at the 19 corners where a wordline pulse was measured inside the write cycle, open (above 2.229 ns, unbounded) at 3 `mos_ss/1.080V` corners, and not established as a pulse width at 23 corners (the 22 at 0.746 ns and `mos_fs/1.080V/125C`; see the decision record); read 9097.5-29642.7 fJ, write 9088.5-31881.3 fJ per access;
-  standby up to 17539.99 nW), not for the whole 256 × 32 array. The `sim/macro/` benches are outside
+  representative macro (`sim/macro/records/20261228T162755Z/`; the clock widths are upper bounds on a coarse grid, not a bound an integrator may design the clock against: CLK high 1.075-3.210 ns, CLK low
+  2.229-2.675 ns at the 10 corners where each write polarity has a wordline pulse measured inside its write cycle, open (above 2.229 ns, unbounded) at 3 `mos_ss/1.080V` corners, and not established as a pulse width at 32 corners (see the decision record); read 9454.5-29642.7 fJ, write 9426.7-31881.3 fJ per access;
+  standby up to 17538.2 nW; energy and standby at 37 corners, 8 cold corners unsettled and without a figure), not for the whole 256 × 32 array. The `sim/macro/` benches are outside
   the attested cold start (`sim/macro/run_macro.sh` has not completed all six grids in one unassisted run).
 - **Retention**: hold SNM above is the retention row. Data-retention voltage
   is a non-goal at the canary tier.
@@ -296,7 +296,7 @@ protocol, described generically.
 | Rail sharing | open (target one rail) | bitcell characterization issue |
 | `SRAM.drawing` marker rules | open | bitcell layout issue |
 | Numeric area target | open, drawn figures recorded, no bound proposed (`spec/area-pulse-power-decision.md`) | array layout issue |
-| Macro minimum clock pulse, dynamic and leakage power | measured at the 45 corners for the representative-macro DUT, except that CLK low is established at 19 of them and the clock widths are upper bounds, not an integrator clock bound (`spec/area-pulse-power-decision.md`, `sim/macro/records/20261226T013735Z/`); the whole-macro scope and the Liberty constraints and power tables remain open | Liberty generation |
+| Macro minimum clock pulse, dynamic and leakage power | run at the 45 corners for the representative-macro DUT, except that energy and standby have figures at 37, and CLK low is established at 10 of them and the clock widths are upper bounds, not an integrator clock bound (`spec/area-pulse-power-decision.md`, `sim/macro/records/20261228T162755Z/`); the whole-macro scope and the Liberty constraints and power tables remain open | Liberty generation |
 | Physical row/column organization | open (candidate 128 × 64, `spec/wordline-rc-decision.md`) | array layout issue |
 | Wordline / bit-line wire-RC check | open (`spec/wordline-rc-decision.md`) | array layout issue |
 | Confirm the 1 ns bitcell write pulse (`spec/write-pulse-width-decision.md`) | open, measure flip time at `mos_ss` / 1.08 V / 125 °C and sweep 0.5 / 1 / 2 ns on the three worst write-margin corners | #69 |

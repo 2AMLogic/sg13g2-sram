@@ -60,6 +60,7 @@ dropped. Everything printed is labelled `simulated`. No pass threshold is applie
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
@@ -94,9 +95,14 @@ ENERGY_PATTERN = {"write1": "zeros", "read1": "one1", "write0": "one1", "read0":
 ENERGY_READ_CYCLES = ("read0", "read1b")
 ENERGY_WRITE_CYCLES = ("write0", "write1b")               # the first write's window holds the start-up
 
+REPO = Path(__file__).resolve().parents[2]
+
 LEAK_CLK_RISE_NS = 2.0   # CLK rises once here (50 % point) and stays high
-LEAK_T_END_NS = 14.0
-LEAK_WINDOW_NS = (6.0, 14.0)
+LEAK_T_END_NS = 38.0
+# the standby figure is the last window; it counts only where the window before it agrees (supply power settled)
+LEAK_PREV_WINDOW_NS = (22.0, 30.0)
+LEAK_WINDOW_NS = (30.0, 38.0)
+LEAK_SETTLE_REL_TOL = 0.01
 PATTERNS = {
     "leak_zeros": "every cell holds 0",
     "leak_one1": "every cell holds 0 except the addressed cell (word 0x5A, bit 0), which holds 1",
@@ -335,7 +341,10 @@ def leak_measurements() -> list[dict]:
             _meas("cenl_end", "v(cenlm)", LEAK_T_END_NS - 1.0),
             _meas("act_end", "v(actm)", LEAK_T_END_NS - 1.0),
             {"name": "e_sb", "unit": "J",
-             "energy": {"source": "vdd", "voltage": "v(vdd)", "from": _t(a), "to": _t(b)}}]
+             "energy": {"source": "vdd", "voltage": "v(vdd)", "from": _t(a), "to": _t(b)}},
+            {"name": "e_sb_prev", "unit": "J",
+             "energy": {"source": "vdd", "voltage": "v(vdd)",
+                        "from": _t(LEAK_PREV_WINDOW_NS[0]), "to": _t(LEAK_PREV_WINDOW_NS[1])}}]
 
 
 def _analysis(kind: str) -> dict:
@@ -372,7 +381,7 @@ def _retime(measurements: list[dict]) -> list[dict]:
 def make_request(kind: str, typical: bool = False, probe: bool = False) -> dict:
     # 3400 s: the sweep unit is the longest (about 115 ns of transient); the fleet's whole-job ceiling is
     # 3600 s and a single unit's serial bound (timeout + 120 s) must fit under it.
-    timeout = 3400 if kind in ("pulse_high", "pulse_low") else 1800 if kind == "energy" else 600
+    timeout = 3400 if kind in ("pulse_high", "pulse_low") else 1800
     units = 15   # 45 corners as 3 jobs: every unit of a job runs at once on a 16-or-more-worker instance
     if probe:
         req = base_request({"process": ["mos_tt"], "supply_v": {"vdd": [1.2]}, "temperature_c": [25]},
@@ -462,6 +471,11 @@ def verdict_pulse(m: dict, sweep: str) -> dict:
         vdd = m["vdd_check"]
         if not _num(vdd):
             return error
+        # every voltage sample is mandatory: a missing one is an unmeasured corner, never a failing width
+        # (only the wordline crossings wr*/wf* may be unreached)
+        bad = [f"{p}{k}" for k in range(len(cycles)) for p in ("q", "c") if not _num(m[f"{p}{k}"])]
+        if bad:
+            return dict(error, error=f"missing or non-numeric voltage sample: {', '.join(bad[:6])}")
         per_width = []
         for k, w in enumerate(PULSE_GRID_NS):
             wk, rk = 1 + 2 * k, 2 + 2 * k
@@ -515,13 +529,17 @@ def verdict_pulse(m: dict, sweep: str) -> dict:
         usable = [i for i in range(k) if per_width[i]["stimulus_valid"]]
         failing_below = [i for i in usable if not per_width[i]["pass"]]
         shown = [i for i in usable if demonstrated_failure(per_width[i], vdd)]
+        # each polarity needs its own in-cycle wordline rise and fall at its own minimum: a measured pulse on one
+        # polarity says nothing about the other
+        wl_at = {p: per_width[mins[p]]["wl_width_ns"] for p in (1, 0)}
         out.update(min_pulse_ns=PULSE_GRID_NS[k],
                    # the lower bound the sweep supports (either polarity: both must pass); the next field also counts
                    # widths that are only unverified
                    largest_demonstrated_failure_ns=PULSE_GRID_NS[max(shown)] if shown else None,
                    largest_failing_below_min_ns=PULSE_GRID_NS[max(failing_below)] if failing_below else None,
                    at_grid_lower_end=not failing_below,   # nothing fails below it among the valid points
-                   wl_width_at_min_ns=per_width[k]["wl_width_ns"],
+                   wl_width_at_min_ns=per_width[k]["wl_width_ns"] if all(_num(v) for v in wl_at.values()) else None,
+                   wl_width_at_min_write1_ns=wl_at[1], wl_width_at_min_write0_ns=wl_at[0],
                    wl_rise_after_clk_at_min_ns=per_width[k]["wl_rise_after_clk_ns"])
     else:
         why = []
@@ -569,6 +587,14 @@ def check_report(rep: dict, kind: str, typical: bool = False) -> list[str]:
     return problems
 
 
+def _corner_values(corner: dict) -> tuple[dict, str | None]:
+    """The corner's measurements, or why none of them may be graded: a simulator error is honored."""
+    if corner.get("status") == "error":
+        return {}, "simulator reported an error: " + _err(corner)
+    m = _meas_dict(corner)
+    return m, None if m else _err(corner)
+
+
 def cmd_pulse(report: str, sweep: str, label: str) -> dict:
     rep = load_report(report)
     out = {"label": label, "kind": "simulated", "clk_phase_swept": sweep, "grid_ns": list(PULSE_GRID_NS),
@@ -579,9 +605,9 @@ def cmd_pulse(report: str, sweep: str, label: str) -> dict:
            "corners": []}
     for c in rep["corners"]:
         entry = {"corner_id": c["corner_id"], "klt_status": c["status"]}
-        m = _meas_dict(c)
-        if not m:
-            entry.update(error=_err(c), min_pulse_ns=None)
+        m, why = _corner_values(c)
+        if why:
+            entry.update(error=why, min_pulse_ns=None, pass_at_reference=False)
         else:
             entry.update(verdict_pulse(m, sweep))
         out["corners"].append(entry)
@@ -593,14 +619,20 @@ def verdict_leak(m: dict) -> dict:
     try:
         vdd = m["vdd_check"]
         e = m["e_sb"]
-        if not all(_num(m[k]) for k in ("vdd_check", "e_sb", "e_sb__charge", "clkm_end", "cenl_end", "act_end")):
+        if not all(_num(m[k]) for k in ("vdd_check", "e_sb", "e_sb_prev", "e_sb__charge", "clkm_end", "cenl_end", "act_end")):
             return error
     except (KeyError, TypeError):
         return error
     dur = LEAK_WINDOW_NS[1] - LEAK_WINDOW_NS[0]
     p_w, i_a = e / (dur * 1e-9), -m["e_sb__charge"] / (dur * 1e-9)   # SPICE current is positive into VDD
     state = (_level(m["clkm_end"], vdd) == 1 and _level(m["cenl_end"], vdd) == 1 and _level(m["act_end"], vdd) == -1)
+    p_prev = m["e_sb_prev"] / ((LEAK_PREV_WINDOW_NS[1] - LEAK_PREV_WINDOW_NS[0]) * 1e-9)
+    if abs(p_prev - p_w) > LEAK_SETTLE_REL_TOL * abs(p_w):
+        # the standby state is still reported: an unsettled corner is not a corner outside standby
+        return dict(error, in_standby_state=bool(state),
+                    error=f"supply power not settled: {p_prev * 1e9:.4f} nW then {p_w * 1e9:.4f} nW in successive windows")
     return {"standby_current_a": i_a, "standby_power_w": p_w, "standby_power_nw": p_w * 1e9,
+            "previous_window_power_nw": p_prev * 1e9,
             "clkm_end_v": m["clkm_end"], "cenl_end_v": m["cenl_end"], "act_end_v": m["act_end"],
             "in_standby_state": bool(state)}
 
@@ -613,9 +645,9 @@ def cmd_leak(report: str, label: str) -> dict:
            "corners": []}
     for c in rep["corners"]:
         entry = {"corner_id": c["corner_id"], "klt_status": c["status"]}
-        m = _meas_dict(c)
-        if not m:
-            entry.update(error=_err(c), standby_power_nw=None)
+        m, why = _corner_values(c)
+        if why:
+            entry.update(error=why, standby_power_nw=None, in_standby_state=False)
         else:
             entry.update(verdict_leak(m))
         out["corners"].append(entry)
@@ -627,10 +659,10 @@ def cmd_energy(report: str, leak_zeros: str, leak_one1: str, label: str) -> dict
     sb = {}
     for path in (leak_zeros, leak_one1):
         for c in load_report(path)["corners"]:
-            m = _meas_dict(c)
-            dur = LEAK_WINDOW_NS[1] - LEAK_WINDOW_NS[0]
+            m, why = _corner_values(c)
+            # the subtracted term is held to the same settling check as the leakage figure
             sb[(c["corner_id"], "zeros" if path == leak_zeros else "one1")] = \
-                (m.get("e_sb") / (dur * 1e-9)) if _num(m.get("e_sb")) else None
+                None if why else verdict_leak(m).get("standby_power_w")
     # records made before the access bench monitored the half-selected cell carry no hs_* cards
     measured = [x["name"] for x in rep.get("measurements", [])]
     measured += [x["name"] for c in rep["corners"] for x in c.get("measurements", [])]
@@ -642,9 +674,9 @@ def cmd_energy(report: str, leak_zeros: str, leak_one1: str, label: str) -> dict
            "corners": []}
     for c in rep["corners"]:
         entry = {"corner_id": c["corner_id"], "klt_status": c["status"]}
-        m = _meas_dict(c)
-        if not m:
-            entry.update(error=_err(c), read_energy_j=None, write_energy_j=None)
+        m, why = _corner_values(c)
+        if why:
+            entry.update(error=why, read_energy_j=None, write_energy_j=None)
         else:
             entry.update(verdict_energy(m, ap.verdict_access(m, half_select=half_select), {p: sb.get((c["corner_id"], p)) for p in ("zeros", "one1")}))
         out["corners"].append(entry)
@@ -687,9 +719,9 @@ def _f(v, scale: float = 1.0, nd: int = 3) -> str:
     return "—" if not _num(v) else f"{v * scale:.{nd}f}"
 
 
-# A CLK-low minimum is a pulse width only where that corner's own record holds a wordline pulse measured
-# inside the write cycle at the minimum (wl_width_at_min_ns: a rise and a later fall, both before the
-# sample). Every other corner with a figure is marked.
+# A CLK-low minimum is a pulse width only where that corner's own record holds, for each write polarity, a
+# wordline pulse measured inside the write cycle at that polarity's minimum (wl_width_at_min_ns is null
+# otherwise: a rise and a later fall, both before the sample). Every other corner with a figure is marked.
 NOT_ESTABLISHED_MARK = "†"
 
 
@@ -721,10 +753,37 @@ def table(record_dir: str) -> str:
         for c in d["corners"]:
             if not _num(c.get(key)):
                 missing.append(f"{name} at `{c['corner_id']}` ({c.get('error') or c.get('note') or 'not measured'})")
-    out += ["", f"{NOT_ESTABLISHED_MARK} CLK low minimum not established as a pulse width: no wordline rise and fall were both measured inside the write cycle at this corner's minimum (see the decision record, item 4)."]
+    out += ["", f"{NOT_ESTABLISHED_MARK} CLK low minimum not established as a pulse width: for at least one write polarity, no wordline rise and fall were both measured inside the write cycle at that polarity's own minimum (see the decision record, item 4)."]
     if missing:
         out += ["", "Corners without a figure, with the reason:", *[f"- {m}" for m in missing]]
     return "\n".join(out)
+
+
+def closure_exceptions(record_dir: str, carry_dir: str, carried: list[str], repo: Path = REPO) -> list[dict]:
+    """The carried record's `closure_exceptions` that still describe record_dir's reports: the report was carried,
+    and both recorded hashes (simulated bytes, tree bytes) still hold. ValueError if any report names a repo file
+    that differs from the tree and no kept exception explains it."""
+    old = []
+    if carry_dir and (Path(carry_dir) / "record.json").is_file():
+        old = json.loads((Path(carry_dir) / "record.json").read_text()).get("closure_exceptions", [])
+    kept, unexplained = [], []
+    for kind in KINDS:
+        for item in load_report(f"{record_dir}/reports/{kind}.json.gz")["environment"]["netlist_closure"]:
+            if item["scope"] != "repo":
+                continue
+            now = hashlib.sha256((repo / item["path"]).read_bytes()).hexdigest()
+            if now == item["sha256"]:
+                continue
+            want = (kind, item["path"], item["sha256"], now)
+            match = [e for e in old if kind in carried
+                     and (e["report"], e["path"], e["recorded_sha256"], e["tree_sha256"]) == want]
+            if match:
+                kept += match[:1]
+            else:
+                unexplained.append(f"{kind}: {item['path']}")
+    if unexplained:
+        raise ValueError(f"reports differ from the tree with no matching closure_exceptions: {unexplained}")
+    return kept
 
 
 def _finish(out: dict) -> dict:
@@ -758,6 +817,12 @@ def main() -> int:
         return 1 if problems else 0
     elif a[0] == "leak" and len(a) == 3:
         print(json.dumps(cmd_leak(a[1], a[2]), indent=1))
+    elif a[0] == "exceptions" and len(a) >= 3:
+        try:
+            print(json.dumps(closure_exceptions(a[1], a[2], a[3:])))
+        except ValueError as exc:
+            print(f"macro_post.py: {exc}", file=sys.stderr)
+            return 1
     elif a[0] == "table" and len(a) == 2:
         print(table(a[1]))
     elif a[0] == "energy" and len(a) == 5:

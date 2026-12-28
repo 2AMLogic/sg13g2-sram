@@ -181,11 +181,15 @@ done
   > "${REC}/energy.json"
 
 PDKTAG="$(pdk_release_tag)"
-python3 -I - "${REC}" "${STAMP}" "${PDKTAG}" "${TYPICAL[*]:-}" "${CARRY}" "${CARRIED[*]:-}" "${KINDS[@]}" <<'PY'
+# carried exceptions that still hold are kept; an unexplained report/tree mismatch publishes nothing
+"${POST[@]}" exceptions "${REC}" "${CARRY}" ${CARRIED[@]+"${CARRIED[@]}"} > "${WORK}/exceptions.json" \
+  || { echo "run_macro.sh: no record.json written" >&2; exit 1; }
+python3 -I - "${REC}" "${STAMP}" "${PDKTAG}" "${TYPICAL[*]:-}" "${CARRY}" "${CARRIED[*]:-}" "${WORK}/exceptions.json" "${KINDS[@]}" <<'PY'
 import gzip, json, sys
 rec, stamp, pdktag, typical = sys.argv[1:5]
 carry, carried = sys.argv[5], sys.argv[6].split()
-kinds = sys.argv[7:]
+exceptions = json.load(open(sys.argv[7]))
+kinds = sys.argv[8:]
 L = lambda n: json.load(open(f"{rec}/{n}.json"))
 R = lambda k: json.load(gzip.open(f"{rec}/reports/{k}.json.gz", "rt"))
 hi, lo, en = L("pulse_high"), L("pulse_low"), L("energy")
@@ -274,6 +278,8 @@ out = {
                       "wire RC on wordline and bit lines", "a pulse grid finer than ratio 1.2 (each polarity every second point)",
                       "output-load dependence"],
 }
+if exceptions:
+    out["closure_exceptions"] = exceptions
 json.dump(out, open(f"{rec}/record.json", "w"), indent=2); open(f"{rec}/record.json", "a").write("\n")
 print(json.dumps(out, indent=2))
 ok = all(out["controls"].values()) and not any(d["unmeasured_corners"] for d in (hi, lo, en, *lk.values()))

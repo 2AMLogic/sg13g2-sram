@@ -24,7 +24,7 @@ Bthr9 thr9 0 V = 0.9*v(vdd)
 Bthr5 thr5 0 V = 0.5*v(vdd)
 Bthr1 thr1 0 V = 0.1*v(vdd)
 * clock: one rising edge, then high
-Vpclk pclk 0 PWL(0 0 1.95n 0 2.05n 1 14n 1)
+Vpclk pclk 0 PWL(0 0 1.95n 0 2.05n 1 38n 1)
 Bclk CLK 0 V = v(pclk)*v(vdd)
 Bclkm clkm 0 V = v(CLK)
 * CEN high (inactive) from the start; GWEN = WEN high, D = 0

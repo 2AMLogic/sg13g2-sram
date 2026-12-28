@@ -58,7 +58,7 @@ reference, beside the 1 ns wordline plateau of the write-margin bench.
 
 ## Energy per access
 
-The energy report of records `20261208T220408Z` and `20261226T013735Z` ran `sim/array/bench_access.cir` before commit `6c154a2` added five ideal
+The energy report of records `20261208T220408Z`, `20261226T013735Z` and `20261228T162755Z` ran `sim/array/bench_access.cir` before commit `6c154a2` added five ideal
 monitor sources to it. They draw no supply current, so the figures are kept without a re-run; the
 exception and both hashes are in each record's `closure_exceptions`, and `test_macro_post.py` fails
 on any other difference between a report's netlist closure and the tree.
@@ -80,8 +80,11 @@ per access only. An access whose access-bench checks fail carries no energy figu
 
 The record's procedure: the stated pattern is set, CLK is low with CEN high (GWEN = WEN high,
 D = 0, address static) so the enable latch takes the inactive value, CLK rises once at 2 ns and
-stays high, the inputs never move. The supply current is the charge through VDD over 6 to 14 ns
+stays high, the inputs never move. The supply current is the charge through VDD over 30 to 38 ns
 divided by 8 ns; the standby power is the net energy over the same window divided by its length.
+A corner and pattern count only where the power over the preceding window (22 to 30 ns) is within
+1 % of that figure; otherwise the corner is unmeasured, and so is the energy that would subtract it.
+(Records up to `20261226T013735Z` integrated 6 to 14 ns, while the supply power was still settling.)
 Each corner records CLK high, CENL high and ACT low at the end (the standby state). No storage
 node is sampled, so a pattern label names the initialization only.
 
@@ -101,7 +104,9 @@ power across patterns and corners (the candidate worst corner `mos_ff`, 125 C, 1
 beside it, never assumed), the job ids and the DUT scope; `pulse_*.json`, `energy.json` and
 `leak_*.json` hold every corner. Controls, recorded not graded: the smallest grid width fails at
 every corner of the high sweep, every energy access completed, every leakage corner was in the
-standby state. Each report, run or carried, must
+standby state. A corner the simulator reports as errored, or with a missing voltage sample, is
+unmeasured, never a failing width. A carried report keeps its `closure_exceptions` entry only while
+both hashes still hold; any other difference from the tree publishes no record. Each report, run or carried, must
 hold the expected corner IDs, bench and measurements (`macro_post.py check`). A
 corner with a missing or non-numeric measurement is listed, never dropped. The script exits 0 iff
 every request produced a report, no corner is errored and the controls hold.
@@ -111,21 +116,21 @@ RC, a pulse grid finer than ratio 1.2, output-load dependence.
 
 ## Status
 
-Latest record `records/20261226T013735Z/`: the reports of `20261208T220408Z` post-processed again
-(`run_macro.sh --reprocess`, no new simulation; 45 corners, batch fleet; runner klt 0.10.0, ['c7i.4xlarge', 'c7i.8xlarge', 'm7i.4xlarge'],
+Latest record `records/20261228T162755Z/`: leakage re-simulated on 2026-12-28; CLK-sweep and energy reports
+carried from `20261226T013735Z` (`run_macro.sh --reprocess`; 45 corners, batch fleet; runner klt 0.10.0, ['c7i.4xlarge', 'c7i.8xlarge', 'm7i.4xlarge'],
 97-586 s per corner; all
-controls held, no errored corner):
+controls held; 8 cold corners have no settled standby power, so no standby or energy figure:
+`mos_ss/1.080V/-40C`, `mos_ss/1.080V/25C`, `mos_ss/1.200V/-40C`, `mos_ss/1.320V/-40C`, `mos_tt/1.200V/-40C`, `mos_sf/1.080V/-40C`, `mos_sf/1.200V/-40C`, `mos_fs/1.200V/-40C`):
 
 - Minimum clock pulse, CLK high (CLK low 2.5 ns): 1.075 ns (`mos_ff/1.200V/-40C`) to 3.210 ns (`mos_ss/1.080V/-40C`, `mos_ss/1.080V/25C`, `mos_ss/1.080V/125C`, the
   grid's top point, where write-1 with its readback fails at 1.858 ns and passes from 2.675 ns; write-0 at 2.229 ns writes but its read is unverified).
   These are upper bounds: the widest demonstrated failure is ratio 1.73 below at all 45 corners (write-1;
   write-0, which sets the figure, has none), and at the widest non-passing width the write had succeeded
   and the read was unverified at 30 of 45 corners. Wordline width at the minimum 1.08-3.25 ns; at the 3 ns reference 2.86-3.12 ns.
-- Minimum clock pulse, CLK low (CLK high 3 ns): 1.858 ns to 2.675 ns (2.675 ns at 9 corners) over the 19 corners where a wordline rise and fall were both measured inside the write cycle (the other 23 corners with a figure are not established as pulse widths, below); no figure at `mos_ss/1.080V/-40C`, `mos_ss/1.080V/25C`, `mos_ss/1.080V/125C`: write-0 with its readback fails up to 2.229 ns and passes at 3.210 ns there, and write-1 with its readback is not verified at any width (once the earlier failed reads left Q[0] on a 1, its readback cannot be told from a stuck output). The 0.746 ns minima (22 corners) and the 1.858 ns minimum at `mos_fs/1.080V/125C` are not established: no wordline fall was measured inside the write cycle before the sample point, and the bench does not yet require one. The 3 corners without a figure are unbounded above 2.229 ns, so 2.675 ns is not the worst case.
-- Energy per access: read 9098 fJ (`mos_ss/1.080V/-40C`) to 29643 fJ (`mos_ff/1.320V/-40C`); write 9089 fJ (`mos_ss/1.080V/-40C`) to
-  31881 fJ (`mos_ff/1.320V/-40C`), standby-subtracted (the subtracted term, standby power x the 8 ns window, is 0.055 fJ to 140.3 fJ, at most 0.72 % of the access energy).
-- Standby power, zeros pattern: 6.88 nW (`mos_ss/1.080V/-40C`) to 17539.99 nW (`mos_ff/1.320V/125C`); one1 6.88-17539.99 nW; ones 6.88-17539.99 nW. Measured maximum across patterns and
-  corners 17539.99 nW at `mos_ff/1.320V/125C` (ones pattern); the candidate worst corner `mos_ff` / 1.32 V / 125 C reads 17539.99 nW (zeros), so it is the measured maximum.
+- Minimum clock pulse, CLK low (CLK high 3 ns): 2.229 ns to 2.675 ns (2.675 ns at 9 corners) over the 10 corners where each write polarity has a wordline rise and fall measured inside its write cycle at its own minimum (the other 32 corners with a figure are not established as pulse widths, below); no figure at `mos_ss/1.080V/-40C`, `mos_ss/1.080V/25C`, `mos_ss/1.080V/125C`: write-0 with its readback fails up to 2.229 ns and passes at 3.210 ns there, and write-1 with its readback is not verified at any width (once the earlier failed reads left Q[0] on a 1, its readback cannot be told from a stuck output). The 0.746 ns minima (22 corners) and 10 further corners are not established: at least one polarity has no wordline fall measured inside the write cycle before the sample point, and the bench does not yet require one. The 3 corners without a figure are unbounded above 2.229 ns, so 2.675 ns is not the worst case.
+- Energy per access (37 corners): read 9455 fJ (`mos_ss/1.080V/125C`) to 29643 fJ (`mos_ff/1.320V/-40C`); write 9427 fJ (`mos_ss/1.080V/125C`) to
+  31881 fJ (`mos_ff/1.320V/-40C`), standby-subtracted (the subtracted term, standby power x the 8 ns window, is 0.101 fJ to 140.3 fJ, at most 0.72 % of the access energy).
+- Standby power (37 corners, each pattern): 12.63 nW (`mos_ss/1.200V/25C`) to 17538.2 nW (`mos_ff/1.320V/125C`, the candidate worst corner and the measured maximum). The lowest-leakage corners may be among the 8 without a figure.
 
 `records/20261208T220408Z/` re-runs only the three leakage grids; its CLK-sweep and energy reports are the first
 run's, copied unchanged (`record.json` `carried_reports`). `records/20261208T204528Z/` is that first run:

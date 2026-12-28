@@ -285,17 +285,68 @@ def _corner(cid: str, values: dict, energy: dict | None = None) -> dict:
     return {"corner_id": cid, "status": "pass", "measurements": meas, "diagnostics": []}
 
 
+def _leak_corner(e: float) -> dict:
+    return _corner("mos_tt/1.200V/25C", {"vdd_check": VDD, "e_sb": e, "e_sb_prev": e, "clkm_end": VDD, "cenl_end": VDD,
+                                         "act_end": 0.0}, {"e_sb": {"net": e, "charge": -e}})
+
+
+def test_one_polaritys_wordline_pulse_does_not_qualify_the_other():
+    m = _pulse_meas({1: 3, 0: 4})                   # write-1's minimum is grid 4, write-0's (the larger) grid 5
+    k1 = 1 + 2 * 4                                  # the smaller polarity's own minimum has no wordline pulse
+    m[f"wr{k1}"] = m[f"wf{k1}"] = None
+    v = mp.verdict_pulse(m, "high")
+    assert v["min_pulse_ns"] == mp.PULSE_GRID_NS[5] and v["wl_width_at_min_write0_ns"] is not None
+    assert v["wl_width_at_min_write1_ns"] is None and v["wl_width_at_min_ns"] is None
+
+
+def test_missing_sample_and_simulator_error_are_unmeasured_not_failures():
+    m = _pulse_meas({1: 3, 0: 4})
+    v = mp.verdict_pulse(dict(m, q20=None), "high")
+    assert "q20" in v["error"] and v["min_pulse_ns"] is None
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "r.json"
+        p.write_text(json.dumps(_envelope([dict(_corner("a", m), status="error")])))
+        out = mp.cmd_pulse(str(p), "high", "grid")
+    assert out["unmeasured_corners"] == ["a"] and out["corners"][0]["min_pulse_ns"] is None
+
+
+def test_carried_closure_exceptions_are_kept_only_while_they_hold():
+    with tempfile.TemporaryDirectory() as d:
+        repo, rec, carry = Path(d), Path(d) / "rec", Path(d) / "carry"
+        (rec / "reports").mkdir(parents=True)
+        carry.mkdir()
+        (repo / "f").write_text("tree")
+        now = hashlib.sha256(b"tree").hexdigest()
+        for kind in mp.KINDS:
+            sha = "old" if kind == "energy" else now
+            with gzip.open(rec / "reports" / f"{kind}.json.gz", "wt") as f:
+                json.dump({"environment": {"netlist_closure": [{"scope": "repo", "path": "f", "sha256": sha}]}}, f)
+        exc = {"report": "energy", "path": "f", "recorded_sha256": "old", "tree_sha256": now}
+        (carry / "record.json").write_text(json.dumps({"closure_exceptions": [exc]}))
+        assert mp.closure_exceptions(str(rec), str(carry), ["energy"], repo) == [exc]
+        for carried, text in (([], "tree"), (["energy"], "changed again")):
+            (repo / "f").write_text(text)
+            try:
+                mp.closure_exceptions(str(rec), str(carry), carried, repo)
+            except ValueError as e:
+                assert "energy: f" in str(e)
+            else:
+                raise AssertionError("unexplained mismatch accepted")
+
+
 def test_leak_verdict_and_report_path():
     dur = mp.LEAK_WINDOW_NS[1] - mp.LEAK_WINDOW_NS[0]
-    m = {"vdd_check": VDD, "e_sb": 8e-16, "e_sb__charge": -8e-16, "clkm_end": VDD, "cenl_end": VDD, "act_end": 0.0}
+    m = {"vdd_check": VDD, "e_sb": 8e-16, "e_sb_prev": 8e-16, "e_sb__charge": -8e-16, "clkm_end": VDD, "cenl_end": VDD, "act_end": 0.0}
     v = mp.verdict_leak(m)                           # 8e-16 J over 8 ns is 100 nW; the charge gives 100 nA
     assert abs(v["standby_current_a"] - 1e-7) < 1e-22 and abs(v["standby_power_nw"] - 100.0) < 1e-9
     assert v["in_standby_state"]
     assert not mp.verdict_leak(dict(m, cenl_end=0.0))["in_standby_state"]        # the enable latch never took CEN
     assert mp.verdict_leak(dict(m, e_sb=None))["error"]
+    unsettled = mp.verdict_leak(dict(m, e_sb_prev=8.1e-16))   # 1.25 % apart: still settling
+    assert "not settled" in unsettled["error"] and unsettled["standby_power_nw"] is None and unsettled["in_standby_state"]
     with tempfile.TemporaryDirectory() as d:
         p = Path(d) / "r.json"
-        p.write_text(json.dumps(_envelope([_corner("mos_tt/1.200V/25C", {k: m[k] for k in ("vdd_check", "e_sb", "clkm_end", "cenl_end", "act_end")},
+        p.write_text(json.dumps(_envelope([_corner("mos_tt/1.200V/25C", {k: m[k] for k in ("vdd_check", "e_sb", "e_sb_prev", "clkm_end", "cenl_end", "act_end")},
                                                                       {"e_sb": {"net": 8e-16, "charge": -8e-16}}),
                                            _corner("mos_ff/1.320V/125C", {"vdd_check": None})])))
         out = mp.cmd_leak(str(p), "grid")
@@ -330,7 +381,7 @@ def test_energy_subtracts_the_same_corner_and_patterns_standby_power():
     with tempfile.TemporaryDirectory() as d:
         def leak_report(name, p):
             path = Path(d) / name
-            path.write_text(json.dumps(_envelope([_corner("mos_tt/1.200V/25C", {"e_sb": p * 8e-9}, {"e_sb": {"net": p * 8e-9}})])))
+            path.write_text(json.dumps(_envelope([_leak_corner(p * 8e-9)])))
             return str(path)
         rep = Path(d) / "e.json"
         rep.write_text(json.dumps(_envelope([_corner("mos_tt/1.200V/25C", base)])))
@@ -341,7 +392,7 @@ def test_energy_subtracts_the_same_corner_and_patterns_standby_power():
         rep = Path(d) / "e.json"
         rep.write_text(json.dumps(_envelope([_corner("mos_tt/1.200V/25C", dict(base, hs_after_write1=-1.0))])))
         leak = Path(d) / "z.json"
-        leak.write_text(json.dumps(_envelope([_corner("mos_tt/1.200V/25C", {"e_sb": 8e-17}, {"e_sb": {"net": 8e-17}})])))
+        leak.write_text(json.dumps(_envelope([_leak_corner(8e-17)])))
         out = mp.cmd_energy(str(rep), str(leak), str(leak), "grid")
     assert not out["corners"][0]["access_pass"] and out["corners"][0]["read_energy_j"] is None
 
