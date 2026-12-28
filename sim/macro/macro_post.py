@@ -21,6 +21,9 @@ Subcommands (reports are `klt sim` envelopes, plain or .json.gz):
       Energy per access per corner, standby-subtracted with the same corner and stored pattern.
   leak <report> <label>
       Standby current and power per corner.
+  low-breakdown <record-dir>
+      Count corners by CLK-low sweep figure and by the number of write polarities with a measured
+      wordline pulse at their own minimum. Requires a record with per-polarity pulse widths.
   table <record-dir>
       The per-corner table spec/area-pulse-power-decision.md carries (between its macro-figures
       markers); test_macro_post.py checks the spec still matches the latest record.
@@ -64,6 +67,7 @@ import hashlib
 import json
 import re
 import sys
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -730,6 +734,26 @@ def _low_cell(v, wl_width_ns) -> str:
     return f"{t} {NOT_ESTABLISHED_MARK}" if _num(v) and not _num(wl_width_ns) else t
 
 
+def clk_low_breakdown(corners: list[dict]) -> str:
+    """Count only corners with a CLK-low sweep figure, including figures without pulse evidence."""
+    by_width = defaultdict(Counter)
+    total = Counter()
+    for corner in corners:
+        width = corner["min_pulse_ns"]
+        if not _num(width):
+            continue
+        polarities = sum(_num(corner[f"wl_width_at_min_write{p}_ns"]) for p in (0, 1))
+        by_width[width][polarities] += 1
+        total[polarities] += 1
+
+    rows = ["| CLK-low sweep figure | Measured on both polarities | Measured on one polarity only | Measured on neither polarity |",
+            "|---|---:|---:|---:|"]
+    for width, counts in sorted(by_width.items()):
+        rows.append(f"| {width:.3f} ns | {counts[2]} | {counts[1]} | {counts[0]} |")
+    rows.append(f"| All corners with a figure | {total[2]} | {total[1]} | {total[0]} |")
+    return "\n".join(rows)
+
+
 def table(record_dir: str) -> str:
     """The per-corner table spec/area-pulse-power-decision.md carries, from one record directory; the
     same text test_macro_post.py checks the spec still matches (the latest record wins)."""
@@ -822,6 +846,13 @@ def main() -> int:
             print(json.dumps(closure_exceptions(a[1], a[2], a[3:])))
         except ValueError as exc:
             print(f"macro_post.py: {exc}", file=sys.stderr)
+            return 1
+    elif a[0] == "low-breakdown" and len(a) == 2:
+        pulse_low = json.loads((Path(a[1]) / "pulse_low.json").read_text())
+        try:
+            print(clk_low_breakdown(pulse_low["corners"]))
+        except KeyError as exc:
+            print(f"Cannot report per-polarity pulse widths: {a[1]}/pulse_low.json lacks {exc}", file=sys.stderr)
             return 1
     elif a[0] == "table" and len(a) == 2:
         print(table(a[1]))

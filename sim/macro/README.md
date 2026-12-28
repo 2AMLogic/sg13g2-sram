@@ -119,7 +119,7 @@ RC, a pulse grid finer than ratio 1.2, output-load dependence.
 Latest record `records/20261228T162755Z/`: leakage re-simulated on 2026-12-28; CLK-sweep and energy reports
 carried from `20261226T013735Z` (`run_macro.sh --reprocess`; 45 corners, batch fleet; runner klt 0.10.0, ['c7i.4xlarge', 'c7i.8xlarge', 'm7i.4xlarge'],
 97-586 s per corner; all
-controls held; 8 cold corners have no settled standby power, so no standby or energy figure:
+controls held; 8 corners have no settled standby power, so no standby or energy figure:
 `mos_ss/1.080V/-40C`, `mos_ss/1.080V/25C`, `mos_ss/1.200V/-40C`, `mos_ss/1.320V/-40C`, `mos_tt/1.200V/-40C`, `mos_sf/1.080V/-40C`, `mos_sf/1.200V/-40C`, `mos_fs/1.200V/-40C`):
 
 - Minimum clock pulse, CLK high (CLK low 2.5 ns): 1.075 ns (`mos_ff/1.200V/-40C`) to 3.210 ns (`mos_ss/1.080V/-40C`, `mos_ss/1.080V/25C`, `mos_ss/1.080V/125C`, the

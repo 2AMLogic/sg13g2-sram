@@ -42,7 +42,7 @@ voltage is a separate quantity, outside canary scope (see "Retention").
 |---|---|---|---|
 | Area | recorded | drawn macro layout (GDS/LEF) | none; reference scale only |
 | Minimum clock pulse | recorded, no pass threshold: measured at the 45 corners (upper bounds on the grid, not an integrator clock bound), CLK high 1.075-3.210 ns, CLK low 2.229-2.675 ns at the 10 corners where each write polarity has a wordline pulse measured inside its write cycle (32 corners not established as pulse widths, 3 open; see item 4) | per-corner macro clock-width sweep, `sim/macro/bench_pulse_high.cir`, `bench_pulse_low.cir` | none |
-| Power | recorded, no pass threshold: measured at the 45 corners for the representative-macro DUT, read 9454.5-29642.7 fJ and write 9426.7-31881.3 fJ per access, standby 12.63-17538.2 nW at the 37 corners whose supply power settled (8 cold corners have no standby or energy figure); comp figures quoted below as the scale | `sim/macro/bench_energy.cir`, `bench_leak_*.cir` | none |
+| Power | recorded, no pass threshold: measured at the 45 corners for the representative-macro DUT, read 9454.5-29642.7 fJ and write 9426.7-31881.3 fJ per access, standby 12.63-17538.2 nW at the 37 corners whose supply power settled (8 corners have no standby or energy figure); comp figures quoted below as the scale | `sim/macro/bench_energy.cir`, `bench_leak_*.cir` | none |
 | Retention | covered by hold SNM; data-retention voltage is an open item | hold SNM bench | hold SNM > 0 (existing row) |
 
 ## Rationale
@@ -135,7 +135,34 @@ voltage is a separate quantity, outside canary scope (see "Retention").
    `Q[0]` must change for a pass. DUT scope as in the header: the
    representative macro, not the whole array.
    - CLK high minimum (CLK low held at 2.5 ns): 1.075 ns (6 corners) to 3.210 ns (3 corners). At `mos_ss/1.080V/-40C`, `mos_ss/1.080V/25C`, `mos_ss/1.080V/125C` the minimum is the grid's top point, 3.210 ns: write-1 with its readback fails at 1.858 ns and passes from 2.675 ns; at 2.229 ns write-0 succeeded and its read is unverified, so the minimum for both polarities lies in (1.858, 3.210] ns.
-   - CLK low minimum (CLK high held at 3 ns): 0.746 ns (22 corners) to 2.675 ns (9 corners). No CLK-low minimum is recorded at `mos_ss/1.080V/-40C`, `mos_ss/1.080V/25C`, `mos_ss/1.080V/125C`: write-0 with its readback fails up to 2.229 ns and passes at 3.210 ns, and write-1 with its readback is not verified at any grid width (the write itself passes from 0.896, 0.896 and 0.622 ns, but once the earlier failed reads left `Q[0]` on a 1 its readback cannot be told from a stuck output); the figure there lies above 2.229 ns and is left open. **Established as a pulse width at 10 of the 42 corners with a figure (2.229-2.675 ns)**: those where the record holds, for each write polarity, a wordline rise and a later fall, both inside the write cycle at that polarity's own minimum (`pulse_low.json` `wl_width_at_min_ns`, `wl_width_at_min_write1_ns`, `wl_width_at_min_write0_ns`); a pulse measured on one polarity does not qualify the other. **Not established at the other 32**: the 22 corners with 0.746 ns minima, and 10 corners where only one polarity has a measured pulse (among them `mos_tt/1.200V/25C`, figure 1.858 ns). The sample point is 0.2 ns before the next CLK edge, so a missing fall does not by itself show that the wordline stayed high; it means this record does not show a complete pulse. The bench does not yet require the wordline to fall inside its cycle, and the row stays open at those corners pending a bench change and re-run; the table marks the 32 with †. The 3 corners without a figure are unbounded above 2.229 ns (3.210 ns passes there), so 2.675 ns is not the worst case.
+   - With CLK high held at 3 ns, the CLK-low sweep returns a figure at 42 corners.
+     At the three `mos_ss/1.080V` corners (−40, 25 and 125 °C), write-0 with
+     readback fails through 2.229 ns and passes at 3.210 ns. Write-1 succeeds
+     from 0.896, 0.896 and 0.622 ns respectively, but earlier failed reads
+     left `Q[0]` at 1, so no grid width verifies the readback of a 1.
+     These three corners have a lower bound of 2.229 ns and an open upper bound.
+
+     **CLK low is established as a pulse width at 10 corners (2.229–2.675 ns).**
+     The table counts corners by the write polarities for which the sweep
+     measured a complete wordline pulse at that polarity's own minimum
+     (`wl_width_at_min_write0_ns` and `wl_width_at_min_write1_ns` in
+     `pulse_low.json`). Both the rise and the subsequent fall must occur within the write cycle.
+     A dagger (†) in the per-corner table marks the 32 figures that lack this
+     evidence on one or both polarities.
+
+     | CLK-low sweep figure | Measured on both polarities | Measured on one polarity only | Measured on neither polarity |
+     |---|---:|---:|---:|
+     | 0.746 ns | 0 | 0 | 22 |
+     | 1.858 ns | 0 | 8 | 1 |
+     | 2.229 ns | 1 | 1 | 0 |
+     | 2.675 ns | 9 | 0 | 0 |
+     | All corners with a figure | 10 | 9 | 23 |
+
+     At `mos_fs/1.080V/125C` (1.858 ns), the wordline rose for each polarity,
+     but neither fall was captured before the sample, 0.2 ns before the next
+     CLK edge. The wordline state after that sample is unknown. Establishing a
+     pulse width at the † corners needs a sweep that verifies the in-cycle
+     fall. The three open upper bounds preclude a worst-case CLK-low figure.
    - At the widest non-passing width below a corner's CLK-high minimum, the
      write had succeeded and the read was unverified (not shown to fail) at 30
      of 45 corners; at the other 15 `write_ok` is false and the read
@@ -287,7 +314,7 @@ windows and stimuli in `sim/macro/README.md`), no pass threshold:
   window. A re-run with cell-state witnesses is open.
 - Settling: each corner and pattern integrates 22-30 ns and 30-38 ns, and has a
   figure (the 30-38 ns one) only where the two agree within 1 %. 37 corners
-  pass. **8 cold corners do not, and have no standby or energy figure**:
+  pass. **8 corners have unsettled supply power and no standby or energy figure**:
   `mos_ss/1.080V/-40C`, `mos_ss/1.080V/25C`, `mos_ss/1.200V/-40C`, `mos_ss/1.320V/-40C`, `mos_tt/1.200V/-40C`, `mos_sf/1.080V/-40C`, `mos_sf/1.200V/-40C`, `mos_fs/1.200V/-40C`. No longer transient has been run for them. Records before
   `20261228T162755Z` integrated 6-14 ns, while the supply power was still
   settling; their standby figures are superseded.
@@ -437,8 +464,8 @@ Corners without a figure, with the reason:
 | Item | Status | Owner |
 |---|---|---|
 | Numeric area target | open; drawn figures recorded above, no bound proposed | array layout issue (`spec/sram.md`); a new decision record if a bound is proposed |
-| Macro minimum clock pulse | CLK high measured at the 45 corners; CLK low swept at the 45 corners and established at 10 (32 not established, 3 without a figure; item 4). Representative-macro DUT, ratio-1.2 grid (`sim/macro/records/20261226T013735Z/`); the whole-macro DUT, a finer grid and the Liberty `min_pulse_width` emission remain open | Liberty generation and characterization issues |
-| Dynamic and leakage power | run at the 45 corners for the representative-macro DUT, with energy and standby figures at 37 (8 cold corners unsettled) (`sim/macro/records/20261228T162755Z/`); the whole-macro scope and the Liberty power tables remain open | Liberty generation |
+| Macro minimum clock pulse | CLK high measured at the 45 corners; CLK low swept at the 45 corners and established at 10 (32 not established, 3 without a figure; item 4). Representative-macro DUT, ratio-1.2 grid (`sim/macro/records/20261228T162755Z/`); the whole-macro DUT, a finer grid and the Liberty `min_pulse_width` emission remain open | Liberty generation and characterization issues |
+| Dynamic and leakage power | run at the 45 corners for the representative-macro DUT, with energy and standby figures at 37 (8 corners unsettled) (`sim/macro/records/20261228T162755Z/`); the whole-macro scope and the Liberty power tables remain open | Liberty generation |
 | Macro benches in the attested cold start | `sim/macro/` is outside it (`attest/item9.json`): the attested cold-start outcome predates these benches and `sim/macro/run_macro.sh` has not completed all six grids in one unassisted run, so the figures above are not covered by T1 item 9's cold start | sim harness |
 | Data-retention voltage | non-goal at the canary tier | none |
 

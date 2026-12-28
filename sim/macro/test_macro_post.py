@@ -23,6 +23,10 @@ MACRO = str(REPO / "design/macro/macro.spice")
 VDD = 1.2
 
 
+def _latest_record() -> Path:
+    return max(path.parent for path in (HERE / "records").glob("*/record.json"))
+
+
 def test_sweep_schedule_alternates_and_opens_with_a_reference_read():
     for sweep, other in (("high", mp.HIGH_SWEEP_LOW_NS), ("low", mp.LOW_SWEEP_HIGH_NS)):
         cyc = mp.sweep_schedule(sweep)
@@ -198,7 +202,7 @@ def test_demonstrated_failure_excludes_unverified_reads_and_already_held_values(
 
 
 def test_clk_high_bounds_stated_in_the_spec_hold_in_the_latest_record():
-    latest = sorted(d for d in (HERE / "records").iterdir() if (d / "record.json").is_file())[-1]
+    latest = _latest_record()
     corners = json.loads((latest / "pulse_high.json").read_text())["corners"]
     assert len(corners) == 45
     for c in corners:
@@ -408,21 +412,37 @@ def test_pulse_report_path_keeps_every_corner():
     assert out["grid_ns"] == mp.PULSE_GRID_NS and out["other_phase_ns"] == mp.HIGH_SWEEP_LOW_NS
 
 
+def test_specs_cite_the_latest_macro_record():
+    latest = _latest_record().name
+    for filename in ("area-pulse-power-decision.md", "sram.md"):
+        spec = REPO / "spec" / filename
+        stamps = set(re.findall(r"sim/macro/records/(\d{8}T\d{6}Z)\b", spec.read_text()))
+        assert stamps == {latest}, f"{filename} cites {sorted(stamps)}, expected {latest}"
+
+
+def test_spec_clk_low_breakdown_matches_the_latest_record():
+    latest = _latest_record()
+    corners = json.loads((latest / "pulse_low.json").read_text())["corners"]
+    expected = mp.clk_low_breakdown(corners)
+    spec = (REPO / "spec/area-pulse-power-decision.md").read_text()
+    assert expected in "\n".join(line.lstrip() for line in spec.splitlines()), (
+        f"Regenerate the CLK-low breakdown with macro_post.py low-breakdown {latest}:\n{expected}"
+    )
+
+
 def test_spec_table_matches_the_latest_record():
     spec = REPO / "spec/area-pulse-power-decision.md"
     text = spec.read_text()
-    if mp.TABLE_BEGIN not in text:
-        return                                    # the spec carries no table yet: nothing to drift
-    records = sorted(d for d in (HERE / "records").iterdir() if (d / "record.json").is_file())
-    latest = records[-1]
+    latest = _latest_record()
+    assert mp.TABLE_BEGIN in text and mp.TABLE_END in text
     block = text.split(mp.TABLE_BEGIN, 1)[1].split(mp.TABLE_END, 1)[0].strip("\n")
-    assert block.startswith("\n") is False and block == mp.table(str(latest)), \
+    assert block == mp.table(str(latest)), \
         f"spec/area-pulse-power-decision.md's table is stale against {latest.name} (regenerate: macro_post.py table {latest})"
 
 
 def test_spec_fall_lag_range_covers_every_corner():
     """The wordline fall lag after the CLK fall at the reference cycle, as the spec quotes it."""
-    latest = sorted(d for d in (HERE / "records").iterdir() if (d / "record.json").is_file())[-1]
+    latest = _latest_record()
     refs = [c["reference"] for c in json.loads((latest / "pulse_high.json").read_text())["corners"]]
     lags = [r["wl_width_ns"] + r["wl_rise_after_clk_ns"] - r["clk_high_ns"] for r in refs]
     text = " ".join((REPO / "spec/area-pulse-power-decision.md").read_text().split())
@@ -435,7 +455,7 @@ def test_latest_record_ran_the_netlists_in_the_tree():
     one has changed since, the latest record's figures no longer describe this tree: re-run that kind
     (run_macro.sh --only KIND --carry <record-dir>), or, only if the change cannot move a figure,
     say why in record.json `closure_exceptions`, which names both hashes."""
-    latest = sorted(d for d in (HERE / "records").iterdir() if (d / "record.json").is_file())[-1]
+    latest = _latest_record()
     record = json.loads((latest / "record.json").read_text())
     excepted = {(e["report"], e["path"], e["recorded_sha256"], e["tree_sha256"])
                 for e in record.get("closure_exceptions", [])}

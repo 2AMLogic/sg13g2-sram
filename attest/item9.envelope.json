@@ -220,7 +220,7 @@
         "role": "testbench",
         "path": "sim/macro/README.md",
         "passed": true,
-        "content_hash": "sha256:4ff6d2ee747740b8fce08e6ff2098564434dad7bd9b9454a966410f73173b41b"
+        "content_hash": "sha256:c5fb0834fec9433f55b9cde2afcd2c1a2b1ee9bb1cff5a1cf388caab2e21a991"
       },
       {
         "check": "present",
@@ -269,7 +269,7 @@
         "role": "testbench",
         "path": "sim/macro/macro_post.py",
         "passed": true,
-        "content_hash": "sha256:ff00ba5daa176f7f996b0176ca19dcee709fe6133b0163d43e30a6812c3dc7db"
+        "content_hash": "sha256:a1be5f5e4b358bf938834752a218d9c9a39a9fe7444e0295d51ad217b7a3c2e4"
       },
       {
         "check": "present",
@@ -283,7 +283,7 @@
         "role": "testbench",
         "path": "sim/macro/test_macro_post.py",
         "passed": true,
-        "content_hash": "sha256:885223e4418aa9baccc94ce81cbae90c828e76216609cbf8ab0e0e8939294766"
+        "content_hash": "sha256:9a1ffc0b8a0db7280abd249e97d83ddf92d6ede034931626ce35f37094c25f06"
       },
       {
         "check": "present",
