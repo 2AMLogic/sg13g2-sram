@@ -8,8 +8,8 @@
     "layout/reports/macro-lvs-reference.spice": "c3d7a18647e20665d19f7337ab6885a6fb000b6a5913e187aaf3092504b0703d",
     "layout/reports/macro-lvs-extracted.spice": "ae997f5e7ab276dd14561d15353054e7dc606ea643793bd610a3d203a32fe547",
     "layout/reports/generate-lvs-macro.sh": "0aef6c6ceae8dd8114cb6d7a59acc2f4256292460e8fb078b715ce724021b962",
-    "layout/reports/lvs_macro.py": "1f84a180d5b538be418867ac64f2cdf356a28e2ff838d4f78c002a08795c7d80",
-    "layout/reports/lvs-macro.json": "8d8c5b6449b2ea5bf479868a844b61e889346fca12fd8897b965a3945c6a99c2",
+    "layout/reports/lvs_macro.py": "a54eb874661227ba164384e0a8e41fab5be92c5eeea66cfea85fbd9ea80697c5",
+    "layout/reports/lvs-macro.json": "ed8db030082b5c5cfcd6912fd5453e10702f865ca171afd09a3e103a6a09810b",
     "layout/reports/lvs-macro-bitcell.json": "5175829a20f52b2252dc1f070cd77f3a6b3df04c1b233254ad3dd96cd33539d3"
   },
   "tool": {

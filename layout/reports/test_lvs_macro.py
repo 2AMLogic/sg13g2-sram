@@ -84,7 +84,7 @@ class ReferenceReduction(unittest.TestCase):
             cases = {alias: source.replace(row, row.replace("Q[0]", alias))
                      for alias in ("vss", "bl", "q[1]", "qb[0]", "0")}
             cases["global"] = ".global STORE\n" + source.replace(row, row.replace("Q[0]", "store"))
-            cases["device terminal"] = source.replace(row, row + "\nMbad Q[0] VDD VSS VSS nfet W=1u L=0.13u")
+            cases["device terminal"] = source.replace(row, row + "\nMbad Q[0] VDD VSS VSS sg13_lv_nmos W=1u L=0.13u")
             for label, changed in cases.items():
                 with self.subTest(connection=label):
                     schematic.write_text(changed)
@@ -97,21 +97,45 @@ class ReferenceReduction(unittest.TestCase):
 
 
 class VoltageClass(unittest.TestCase):
-    def test_hv_access_transistor_in_schematic(self):
+    def test_forward_hierarchy_and_models_in_spice_syntax(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            schematic = Path(tmp) / "allowed.spice"
+            schematic.write_text(".subckt top D G S B\nX1 D G S B InVerTer\n.ends\n"
+                                 ".subckt inverter D G S B\n"
+                                 "Xn D G S B\n+ SG13_LV_NMOS w=1u l=0.13u\n"
+                                 "Mp D G S B sg13_lv_pmos w=1u l=0.13u\n.ends\n")
+            lvs.read_lv_schematic(schematic)
+
+    def test_wrong_models_rejected_before_reduction_and_census(self):
         source = lvs.SCHEMATIC.read_text()
-        lines = source.split("\n")
-        start = next(i for i, line in enumerate(lines) if line.lower().startswith(".subckt bitcell "))
-        row = next(i for i in range(start, len(lines)) if lines[i].startswith("XMN2 "))
-        lines[row] = lines[row].replace("sg13_lv_nmos", "sg13_hv_nmos")
-        self.assertIn("sg13_hv_nmos", lines[row])
+        access = "XMN2 BL WL Q VSS sg13_lv_nmos"
+        driver = "XMNA WLB X N1 VSS sg13_lv_nmos"
+        cases = (
+            (access, "XMN2 BL WL Q VSS sg13_hv_nmos", "sg13_hv_nmos"),
+            (access, "XMN2 BL WL Q VSS nfet_06v0", "nfet_06v0"),
+            (driver, "XMNA WLB X N1 VSS nfet_06v0", "nfet_06v0"),
+            # A net named like an allowed model cannot vouch for an M card's actual model.
+            (access, "MN2 sg13_lv_nmos WL Q VSS nfet_06v0", "nfet_06v0"),
+        )
         with tempfile.TemporaryDirectory() as tmp:
             schematic, reduced = Path(tmp) / "macro.spice", Path(tmp) / "reduced.spice"
-            schematic.write_text("\n".join(lines))
-            for check in (lambda: lvs.bitcell_signature(schematic),
-                          lambda: lvs.write_reference(schematic, reduced)):
-                with self.assertRaisesRegex(SystemExit, "not a low-voltage"):
-                    check()
-            self.assertFalse(reduced.exists())
+            for original, changed, model in cases:
+                with self.subTest(card=changed):
+                    self.assertEqual(source.count(original), 1)
+                    schematic.write_text(source.replace(original, changed))
+                    with self.assertRaisesRegex(SystemExit, model):
+                        lvs.write_reference(schematic, reduced)
+                    self.assertFalse(reduced.exists())
+                    with self.assertRaisesRegex(SystemExit, model):
+                        lvs.bitcell_signature(schematic)
+
+    def test_local_definition_cannot_shadow_a_primitive_model(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            schematic = Path(tmp) / "shadow.spice"
+            schematic.write_text(".subckt top D G S B\nXm D G S B nfet_06v0\n.ends\n"
+                                 ".subckt NFET_06V0 D G S B\n.ends\n")
+            with self.assertRaisesRegex(SystemExit, "shadow.*nfet_06v0"):
+                lvs.read_lv_schematic(schematic)
 
     def test_thick_oxide_marker_on_parent_layer(self):
         import klayout.db as kdb
