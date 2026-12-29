@@ -74,6 +74,15 @@ def check_equivalence(report, point):
                     "grid_v": old,
                     "search_v": None,
                     "engine_killed": corner.get("engine_killed_by_signal"),
+                    # Kept for investigation only; the corner graded `error`.
+                    "reported_bracket": next(
+                        (
+                            m.get("search")
+                            for m in corner["measurements"]
+                            if m["name"] == "write_margin_v"
+                        ),
+                        None,
+                    ),
                     "agrees": False,
                 }
             )
