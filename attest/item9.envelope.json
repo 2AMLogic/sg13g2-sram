@@ -192,7 +192,7 @@
         "role": "testbench",
         "path": "sim/harness/common/test_setup.sh",
         "passed": true,
-        "content_hash": "sha256:5308c113885ab3e33bd091c298f9739c7e36f499c804f17df6cb868470bab196"
+        "content_hash": "sha256:e880526ab2e9ed02bef78c98ad9faeda2fd8dbf1c929eea69917537089903e15"
       },
       {
         "check": "present",
