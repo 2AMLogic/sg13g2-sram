@@ -159,8 +159,8 @@ else:
             sys.exit(f"FAIL: {rec_path} reports a supply square off its trunk, or the supplies shorted")
         if rec["devices"]["extracted"] != rec["devices"]["schematic_flattened"] or not rec["devices"]["match"]:
             sys.exit(f"FAIL: {rec_path} device counts differ: {rec['devices']}")
-        if rec["inter_block_fanout"]["escape_pins"].get("addr_latch") != 23 or rec["inter_block_fanout"]["escape_pins"].get("data_latch") != 64 \
-                or rec["inter_block_fanout"]["escape_pins"].get("out_latch") != 64:
+        if rec["inter_block_fanout"]["escape_pins"].get("addr_latch") != 23 or rec["inter_block_fanout"]["escape_pins"].get("data_latch") != 65 \
+                or rec["inter_block_fanout"]["escape_pins"].get("out_latch") != 65:
             sys.exit(f"FAIL: {rec_path} lacks the pin escapes: {rec['inter_block_fanout']['escape_pins']}")
     elif erc["findings"] != [{"rule": "erc.unconnected_net", "net": n} for n in ("VDD", "VSS")]:
         sys.exit(f"FAIL: {rec_path} lists ERC findings beyond the two detached supply squares")
@@ -169,7 +169,7 @@ else:
             or any(n < 2 for n in fanout["terminals_probed_per_net"].values())
             or fanout["dangling_outputs_probed"] != 32):
         sys.exit(f"FAIL: {rec_path} lacks fan-out extraction coverage")
-    if "array_interface" in rec:  # issue #401: every device terminal of the 320 wordline / bit-line / BLM-BLBM nets, plus the array side
+    if rec_path.endswith(("macro-record-joins.json", "macro-record-signals.json")):  # issue #401: every device terminal of the 320 wordline / bit-line / BLM-BLBM nets, plus the array side
         ai = rec["array_interface"]
         if (ai["nets"] != 320 or ai["opens"] != 0 or ai["shorts"] != 0
                 or sum(ai["terminals_probed_per_net"].values()) != 128 * 3 + 128 * 5 + 64 * 6

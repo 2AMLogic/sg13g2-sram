@@ -2358,13 +2358,6 @@ class Gen:
         before = top.bbox()
         self.pre_rail_bb = before
         self.rails(top, regions, arr_w)
-        # The supply ports are the Metal5 trunks (issue #391): the Metal2 supply squares ``pins``
-        # draws are not on the rails (#108), and a parent power grid cannot reach them from above.
-        for p in pins:
-            if p["name"] in self.trunks:
-                t = self.trunks[p["name"]]
-                p.update(x=t["x"], y=t["label_y"], layer=L_METAL5_LBL, metal_layer=L_METAL5,
-                         width_um=TRUNK_W, height_um=t["height"])
         after = top.bbox()
         assert (after.left, after.bottom, after.top) == (before.left, before.bottom, before.top), \
             "rails may extend the macro to the right only (pins sit on the left and bottom edges)"
@@ -3402,6 +3395,14 @@ def socket(gen: Gen, top: kdb.Cell) -> dict:
     """Socket descriptor in the LEF frame (see ``write_gds``); ``top`` and ``gen`` are in the build frame."""
     bb = top.bbox()
     x0, y0 = bb.left * DBU, bb.bottom * DBU
+    # Keep the Metal2 squares for routing and extraction. The LEF power
+    # ports are the Metal5 trunks, accessible from above (issue #391).
+    pins = [p.copy() for p in gen.pin_list]
+    for p in pins:
+        if p["name"] in gen.trunks:
+            t = gen.trunks[p["name"]]
+            p.update(x=t["x"], y=t["label_y"], layer=L_METAL5_LBL, metal_layer=L_METAL5,
+                     width_um=TRUNK_W, height_um=t["height"])
     return {
         "schema": "klt.socket/1",
         "name": "sg13g2-sram macro",
@@ -3412,7 +3413,7 @@ def socket(gen: Gen, top: kdb.Cell) -> dict:
              "x": round(p["x"] - x0, 3), "y": round(p["y"] - y0, 3), "tolerance_um": 0.01,
              "width_um": p.get("width_um", PIN), "height_um": p.get("height_um", PIN),
              "direction": p["direction"], "use": p["use"]}
-            for p in gen.pin_list
+            for p in pins
         ],
     }
 

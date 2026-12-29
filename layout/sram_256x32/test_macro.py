@@ -104,10 +104,11 @@ def _probe_nets(layout, cell, start="poly", stack=None):
     """``net(layer, x, y) -> cluster id | None`` over ``cell``: the _STACK layers from ``start`` up to Metal3
     (GatPoly-Cont-Metal1-Via1-Metal2-Via2-Metal3), adjacent layers connected, as are shapes on one layer.
     ``stack`` defaults to ``_STACK``; ``_STACK_TOP`` continues the same way up to Metal5."""
-    stack = list(_STACK if stack is None else stack)
-    names = stack[stack.index(start):]
+    stack = _STACK if stack is None else stack
+    names = list(stack)
+    names = names[names.index(start):]
     l2n = kdb.LayoutToNetlist(kdb.RecursiveShapeIterator(layout, cell, []))
-    ly = {n: l2n.make_layer(layout.layer(*_STACK[n]), n) for n in names}
+    ly = {n: l2n.make_layer(layout.layer(*stack[n]), n) for n in names}
     for a, b in zip(names, names[1:]):
         l2n.connect(ly[a], ly[b])
     for n in ly:
@@ -953,7 +954,10 @@ def test_block_escape_pins_are_on_one_edge_and_keep_their_spacing():
     _, gen, _ = _built()
     for name, sides in sorted(g.BLOCK_ESCAPES.items()):
         pins = gen.escape_pins[name]
-        assert set(pins) == {p for _, ports in sides for p in ports}, name
+        expected = {p for _, ports in sides for p in ports}
+        if name in g.PIN_ESCAPES:
+            expected.update(g.PIN_ESCAPES[name][1])
+        assert set(pins) == expected, name
         bb = gen.cells[name].bbox()
         for side, ports in sides:
             want_layer, along, edge = {"left": (1, 1, bb.left), "right": (1, 1, bb.right), "bottom": (0, 0, bb.bottom)}[side]
@@ -1041,8 +1045,14 @@ def test_supply_pin_squares_reach_their_trunks():
     """The VDD and VSS Metal2 squares are on their Metal5 trunk's cluster, through the whole stack, and the two
     supplies stay apart."""
     gen, net = _extract(stack=_STACK_TOP)
+    _, _, top = _cached_build()
+    socket = {p["name"]: p for p in g.socket(gen, top)["pins"]}
     squares = {}
     for name in ("VDD", "VSS"):
+        port = socket[name]
+        assert port["metal_layer"] == list(g.L_METAL5)
+        assert port["x"] == pytest.approx(gen.trunk_x[name] - top.bbox().left * g.DBU)
+        assert port["y"] == pytest.approx(gen.trunks[name]["label_y"] - top.bbox().bottom * g.DBU)
         p = next(p for p in gen.pin_list if p["name"] == name)
         trunk = net("m5", gen.trunk_x[name], gen.trunks[name]["label_y"])
         squares[name] = net("m2", p["x"], p["y"])
@@ -1115,8 +1125,6 @@ def test_pin_escapes_leave_their_blocks_after_the_rails():
         ys = sorted(p[1] for p in pins)
         assert all(round(b - a, 3) >= round(g.M2_W + g.M2_SPACE, 3) for a, b in zip(ys, ys[1:])), block
         assert set(ports) <= set(gen.hier_report[block]["single_terminal"])  # each had one terminal in its block
-    for block, (_, ports) in g.BLOCK_ESCAPES.items():
-        assert set(ports) <= set(gen.escape_pins[block]), block
 
 
 def test_pin_routes_are_reserved_tracks_inside_the_outline():
@@ -1130,7 +1138,9 @@ def test_pin_routes_are_reserved_tracks_inside_the_outline():
     lanes = sorted(r[p["name"]]["lane_x"] for p in left)
     assert len(lanes) == 12 and all(round(b - a, 3) >= round(g.PIN_LANE, 3) for a, b in zip(lanes, lanes[1:]))
     assert max(lanes) + g.M2_W / 2 + g.M2_SPACE <= min(fr["west_lanes"].values()) - g.M2_W / 2
-    assert r["CLK"]["target"] == ["CLK trunk", fr["west_lanes"]["CLK"], fr["trunks"]["CLK"]]
+    target, x, y = r["CLK"]["target"]
+    assert target == "CLK trunk"
+    assert (x, y) == pytest.approx((fr["west_lanes"]["CLK"], fr["trunks"]["CLK"]))
     bottom = [p for p in gen.pin_list if p["edge"] == "bottom"]
     assert len(bottom) == 64 and all(r[p["name"]]["lane_x"] == p["x"] for p in bottom)
     assert all(r[p["name"]]["target"][0] == ("data_latch" if p["name"][0] == "D" else "out_latch") for p in bottom)
@@ -1140,7 +1150,11 @@ def test_pin_routes_are_reserved_tracks_inside_the_outline():
     assert all(p["y"] < r[p["name"]]["target"][2] for p in bottom)  # every lane rises to its escape pin
     for net_name in ("VDD", "VSS"):
         ly = r[net_name]["lane_y"]
-        lane = next(b for kind, b in r[net_name]["shapes"] if kind == "Metal4")
+        # The Via3 and Via4 pads are also Metal4. Only the lane spans
+        # the distance from the square to the trunk.
+        px = next(p["x"] for p in gen.pin_list if p["name"] == net_name)
+        lane, = (b for kind, b in r[net_name]["shapes"]
+                 if kind == "Metal4" and b[0] <= px and b[2] >= gen.trunk_x[net_name])
         assert lane[1] < ly < lane[3] and abs(lane[3] - lane[1] - g.LANE_W) < 1e-9
     assert abs(r["VDD"]["lane_y"] - r["VSS"]["lane_y"]) >= round(g.LANE_W + g.M3_SPACE, 3)
 

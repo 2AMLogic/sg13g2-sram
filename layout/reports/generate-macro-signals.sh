@@ -39,6 +39,16 @@ x, y = gen.terminal("sense_amp", "OUTB")
 for i in range(g.SLICES):
     sx, sy = gen.place_of[g.TOP][f"XS[{i}]"]
     probes[f"DOUTB[{i}]"] = [(x + (off[0] + sx) * g.DBU, y + (off[1] + sy) * g.DBU)]
+# The array interface (issue #401): every periphery device terminal of each wordline, local bit line and BLM / BLBM
+# link from the flattened schematic and the placement (``interface_probes``), plus the array side of the wordlines
+# and bit lines (the GatPoly row's Metal1 landing at the array edge, the Metal1 stripe inside the array).
+interface = gen.interface_probes()
+for r in range(g.ROWS):
+    interface[f"WL[{r}]"].append((g.WL_PAD_X, gen.wl_y(r)))
+for i in range(g.SLICES):
+    for nm in ("BL0", "BLB0", "BL1", "BLB1"):
+        interface[f"XS[{i}]/{nm}"].append((gen.bl_stripe_x[nm] + i * 2 * g.bc.W_CELL, 100.3))
+probes.update(interface)
 pins = gen.pin_probes()
 # Extract's metal0 is SG13G2 Metal1 and its metal4 is Metal5.
 roles = {(0, 0): "metal0", (1, 0): "metal1", (4, 0): "metal4"}
@@ -66,6 +76,7 @@ analysis = {
     "pin_escapes": gen.pin_escape_report,
     "fanout": gen.fanout_report,
     "pins": {"report": gen.pin_report, "probes": {n: {"pin": p["pin"], "terminals": p["terminals"]} for n, p in pins.items()}},
+    "interface_probe_counts": {n: len(v) for n, v in interface.items()},
     "probe_counts": {n: len(v) for n, v in probes.items()},
     "schematic_device_count": gen.schematic_device_count(),
 }
@@ -87,7 +98,7 @@ extract_pid=$!
 drc_pid=$!
 (
   "${K[@]}" erc "$CANDIDATE/macro.gds" "$D/macro.supply.json" --top macro --deck sg13g2 \
-    --omit-antenna-tables --format json > "$WORK/erc.json" || [[ $? == 3 ]]
+    --omit-antenna-tables --format json > "$WORK/erc.json" || [[ $? == 4 ]]
 ) &
 erc_pid=$!
 checks_ok=1
@@ -124,9 +135,12 @@ if any(r["failed"] for r in analysis["pin_escapes"].values()):
     sys.exit(f"FAIL: macro ports that could not leave their block: {analysis['pin_escapes']}")
 extracted = read("extract.json")
 by_name = {p["name"]: p for p in extracted["probes"]}
-if len(by_name) != len(extracted["probes"]) or set(by_name) != set(expected) | {f"pin:{n}" for n in analysis["pins"]["probes"]} | {
-        f"port:{n}:{k}" for n, p in analysis["pins"]["probes"].items() for k in range(len(p["terminals"]))} | {
-        f"trunk:{n}" for n in ("VDD", "VSS")}:
+requested = {f"{net}:{i}" for net, count in expected.items() for i in range(count)}
+for name, port in analysis["pins"]["probes"].items():
+    requested.add(f"pin:{name}")
+    requested.update(f"port:{name}:{k}" for k in range(len(port["terminals"])))
+requested.update(("trunk:VDD", "trunk:VSS"))
+if len(by_name) != len(extracted["probes"]) or set(by_name) != requested:
     sys.exit("FAIL: extraction result omitted or duplicated a requested probe")
 if any(p["found"] is False or p["cluster_id"] is None for p in by_name.values()):
     sys.exit("FAIL: a probe found no extracted cluster")
@@ -177,15 +191,20 @@ for name, p in analysis["pins"]["probes"].items():
 reps = {n: s["pin_cluster"] for n, s in signal.items()}
 if len(set(reps.values())) != len(reps):
     open_or_short += sorted(n for n in reps if list(reps.values()).count(reps[n]) > 1)
-if set(reps.values()) & set(owners):
-    sys.exit("FAIL: a macro port is shorted to an inter-block net it is not part of")
+# CLK is both a macro port and an inter-block net. Check the owner by
+# name so we catch shorts to the array interface as well as to the fan-out.
+for name, cluster in reps.items():
+    if cluster in owners and owners[cluster] != name:
+        sys.exit(f"FAIL: port {name} is shorted to {owners[cluster]}")
+    if name in clusters and cluster not in clusters[name]:
+        sys.exit(f"FAIL: port {name} is disconnected from its fan-out")
 supply = {}
 for net in ("VDD", "VSS"):
     p = analysis["pins"]["probes"][net]
     ok, ids = one_cluster([f"pin:{net}", f"trunk:{net}"])
     supply[net] = {"square_um": list(p["pin"]), "trunk_probe_um": [by_name[f"trunk:{net}"]["x_um"], by_name[f"trunk:{net}"]["y_um"]],
                    "clusters": ids, "reaches_trunk": ok, "lane_y_um": analysis["pins"]["report"][net]["lane_y"]}
-    if not ok:
+    if not ok or ids[0] in owners or ids[0] in reps.values():
         open_or_short.append(net)
 if supply["VDD"]["clusters"] == supply["VSS"]["clusters"]:
     open_or_short.append("VDD/VSS")
@@ -263,12 +282,20 @@ record = {
     "devices": devices,
     "leaf_signal_routing": routing_record(analysis["leaf"]),
     "hier_signal_routing": routing_record(analysis["hier"]),
+    "array_interface": {
+        "nets": len(analysis["interface_probe_counts"]),
+        "terminals_probed_per_net": {n: counts[n] for n in analysis["interface_probe_counts"]},
+        "device_terminals_per_net": {"WL[r]": 2, "XS[i]/BL0, BLB0, BL1, BLB1": 4, "XS[i]/BLM, BLBM": 6},
+        "array_side_probed": "WL[r]: Metal1 landing of the GatPoly row at the array edge; XS[i]/BL*, BLB*: Metal1 stripe in the array",
+        "opens": 0,
+        "shorts": 0,
+    },
     "inter_block_fanout": {
         "nets_wired": fanout["nets"],
         "terminals_probed_per_net": {n: counts[n] for n in fanout["nets"]},
         "dangling_by_design": fanout["dangling_by_design"],
         "dangling_outputs_probed": len(fanout["dangling_by_design"]),
-        "slice_internal_not_drawn": fanout["slice_internal_not_drawn"],
+        "slice_internal_links": fanout["slice_internal_links"],
         "escape_pins": analysis["escape_pins"],
         "pin_escapes": analysis["pin_escapes"],
         "channel_height_um": fanout["channel_h"],
@@ -277,10 +304,8 @@ record = {
     "rails_vs_wordline_gap": analysis["rails_vs_wordline_gap"],
     "rails_connectivity": analysis["rails_connectivity"],
     "not_drawn": {
-        "slice_internal_nets": fanout["slice_internal_not_drawn"],
         "dangling_by_design": fanout["dangling_by_design"],
         "tracking": {
-            "split internal wordline drivers, local bit lines, BLM/BLBM links": "#401",
             "per-bit WEN[31:0] layout pins": "#126 (PR #130, #372)",
             "macro LVS": "#30", "power delivery signoff": "#31",
         },
