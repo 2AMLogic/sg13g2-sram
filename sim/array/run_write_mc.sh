@@ -92,6 +92,13 @@ raw = lambda n: json.load(gzip.open(f"{rec}/reports/{n}.json.gz", "rt"))
 raw_main, raw_rep = raw("main"), raw("repeat")
 env = raw_main["environment"]
 
+bench = Path(here) / "bench_write_mc.cir"
+column = Path(here) / wm.MC_COLUMN
+control = Path(rec) / "negctl"
+wm.verify_report_netlists(env, bench, column)
+wm.verify_report_netlists(raw_rep["environment"], bench, column)
+wm.verify_report_netlists(raw("negctl")["environment"], control / bench.name, control / "column_weakdrv.spice")
+
 reproduced = wm.same_seed_reproduced(raw_main, raw_rep)
 
 # Cross-verify our exact Clopper-Pearson bounds against klt yield's native Rust output.
@@ -167,6 +174,7 @@ out = {
         "period 0 driven write-0, period 1 driven write-1, periods 2..34 write-0 trip sweep on Xc.XC0, "
         "periods 35..67 write-1 trip sweep on Xc.XC0)"
     ),
+    "netlist_closure": env["netlist_closure"],
     "spec_limit": main["spec_limit"],
     "sample_size_justification": n_justification,
     "column_netlist_freshness_checked": check == "1",
@@ -241,6 +249,7 @@ lines = [
     "",
     f"- **Scope**: {out['scope']}",
     f"- **Bench**: `{out['bench']}`",
+    f"- The main report records bench SHA-256 `{env['netlist_sha256']}`.",
     f"- **Adopted LSL**: `{wm.LSL_V*1000:.0f} mV` (`{wm.LSL_UV} uV`), inclusive (`>= 25 mV`, half-up integer microvolt rounding); source: {wm.LSL_SOURCE}.",
     f"- **Seed / Samples**: seed `{main['monte_carlo']['seed']}`, `n = {n_per_corner}` per corner across `{main['corner_count']}` PVT corners (`{main['sample_count']}` total paired column realizations).",
     f"- **Sample-size justification**: {n_justification}",

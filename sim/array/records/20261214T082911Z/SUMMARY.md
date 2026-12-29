@@ -1,5 +1,11 @@
 # Paired Single-Column Write-Margin Monte Carlo (20261214T082911Z)
 
+This shared-node campaign used `sim/array/bench_write_mc.cir` at SHA-256
+`698a79f2aab6385e255c73f3fe9ac542985b1115bb0e4c0cdb7a23e9e2608398`.
+Its included `design/column/column.spice` tied the 127 unselected cells on each
+bit-line pair to a common pair of storage nodes. The [main report](reports/main.json.gz)
+records both source digests in `environment.netlist_closure`.
+
 - **Scope**: paired single-column write-margin Monte Carlo across the 45-corner PVT matrix of spec/sram.md
 - **Bench**: `sim/array/bench_write_mc.cir (single loaded column Xc: period 0 driven write-0, period 1 driven write-1, periods 2..34 write-0 trip sweep on Xc.XC0, periods 35..67 write-1 trip sweep on Xc.XC0; no Xd, no Xw)`
 - **Adopted LSL**: `25 mV` (`25000 uV`), inclusive (`>= 25 mV`, half-up integer microvolt rounding); source: spec/sram.md (Margins table and Corner pass criteria) and spec/write-margin-definition-decision.md (Column write checks): write margin >= 25 mV (one 25 mV trip-grid step, provisional guard band) after rounding half-up to integer microvolts.

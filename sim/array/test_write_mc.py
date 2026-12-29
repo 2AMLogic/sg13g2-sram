@@ -230,6 +230,31 @@ def _report(path: Path, per_corner: dict[str, list[dict | None]], seed: int = 7)
     return path
 
 
+def test_report_must_match_both_the_bench_and_its_column():
+    archive = HERE / "records/20261214T082911Z"
+    control = archive / "negctl"
+    bench = control / "bench_write_mc.cir"
+    column = control / "column_weakdrv.spice"
+    env = wm.load_report(archive / "reports/negctl.json.gz")["environment"]
+    wm.verify_report_netlists(env, bench, column)
+
+    # Even when the top-level bench matches, its included column can be stale.
+    top, included = env["netlist_closure"]
+    stale_column = {**included, "sha256": "0" * 64}
+    shared_node = wm.load_report(archive / "reports/repeat.json.gz")["environment"]
+    for report_env, expected_bench, expected_column in (
+        ({**env, "netlist_closure": [top, stale_column]}, bench, column),
+        ({**env, "netlist_closure": [top]}, bench, column),
+        ({**env, "netlist_sha256": "0" * 64}, bench, column),
+        (shared_node, HERE / "bench_write_mc.cir", HERE / wm.MC_COLUMN),
+    ):
+        try:
+            wm.verify_report_netlists(report_env, expected_bench, expected_column)
+        except ValueError:
+            continue
+        raise AssertionError("accepted a report with a different or missing netlist")
+
+
 def test_same_seed_repeat_requires_two_matching_measured_draws():
     typical = "mos_tt_mismatch/1.200V/25C"
     samples = [meas(12, 12), meas(11, 12, tf_c=None)]

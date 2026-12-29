@@ -29,6 +29,7 @@ Everything printed is labelled `simulated`.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import re
@@ -843,6 +844,24 @@ def _validate_coverage(rows: list[dict], mc: dict, request: dict) -> None:
         actual = (row.get("process"), vdd, row.get("temperature_c"), index)
         if type(index) is not int or actual != expected[cid]:
             raise ValueError(f"incomplete campaign coverage: corner metadata or sample index disagrees with {cid}")
+
+
+def verify_report_netlists(env: dict, bench: Path, column: Path) -> None:
+    """Check a fleet report against the campaign's bench and its sole column include."""
+    closure = env.get("netlist_closure")
+    if not isinstance(closure, list) or len(closure) != 2:
+        raise ValueError(f"{bench}: expected a report closure containing the bench and column")
+    for source in (bench, column):
+        name = source.relative_to(HERE.parent.parent).as_posix()
+        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        if source == bench and env.get("netlist_sha256") != digest:
+            raise ValueError(f"{name}: report netlist_sha256 differs from source SHA-256 {digest}")
+        if not any(
+            isinstance(entry, dict) and entry.get("scope") == "repo"
+            and entry.get("path") == name and entry.get("sha256") == digest
+            for entry in closure
+        ):
+            raise ValueError(f"{name}: report netlist_closure does not contain source SHA-256 {digest}")
 
 
 def same_seed_reproduced(main: dict, repeat: dict) -> bool:
