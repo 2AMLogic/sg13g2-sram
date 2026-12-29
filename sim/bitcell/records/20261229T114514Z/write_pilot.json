@@ -1,0 +1,542 @@
+{
+  "purpose": "Write-margin cost pilot only. Sample sizes are too small for item 6 yield evidence.",
+  "status": "partial: sweep n=30 and both deterministic controls had not completed; no method comparison, equivalence result or projection",
+  "corner": "mos_tt_mismatch/1.200V/27C",
+  "klt_client": "0.10.0",
+  "klt_yield": "0.9.2",
+  "pdk_release": "v0.3.0",
+  "grid_step_v": 0.025,
+  "search_tolerance_v": 0.00625,
+  "runs": {
+    "sweep_10": {
+      "n": 10,
+      "seed": 20261029,
+      "vary": "mismatch",
+      "errored_draws": 0,
+      "unit_count": 10,
+      "wall_s": 439.909586,
+      "unit_hours": 0.0047755555555555555,
+      "unit_hours_per_sample": 0.00047755555555555556,
+      "jobs": [
+        {
+          "job_id": "klt-sim-c24f1e8e8224",
+          "runner_klt_version": "0.10.0",
+          "client_submitted_at": "2026-12-29T09:30:01.686056Z",
+          "client_collected_at": "2026-12-29T09:37:21.595642Z"
+        }
+      ],
+      "samples": [
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc0",
+          "sample_index": 0,
+          "seed": 1247374405,
+          "process_seed": 1378934438,
+          "mismatch_seed": 636600766,
+          "write_margin_v": 0.425,
+          "runtime_s": 1.724
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc1",
+          "sample_index": 1,
+          "seed": 1880597182,
+          "process_seed": 1378934438,
+          "mismatch_seed": 458570689,
+          "write_margin_v": 0.425,
+          "runtime_s": 1.734
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc2",
+          "sample_index": 2,
+          "seed": 726949470,
+          "process_seed": 1378934438,
+          "mismatch_seed": 63501149,
+          "write_margin_v": 0.45,
+          "runtime_s": 1.722
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc3",
+          "sample_index": 3,
+          "seed": 1429735281,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1509703481,
+          "write_margin_v": 0.4,
+          "runtime_s": 1.729
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc4",
+          "sample_index": 4,
+          "seed": 1744066157,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1082875489,
+          "write_margin_v": 0.425,
+          "runtime_s": 1.787
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc5",
+          "sample_index": 5,
+          "seed": 2085905945,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1587910493,
+          "write_margin_v": 0.4,
+          "runtime_s": 1.789
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc6",
+          "sample_index": 6,
+          "seed": 98626111,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1179635241,
+          "write_margin_v": 0.4,
+          "runtime_s": 1.734
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc7",
+          "sample_index": 7,
+          "seed": 1419496603,
+          "process_seed": 1378934438,
+          "mismatch_seed": 2077640826,
+          "write_margin_v": 0.4,
+          "runtime_s": 1.729
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc8",
+          "sample_index": 8,
+          "seed": 1698804794,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1008664524,
+          "write_margin_v": 0.425,
+          "runtime_s": 1.624
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc9",
+          "sample_index": 9,
+          "seed": 1189768049,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1539710562,
+          "write_margin_v": 0.4,
+          "runtime_s": 1.62
+        }
+      ]
+    },
+    "search_10": {
+      "n": 10,
+      "seed": 20261029,
+      "vary": "mismatch",
+      "errored_draws": 2,
+      "unit_count": 10,
+      "wall_s": 2206.987267,
+      "unit_hours": 0.003445277777777778,
+      "unit_hours_per_sample": 0.0003445277777777778,
+      "jobs": [
+        {
+          "job_id": "klt-sim-ef4dfbd83dbf",
+          "runner_klt_version": "0.10.0",
+          "client_submitted_at": "2026-12-29T09:37:23.756020Z",
+          "client_collected_at": "2026-12-29T10:14:10.743287Z"
+        }
+      ],
+      "samples": [
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc0",
+          "sample_index": 0,
+          "seed": 1247374405,
+          "process_seed": 1378934438,
+          "mismatch_seed": 636600766,
+          "write_margin_v": 0.428125,
+          "runtime_s": 0.919
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc1",
+          "sample_index": 1,
+          "seed": 1880597182,
+          "process_seed": 1378934438,
+          "mismatch_seed": 458570689,
+          "write_margin_v": 0.440625,
+          "runtime_s": 0.919
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc2",
+          "sample_index": 2,
+          "seed": 726949470,
+          "process_seed": 1378934438,
+          "mismatch_seed": 63501149,
+          "write_margin_v": 0.459375,
+          "runtime_s": 0.919
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc3",
+          "sample_index": 3,
+          "seed": 1429735281,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1509703481,
+          "write_margin_v": 0.403125,
+          "runtime_s": 0.919
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc4",
+          "sample_index": 4,
+          "seed": 1744066157,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1082875489,
+          "write_margin_v": 0.434375,
+          "runtime_s": 0.919
+        },
+        {
+          "engine_killed": "SIGSEGV",
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc5",
+          "sample_index": 5,
+          "seed": 2085905945,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1587910493,
+          "write_margin_v": null,
+          "runtime_s": 2.971
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc6",
+          "sample_index": 6,
+          "seed": 98626111,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1179635241,
+          "write_margin_v": 0.42187500000000006,
+          "runtime_s": 0.921
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc7",
+          "sample_index": 7,
+          "seed": 1419496603,
+          "process_seed": 1378934438,
+          "mismatch_seed": 2077640826,
+          "write_margin_v": 0.4078125,
+          "runtime_s": 0.975
+        },
+        {
+          "engine_killed": "SIGSEGV",
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc8",
+          "sample_index": 8,
+          "seed": 1698804794,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1008664524,
+          "write_margin_v": null,
+          "runtime_s": 2.072
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc9",
+          "sample_index": 9,
+          "seed": 1189768049,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1539710562,
+          "write_margin_v": 0.403125,
+          "runtime_s": 0.869
+        }
+      ]
+    },
+    "search_30": {
+      "n": 30,
+      "seed": 20261029,
+      "vary": "mismatch",
+      "errored_draws": 6,
+      "unit_count": 30,
+      "wall_s": 1825.696116,
+      "unit_hours": 0.010406388888888889,
+      "unit_hours_per_sample": 0.0003468796296296296,
+      "jobs": [
+        {
+          "job_id": "klt-sim-ee8d0a56a77b",
+          "runner_klt_version": "0.10.0",
+          "client_submitted_at": "2026-12-29T10:14:11.981023Z",
+          "client_collected_at": "2026-12-29T10:30:22.354419Z"
+        },
+        {
+          "job_id": "klt-sim-4b8f08ac5d98",
+          "runner_klt_version": "0.10.0",
+          "client_submitted_at": "2026-12-29T10:14:11.982063Z",
+          "client_collected_at": "2026-12-29T10:30:15.593058Z"
+        },
+        {
+          "job_id": "klt-sim-fbf77d19e0fc",
+          "runner_klt_version": "0.10.0",
+          "client_submitted_at": "2026-12-29T10:30:15.595601Z",
+          "client_collected_at": "2026-12-29T10:44:37.677139Z"
+        }
+      ],
+      "samples": [
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc0",
+          "sample_index": 0,
+          "seed": 1247374405,
+          "process_seed": 1378934438,
+          "mismatch_seed": 636600766,
+          "write_margin_v": 0.428125,
+          "runtime_s": 0.921
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc1",
+          "sample_index": 1,
+          "seed": 1880597182,
+          "process_seed": 1378934438,
+          "mismatch_seed": 458570689,
+          "write_margin_v": 0.440625,
+          "runtime_s": 0.919
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc2",
+          "sample_index": 2,
+          "seed": 726949470,
+          "process_seed": 1378934438,
+          "mismatch_seed": 63501149,
+          "write_margin_v": 0.459375,
+          "runtime_s": 0.92
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc3",
+          "sample_index": 3,
+          "seed": 1429735281,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1509703481,
+          "write_margin_v": 0.403125,
+          "runtime_s": 0.868
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc4",
+          "sample_index": 4,
+          "seed": 1744066157,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1082875489,
+          "write_margin_v": 0.434375,
+          "runtime_s": 0.926
+        },
+        {
+          "engine_killed": "SIGSEGV",
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc5",
+          "sample_index": 5,
+          "seed": 2085905945,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1587910493,
+          "write_margin_v": null,
+          "runtime_s": 3.073
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc6",
+          "sample_index": 6,
+          "seed": 98626111,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1179635241,
+          "write_margin_v": 0.42187500000000006,
+          "runtime_s": 0.925
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc7",
+          "sample_index": 7,
+          "seed": 1419496603,
+          "process_seed": 1378934438,
+          "mismatch_seed": 2077640826,
+          "write_margin_v": 0.4078125,
+          "runtime_s": 1.025
+        },
+        {
+          "engine_killed": "SIGSEGV",
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc8",
+          "sample_index": 8,
+          "seed": 1698804794,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1008664524,
+          "write_margin_v": null,
+          "runtime_s": 2.168
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc9",
+          "sample_index": 9,
+          "seed": 1189768049,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1539710562,
+          "write_margin_v": 0.403125,
+          "runtime_s": 0.866
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc10",
+          "sample_index": 10,
+          "seed": 1188426761,
+          "process_seed": 1378934438,
+          "mismatch_seed": 110631209,
+          "write_margin_v": 0.44843750000000004,
+          "runtime_s": 0.82
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc11",
+          "sample_index": 11,
+          "seed": 59982667,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1782787486,
+          "write_margin_v": 0.396875,
+          "runtime_s": 0.769
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc12",
+          "sample_index": 12,
+          "seed": 1489809109,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1258873687,
+          "write_margin_v": 0.440625,
+          "runtime_s": 0.77
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc13",
+          "sample_index": 13,
+          "seed": 678058802,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1486338203,
+          "write_margin_v": 0.3890625,
+          "runtime_s": 0.818
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc14",
+          "sample_index": 14,
+          "seed": 97657385,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1426164850,
+          "write_margin_v": 0.428125,
+          "runtime_s": 0.771
+        },
+        {
+          "engine_killed": "SIGSEGV",
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc15",
+          "sample_index": 15,
+          "seed": 1611968679,
+          "process_seed": 1378934438,
+          "mismatch_seed": 169692857,
+          "write_margin_v": null,
+          "runtime_s": 3.023
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc16",
+          "sample_index": 16,
+          "seed": 342109892,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1302797691,
+          "write_margin_v": 0.41093749999999996,
+          "runtime_s": 0.819
+        },
+        {
+          "engine_killed": "SIGSEGV",
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc17",
+          "sample_index": 17,
+          "seed": 2140535674,
+          "process_seed": 1378934438,
+          "mismatch_seed": 2076062640,
+          "write_margin_v": null,
+          "runtime_s": 3.027
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc18",
+          "sample_index": 18,
+          "seed": 1736190711,
+          "process_seed": 1378934438,
+          "mismatch_seed": 715590653,
+          "write_margin_v": 0.403125,
+          "runtime_s": 0.67
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc19",
+          "sample_index": 19,
+          "seed": 1844008017,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1564223231,
+          "write_margin_v": 0.4546875,
+          "runtime_s": 0.77
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc20",
+          "sample_index": 20,
+          "seed": 605224372,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1964821203,
+          "write_margin_v": 0.403125,
+          "runtime_s": 0.868
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc21",
+          "sample_index": 21,
+          "seed": 551225483,
+          "process_seed": 1378934438,
+          "mismatch_seed": 537647203,
+          "write_margin_v": 0.403125,
+          "runtime_s": 0.828
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc22",
+          "sample_index": 22,
+          "seed": 1864490842,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1711184600,
+          "write_margin_v": 0.396875,
+          "runtime_s": 0.879
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc23",
+          "sample_index": 23,
+          "seed": 106520261,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1275657310,
+          "write_margin_v": 0.440625,
+          "runtime_s": 0.855
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc24",
+          "sample_index": 24,
+          "seed": 1188506826,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1444985885,
+          "write_margin_v": 0.428125,
+          "runtime_s": 0.815
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc25",
+          "sample_index": 25,
+          "seed": 1594586579,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1769615241,
+          "write_margin_v": 0.403125,
+          "runtime_s": 0.872
+        },
+        {
+          "engine_killed": "SIGSEGV",
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc26",
+          "sample_index": 26,
+          "seed": 1267524695,
+          "process_seed": 1378934438,
+          "mismatch_seed": 714379723,
+          "write_margin_v": null,
+          "runtime_s": 3.294
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc27",
+          "sample_index": 27,
+          "seed": 998896051,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1106580847,
+          "write_margin_v": 0.440625,
+          "runtime_s": 0.876
+        },
+        {
+          "engine_killed": "SIGABRT",
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc28",
+          "sample_index": 28,
+          "seed": 1201905027,
+          "process_seed": 1378934438,
+          "mismatch_seed": 2049140850,
+          "write_margin_v": null,
+          "runtime_s": 2.489
+        },
+        {
+          "corner_id": "mos_tt_mismatch/1.200V/27C/mc29",
+          "sample_index": 29,
+          "seed": 1329012582,
+          "process_seed": 1378934438,
+          "mismatch_seed": 1694221788,
+          "write_margin_v": 0.4140625,
+          "runtime_s": 0.819
+        }
+      ]
+    }
+  }
+}
