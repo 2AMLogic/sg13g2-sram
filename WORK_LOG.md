@@ -11,6 +11,7 @@ triage agent. Newest first.
 
 ### 2026-12-29
 
+- **PR #421**: data(sim/bitcell): partial write-margin cost pilot and launcher fixes (part of #230)
 - **PR #355**: feat(sim/macro): record minimum clock pulse, energy per access and standby leakage at 45 corners
 - **PR #418**: chore(loom): resync installed Loom to v0.20.200
 - **Issue #345** (closed): Measure min clock pulse, read/write energy and standby leakage for the ratified sram record
