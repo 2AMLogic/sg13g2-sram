@@ -4,9 +4,12 @@
     "layout/sram_256x32/pin-routed/macro.gds": "0d1a9a2e7102257af2488bffbb2b4ae864dea26196d5a072e9280b067eb28b7e",
     "design/macro/macro.spice": "5637521969c90e9dfffbf8fa731f69ec3c2e322f23c4296d739518ff71c221a1",
     "layout/bitcell/sg13g2_sram_bitcell_6t.gds": "11ffd230b36f461794f02d47105869caa66f20ee457919ac7264c61b32b41091",
+    "layout/sram_256x32/pin-routed/macro.socket.json": "9145322a3a13884f5779ba96b18bb5fb0abb42e73c310d911da57f8a7136361c",
     "layout/reports/macro-lvs-reference.spice": "c3d7a18647e20665d19f7337ab6885a6fb000b6a5913e187aaf3092504b0703d",
     "layout/reports/macro-lvs-extracted.spice": "ae997f5e7ab276dd14561d15353054e7dc606ea643793bd610a3d203a32fe547",
-    "layout/reports/lvs-macro.json": "fd51d22cd680af1f660a0fdc6e2ea02038fa6f7a3c9d5bdf989424e9deaafd16",
+    "layout/reports/generate-lvs-macro.sh": "0aef6c6ceae8dd8114cb6d7a59acc2f4256292460e8fb078b715ce724021b962",
+    "layout/reports/lvs_macro.py": "df4c41c6670fe5019be7d69780834c36665945e8617be8efbd1680641ffc8874",
+    "layout/reports/lvs-macro.json": "68b4f3d6f1552857ce696cab3d0671357ca9ca4a0e325a80139502fbd594e498",
     "layout/reports/lvs-macro-bitcell.json": "5175829a20f52b2252dc1f070cd77f3a6b3df04c1b233254ad3dd96cd33539d3"
   },
   "tool": {
@@ -79,6 +82,8 @@
     }
   },
   "census_extraction": {
+    "layout_sha256": "0d1a9a2e7102257af2488bffbb2b4ae864dea26196d5a072e9280b067eb28b7e",
+    "netlist_sha256": "ed91fc441443bd513690cfcd75076b9ecc115c091172ed1e431df762d3fd74a2",
     "klt_version": "0.9.2",
     "klayout_version": "0.30.12",
     "deck": {
@@ -98,7 +103,9 @@
     "storage_nodes_private_to_their_cell": 16384,
     "bit_line_pairs": 64,
     "wordlines": 128,
-    "cells_per_wordline": 64
+    "cells_per_wordline": 64,
+    "peripheral_nets_paired_by_device_terminals": 1321,
+    "in_place_bitcells_matching_schematic_devices_and_connections": 8192
   },
   "negative_controls": {
     "clk-pin": {

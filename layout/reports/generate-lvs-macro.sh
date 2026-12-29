@@ -5,8 +5,8 @@
 # 1. klt lvs extracts the unmodified GDS with the released sg13g2 deck, the bitcell black-boxed
 #    (layout.abstract_cells), and keeps the netlist (options.keep_extracted).
 # 2. klt lvs compares that netlist with the schematic (the report: lvs-macro.json).
-# The bitcell itself is compared once (lvs-macro-bitcell.json), lvs_macro.py accounts for all 51,948 devices of a
-# flat extraction, and two deliberate opens on scratch copies must each give `mismatch`.
+# The bitcell itself is compared once (lvs-macro-bitcell.json), the flat extraction verifies the six devices of every
+# in-place bitcell and their peripheral connections. Two deliberate opens on scratch copies must each give `mismatch`.
 #
 # These runs use klayout-tools 0.10.14, not the 0.9.2 signoff pin: 0.9.2 has neither
 # layout.abstract_cell_pins nor options.derive_net_anchors (layout/README.md, "Macro LVS"). The pinned 0.9.2
@@ -21,7 +21,7 @@ source scripts/klt_pin.sh
 VERSION=0.10.14
 ENGINE=0.30.14
 KLT=(uvx --from "klayout-tools==$VERSION" --with "klayout==$ENGINE" klt)
-PY=(uv run --no-project --with "klayout==$ENGINE" python3 layout/reports/lvs_macro.py)
+PY=(uv run --no-project --with "klayout-tools==$VERSION" --with "klayout==$ENGINE" python3 layout/reports/lvs_macro.py)
 OUT=layout/reports
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
@@ -65,6 +65,7 @@ for case in clk-pin wordline; do
 done
 
 "${PY[@]}" record "$WORK"
+python3 -I layout/reports/lvs_macro.py check
 
 signoff_klt_at "$PIN" lvs --check "$OUT/lvs-macro.json"
 signoff_klt_at "$PIN" lvs --check "$OUT/lvs-macro-bitcell.json"

@@ -417,16 +417,22 @@ so the bitcell is a black box in the macro compare (2,796 peripheral devices + 8
 
 | What | Covered by |
 |---|---|
-| Periphery devices and all wiring to the bitcells' `BL` / `BLB` / `WL` / `VDD` / `VSS` | `lvs-macro.json` |
-| The bitcell's own devices and sizes | `lvs-macro-bitcell.json`: the standalone cell against the `bitcell` subcircuit of `macro.spice`. `lvs_macro.py` first shows the macro's `bitcell` is the same geometry, and takes the five pin positions from its labels |
-| Storage nodes `Q` / `QB`, which the black box hides | `census` in the record: a flat extraction has exactly 8,192 six-transistor cells (49,152 devices) whose 16,384 storage nodes touch nothing else, one cell at each of 64 bit-line pairs x 128 wordlines, and 2,796 devices outside them |
+| Periphery and wiring to the five terminals of each abstract bitcell | `lvs-macro.json` compares the abstracted macro to the reduced schematic |
+| Standalone bitcell and its five boundary pin positions | `lvs-macro-bitcell.json` compares the standalone cell against the schematic. The generator checks its geometry against the macro's bitcell definition before abstracting it |
+| In-place bitcell devices and wiring | The flat extraction contains 51,948 devices. The census pairs all 2,796 peripheral transistors by location, class and W/L, then pairs the 1,321 nets at their corresponding terminals. Each of the 8,192 bitcells must reach its expected bit-line pair, decoder output and supplies through those nets |
 
-The reference used in the compare (`macro-lvs-reference.spice`) is generated from `macro.spice`: the bitcell becomes a
-pin-only stub and each call loses its `Q` / `QB` nets, after checking that no other card uses them. `macro.spice` is
-not edited.
+Cutting the flat device graph at the peripheral nets leaves six transistors and two private storage nodes per
+cell. Each group's class, W/L, gate, bulk and channel connections must match the item 1 bitcell, with one group
+at each of the 64 × 128 crossings. The two private nodes can exchange names.
+
+The reference used in the compare (`macro-lvs-reference.spice`) is generated from `macro.spice`. Before dropping
+`Q` and `QB`, the generator checks KLayout's parsed connectivity at every bitcell call. Each storage net must
+have exactly one subcircuit pin and no parent port or device terminal.
 
 **Negative controls** (scratch copies, one top-cell via removed; both must give `mismatch` and name what was opened):
 the Via2 under the `CLK` pin, and one wordline's Via1 landing, which is a connection into the black-boxed array.
+The signoff job runs small regression fixtures for grounded or misdirected wordlines, changes in device class
+or dimensions, storage-node aliases and stale or missing evidence bindings.
 
 **Correspondence hints.** `options.anchor_top_level_pins` ties each port by name and `options.derive_net_anchors`
 asserts 1,243 further net pairs derived from connectivity. The report's three warnings record these two and the
@@ -436,12 +442,13 @@ reference flattening.
 `options.derive_net_anchors`, so the macro extraction and compare use klayout-tools 0.10.14 (KLayout 0.30.14), whose
 released `sg13g2` deck (`sha256:789879d4...`) differs from the pin's (`sha256:cf6dfead...`). The bitcell report and
 the census's flat extraction stay on 0.9.2 and its deck, and 0.9.2 runs `lvs --check` and `signoff` on the result.
-The pin does not move and no other item's evidence changes.
 
-**What `lvs --check` and `signoff` do not see.** The macro report compares a kept netlist
-(`macro-lvs-extracted.spice`), because the same compare on the in-memory extraction reached no verdict. The report,
-and so the manifest's `content_hash`, bind that netlist, not the GDS. The GDS binding is in the record, which
-`./layout/verify.sh` step 8 checks.
+**Binding the GDS to signoff.** The macro report compares the saved netlist
+(`macro-lvs-extracted.spice`) because the in-memory comparison reached no verdict. The report and manifest
+identify that netlist by hash. Both the signoff CI job and
+`./layout/verify.sh` step 8 run `python3 -I layout/reports/lvs_macro.py check`. It requires the GDS, schematic,
+socket, generator, derived netlists and reports at their expected paths and checks their hashes against the
+record. It also checks that the flat and abstract extractions identify the committed pin-routed GDS.
 
 #### Supply rails (issue #92, re-planned in #102)
 

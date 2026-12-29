@@ -1,0 +1,124 @@
+"""Fast controls for the macro LVS reduction and its signoff evidence binding."""
+
+import json
+import tempfile
+import unittest
+from dataclasses import replace
+from pathlib import Path
+
+import lvs_macro as lvs
+
+
+class InPlaceBitcell(unittest.TestCase):
+    def setUp(self):
+        # The two extractions assign different names to the same physical decoder output.
+        ports = ("BL0", "BLB0", "decoder_output", "VDD", "VSS")
+        self.stubs = [ports]
+        self.periphery = {
+            "driver-n": lvs.Mos(("decoder_output", "enable", "VSS", "VSS"), "NFET", 0.13, 2),
+            "driver-p": lvs.Mos(("decoder_output", "enable", "VDD", "VDD"), "PFET", 0.13, 4),
+            "precharge": lvs.Mos(("BL0", "pre", "BLB0", "VDD"), "PFET", 0.13, 0.5),
+        }
+        self.flat_periphery = {
+            site: replace(d, nets=tuple("17" if n == "decoder_output" else n for n in d.nets))
+            for site, d in self.periphery.items()
+        }
+        self.cell = {
+            "access": lvs.Mos(("BL0", "17", "q", "VSS"), "NFET", 0.13, 0.3),
+            "access-b": lvs.Mos(("qb", "17", "BLB0", "VSS"), "NFET", 0.13, 0.3),
+            "pull-up": lvs.Mos(("q", "qb", "VDD", "VDD"), "PFET", 0.13, 0.15),
+            "pull-up-b": lvs.Mos(("qb", "q", "VDD", "VDD"), "PFET", 0.13, 0.15),
+            "pull-down": lvs.Mos(("q", "qb", "VSS", "VSS"), "NFET", 0.13, 0.3),
+            "pull-down-b": lvs.Mos(("qb", "q", "VSS", "VSS"), "NFET", 0.13, 0.3),
+        }
+
+    def verify(self):
+        boundary = lvs.peripheral_nets(self.flat_periphery, self.periphery)
+        lvs.verify_cells(self.cell, boundary, self.stubs, lvs.bitcell_signature(lvs.SCHEMATIC))
+
+    def test_intact_cell_on_renamed_decoder_net(self):
+        self.verify()
+
+    def test_access_gates_on_ground(self):
+        for key in ("access", "access-b"):
+            d, _, s, b = self.cell[key].nets
+            self.cell[key] = replace(self.cell[key], nets=(d, "VSS", s, b))
+        with self.assertRaisesRegex(SystemExit, "peripheral connections"):
+            self.verify()
+
+    def test_driver_output_shorted_to_supply(self):
+        self.flat_periphery["driver-n"] = replace(
+            self.flat_periphery["driver-n"], nets=("VSS", "enable", "VSS", "VSS"))
+        with self.assertRaisesRegex(SystemExit, "peripheral terminal connectivity"):
+            self.verify()
+
+    def test_second_cell_reaches_the_wrong_decoder_output(self):
+        self.stubs.append(("BL0", "BLB0", "other_output", "VDD", "VSS"))
+        other = lvs.Mos(("other_output", "select", "VSS", "VSS"), "NFET", 0.13, 2)
+        self.periphery["other-driver"] = self.flat_periphery["other-driver"] = other
+        # Both sets of six devices are individually correct, but both access gates use row 17.
+        for site, device in self.cell.copy().items():
+            nets = tuple({"q": "q1", "qb": "qb1"}.get(n, n) for n in device.nets)
+            self.cell[site + "-row1"] = replace(device, nets=nets)
+        with self.assertRaisesRegex(SystemExit, "duplicate or unexpected.*crossing"):
+            self.verify()
+
+    def test_in_place_length_width_and_class(self):
+        for key, change in (("access", {"length": 0.16}), ("pull-down", {"width": 0.15}),
+                            ("pull-up", {"model": "NFET"})):
+            with self.subTest(key=key):
+                original = self.cell[key]
+                self.cell[key] = replace(original, **change)
+                with self.assertRaisesRegex(SystemExit, "topology or W/L"):
+                    self.verify()
+                self.cell[key] = original
+
+
+class ReferenceReduction(unittest.TestCase):
+    def test_check_parsed_storage_node_before_writing(self):
+        source = lvs.SCHEMATIC.read_text()
+        row = "XB[0] BL BLB WL[0] VDD VSS Q[0] QB[0] bitcell"
+        self.assertIn(row, source)
+        with tempfile.TemporaryDirectory() as tmp:
+            schematic, reduced = Path(tmp) / "macro.spice", Path(tmp) / "reduced.spice"
+            cases = {alias: source.replace(row, row.replace("Q[0]", alias))
+                     for alias in ("vss", "bl", "q[1]", "qb[0]", "0")}
+            cases["global"] = ".global STORE\n" + source.replace(row, row.replace("Q[0]", "store"))
+            cases["device terminal"] = source.replace(row, row + "\nMbad Q[0] VDD VSS VSS nfet W=1u L=0.13u")
+            for label, changed in cases.items():
+                with self.subTest(connection=label):
+                    schematic.write_text(changed)
+                    with self.assertRaisesRegex(SystemExit, "private storage node"):
+                        lvs.write_reference(schematic, reduced)
+                    self.assertFalse(reduced.exists())
+            schematic.write_text(source.replace(row, row.replace("Q[0]", "private0")))
+            lvs.write_reference(schematic, reduced)
+            self.assertEqual(reduced.read_bytes(), lvs.REFERENCE.read_bytes())
+
+
+class EvidenceBinding(unittest.TestCase):
+    def test_changed_gds_and_missing_gds_key(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for path in lvs.EVIDENCE:
+                copy = root / path.relative_to(lvs.ROOT)
+                copy.parent.mkdir(parents=True, exist_ok=True)
+                copy.write_bytes(b"fixture")
+            hashes = lvs.evidence_hashes(root)
+            key = str(lvs.GDS.relative_to(lvs.ROOT))
+            record = {"inputs_and_outputs": hashes, "extraction": {"layout_sha256": hashes[key]},
+                      "census_extraction": {"layout_sha256": hashes[key]}}
+            saved = root / lvs.RECORD.relative_to(lvs.ROOT)
+            saved.write_text(json.dumps(record))
+            lvs.check(root)
+            (root / key).write_bytes(b"CLK-open")
+            with self.assertRaisesRegex(SystemExit, key):
+                lvs.check(root)
+            del hashes[key]
+            saved.write_text(json.dumps(record))
+            with self.assertRaisesRegex(SystemExit, key):
+                lvs.check(root)
+
+
+if __name__ == "__main__":
+    unittest.main()
