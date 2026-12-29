@@ -18,6 +18,10 @@ HERE = Path(__file__).resolve().parent
 
 REFERENCE = HERE / "records/20261023T231238Z"
 SIZES = (10, 30)
+# The fleet runner refuses a request from a client of another klt version, so
+# simulation uses its release. `klt yield` runs here and keeps the repo's pin.
+SIM_KLT = "0.10.0"
+YIELD_KLT = "0.9.2"
 METHODS = {"sweep": "request_write_mc.json", "search": "request_write_search.json"}
 
 
@@ -206,7 +210,11 @@ def projections(runs):
     return "\n".join(lines) + "\n"
 
 
-def run(work, dry_run):
+def klt_version(klt):
+    return subprocess.check_output([klt, "--version"], text=True).split()[1]
+
+
+def run(work, dry_run, capacity_wait=600, resume=False, yield_klt="klt"):
     paths = requests(work)
     cmd = [
         "klt",
@@ -218,12 +226,14 @@ def run(work, dry_run):
         "--capacity-retries",
         "4",
         "--wait-for-capacity",
-        "600",
+        str(capacity_wait),
         "--format",
         "json",
         "-o",
         work / "jobs",
     ]
+    if resume:
+        cmd.append("--resume")
     if dry_run:
         subprocess.run([*cmd, "--dry-run"], check=True)
         return
@@ -239,7 +249,7 @@ def run(work, dry_run):
             raise RuntimeError(f"{member['request']}: {member['error']}")
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     record = work / "record"
-    record.mkdir()
+    record.mkdir(exist_ok=True)
     runs = {}
     comparisons = []
     for member in members:
@@ -254,7 +264,7 @@ def run(work, dry_run):
         sample_set = record / f"{name}_samples.json"
         write(sample_set, samples)
         result = subprocess.run(
-            ["klt", "yield", sample_set, "--format", "json"],
+            [yield_klt, "yield", sample_set, "--format", "json"],
             capture_output=True,
             text=True,
             check=False,
@@ -268,7 +278,8 @@ def run(work, dry_run):
         {
             "purpose": "Write-margin cost pilot only. Sample sizes are too small for item 6 yield evidence.",
             "corner": "mos_tt_mismatch/1.200V/27C",
-            "klt_client": "0.9.2",
+            "klt_client": SIM_KLT,
+            "klt_yield": YIELD_KLT,
             "pdk_release": read(HERE.parent / "pdk.json")["release_tag"],
             "grid_step_v": BL_STEP_V,
             "search_tolerance_v": 0.00625,
@@ -294,10 +305,41 @@ if __name__ == "__main__":
         action="store_true",
         help="validate the batch set without submitting",
     )
+    parser.add_argument(
+        "--capacity-wait",
+        type=int,
+        default=600,
+        metavar="SECONDS",
+        help="how long each request waits for fleet capacity (default: 600)",
+    )
+    parser.add_argument(
+        "--resume",
+        type=Path,
+        metavar="DIR",
+        help="reuse the work directory of an interrupted run instead of a new one",
+    )
+    parser.add_argument(
+        "--yield-klt",
+        required=True,
+        metavar="PATH",
+        help=f"klt from an install of klayout-tools[yield]=={YIELD_KLT}",
+    )
     args = parser.parse_args()
-    if subprocess.check_output(["klt", "--version"], text=True).strip() != "klt 0.9.2":
-        sys.exit("activate an environment with klayout-tools[yield]==0.9.2")
-    work = Path(tempfile.mkdtemp(prefix="write-pilot-"))
+    if klt_version("klt") != SIM_KLT:
+        sys.exit(f"activate an environment with klayout-tools=={SIM_KLT}")
+    if klt_version(args.yield_klt) != YIELD_KLT:
+        sys.exit(f"--yield-klt must be klt {YIELD_KLT}")
+    work = (
+        args.resume.resolve()
+        if args.resume
+        else Path(tempfile.mkdtemp(prefix="write-pilot-"))
+    )
     print(f"Pilot batch requests and raw reports: {work}", file=sys.stderr, flush=True)
-    run(work, args.dry_run)
+    run(
+        work,
+        args.dry_run,
+        args.capacity_wait,
+        resume=args.resume is not None,
+        yield_klt=args.yield_klt,
+    )
     shutil.rmtree(work)  # keep the original reports if processing or collection fails
