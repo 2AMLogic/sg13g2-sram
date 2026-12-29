@@ -96,6 +96,49 @@ class ReferenceReduction(unittest.TestCase):
             self.assertEqual(reduced.read_bytes(), lvs.REFERENCE.read_bytes())
 
 
+class VoltageClass(unittest.TestCase):
+    def test_hv_access_transistor_in_schematic(self):
+        source = lvs.SCHEMATIC.read_text()
+        lines = source.split("\n")
+        start = next(i for i, line in enumerate(lines) if line.lower().startswith(".subckt bitcell "))
+        row = next(i for i in range(start, len(lines)) if lines[i].startswith("XMN2 "))
+        lines[row] = lines[row].replace("sg13_lv_nmos", "sg13_hv_nmos")
+        self.assertIn("sg13_hv_nmos", lines[row])
+        with tempfile.TemporaryDirectory() as tmp:
+            schematic, reduced = Path(tmp) / "macro.spice", Path(tmp) / "reduced.spice"
+            schematic.write_text("\n".join(lines))
+            for check in (lambda: lvs.bitcell_signature(schematic),
+                          lambda: lvs.write_reference(schematic, reduced)):
+                with self.assertRaisesRegex(SystemExit, "not a low-voltage"):
+                    check()
+            self.assertFalse(reduced.exists())
+
+    def test_thick_oxide_marker_on_parent_layer(self):
+        import klayout.db as kdb
+
+        lvs.require_lv_layout(lvs.GDS)
+        layout = kdb.Layout()
+        layout.read(str(lvs.GDS))
+        # The box sits in the parent cell, over devices of the bitcells placed in it.
+        layout.cell("bl_pair").shapes(layout.layer(*lvs.HV_MARKER)).insert(kdb.Box(100, 1000, 2770, 1340))
+        with tempfile.TemporaryDirectory() as tmp:
+            marked = Path(tmp) / "macro.gds"
+            layout.write(str(marked))
+            with self.assertRaisesRegex(SystemExit, "thick-oxide.*bl_pair"):
+                lvs.require_lv_layout(marked)
+
+
+class FlatWarnings(unittest.TestCase):
+    def test_count_by_category_and_reject_unknown(self):
+        messages = ["net 'A|B' merges 2 distinct labels (A, B) onto one net",
+                    "label 'N1' is drawn on 3 separate nets (net_id 1, 2, 3)"]
+        summary = lvs.summarize_warnings(messages)
+        self.assertEqual(summary["total"], 2)
+        self.assertEqual(summary["categories"]["split_net_labels"]["count"], 1)
+        with self.assertRaisesRegex(SystemExit, "unclassified"):
+            lvs.summarize_warnings([*messages, "a new diagnostic"])
+
+
 class EvidenceBinding(unittest.TestCase):
     def test_changed_gds_and_missing_gds_key(self):
         with tempfile.TemporaryDirectory() as tmp:

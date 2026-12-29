@@ -8,8 +8,8 @@
     "layout/reports/macro-lvs-reference.spice": "c3d7a18647e20665d19f7337ab6885a6fb000b6a5913e187aaf3092504b0703d",
     "layout/reports/macro-lvs-extracted.spice": "ae997f5e7ab276dd14561d15353054e7dc606ea643793bd610a3d203a32fe547",
     "layout/reports/generate-lvs-macro.sh": "0aef6c6ceae8dd8114cb6d7a59acc2f4256292460e8fb078b715ce724021b962",
-    "layout/reports/lvs_macro.py": "df4c41c6670fe5019be7d69780834c36665945e8617be8efbd1680641ffc8874",
-    "layout/reports/lvs-macro.json": "68b4f3d6f1552857ce696cab3d0671357ca9ca4a0e325a80139502fbd594e498",
+    "layout/reports/lvs_macro.py": "1f84a180d5b538be418867ac64f2cdf356a28e2ff838d4f78c002a08795c7d80",
+    "layout/reports/lvs-macro.json": "8d8c5b6449b2ea5bf479868a844b61e889346fca12fd8897b965a3945c6a99c2",
     "layout/reports/lvs-macro-bitcell.json": "5175829a20f52b2252dc1f070cd77f3a6b3df04c1b233254ad3dd96cd33539d3"
   },
   "tool": {
@@ -90,7 +90,39 @@
       "name": "sg13g2",
       "content_hash": "sha256:cf6dfeadf75bd95bf89beb0a64e06ed43b65f6ff782df10ae200ea200a73d8e9",
       "released": true
+    },
+    "warnings": {
+      "total": 379,
+      "categories": {
+        "merged_net_labels": {
+          "count": 347,
+          "scope": "One net carries several label texts and is named after all of them. The census and the compare pair nets by device terminals and hierarchy, not by these internal names."
+        },
+        "split_net_labels": {
+          "count": 30,
+          "scope": "One label text is on several unconnected nets, which get numbered names. The labels do not connect them; the census pairs each by its device terminals."
+        },
+        "pin_promotion": {
+          "count": 1,
+          "scope": "Labels below the top cell became pins of the flat netlist. The 78 declared boundary ports are checked on the abstract extraction, not on this pin list."
+        },
+        "ignored_layers": {
+          "count": 1,
+          "scope": "Shapes on a layer the deck does not connect: 189/4, the prBoundary outline, which conducts nothing."
+        }
+      }
     }
+  },
+  "mos_voltage_class": {
+    "required": [
+      "sg13_lv_nmos",
+      "sg13_lv_pmos"
+    ],
+    "schematic_models_checked": true,
+    "layouts_free_of_marker": [
+      44,
+      0
+    ]
   },
   "census": {
     "flat_devices": 51948,

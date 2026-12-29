@@ -12,12 +12,11 @@ Bitcell layout for the SG13G2 6T SRAM (issue #27) and the macro layout generator
 | Re-mint the evidence reports | `./layout/reports/generate.sh` |
 | Re-run the full-macro LVS with its negative controls and device census (~10 min) | `./layout/reports/generate-lvs-macro.sh` |
 | Generator tests (CI runs these: `layout-tests` in `ci.yml`; the slow macro tests in `layout-macro-tests.yml`, on `main` and PRs touching the macro) | `cd layout/bitcell && uv run --with pytest --with klayout pytest test_bitcell.py` |
-
-| Regenerate the pin-routed candidate GDS and socket (`layout/sram_256x32/pin-routed/`, ~15 min) | `uv run --with klayout==0.30.12 python3 layout/sram_256x32/generate.py` |
-| Mint the pin-routed candidate views, socket check, LEF, point-to-net extraction, DRC and ERC evidence and `macro-record-signals.json` (~25 min) | `./layout/reports/generate-macro-signals.sh` |
+| Regenerate the pin-routed candidate GDS and socket (`layout/sram_256x32/pin-routed-native/`) | `uv run --with klayout==0.30.12 python3 layout/sram_256x32/generate.py` |
+| Mint the pin-routed candidate views, socket check, LEF, point-to-net extraction, DRC and ERC evidence and `macro-record-signals-native.json` | `./layout/reports/generate-macro-signals.sh` |
 | Regenerate the signoff GDS in scratch space and print its digest for item 2 | `./layout/reports/generate-macro-bitcell-psd.sh --gds-hash` |
 | Re-mint the #395 signoff GDS, socket, LEF, DRC, ERC and `macro-record-bitcell-psd.json` (~15 min) | `./layout/reports/generate-macro-bitcell-psd.sh` |
-| Mint the PDK-native DRC records of the committed bitcell, tile and macro under both PDK decks (needs a standalone KLayout >= 0.29.11 and `PDK_ROOT`; records are append-only, so each mint takes a new `OUT_PREFIX`) | `OUT_PREFIX=layout/reports/drc-native-<name> ./layout/reports/generate-drc-native.sh` |
+| Run both native decks on the committed bitcell, tile and pin-routed macro (requires standalone KLayout ≥ 0.29.11 and `PDK_ROOT`) | `OUT_PREFIX="$(mktemp -d)/drc-native" ./layout/reports/generate-drc-native.sh` |
 | Check `macro.lef` against `macro.gds` (frame, drawn ports, supply ports open from above; seconds, no klt or PDK) | `cd layout/sram_256x32 && uv run --with pytest --with klayout pytest -q test_lef_frame.py` |
 | Regenerate the macro supply spec (`macro.supply.json`, from the generator constants) | `uv run --with klayout python3 layout/sram_256x32/supply_spec.py` |
 | Check the macro supply spec is current (read-only; what `verify.sh` step 12 and the ERC mint run first) | `uv run --with klayout python3 layout/sram_256x32/supply_spec.py --check` |
@@ -42,10 +41,10 @@ The bitcell and the 2x2 tile are also clean under the PDK's own KLayout decks si
 
 The #107 candidate uses that bitcell and has its views under `layout/sram_256x32/fanout/`; #401 joined every
 split device terminal (views under `layout/sram_256x32/joins/`, record `layout/reports/macro-record-joins.json`).
-The pin-routed candidate of #108, which `generate.py` now builds on top of those joins, has its views under
-`layout/sram_256x32/pin-routed/`. The fan-out and joins candidates and the signoff views in
-`layout/sram_256x32/` are earlier layouts kept as evidence: the generator no longer reproduces them,
-and `verify.sh` checks them against their records only ([Pin-routed candidate](#pin-routed-candidate-issue-108)).
+The #108 view is under `layout/sram_256x32/pin-routed/`. The current generator builds on its
+point-to-net pin routing and writes the #395 native DRC candidate to `layout/sram_256x32/pin-routed-native/`.
+The verification script also checks the archived views against their records.
+See the [pin routing history](#pin-routed-candidate-issue-108).
 
 Friction filed: 2AMLogic/klayout-tools#4605 (`.include` path with a hyphen truncated in `klt lvs`; the tile reference is inlined as a workaround).
 
@@ -98,9 +97,8 @@ Metal1 cross-coupling, and is not density-optimised.
   enclosure or spacing to n+ Activ (pSD.c/d/e), and no Activ area rule, and none of the
   endcap (`*.c1`), metal area (`M*.d`) or off-grid rules (#395). Those are met by
   construction from the PDK's `sg13g2_tech_default.json` and `sg13g2_maximal.drc` values but are
-  **not checked by the curated deck** (or by `verify.sh`).
-- The PDK's native KLayout decks check these rules; their results, which are
-  **not clean** on the macro, are in [PDK-native DRC](#pdk-native-drc-issues-388-395).
+  **not checked by the curated deck** (`verify.sh` checks the hash-bound native reports).
+- Both native KLayout decks are replayable. Their results for the archived and current macros are in [PDK-native DRC](#pdk-native-drc-issues-388-395).
 - Layers 5/1 (GatPoly label), 8/25 (Metal1 text) and 189/4 (prBoundary) carry
   no rules. NW.b1 (net-aware well spacing) is reported unchecked by the engine.
 - Unmodeled by the deck: LU.a, LU.c, LU.c1, LU.d, LU.d1, Pad.* (listed in the
@@ -112,11 +110,36 @@ Metal1 cross-coupling, and is not density-optimised.
 
 ## PDK-native DRC (issues #388, #395)
 
-The curated deck's "clean" does **not** hold under the PDK's own decks. #388 ran both PDK v0.3.0
-entry decks and recorded what they found, changing no geometry. #395 fixes the findings in the
-generators; its first step, the bitcell's `pSD.i`, is in: the **bitcell and the 2x2 tile are clean
-under both decks**. The **macro is not**: its periphery and routing still carry the metal endcap,
-metal area, `Act.d` and off-grid findings below. Nothing is waived and no deck was edited.
+The [repaired pin-routed macro](sram_256x32/pin-routed-native/macro.gds) passes both
+unmodified PDK v0.3.0 entry decks. Its GDS SHA-256 is
+`443c8066acf041870d900a95660901baa4aed47214895216b995b29189ffc208`.
+
+| Pin-routed macro | Main (590 categories) | Maximal (272 categories) |
+|---|---:|---:|
+| #108, GDS `0d1a9a2e…` | 0 | 12,857 |
+| #395, GDS `443c8066…` | [0](reports/drc-native-pin-routed-main-macro.json) | [0](reports/drc-native-pin-routed-maximal-macro.json) |
+
+Both reports confirm full category coverage with no skipped rules. The bitcell and 2×2
+tile also pass both decks. Moving one diffusion contact in the bitcell triggers `Cnt.f`
+once in the [negative control](reports/drc-native-pin-routed-maximal-negctl.json).
+The #388 and PR #400 records below identify the earlier signoff stream.
+
+The outline changed from 417.880 × 756.735 µm to 509.500 × 742.350 µm.
+The row decoder now places the wordline-driver bank beside the two predecoders on the
+same row. The new macro area is 378,227.3 µm², an increase of 62,002.9 µm² (19.61%).
+
+At the signoff tool pin, [curated DRC](reports/drc-macro-signals-native.json) and
+[ERC](reports/erc-macro-signals-native.json) report zero findings and ERC finds one island
+per supply. The [extraction record](reports/macro-record-signals-native.json) connects all
+76 signal pins and both supply pins, checks 84 inter-block nets and 320 array-interface
+nets, and counts 51,948 MOS devices. The socket and LEF expose scalar `WEN`.
+
+The repaired periphery keeps 0.30 µm of pSD beyond each PMOS gate and uses 0.30 × 0.41 µm
+body-tie active regions. The router reserves the directional Via2 endcaps on both Metal2
+and Metal3. It uses 0.34 × 0.43 µm Metal2 terminal pads and 0.38 µm square stacked rail
+landings to meet minimum area. The decoder joins existing child-port metal on either
+layer. Latch rail heights follow the body-tie rows, and adjacent wordline lanes carry
+independent tracks so their endcaps clear one another.
 
 The PDK v0.3.0 rules are split between two entry files under
 `$PDK_ROOT/ihp-sg13g2/libs.tech/klayout/tech/drc/`, so both were run:
@@ -125,18 +148,25 @@ The PDK v0.3.0 rules are split between two entry files under
 maximal deck carries the endcap, area, `Act.d` and `pSD.i` rules; only the main deck carries the
 off-grid rule.
 
-`./layout/reports/generate-drc-native.sh` mints the records
-`layout/reports/drc-native-{main,maximal}-{bitcell,tile2x2,macro}.json` and a `Cnt.f` negative
-control. Each names the deck, its entry-file and file-tree hashes (`provenance.deck`), the options
-and the tool versions. Records are append-only: the #388 set is unmodified, and the #395 set was
-minted with `OUT_PREFIX=layout/reports/drc-native-395`.
+With `PDK_ROOT` pointing to a directory containing the v0.3.0 `ihp-sg13g2` tree,
+replay both decks on the committed views and check the displaced-contact control with
+
+```sh
+OUT_PREFIX="$(mktemp -d)/drc-native" ./layout/reports/generate-drc-native.sh
+```
+
+The script reads the expected categories from the two committed PR #400 lists. Each report names its
+input SHA-256, deck, options and tool revisions. The deck log records the time and memory use of
+each run. `./layout/reports/generate-drc-native.sh --check` checks the reports against the current
+GDS files and category lists. It uses `uv` and the KLayout 0.30.12 Python module to regenerate the
+displaced bitcell in scratch and compare its SHA-256 with the control report's input. To replay one of
+the historical macro views, set `MACRO_GDS` to its path and choose a fresh `OUT_PREFIX`.
 
 - **Options**: deck var `threads=2`; every other switch at the deck default (deep mode, FEOL,
   BEOL, offgrid, angle, pin, forbidden and recommended rules on).
-- **Tools (#395 records)**: klt `0.10.12.dev16+g9ff9a5764e1a`, the commit the #388 records were
-  minted with, run through `uvx` so the two sets differ in the layout only (the commit is in
-  `provenance.klt_reinstall_spec`); standalone KLayout 0.30.12. klt warns that it was tested
-  against 0.30.14, so `provenance.klayout_version_mismatch` is `true`.
+- The native runner uses klt `0.10.12.dev16+g9ff9a5764e1a`, the commit recorded in
+  `provenance.klt_reinstall_spec` for #388 and PR #400. The standalone KLayout application
+  is 0.30.12 and the Python module is 0.30.14. The reports record both versions.
 - **Coverage**: each report asserts the declared rule list
   (`drc-native-395-{main,maximal}.categories.txt`, taken from a run on an empty layout). A rule in
   that list with no entry in `rule_counts` ran and found nothing.
@@ -145,14 +175,14 @@ minted with `OUT_PREFIX=layout/reports/drc-native-395`.
 - **Not run**: the density and antenna decks (`run_drc.py` runs density by default; both are
   separate files and were out of #388's scope).
 - The macro maximal run has exceeded klt's 300 s default timeout on a loaded host (under a
-  minute otherwise), so the script passes `--timeout-s 3000`. On the #395 mint it crashed the
+  minute otherwise), so the script passes `--timeout-s 3000`. On the PR #400 mint it crashed the
   engine once (KLayout SIGSEGV in a deep-mode worker thread at `threads=2` under host load,
   [klayout-tools#11340](https://github.com/2AMLogic/klayout-tools/issues/11340)) and the script
   stopped after the main-deck set and the two small maximal runs; `drc-native-395-maximal-macro.json`
   and `drc-native-395-maximal-negctl.json` were then produced with the script's own two
   invocations and its `Cnt.f` check, which printed its PASS line.
 
-| Cell | main: #388 -> #395 | maximal: #388 -> #395 |
+| Archived layout | Main, #388 → PR #400 | Maximal, #388 → PR #400 |
 |---|---|---|
 | bitcell | 0 -> 0 | 2 -> 0 |
 | 2x2 tile | 0 -> 0 | 8 -> 0 |
@@ -173,7 +203,7 @@ unchanged, and the PDK-free extraction digest of `sim/bitcell/records/20261120T2
 on the new cell. The cell still draws no `SRAM.drawing`; the alternatives are weighed in
 [`spec/psd-enclosure-decision.md`](../spec/psd-enclosure-decision.md).
 
-### What the macro still fails, and why
+### Findings on the archived signoff macro
 
 Every remaining finding is a real violation of an ordinary rule; none needs chip-level context.
 The rules were read from `sg13g2_maximal.drc` and measured on small test layouts run with the deck
@@ -208,18 +238,18 @@ itself (so the semantics below are the deck's, not the manual's):
 | `Act.d` | 11 | the periphery tie Activ, 0.30 x 0.30 um |
 | `metal2_drw_Offgrid` | 2 | the router's gap fill in `write_driver` |
 
-The fix direction, worked out but **not landed**: a 0.40 um square (`PAD`, 0.16 um2) on both metals
+An earlier sizing experiment on the signoff stream tried a 0.40 um square (`PAD`, 0.16 um2) on both metals
 of every Via2 / Via3 / Via4 landing wherever nothing else joins the pad; the 0.42 um-pitch lanes run
 0.05 um past the via at each end instead; a 0.32 um Metal1 square (`M1_PAD`) on every device
 terminal with the Via1 on the terminal point; a 0.29 um Metal2 landing pad under each Via1; a
 0.36 um tie Activ; the gap-fill box grown outward to the grid. With it the leaf cells (inverters,
-gates, latches, `wl_driver`) are clean under the maximal deck. It does not yet complete at macro
-scale: the router's via pads need 0.41 um of clearance from other nets on both layers and 0.60 um
+gates, latches, `wl_driver`) are clean under the maximal deck. That experiment stopped at macro
+scale because the router's via pads need 0.41 um of clearance from other nets on both layers and 0.60 um
 from any other via, which closes the Metal2 pockets of the `wl_drivers` ports to the hierarchical
 router, and the rails' tie stubs run out of room (one tie finds no path to a lane). The partial
 work is on branch `wip/issue-395-macro-pads`.
 
-### Curated against native, rule by rule
+### Curated against native on the archived signoff stream
 
 Columns give #395 native counts as bitcell / tile / macro. The curated deck reports no violation
 on any of the three, so **no finding is "found by both"**. Rules not listed found nothing natively.
@@ -232,12 +262,12 @@ on any of the three, so **no finding is "found by both"**. Rules not listed foun
 | `pSD.c`, `pSD.c1` pSD enclosure of p+ Activ | not covered | maximal `pSD.c`, main `pSD.c1`: 0 / 0 / 0 | checked natively, passes |
 | `pSD.d`, `pSD.d1` pSD to n+ Activ | not covered | maximal: 0 / 0 / 0 | checked natively, passes |
 | `pSD.e` abutted-tie overlap | not covered | maximal: 0 / 0 / 0 | checked natively, passes |
-| `Act.d` Activ area | not covered | maximal: 0 / 0 / 11 | **only native**: real violation, open |
-| `pSD.i` pSD enclosure of the PFET gate | not covered | maximal: 0 / 0 / 10 | **only native**: bitcell fixed (#395, decision record); periphery open |
-| `M1.d`..`M5.d` metal area | not covered | maximal: 0 / 0 / 233, 822, 2,745, 128 | **only native**: real violations, open |
-| `M2.c1`, `M3.c1` metal endcap over the via below | not covered (basic enclosure only) | maximal: 0 / 0 / 712, 1,748 | **only native**: real violations, open |
-| `V1.c1`, `V2.c1`, `V3.c1` metal endcap under the via above | not covered (basic enclosure only) | maximal: 0 / 0 / 253, 2,376, 202 | **only native**: real violations, open |
-| `metal2_drw_Offgrid` 5 nm grid | not covered (Cont grid only) | main: 0 / 0 / 2 (`write_driver`) | **only native**: real violation, open |
+| `Act.d` Activ area | not covered | maximal: 0 / 0 / 11 | **only native**: signoff-stream violation |
+| `pSD.i` pSD enclosure of the PFET gate | not covered | maximal: 0 / 0 / 10 | **only native**: bitcell fixed (#395, decision record); signoff-stream periphery affected |
+| `M1.d`..`M5.d` metal area | not covered | maximal: 0 / 0 / 233, 822, 2,745, 128 | **only native**: signoff-stream violations |
+| `M2.c1`, `M3.c1` metal endcap over the via below | not covered (basic enclosure only) | maximal: 0 / 0 / 712, 1,748 | **only native**: signoff-stream violations |
+| `V1.c1`, `V2.c1`, `V3.c1` metal endcap under the via above | not covered (basic enclosure only) | maximal: 0 / 0 / 253, 2,376, 202 | **only native**: signoff-stream violations |
+| `metal2_drw_Offgrid` 5 nm grid | not covered (Cont grid only) | main: 0 / 0 / 2 (`write_driver`) | **only native**: signoff-stream violation |
 | `NW.b1` net-aware well spacing | unchecked | main: 0 / 0 / 0 | checked natively, passes |
 | `LU.*` latch-up | unmodeled | main `LU.b`, maximal `LU.a`, `LU.c*`, `LU.d*`: 0 / 0 / 0 | checked natively, passes |
 | density, antenna | not covered | not run | **not covered** by either |
@@ -245,7 +275,7 @@ on any of the three, so **no finding is "found by both"**. Rules not listed foun
 How the native-only findings sort:
 
 - **Real violations**: metal area and endcap, off-grid, `Act.d`, and `pSD.i` in the periphery
-  PMOS cells (open, table above).
+  PMOS cells of that signoff view (table above).
 - **Needs chip-level context**: none of the findings. Density, which would, was not run.
 - **Needs an SRAM-layer decision**: no longer; the bitcell's `pSD.i` is fixed without the marker.
 
@@ -343,7 +373,7 @@ does and does not establish.
 
 ### Pin-routed candidate (issue #108)
 
-Three candidates follow the signoff stream. Each records one step of #95. `generate.py` builds the pin-routed candidate.
+The following candidates record the routing steps of #95. The current generator adds the #395 native geometry repairs to the #108 pin-routed candidate.
 
 - **Fan-out candidate** (#107, `layout/sram_256x32/fanout/`, `macro-record-fanout.json`, minted by the
   since-removed `generate-macro-fanout.sh`): the 84 inter-block nets are wired by a reserved-track channel router
@@ -353,7 +383,7 @@ Three candidates follow the signoff stream. Each records one step of #95. `gener
   each wordline driver, the local bit lines and the internal slice links are connected. The pin-routed candidate
   repeats the extraction on all 320 nets, including 1,152 device terminals and 256 array-side probes.
 - **Pin-routed candidate** (#108, `layout/sram_256x32/pin-routed/`, `macro-record-signals.json`, minted by
-  `./layout/reports/generate-macro-signals.sh`): every pin square is wired to its net.
+  the version of `generate-macro-signals.sh` at `8a329550`): every pin square is wired to its net.
 
 **What the pin routes are.** After the #107 routing and the rails, `route_pin_escapes` brings the macro's own
 ports out of their blocks in the space the rails left (a second maze pass over each block; the #107 nets and the
@@ -384,9 +414,10 @@ corner at (0, 0). No two ports share a cluster; the 84 inter-block nets are stil
 short, as in the #107 record; each supply square shares a cluster with its trunk; the extracted device count equals
 the flattened schematic's (`devices`). `klt drc` is clean (`drc-macro-signals.json`), `klt socket-check` passes,
 and `klt erc` is **clean** for the first time (`erc-macro-signals.json`): no findings, one island per supply,
-unlabelled remainder 0. `./layout/verify.sh` steps 6 to 9 regenerate the candidate byte for byte and check the
-record against the committed files. Step 9 checks the input digests, exact socket port set and agreement between
-each pin cluster and its terminal clusters.
+unlabelled remainder 0. `./layout/verify.sh` checks each routed macro's ERC input against its GDS and
+compares the findings and island counts with its connectivity record. For #108 it checks the five
+input digests pinned at `8a329550`. For #395 it hashes the current files. Both checks cover the
+socket port set and terminal clusters. Steps 6 and 7 regenerate the #395 views byte for byte.
 
 `test_macro.py` traces every pin square to its device terminals through the flat Metal1-Metal3 stack (both ends of
 each bus: `A[7]`, `A[0]`, `D[31]`, `D[0]`, `Q[31]`, `Q[0]`), and has teeth: erasing one lane segment (`A[7]`,
@@ -397,9 +428,9 @@ the `VDD` square's lane floats only that square.
 
 **Remaining work** (the record's `not_drawn`): the per-bit `WEN[31:0]` interface (#126, PR #130), and `DOUTB[i]`, dangling by design.
 Nothing else is known to be undrawn: with #108 the macro is routed. [Macro LVS](#macro-lvs-issue-30-t1-item-4)
-matches it; the power delivery signoff (#31, item 11) is still to run. The pin routes are DRC-clean under the
-curated deck only; under the PDK-native decks they add to the open endcap and area findings above like the rest of
-the routing.
+matches the pin-routed stream; the power delivery signoff (#31, item 11) is still to run. The archived #108 view
+passed curated DRC. The native results for its successor are in
+[PDK-native DRC](#pdk-native-drc-issues-388-395).
 
 ### Macro LVS (issue #30, T1 item 4)
 
@@ -433,6 +464,13 @@ have exactly one subcircuit pin and no parent port or device terminal.
 the Via2 under the `CLK` pin, and one wordline's Via1 landing, which is a connection into the black-boxed array.
 The signoff job runs small regression fixtures for grounded or misdirected wordlines, changes in device class
 or dimensions, storage-node aliases and stale or missing evidence bindings.
+
+**MOS voltage class.** The design uses only `sg13_lv_nmos` and `sg13_lv_pmos`, and the compared netlists carry
+only `NFET` / `PFET`. The generator therefore requires both sides to be all low-voltage: every MOS in the schematic
+names an LV model, and neither GDS has any shape on `ThickGateOx` (44/0), the deck's only HV marker, in any cell.
+
+**Flat-extraction warnings.** `census_extraction.warnings` in `lvs-macro-record.json` counts them by category and
+says what each one affects. A warning of an unlisted category, or another ignored layer, fails the record.
 
 **Correspondence hints.** `options.anchor_top_level_pins` ties each port by name and `options.derive_net_anchors`
 asserts 1,243 further net pairs derived from connectivity. The report's three warnings record these two and the
