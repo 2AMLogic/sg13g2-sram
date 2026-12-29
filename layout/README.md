@@ -469,6 +469,11 @@ or dimensions, storage-node aliases and stale or missing evidence bindings.
 only `NFET` / `PFET`. The generator therefore requires both sides to be all low-voltage: every MOS in the schematic
 names an LV model, and neither GDS has any shape on `ThickGateOx` (44/0), the deck's only HV marker, in any cell.
 
+**Geometry parameters and ports.** The reduced reference keeps only W and L of a MOS call, so the generator
+requires `ng=1` and `m=1`, rejects any other parameter that is not a junction parasitic, and rejects parameters on
+hierarchical calls. The schematic's `macro` ports must equal the socket's 78, the compare sets
+`strict_top_level_pin_count`, and the record fails on a pin present on only one side.
+
 **Flat-extraction warnings.** `census_extraction.warnings` in `lvs-macro-record.json` counts them by category and
 says what each one affects. A warning of an unlisted category, or another ignored layer, fails the record.
 

@@ -152,6 +152,61 @@ class VoltageClass(unittest.TestCase):
                 lvs.require_lv_layout(marked)
 
 
+class GeometryParameters(unittest.TestCase):
+    def test_fingers_multiplier_and_unknown_parameters_rejected(self):
+        source = lvs.SCHEMATIC.read_text()
+        access = "XMN2 BL WL Q VSS sg13_lv_nmos w=0.30u l=0.13u ng=1 m=1"
+        self.assertEqual(source.count(access), 1)
+        with tempfile.TemporaryDirectory() as tmp:
+            schematic, reduced = Path(tmp) / "macro.spice", Path(tmp) / "reduced.spice"
+            for old, new in (("ng=1", "ng=2"), ("ng=1", "NG = '1+1'"), ("m=1", "m=2"), ("m=1", "m=1 nf=2"),
+                             (access, access.replace("XMN2", "MN2").replace("ng=1", "ng=2"))):
+                with self.subTest(change=new):
+                    schematic.write_text(source.replace(access, access.replace(old, new)))
+                    with self.assertRaisesRegex(SystemExit, "unsupported MOS parameters"):
+                        lvs.write_reference(schematic, reduced)
+                    self.assertFalse(reduced.exists())
+                    with self.assertRaisesRegex(SystemExit, "unsupported MOS parameters"):
+                        lvs.bitcell_signature(schematic)
+
+    def test_parameters_on_hierarchical_calls_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            schematic = Path(tmp) / "multiplied.spice"
+            schematic.write_text(".subckt top D G S B\nX1 D G S B leaf m=2\n.ends\n"
+                                 ".subckt leaf D G S B\n.ends\n")
+            with self.assertRaisesRegex(SystemExit, "hierarchical call"):
+                lvs.read_lv_schematic(schematic)
+
+
+class MacroInterface(unittest.TestCase):
+    def test_extra_or_missing_schematic_port_rejected(self):
+        source = lvs.SCHEMATIC.read_text()
+        tail = "GWEN WEN VDD VSS"
+        header = source.index(".subckt macro ")
+        end = source.index(tail, header) + len(tail)
+        with tempfile.TemporaryDirectory() as tmp:
+            schematic, reduced = Path(tmp) / "macro.spice", Path(tmp) / "reduced.spice"
+            for label, changed, message in (
+                    ("extra", source[:end] + " AL[0]" + source[end:], r"extra \['AL\[0\]'\]"),
+                    ("missing", source[:end - len(tail)] + "WEN VDD VSS" + source[end:], r"missing \['GWEN'\]")):
+                with self.subTest(port=label):
+                    schematic.write_text(changed)
+                    with self.assertRaisesRegex(SystemExit, message):
+                        lvs.write_reference(schematic, reduced)
+                    self.assertFalse(reduced.exists())
+
+    def test_one_sided_pin_in_report_rejected(self):
+        report = lvs.load(lvs.REPORTS / "lvs-macro.json")
+        ports = lvs.socket_ports()
+        lvs.require_boundary_pairing(report, ports)
+        for reference, layout in (("AL[0]", None), (None, "AL[0]")):
+            extra = {"reference": reference, "layout": layout, "reference_circuit": "MACRO", "pin": True}
+            with self.subTest(reference=reference, layout=layout):
+                changed = {"net_correspondence": [*report["net_correspondence"], extra]}
+                with self.assertRaisesRegex(SystemExit, "boundary pins differ"):
+                    lvs.require_boundary_pairing(changed, ports)
+
+
 class FlatWarnings(unittest.TestCase):
     def test_count_by_category_and_reject_unknown(self):
         messages = ["net 'A|B' merges 2 distinct labels (A, B) onto one net",

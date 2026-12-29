@@ -30,7 +30,7 @@
     "compare_parameters": null,
     "power_connectivity": null,
     "anchor_top_level_pins": true,
-    "strict_top_level_pin_count": false,
+    "strict_top_level_pin_count": true,
     "compare_mos_flavour": false,
     "ignore_mos_bulk": false,
     "supply_nets": [
@@ -123275,11 +123275,11 @@
   ],
   "timing": {
     "stages": {
-      "reference_preparation": 0.081,
-      "netlist_preparation": 0.015,
-      "compare": 1.254
+      "reference_preparation": 0.255,
+      "netlist_preparation": 0.045,
+      "compare": 2.958
     },
-    "total_seconds": 1.666,
-    "unattributed_seconds": 0.315
+    "total_seconds": 6.737,
+    "unattributed_seconds": 3.478
   }
 }
