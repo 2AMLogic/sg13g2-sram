@@ -9,8 +9,18 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-29
+
+- **PR #355**: feat(sim/macro): record minimum clock pulse, energy per access and standby leakage at 45 corners
+- **PR #418**: chore(loom): resync installed Loom to v0.20.200
+- **Issue #345** (closed): Measure min clock pulse, read/write energy and standby leakage for the ratified sram record
+
 ### 2026-12-28
 
+- **PR #417**: chore(loom): resync installed Loom to v0.20.199
+- **PR #415**: chore(loom): resync installed Loom to v0.20.196
+- **PR #414**: sim: share the pinned bitcell PEX extraction between mint and verify (#412)
+- **Issue #412** (closed): Share the pinned bitcell PEX extraction between mint and verify
 - **PR #411**: sim: share batch-set member report archiving across the array runners (issue #409)
 - **Issue #409** (closed): Share batch-set member report archiving across the array runners
 
