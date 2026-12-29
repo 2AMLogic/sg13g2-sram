@@ -25,6 +25,8 @@
 #
 # Usage (after sim/README.md "Cold start" step 1):
 #   sim/bitcell/run_pex.sh
+# Needs no `klt` on PATH: both extractions and the measurement command run
+# through the signoff pin, never the host tool.
 # Writes a new, never-overwritten record under sim/bitcell/records/<UTC>/.
 # Exit 0 iff every step ran and the cross-check held. A FAILING post-layout
 # margin is a recorded result (a decision-record finding, per issue #228),
@@ -34,13 +36,16 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=/dev/null
 source "${HERE}/../harness/common/setup.sh"
-sim_setup
+sim_setup --no-klt
 
 # The signoff klt pin (KLT_VERSION in .github/workflows/signoff.yml): the
 # committed digests and envelope must be reproducible at it, so never the host
-# `klt` (same rule as attest/mint.sh; the host tool is a dev build).
+# `klt` (same rule as attest/mint.sh; the host tool is a dev build). Resolved
+# once, here, for both stages and the measurement command.
 # shellcheck source=/dev/null
 source "${REPO}/scripts/klt_pin.sh"
+# shellcheck source=/dev/null
+source "${HERE}/pex_free.sh"
 PIN="$(signoff_klt_pin)"
 export PEX_KLT="uvx --from klayout-tools==${PIN} klt"
 
@@ -50,18 +55,8 @@ REF="${REPO}/design/bitcell/bitcell.spice"
 new_record "${HERE}/records" reports curves measure
 
 # --- 1. PDK-free extract-only: the digest verify.sh re-checks ----------------
-rc=0
-signoff_klt_at "$PIN" pex "$GDS" --deck sg13g2 --extract-only --reference-netlist "$REF" \
-  -o "$WORK/free.spice" --envelope-out "$WORK/free-envelope.json" \
-  --outdir "$WORK/free-out" --format json >/dev/null 2> "$WORK/free.stderr" || rc=$?
-# extract-only measures nothing: exit 4 with status not_checked is the result.
-[[ "$rc" -eq 4 ]] || { echo "run_pex.sh: PDK-free extract-only exited $rc (want 4)" >&2; tail -5 "$WORK/free.stderr" >&2; exit 6; }
-python3 -I - "$WORK/free-envelope.json" <<'PY'
-import json, sys
-d = json.load(open(sys.argv[1]))
-assert d["status"] == "not_checked", d["status"]
-assert d["measurement"]["mode"] == "extract-only", d["measurement"]["mode"]
-PY
+# The same helper, so the mint and the recheck cannot drift apart (#412).
+pex_free_extract "$PIN" "$GDS" "$REF" "$WORK" || exit 6
 
 # --- 2. measured PDK-bound run (batch fleet) ----------------------------------
 # Run from the repo root with a repo-relative measure-command: the envelope
@@ -87,7 +82,7 @@ if [[ "$rc" -ne 0 && "$rc" -ne 3 ]]; then
 fi
 
 # --- 3. collect, cross-check, record ------------------------------------------
-cp "$WORK/free.spice" "${REC}/extract-pdk-free.spice"
+cp "$PEX_FREE_NETLIST" "${REC}/extract-pdk-free.spice"
 cp "$WORK/extracted.spice" "${REC}/extract-parasitic-pdk.spice"
 for side in schematic extracted; do
   d="${WORK}/pex-out/measure/${side}/stage-${side}"

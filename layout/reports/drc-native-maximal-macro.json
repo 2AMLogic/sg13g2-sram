@@ -1,0 +1,8482 @@
+{
+  "schema_version": 3,
+  "file": {
+    "path": "layout/sram_256x32/macro.gds",
+    "scope": "repo"
+  },
+  "deck": "$PDK_ROOT/ihp-sg13g2/libs.tech/klayout/tech/drc/rule_decks/sg13g2_maximal.drc",
+  "engine": "klayout",
+  "environment": {
+    "klayout_binary": "klayout",
+    "klayout_binary_sha256": "1e67b171e2582f584cff1e719244bc14a9f24dda04d3228cab1a1c0af4005395"
+  },
+  "deck_output": {
+    "stdout": "2026-12-25 14:28:09 +0000: Memory Usage (425640K) : Starting running IHP-SG13G2 Klayout DRC maximum runset on layout/sram_256x32/macro.gds\n2026-12-25 14:28:09 +0000: Memory Usage (425804K) : Ruby Version for klayout: 3.2.3\n2026-12-25 14:28:09 +0000: Memory Usage (427488K) : Loading database to memory is complete.\n2026-12-25 14:28:09 +0000: Memory Usage (427488K) : IHP-SG13G2 Klayout DRC maximum runset output at: <klt-drc-klayout-workdir>/report.lyrdb\n2026-12-25 14:28:09 +0000: Memory Usage (427488K) : Evaluate switches.\n2026-12-25 14:28:09 +0000: Memory Usage (427488K) : Klayout will use 2 thread(s)\n2026-12-25 14:28:09 +0000: Memory Usage (427488K) :  mode is enabled for sg13g2_maximal runset.\nRule NW.a: 0 error(s)\nRule NW.c: 0 error(s)\nRule NW.c1: 0 error(s)\nRule NW.d: 0 error(s)\nRule NW.d1: 0 error(s)\nRule NW.e: 0 error(s)\nRule NW.e1: 0 error(s)\nRule NW.f: 0 error(s)\nRule PWB.a: 0 error(s)\nRule PWB.b: 0 error(s)\nRule PWB.c: 0 error(s)\nRule NBL.a: 0 error(s)\nRule NBLB.a: 0 error(s)\nRule NBLB.b: 0 error(s)\nRule NBLB.c: 0 error(s)\nRule NBLB.d: 0 error(s)\nRule Act.c: 0 error(s)\nRule Act.d: 11 error(s)\nRule Act.e: 0 error(s)\nRule AFil.a: 0 error(s)\nRule AFil.a1: 0 error(s)\nRule AFil.b: 0 error(s)\nRule AFil.i: 0 error(s)\nRule TGO.a: 0 error(s)\nRule TGO.b: 0 error(s)\nRule TGO.c: 0 error(s)\nRule TGO.d: 0 error(s)\nRule TGO.e: 0 error(s)\nRule Gat.a3: 0 error(s)\nRule Gat.a4: 0 error(s)\nRule Gat.b1: 0 error(s)\nRule Gat.c: 0 error(s)\nRule Gat.c: 0 error(s)\nRule Gat.e: 0 error(s)\nRule Gat.f: 0 error(s)\nRule GFil.a: 0 error(s)\nRule GFil.b: 0 error(s)\nRule GFil.c: 0 error(s)\nRule GFil.f: 0 error(s)\nRule GFil.j: 0 error(s)\nRule pSD.a: 0 error(s)\nRule pSD.b: 0 error(s)\nRule pSD.c: 0 error(s)\nRule pSD.d: 0 error(s)\nRule pSD.d1: 0 error(s)\nRule pSD.e: 0 error(s)\nRule pSD.f: 0 error(s)\nRule pSD.g: 0 error(s)\nRule pSD.g: 0 error(s)\nRule pSD.i: 18 error(s)\nRule pSD.i1: 0 error(s)\nRule pSD.j: 0 error(s)\nRule pSD.j1: 0 error(s)\nRule pSD.k: 0 error(s)\nRule pSD.l: 0 error(s)\nRule pSD.m: 0 error(s)\nRule pSD.n: 0 error(s)\nRule nSDB.a: 0 error(s)\nRule nSDB.b: 0 error(s)\nRule nSDB.c: 0 error(s)\nRule nSDB.e: 0 error(s)\nRule EXTB.a: 0 error(s)\nRule EXTB.b: 0 error(s)\nRule EXTB.c: 0 error(s)\nRule Sal.a: 0 error(s)\nRule Sal.b: 0 error(s)\nRule Sal.c: 0 error(s)\nRule Sal.c: 0 error(s)\nRule Sal.d: 0 error(s)\nRule Sal.d: 0 error(s)\nRule Sal.e: 0 error(s)\nRule Cnt.b1: 0 error(s)\nRule Cnt.f: 0 error(s)\nRule Cnt.g: 0 error(s)\nRule Cnt.h: 0 error(s)\nRule Cnt.j: 0 error(s)\nRule CntB.a: 0 error(s)\nRule CntB.a: 0 error(s)\nRule CntB.a1: 0 error(s)\nRule CntB.b: 0 error(s)\nRule CntB.b2: 0 error(s)\nRule CntB.c: 0 error(s)\nRule CntB.d: 0 error(s)\nRule CntB.e: 0 error(s)\nRule CntB.f: 0 error(s)\nRule CntB.g: 0 error(s)\nRule CntB.g1: 0 error(s)\nRule CntB.g2: 0 error(s)\nRule CntB.h: 0 error(s)\nRule CntB.j: 0 error(s)\nRule M1.c: 0 error(s)\nRule M1.c1: 0 error(s)\nRule M1.d: 233 error(s)\nRule M2.c: 0 error(s)\nRule M2.c1: 712 error(s)\nRule M2.d: 822 error(s)\nRule M3.c: 0 error(s)\nRule M3.c1: 1748 error(s)\nRule M3.d: 2745 error(s)\nRule M4.c: 0 error(s)\nRule M4.c1: 0 error(s)\nRule M4.d: 128 error(s)\nRule M5.c: 0 error(s)\nRule M5.c1: 0 error(s)\nRule M5.d: 0 error(s)\nRule M1Fil.a1: 0 error(s)\nRule M1Fil.b: 0 error(s)\nRule M1Fil.d: 0 error(s)\nRule M2Fil.a1: 0 error(s)\nRule M2Fil.b: 0 error(s)\nRule M2Fil.d: 0 error(s)\nRule M3Fil.a1: 0 error(s)\nRule M3Fil.b: 0 error(s)\nRule M3Fil.d: 0 error(s)\nRule M4Fil.a1: 0 error(s)\nRule M4Fil.b: 0 error(s)\nRule M4Fil.d: 0 error(s)\nRule M5Fil.a1: 0 error(s)\nRule M5Fil.b: 0 error(s)\nRule M5Fil.d: 0 error(s)\nRule V1.b1: 0 error(s)\nRule V1.c1: 253 error(s)\nRule V2.b1: 0 error(s)\nRule V2.c1: 2376 error(s)\nRule V3.b1: 0 error(s)\nRule V3.c1: 202 error(s)\nRule V4.b1: 0 error(s)\nRule V4.c1: 0 error(s)\nRule TM1Fil.a: 0 error(s)\nRule TM1Fil.b: 0 error(s)\nRule TM1Fil.d: 0 error(s)\nRule TM2Fil.a: 0 error(s)\nRule TM2Fil.b: 0 error(s)\nRule TM2Fil.d: 0 error(s)\nRule npnG2.b: 0 error(s)\nRule npnG2.c: 0 error(s)\nRule npnG2.d.N_Activ: 0 error(s)\nRule npnG2.d.NWell: 0 error(s)\nRule npnG2.d.PWell_block: 0 error(s)\nRule npnG2.d.nBuLay: 0 error(s)\nRule npnG2.d.nSD_block: 0 error(s)\nRule npnG2.d1: 0 error(s)\nRule npnG2.d2: 0 error(s)\nRule npnG2.e: 0 error(s)\nRule npn13G2.a: 0 error(s)\nRule npn13G2L.a: 0 error(s)\nRule npn13G2L.b: 0 error(s)\nRule npn13G2V.a: 0 error(s)\nRule npn13G2V.b: 0 error(s)\nRule Rsil.a: 0 error(s)\nRule Rsil.b: 0 error(s)\nRule Rsil.c: 0 error(s)\nRule Rsil.d: 0 error(s)\nRule Rsil.e: 0 error(s)\nRule Rsil.f: 0 error(s)\nRule Rppd.a: 0 error(s)\nRule Rppd.b: 0 error(s)\nRule Rppd.c: 0 error(s)\nRule Rppd.c: 0 error(s)\nRule Rppd.d: 0 error(s)\nRule Rppd.e: 0 error(s)\nRule Rhi.a: 0 error(s)\nRule Rhi.b: 0 error(s)\nRule Rhi.c: 0 error(s)\nRule Rhi.d: 0 error(s)\nRule Rhi.d: 0 error(s)\nRule Rhi.e: 0 error(s)\nRule Rhi.f: 0 error(s)\nRule nmosi.b: 0 error(s)\nRule nmosi.c: 0 error(s)\nRule nmosi.d: 0 error(s)\nRule nmosi.f: 0 error(s)\nRule nmosi.g: 0 error(s)\nRule Sdiod.a: 0 error(s)\nRule Pad.aR: 0 error(s)\nRule Pad.a1: 0 error(s)\nRule Pad.bR: 0 error(s)\nRule Pad.d: 0 error(s)\nRule Pad.dR: 0 error(s)\nRule Pad.d1R: 0 error(s)\nRule Pad.gR: 0 error(s)\nRule Pad.jR: 0 error(s)\nRule Pad.jR: 0 error(s)\nRule Pad.kR: 0 error(s)\nRule Padc.d: 0 error(s)\nRule Seal.a_Activ: 0 error(s)\nRule Seal.a_pSD: 0 error(s)\nRule Seal.a_Metal1: 0 error(s)\nRule Seal.a_Metal2: 0 error(s)\nRule Seal.a_Metal3: 0 error(s)\nRule Seal.a_Metal4: 0 error(s)\nRule Seal.a_Metal5: 0 error(s)\nRule Seal.a_TopMetal1: 0 error(s)\nRule Seal.a_TopMetal2: 0 error(s)\nRule Seal.c: 0 error(s)\nRule Seal.c: 0 error(s)\nRule Seal.c1.Via1: 0 error(s)\nRule Seal.c1.Via1: 0 error(s)\nRule Seal.c1.Via2: 0 error(s)\nRule Seal.c1.Via2: 0 error(s)\nRule Seal.c1.Via3: 0 error(s)\nRule Seal.c1.Via3: 0 error(s)\nRule Seal.c1.Via4: 0 error(s)\nRule Seal.c1.Via4: 0 error(s)\nRule Seal.c2: 0 error(s)\nRule Seal.c2: 0 error(s)\nRule Seal.c3: 0 error(s)\nRule Seal.c3: 0 error(s)\nRule Seal.d.Cont: 0 error(s)\nRule Seal.d.Via1: 0 error(s)\nRule Seal.d.Via2: 0 error(s)\nRule Seal.d.Via3: 0 error(s)\nRule Seal.d.Via4: 0 error(s)\nRule Seal.d.TopVia1: 0 error(s)\nRule Seal.d.TopVia2: 0 error(s)\nRule Seal.e: 0 error(s)\nRule Seal.f.Activ: 0 error(s)\nRule Seal.f.pSD: 0 error(s)\nRule Seal.f.Metal1: 0 error(s)\nRule Seal.f.Metal2: 0 error(s)\nRule Seal.f.Metal3: 0 error(s)\nRule Seal.f.Metal4: 0 error(s)\nRule Seal.f.Metal5: 0 error(s)\nRule Seal.f.TopMetal1: 0 error(s)\nRule Seal.f.TopMetal2: 0 error(s)\nRule MIM.a: 0 error(s)\nRule MIM.b: 0 error(s)\nRule MIM.e: 0 error(s)\nRule MIM.f: 0 error(s)\nRule MIM.g: 0 error(s)\nRule MIM.h: 0 error(s)\nRule LU.a: 0 error(s)\nRule LU.c: 0 error(s)\nRule LU.c1: 0 error(s)\nRule LU.d: 0 error(s)\nRule LU.d1: 0 error(s)\nRule Slt.a.M1: 0 error(s)\nRule Slt.b.M1: 0 error(s)\nRule Slt.c.M1: 0 error(s)\nRule Slt.e.M1: 0 error(s)\nRule Slt.f.M1: 0 error(s)\nRule Slt.h1: 0 error(s)\nRule Slt.h1: 0 error(s)\nRule Slt.a.M2: 0 error(s)\nRule Slt.b.M2: 0 error(s)\nRule Slt.c.M2: 0 error(s)\nRule Slt.e.M2: 0 error(s)\nRule Slt.f.M2: 0 error(s)\nRule Slt.h2.M2: 0 error(s)\nRule Slt.h2.M2: 0 error(s)\nRule Slt.a.M3: 0 error(s)\nRule Slt.b.M3: 0 error(s)\nRule Slt.c.M3: 0 error(s)\nRule Slt.e.M3: 0 error(s)\nRule Slt.f.M3: 0 error(s)\nRule Slt.h2.M3: 0 error(s)\nRule Slt.h2.M3: 0 error(s)\nRule Slt.a.M4: 0 error(s)\nRule Slt.b.M4: 0 error(s)\nRule Slt.c.M4: 0 error(s)\nRule Slt.e.M4: 0 error(s)\nRule Slt.f.M4: 0 error(s)\nRule Slt.h2.M4: 0 error(s)\nRule Slt.h2.M4: 0 error(s)\nRule Slt.a.M5: 0 error(s)\nRule Slt.b.M5: 0 error(s)\nRule Slt.c.M5: 0 error(s)\nRule Slt.e.M5: 0 error(s)\nRule Slt.f.M5: 0 error(s)\nRule Slt.g.M5: 0 error(s)\nRule Slt.h2.M5: 0 error(s)\nRule Slt.h2.M5: 0 error(s)\nRule Slt.a.TM1: 0 error(s)\nRule Slt.b.TM1: 0 error(s)\nRule Slt.c.TM1: 0 error(s)\nRule Slt.e.TM1: 0 error(s)\nRule Slt.f.TM1: 0 error(s)\nRule Slt.g.TM1: 0 error(s)\nRule Slt.h3: 0 error(s)\nRule Slt.a.TM2: 0 error(s)\nRule Slt.b.TM2: 0 error(s)\nRule Slt.c.TM2: 0 error(s)\nRule Slt.e.TM2: 0 error(s)\nRule Slt.f.TM2: 0 error(s)\nRule Slt.h4: 0 error(s)\nRule NW.c1.dig: 0 error(s)\nRule NW.d1.dig: 0 error(s)\nRule NW.e1.dig: 0 error(s)\nRule LBE.b2: 0 error(s)\nRule LBE.e.dfPad: 0 error(s)\nRule LBE.e.Passiv: 0 error(s)\nRule LBE.f: 0 error(s)\nNumber of DRC errors for maximum rule set: 9248\n2026-12-25 14:28:44 +0000: Memory Usage (462880K) : KLayout DRC run for maximum ruleSet completed in 35.37 seconds\n",
+    "truncated": false,
+    "line_count": 301
+  },
+  "dbu_um": 0.001,
+  "status": "violations",
+  "violation_count": 9248,
+  "rule_counts": {
+    "Act.d": 11,
+    "M1.d": 233,
+    "M2.c1": 712,
+    "M2.d": 822,
+    "M3.c1": 1748,
+    "M3.d": 2745,
+    "M4.d": 128,
+    "V1.c1": 253,
+    "V2.c1": 2376,
+    "V3.c1": 202,
+    "pSD.i": 18
+  },
+  "coverage": {
+    "deck_layers": [],
+    "layers_checked": [],
+    "rule_categories": [
+      "AFil.a",
+      "AFil.a1",
+      "AFil.b",
+      "AFil.i",
+      "Act.c",
+      "Act.d",
+      "Act.e",
+      "Cnt.b1",
+      "Cnt.f",
+      "Cnt.g",
+      "Cnt.h",
+      "Cnt.j",
+      "CntB.a",
+      "CntB.a1",
+      "CntB.b",
+      "CntB.b2",
+      "CntB.c",
+      "CntB.d",
+      "CntB.e",
+      "CntB.f",
+      "CntB.g",
+      "CntB.g1",
+      "CntB.g2",
+      "CntB.h",
+      "CntB.j",
+      "EXTB.a",
+      "EXTB.b",
+      "EXTB.c",
+      "GFil.a",
+      "GFil.b",
+      "GFil.c",
+      "GFil.f",
+      "GFil.j",
+      "Gat.a3",
+      "Gat.a4",
+      "Gat.b1",
+      "Gat.c",
+      "Gat.e",
+      "Gat.f",
+      "LBE.b2",
+      "LBE.e.Passiv",
+      "LBE.e.dfPad",
+      "LBE.f",
+      "LU.a",
+      "LU.c",
+      "LU.c1",
+      "LU.d",
+      "LU.d1",
+      "M1.c",
+      "M1.c1",
+      "M1.d",
+      "M1Fil.a1",
+      "M1Fil.b",
+      "M1Fil.d",
+      "M2.c",
+      "M2.c1",
+      "M2.d",
+      "M2Fil.a1",
+      "M2Fil.b",
+      "M2Fil.d",
+      "M3.c",
+      "M3.c1",
+      "M3.d",
+      "M3Fil.a1",
+      "M3Fil.b",
+      "M3Fil.d",
+      "M4.c",
+      "M4.c1",
+      "M4.d",
+      "M4Fil.a1",
+      "M4Fil.b",
+      "M4Fil.d",
+      "M5.c",
+      "M5.c1",
+      "M5.d",
+      "M5Fil.a1",
+      "M5Fil.b",
+      "M5Fil.d",
+      "MIM.a",
+      "MIM.b",
+      "MIM.e",
+      "MIM.f",
+      "MIM.g",
+      "MIM.h",
+      "NBL.a",
+      "NBLB.a",
+      "NBLB.b",
+      "NBLB.c",
+      "NBLB.d",
+      "NW.a",
+      "NW.c",
+      "NW.c1",
+      "NW.c1.dig",
+      "NW.d",
+      "NW.d1",
+      "NW.d1.dig",
+      "NW.e",
+      "NW.e1",
+      "NW.e1.dig",
+      "NW.f",
+      "PWB.a",
+      "PWB.b",
+      "PWB.c",
+      "Pad.a1",
+      "Pad.aR",
+      "Pad.bR",
+      "Pad.d",
+      "Pad.d1R",
+      "Pad.dR",
+      "Pad.gR",
+      "Pad.jR",
+      "Pad.kR",
+      "Padc.d",
+      "Rhi.a",
+      "Rhi.b",
+      "Rhi.c",
+      "Rhi.d",
+      "Rhi.e",
+      "Rhi.f",
+      "Rppd.a",
+      "Rppd.b",
+      "Rppd.c",
+      "Rppd.d",
+      "Rppd.e",
+      "Rsil.a",
+      "Rsil.b",
+      "Rsil.c",
+      "Rsil.d",
+      "Rsil.e",
+      "Rsil.f",
+      "Sal.a",
+      "Sal.b",
+      "Sal.c",
+      "Sal.d",
+      "Sal.e",
+      "Sdiod.a",
+      "Seal.a_Activ",
+      "Seal.a_Metal1",
+      "Seal.a_Metal2",
+      "Seal.a_Metal3",
+      "Seal.a_Metal4",
+      "Seal.a_Metal5",
+      "Seal.a_TopMetal1",
+      "Seal.a_TopMetal2",
+      "Seal.a_pSD",
+      "Seal.c",
+      "Seal.c1.Via1",
+      "Seal.c1.Via2",
+      "Seal.c1.Via3",
+      "Seal.c1.Via4",
+      "Seal.c2",
+      "Seal.c3",
+      "Seal.d.Cont",
+      "Seal.d.TopVia1",
+      "Seal.d.TopVia2",
+      "Seal.d.Via1",
+      "Seal.d.Via2",
+      "Seal.d.Via3",
+      "Seal.d.Via4",
+      "Seal.e",
+      "Seal.f.Activ",
+      "Seal.f.Metal1",
+      "Seal.f.Metal2",
+      "Seal.f.Metal3",
+      "Seal.f.Metal4",
+      "Seal.f.Metal5",
+      "Seal.f.TopMetal1",
+      "Seal.f.TopMetal2",
+      "Seal.f.pSD",
+      "Slt.a.M1",
+      "Slt.a.M2",
+      "Slt.a.M3",
+      "Slt.a.M4",
+      "Slt.a.M5",
+      "Slt.a.TM1",
+      "Slt.a.TM2",
+      "Slt.b.M1",
+      "Slt.b.M2",
+      "Slt.b.M3",
+      "Slt.b.M4",
+      "Slt.b.M5",
+      "Slt.b.TM1",
+      "Slt.b.TM2",
+      "Slt.c.M1",
+      "Slt.c.M2",
+      "Slt.c.M3",
+      "Slt.c.M4",
+      "Slt.c.M5",
+      "Slt.c.TM1",
+      "Slt.c.TM2",
+      "Slt.e.M1",
+      "Slt.e.M2",
+      "Slt.e.M3",
+      "Slt.e.M4",
+      "Slt.e.M5",
+      "Slt.e.TM1",
+      "Slt.e.TM2",
+      "Slt.f.M1",
+      "Slt.f.M2",
+      "Slt.f.M3",
+      "Slt.f.M4",
+      "Slt.f.M5",
+      "Slt.f.TM1",
+      "Slt.f.TM2",
+      "Slt.g.M5",
+      "Slt.g.TM1",
+      "Slt.h1",
+      "Slt.h2.M2",
+      "Slt.h2.M3",
+      "Slt.h2.M4",
+      "Slt.h2.M5",
+      "Slt.h3",
+      "Slt.h4",
+      "TGO.a",
+      "TGO.b",
+      "TGO.c",
+      "TGO.d",
+      "TGO.e",
+      "TM1Fil.a",
+      "TM1Fil.b",
+      "TM1Fil.d",
+      "TM2Fil.a",
+      "TM2Fil.b",
+      "TM2Fil.d",
+      "V1.b1",
+      "V1.c1",
+      "V2.b1",
+      "V2.c1",
+      "V3.b1",
+      "V3.c1",
+      "V4.b1",
+      "V4.c1",
+      "nSDB.a",
+      "nSDB.b",
+      "nSDB.c",
+      "nSDB.e",
+      "nmosi.b",
+      "nmosi.c",
+      "nmosi.d",
+      "nmosi.f",
+      "nmosi.g",
+      "npn13G2.a",
+      "npn13G2L.a",
+      "npn13G2L.b",
+      "npn13G2V.a",
+      "npn13G2V.b",
+      "npnG2.b",
+      "npnG2.c",
+      "npnG2.d.NWell",
+      "npnG2.d.N_Activ",
+      "npnG2.d.PWell_block",
+      "npnG2.d.nBuLay",
+      "npnG2.d.nSD_block",
+      "npnG2.d1",
+      "npnG2.d2",
+      "npnG2.e",
+      "pSD.a",
+      "pSD.b",
+      "pSD.c",
+      "pSD.d",
+      "pSD.d1",
+      "pSD.e",
+      "pSD.f",
+      "pSD.g",
+      "pSD.i",
+      "pSD.i1",
+      "pSD.j",
+      "pSD.j1",
+      "pSD.k",
+      "pSD.l",
+      "pSD.m",
+      "pSD.n"
+    ],
+    "rules_checked": [
+      "AFil.a",
+      "AFil.a1",
+      "AFil.b",
+      "AFil.i",
+      "Act.c",
+      "Act.d",
+      "Act.e",
+      "Cnt.b1",
+      "Cnt.f",
+      "Cnt.g",
+      "Cnt.h",
+      "Cnt.j",
+      "CntB.a",
+      "CntB.a1",
+      "CntB.b",
+      "CntB.b2",
+      "CntB.c",
+      "CntB.d",
+      "CntB.e",
+      "CntB.f",
+      "CntB.g",
+      "CntB.g1",
+      "CntB.g2",
+      "CntB.h",
+      "CntB.j",
+      "EXTB.a",
+      "EXTB.b",
+      "EXTB.c",
+      "GFil.a",
+      "GFil.b",
+      "GFil.c",
+      "GFil.f",
+      "GFil.j",
+      "Gat.a3",
+      "Gat.a4",
+      "Gat.b1",
+      "Gat.c",
+      "Gat.e",
+      "Gat.f",
+      "LBE.b2",
+      "LBE.e.Passiv",
+      "LBE.e.dfPad",
+      "LBE.f",
+      "LU.a",
+      "LU.c",
+      "LU.c1",
+      "LU.d",
+      "LU.d1",
+      "M1.c",
+      "M1.c1",
+      "M1.d",
+      "M1Fil.a1",
+      "M1Fil.b",
+      "M1Fil.d",
+      "M2.c",
+      "M2.c1",
+      "M2.d",
+      "M2Fil.a1",
+      "M2Fil.b",
+      "M2Fil.d",
+      "M3.c",
+      "M3.c1",
+      "M3.d",
+      "M3Fil.a1",
+      "M3Fil.b",
+      "M3Fil.d",
+      "M4.c",
+      "M4.c1",
+      "M4.d",
+      "M4Fil.a1",
+      "M4Fil.b",
+      "M4Fil.d",
+      "M5.c",
+      "M5.c1",
+      "M5.d",
+      "M5Fil.a1",
+      "M5Fil.b",
+      "M5Fil.d",
+      "MIM.a",
+      "MIM.b",
+      "MIM.e",
+      "MIM.f",
+      "MIM.g",
+      "MIM.h",
+      "NBL.a",
+      "NBLB.a",
+      "NBLB.b",
+      "NBLB.c",
+      "NBLB.d",
+      "NW.a",
+      "NW.c",
+      "NW.c1",
+      "NW.c1.dig",
+      "NW.d",
+      "NW.d1",
+      "NW.d1.dig",
+      "NW.e",
+      "NW.e1",
+      "NW.e1.dig",
+      "NW.f",
+      "PWB.a",
+      "PWB.b",
+      "PWB.c",
+      "Pad.a1",
+      "Pad.aR",
+      "Pad.bR",
+      "Pad.d",
+      "Pad.d1R",
+      "Pad.dR",
+      "Pad.gR",
+      "Pad.jR",
+      "Pad.kR",
+      "Padc.d",
+      "Rhi.a",
+      "Rhi.b",
+      "Rhi.c",
+      "Rhi.d",
+      "Rhi.e",
+      "Rhi.f",
+      "Rppd.a",
+      "Rppd.b",
+      "Rppd.c",
+      "Rppd.d",
+      "Rppd.e",
+      "Rsil.a",
+      "Rsil.b",
+      "Rsil.c",
+      "Rsil.d",
+      "Rsil.e",
+      "Rsil.f",
+      "Sal.a",
+      "Sal.b",
+      "Sal.c",
+      "Sal.d",
+      "Sal.e",
+      "Sdiod.a",
+      "Seal.a_Activ",
+      "Seal.a_Metal1",
+      "Seal.a_Metal2",
+      "Seal.a_Metal3",
+      "Seal.a_Metal4",
+      "Seal.a_Metal5",
+      "Seal.a_TopMetal1",
+      "Seal.a_TopMetal2",
+      "Seal.a_pSD",
+      "Seal.c",
+      "Seal.c1.Via1",
+      "Seal.c1.Via2",
+      "Seal.c1.Via3",
+      "Seal.c1.Via4",
+      "Seal.c2",
+      "Seal.c3",
+      "Seal.d.Cont",
+      "Seal.d.TopVia1",
+      "Seal.d.TopVia2",
+      "Seal.d.Via1",
+      "Seal.d.Via2",
+      "Seal.d.Via3",
+      "Seal.d.Via4",
+      "Seal.e",
+      "Seal.f.Activ",
+      "Seal.f.Metal1",
+      "Seal.f.Metal2",
+      "Seal.f.Metal3",
+      "Seal.f.Metal4",
+      "Seal.f.Metal5",
+      "Seal.f.TopMetal1",
+      "Seal.f.TopMetal2",
+      "Seal.f.pSD",
+      "Slt.a.M1",
+      "Slt.a.M2",
+      "Slt.a.M3",
+      "Slt.a.M4",
+      "Slt.a.M5",
+      "Slt.a.TM1",
+      "Slt.a.TM2",
+      "Slt.b.M1",
+      "Slt.b.M2",
+      "Slt.b.M3",
+      "Slt.b.M4",
+      "Slt.b.M5",
+      "Slt.b.TM1",
+      "Slt.b.TM2",
+      "Slt.c.M1",
+      "Slt.c.M2",
+      "Slt.c.M3",
+      "Slt.c.M4",
+      "Slt.c.M5",
+      "Slt.c.TM1",
+      "Slt.c.TM2",
+      "Slt.e.M1",
+      "Slt.e.M2",
+      "Slt.e.M3",
+      "Slt.e.M4",
+      "Slt.e.M5",
+      "Slt.e.TM1",
+      "Slt.e.TM2",
+      "Slt.f.M1",
+      "Slt.f.M2",
+      "Slt.f.M3",
+      "Slt.f.M4",
+      "Slt.f.M5",
+      "Slt.f.TM1",
+      "Slt.f.TM2",
+      "Slt.g.M5",
+      "Slt.g.TM1",
+      "Slt.h1",
+      "Slt.h2.M2",
+      "Slt.h2.M3",
+      "Slt.h2.M4",
+      "Slt.h2.M5",
+      "Slt.h3",
+      "Slt.h4",
+      "TGO.a",
+      "TGO.b",
+      "TGO.c",
+      "TGO.d",
+      "TGO.e",
+      "TM1Fil.a",
+      "TM1Fil.b",
+      "TM1Fil.d",
+      "TM2Fil.a",
+      "TM2Fil.b",
+      "TM2Fil.d",
+      "V1.b1",
+      "V1.c1",
+      "V2.b1",
+      "V2.c1",
+      "V3.b1",
+      "V3.c1",
+      "V4.b1",
+      "V4.c1",
+      "nSDB.a",
+      "nSDB.b",
+      "nSDB.c",
+      "nSDB.e",
+      "nmosi.b",
+      "nmosi.c",
+      "nmosi.d",
+      "nmosi.f",
+      "nmosi.g",
+      "npn13G2.a",
+      "npn13G2L.a",
+      "npn13G2L.b",
+      "npn13G2V.a",
+      "npn13G2V.b",
+      "npnG2.b",
+      "npnG2.c",
+      "npnG2.d.NWell",
+      "npnG2.d.N_Activ",
+      "npnG2.d.PWell_block",
+      "npnG2.d.nBuLay",
+      "npnG2.d.nSD_block",
+      "npnG2.d1",
+      "npnG2.d2",
+      "npnG2.e",
+      "pSD.a",
+      "pSD.b",
+      "pSD.c",
+      "pSD.d",
+      "pSD.d1",
+      "pSD.e",
+      "pSD.f",
+      "pSD.g",
+      "pSD.i",
+      "pSD.i1",
+      "pSD.j",
+      "pSD.j1",
+      "pSD.k",
+      "pSD.l",
+      "pSD.m",
+      "pSD.n"
+    ],
+    "layers_in_stream_without_rules": [],
+    "rules_skipped": [],
+    "voltage_domain_warnings": [],
+    "unchecked_rules": [],
+    "deck_scope": [],
+    "unmodeled_rules": [],
+    "isolation_only_rules": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "AFil.a",
+      "AFil.a1",
+      "AFil.b",
+      "AFil.i",
+      "Act.c",
+      "Act.d",
+      "Act.e",
+      "Cnt.b1",
+      "Cnt.f",
+      "Cnt.g",
+      "Cnt.h",
+      "Cnt.j",
+      "CntB.a",
+      "CntB.a1",
+      "CntB.b",
+      "CntB.b2",
+      "CntB.c",
+      "CntB.d",
+      "CntB.e",
+      "CntB.f",
+      "CntB.g",
+      "CntB.g1",
+      "CntB.g2",
+      "CntB.h",
+      "CntB.j",
+      "EXTB.a",
+      "EXTB.b",
+      "EXTB.c",
+      "GFil.a",
+      "GFil.b",
+      "GFil.c",
+      "GFil.f",
+      "GFil.j",
+      "Gat.a3",
+      "Gat.a4",
+      "Gat.b1",
+      "Gat.c",
+      "Gat.e",
+      "Gat.f",
+      "LBE.b2",
+      "LBE.e.Passiv",
+      "LBE.e.dfPad",
+      "LBE.f",
+      "LU.a",
+      "LU.c",
+      "LU.c1",
+      "LU.d",
+      "LU.d1",
+      "M1.c",
+      "M1.c1",
+      "M1.d",
+      "M1Fil.a1",
+      "M1Fil.b",
+      "M1Fil.d",
+      "M2.c",
+      "M2.c1",
+      "M2.d",
+      "M2Fil.a1",
+      "M2Fil.b",
+      "M2Fil.d",
+      "M3.c",
+      "M3.c1",
+      "M3.d",
+      "M3Fil.a1",
+      "M3Fil.b",
+      "M3Fil.d",
+      "M4.c",
+      "M4.c1",
+      "M4.d",
+      "M4Fil.a1",
+      "M4Fil.b",
+      "M4Fil.d",
+      "M5.c",
+      "M5.c1",
+      "M5.d",
+      "M5Fil.a1",
+      "M5Fil.b",
+      "M5Fil.d",
+      "MIM.a",
+      "MIM.b",
+      "MIM.e",
+      "MIM.f",
+      "MIM.g",
+      "MIM.h",
+      "NBL.a",
+      "NBLB.a",
+      "NBLB.b",
+      "NBLB.c",
+      "NBLB.d",
+      "NW.a",
+      "NW.c",
+      "NW.c1",
+      "NW.c1.dig",
+      "NW.d",
+      "NW.d1",
+      "NW.d1.dig",
+      "NW.e",
+      "NW.e1",
+      "NW.e1.dig",
+      "NW.f",
+      "PWB.a",
+      "PWB.b",
+      "PWB.c",
+      "Pad.a1",
+      "Pad.aR",
+      "Pad.bR",
+      "Pad.d",
+      "Pad.d1R",
+      "Pad.dR",
+      "Pad.gR",
+      "Pad.jR",
+      "Pad.kR",
+      "Padc.d",
+      "Rhi.a",
+      "Rhi.b",
+      "Rhi.c",
+      "Rhi.d",
+      "Rhi.e",
+      "Rhi.f",
+      "Rppd.a",
+      "Rppd.b",
+      "Rppd.c",
+      "Rppd.d",
+      "Rppd.e",
+      "Rsil.a",
+      "Rsil.b",
+      "Rsil.c",
+      "Rsil.d",
+      "Rsil.e",
+      "Rsil.f",
+      "Sal.a",
+      "Sal.b",
+      "Sal.c",
+      "Sal.d",
+      "Sal.e",
+      "Sdiod.a",
+      "Seal.a_Activ",
+      "Seal.a_Metal1",
+      "Seal.a_Metal2",
+      "Seal.a_Metal3",
+      "Seal.a_Metal4",
+      "Seal.a_Metal5",
+      "Seal.a_TopMetal1",
+      "Seal.a_TopMetal2",
+      "Seal.a_pSD",
+      "Seal.c",
+      "Seal.c1.Via1",
+      "Seal.c1.Via2",
+      "Seal.c1.Via3",
+      "Seal.c1.Via4",
+      "Seal.c2",
+      "Seal.c3",
+      "Seal.d.Cont",
+      "Seal.d.TopVia1",
+      "Seal.d.TopVia2",
+      "Seal.d.Via1",
+      "Seal.d.Via2",
+      "Seal.d.Via3",
+      "Seal.d.Via4",
+      "Seal.e",
+      "Seal.f.Activ",
+      "Seal.f.Metal1",
+      "Seal.f.Metal2",
+      "Seal.f.Metal3",
+      "Seal.f.Metal4",
+      "Seal.f.Metal5",
+      "Seal.f.TopMetal1",
+      "Seal.f.TopMetal2",
+      "Seal.f.pSD",
+      "Slt.a.M1",
+      "Slt.a.M2",
+      "Slt.a.M3",
+      "Slt.a.M4",
+      "Slt.a.M5",
+      "Slt.a.TM1",
+      "Slt.a.TM2",
+      "Slt.b.M1",
+      "Slt.b.M2",
+      "Slt.b.M3",
+      "Slt.b.M4",
+      "Slt.b.M5",
+      "Slt.b.TM1",
+      "Slt.b.TM2",
+      "Slt.c.M1",
+      "Slt.c.M2",
+      "Slt.c.M3",
+      "Slt.c.M4",
+      "Slt.c.M5",
+      "Slt.c.TM1",
+      "Slt.c.TM2",
+      "Slt.e.M1",
+      "Slt.e.M2",
+      "Slt.e.M3",
+      "Slt.e.M4",
+      "Slt.e.M5",
+      "Slt.e.TM1",
+      "Slt.e.TM2",
+      "Slt.f.M1",
+      "Slt.f.M2",
+      "Slt.f.M3",
+      "Slt.f.M4",
+      "Slt.f.M5",
+      "Slt.f.TM1",
+      "Slt.f.TM2",
+      "Slt.g.M5",
+      "Slt.g.TM1",
+      "Slt.h1",
+      "Slt.h2.M2",
+      "Slt.h2.M3",
+      "Slt.h2.M4",
+      "Slt.h2.M5",
+      "Slt.h3",
+      "Slt.h4",
+      "TGO.a",
+      "TGO.b",
+      "TGO.c",
+      "TGO.d",
+      "TGO.e",
+      "TM1Fil.a",
+      "TM1Fil.b",
+      "TM1Fil.d",
+      "TM2Fil.a",
+      "TM2Fil.b",
+      "TM2Fil.d",
+      "V1.b1",
+      "V1.c1",
+      "V2.b1",
+      "V2.c1",
+      "V3.b1",
+      "V3.c1",
+      "V4.b1",
+      "V4.c1",
+      "nSDB.a",
+      "nSDB.b",
+      "nSDB.c",
+      "nSDB.e",
+      "nmosi.b",
+      "nmosi.c",
+      "nmosi.d",
+      "nmosi.f",
+      "nmosi.g",
+      "npn13G2.a",
+      "npn13G2L.a",
+      "npn13G2L.b",
+      "npn13G2V.a",
+      "npn13G2V.b",
+      "npnG2.b",
+      "npnG2.c",
+      "npnG2.d.NWell",
+      "npnG2.d.N_Activ",
+      "npnG2.d.PWell_block",
+      "npnG2.d.nBuLay",
+      "npnG2.d.nSD_block",
+      "npnG2.d1",
+      "npnG2.d2",
+      "npnG2.e",
+      "pSD.a",
+      "pSD.b",
+      "pSD.c",
+      "pSD.d",
+      "pSD.d1",
+      "pSD.e",
+      "pSD.f",
+      "pSD.g",
+      "pSD.i",
+      "pSD.i1",
+      "pSD.j",
+      "pSD.j1",
+      "pSD.k",
+      "pSD.l",
+      "pSD.m",
+      "pSD.n"
+    ],
+    "skipped": [],
+    "inapplicable": [],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "violations_truncated": true,
+  "violations_serialized": 200,
+  "violations": [
+    {
+      "rule": "Act.d",
+      "description": "Min. Activ area (\u00b5m\u00b2) = 0.122",
+      "check": "external",
+      "layer": "Act.d",
+      "cell": "sg13_lv_nmos_w0p3_l0p13",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 1370,
+        "bottom": 0,
+        "right": 1670,
+        "top": 300
+      },
+      "polygon": [
+        [
+          1370,
+          0
+        ],
+        [
+          1370,
+          300
+        ],
+        [
+          1670,
+          300
+        ],
+        [
+          1670,
+          0
+        ]
+      ]
+    },
+    {
+      "rule": "Act.d",
+      "description": "Min. Activ area (\u00b5m\u00b2) = 0.122",
+      "check": "external",
+      "layer": "Act.d",
+      "cell": "sg13_lv_nmos_w0p5_l0p13",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 1370,
+        "bottom": 100,
+        "right": 1670,
+        "top": 400
+      },
+      "polygon": [
+        [
+          1370,
+          100
+        ],
+        [
+          1370,
+          400
+        ],
+        [
+          1670,
+          400
+        ],
+        [
+          1670,
+          100
+        ]
+      ]
+    },
+    {
+      "rule": "Act.d",
+      "description": "Min. Activ area (\u00b5m\u00b2) = 0.122",
+      "check": "external",
+      "layer": "Act.d",
+      "cell": "sg13_lv_nmos_w1_l0p13",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 1370,
+        "bottom": 350,
+        "right": 1670,
+        "top": 650
+      },
+      "polygon": [
+        [
+          1370,
+          350
+        ],
+        [
+          1370,
+          650
+        ],
+        [
+          1670,
+          650
+        ],
+        [
+          1670,
+          350
+        ]
+      ]
+    },
+    {
+      "rule": "Act.d",
+      "description": "Min. Activ area (\u00b5m\u00b2) = 0.122",
+      "check": "external",
+      "layer": "Act.d",
+      "cell": "sg13_lv_nmos_w1p5_l0p13",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 1370,
+        "bottom": 600,
+        "right": 1670,
+        "top": 900
+      },
+      "polygon": [
+        [
+          1370,
+          600
+        ],
+        [
+          1370,
+          900
+        ],
+        [
+          1670,
+          900
+        ],
+        [
+          1670,
+          600
+        ]
+      ]
+    },
+    {
+      "rule": "Act.d",
+      "description": "Min. Activ area (\u00b5m\u00b2) = 0.122",
+      "check": "external",
+      "layer": "Act.d",
+      "cell": "sg13_lv_nmos_w2_l0p13",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 1370,
+        "bottom": 850,
+        "right": 1670,
+        "top": 1150
+      },
+      "polygon": [
+        [
+          1370,
+          850
+        ],
+        [
+          1370,
+          1150
+        ],
+        [
+          1670,
+          1150
+        ],
+        [
+          1670,
+          850
+        ]
+      ]
+    },
+    {
+      "rule": "Act.d",
+      "description": "Min. Activ area (\u00b5m\u00b2) = 0.122",
+      "check": "external",
+      "layer": "Act.d",
+      "cell": "sg13_lv_nmos_w3_l0p13",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 1370,
+        "bottom": 1350,
+        "right": 1670,
+        "top": 1650
+      },
+      "polygon": [
+        [
+          1370,
+          1350
+        ],
+        [
+          1370,
+          1650
+        ],
+        [
+          1670,
+          1650
+        ],
+        [
+          1670,
+          1350
+        ]
+      ]
+    },
+    {
+      "rule": "Act.d",
+      "description": "Min. Activ area (\u00b5m\u00b2) = 0.122",
+      "check": "external",
+      "layer": "Act.d",
+      "cell": "sg13_lv_pmos_w0p3_l0p13",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 1370,
+        "bottom": 0,
+        "right": 1670,
+        "top": 300
+      },
+      "polygon": [
+        [
+          1370,
+          0
+        ],
+        [
+          1370,
+          300
+        ],
+        [
+          1670,
+          300
+        ],
+        [
+          1670,
+          0
+        ]
+      ]
+    },
+    {
+      "rule": "Act.d",
+      "description": "Min. Activ area (\u00b5m\u00b2) = 0.122",
+      "check": "external",
+      "layer": "Act.d",
+      "cell": "sg13_lv_pmos_w0p5_l0p13",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 1370,
+        "bottom": 100,
+        "right": 1670,
+        "top": 400
+      },
+      "polygon": [
+        [
+          1370,
+          100
+        ],
+        [
+          1370,
+          400
+        ],
+        [
+          1670,
+          400
+        ],
+        [
+          1670,
+          100
+        ]
+      ]
+    },
+    {
+      "rule": "Act.d",
+      "description": "Min. Activ area (\u00b5m\u00b2) = 0.122",
+      "check": "external",
+      "layer": "Act.d",
+      "cell": "sg13_lv_pmos_w1_l0p13",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 1370,
+        "bottom": 350,
+        "right": 1670,
+        "top": 650
+      },
+      "polygon": [
+        [
+          1370,
+          350
+        ],
+        [
+          1370,
+          650
+        ],
+        [
+          1670,
+          650
+        ],
+        [
+          1670,
+          350
+        ]
+      ]
+    },
+    {
+      "rule": "Act.d",
+      "description": "Min. Activ area (\u00b5m\u00b2) = 0.122",
+      "check": "external",
+      "layer": "Act.d",
+      "cell": "sg13_lv_pmos_w2_l0p13",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 1370,
+        "bottom": 850,
+        "right": 1670,
+        "top": 1150
+      },
+      "polygon": [
+        [
+          1370,
+          850
+        ],
+        [
+          1370,
+          1150
+        ],
+        [
+          1670,
+          1150
+        ],
+        [
+          1670,
+          850
+        ]
+      ]
+    },
+    {
+      "rule": "Act.d",
+      "description": "Min. Activ area (\u00b5m\u00b2) = 0.122",
+      "check": "external",
+      "layer": "Act.d",
+      "cell": "sg13_lv_pmos_w4_l0p13",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 1370,
+        "bottom": 1850,
+        "right": 1670,
+        "top": 2150
+      },
+      "polygon": [
+        [
+          1370,
+          1850
+        ],
+        [
+          1370,
+          2150
+        ],
+        [
+          1670,
+          2150
+        ],
+        [
+          1670,
+          1850
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "column_mux",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 315,
+        "bottom": 2380,
+        "right": 575,
+        "top": 2640
+      },
+      "polygon": [
+        [
+          315,
+          2380
+        ],
+        [
+          315,
+          2640
+        ],
+        [
+          575,
+          2640
+        ],
+        [
+          575,
+          2380
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "column_mux",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 315,
+        "bottom": 5820,
+        "right": 575,
+        "top": 6080
+      },
+      "polygon": [
+        [
+          315,
+          5820
+        ],
+        [
+          315,
+          6080
+        ],
+        [
+          575,
+          6080
+        ],
+        [
+          575,
+          5820
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "column_mux",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 315,
+        "bottom": 9260,
+        "right": 575,
+        "top": 9520
+      },
+      "polygon": [
+        [
+          315,
+          9260
+        ],
+        [
+          315,
+          9520
+        ],
+        [
+          575,
+          9520
+        ],
+        [
+          575,
+          9260
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "column_mux",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 315,
+        "bottom": 12700,
+        "right": 575,
+        "top": 12960
+      },
+      "polygon": [
+        [
+          315,
+          12700
+        ],
+        [
+          315,
+          12960
+        ],
+        [
+          575,
+          12960
+        ],
+        [
+          575,
+          12700
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "column_mux",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 1375,
+        "bottom": 1035,
+        "right": 1665,
+        "top": 1325
+      },
+      "polygon": [
+        [
+          1375,
+          1035
+        ],
+        [
+          1375,
+          1325
+        ],
+        [
+          1665,
+          1325
+        ],
+        [
+          1665,
+          1035
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "column_mux",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 1375,
+        "bottom": 4475,
+        "right": 1665,
+        "top": 4765
+      },
+      "polygon": [
+        [
+          1375,
+          4475
+        ],
+        [
+          1375,
+          4765
+        ],
+        [
+          1665,
+          4765
+        ],
+        [
+          1665,
+          4475
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "column_mux",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 1375,
+        "bottom": 7915,
+        "right": 1665,
+        "top": 8205
+      },
+      "polygon": [
+        [
+          1375,
+          7915
+        ],
+        [
+          1375,
+          8205
+        ],
+        [
+          1665,
+          8205
+        ],
+        [
+          1665,
+          7915
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "column_mux",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 1375,
+        "bottom": 11355,
+        "right": 1665,
+        "top": 11645
+      },
+      "polygon": [
+        [
+          1375,
+          11355
+        ],
+        [
+          1375,
+          11645
+        ],
+        [
+          1665,
+          11645
+        ],
+        [
+          1665,
+          11355
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "column_mux",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3125,
+        "bottom": 2510,
+        "right": 3385,
+        "top": 2770
+      },
+      "polygon": [
+        [
+          3125,
+          2510
+        ],
+        [
+          3125,
+          2770
+        ],
+        [
+          3385,
+          2770
+        ],
+        [
+          3385,
+          2510
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "column_mux",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3125,
+        "bottom": 5950,
+        "right": 3385,
+        "top": 6210
+      },
+      "polygon": [
+        [
+          3125,
+          5950
+        ],
+        [
+          3125,
+          6210
+        ],
+        [
+          3385,
+          6210
+        ],
+        [
+          3385,
+          5950
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "column_mux",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3125,
+        "bottom": 9390,
+        "right": 3385,
+        "top": 9650
+      },
+      "polygon": [
+        [
+          3125,
+          9390
+        ],
+        [
+          3125,
+          9650
+        ],
+        [
+          3385,
+          9650
+        ],
+        [
+          3385,
+          9390
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "column_mux",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3125,
+        "bottom": 12830,
+        "right": 3385,
+        "top": 13090
+      },
+      "polygon": [
+        [
+          3125,
+          12830
+        ],
+        [
+          3125,
+          13090
+        ],
+        [
+          3385,
+          13090
+        ],
+        [
+          3385,
+          12830
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "column_mux",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 4185,
+        "bottom": 1165,
+        "right": 4475,
+        "top": 1455
+      },
+      "polygon": [
+        [
+          4185,
+          1165
+        ],
+        [
+          4185,
+          1455
+        ],
+        [
+          4475,
+          1455
+        ],
+        [
+          4475,
+          1165
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "column_mux",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 4185,
+        "bottom": 4605,
+        "right": 4475,
+        "top": 4895
+      },
+      "polygon": [
+        [
+          4185,
+          4605
+        ],
+        [
+          4185,
+          4895
+        ],
+        [
+          4475,
+          4895
+        ],
+        [
+          4475,
+          4605
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "column_mux",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 4185,
+        "bottom": 8045,
+        "right": 4475,
+        "top": 8335
+      },
+      "polygon": [
+        [
+          4185,
+          8045
+        ],
+        [
+          4185,
+          8335
+        ],
+        [
+          4475,
+          8335
+        ],
+        [
+          4475,
+          8045
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "column_mux",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 4185,
+        "bottom": 11485,
+        "right": 4475,
+        "top": 11775
+      },
+      "polygon": [
+        [
+          4185,
+          11485
+        ],
+        [
+          4185,
+          11775
+        ],
+        [
+          4475,
+          11775
+        ],
+        [
+          4475,
+          11485
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "dlatch",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 45,
+        "bottom": 9170,
+        "right": 255,
+        "top": 9430
+      },
+      "polygon": [
+        [
+          50,
+          9170
+        ],
+        [
+          50,
+          9195
+        ],
+        [
+          45,
+          9195
+        ],
+        [
+          45,
+          9405
+        ],
+        [
+          50,
+          9405
+        ],
+        [
+          50,
+          9430
+        ],
+        [
+          250,
+          9430
+        ],
+        [
+          250,
+          9405
+        ],
+        [
+          255,
+          9405
+        ],
+        [
+          255,
+          9195
+        ],
+        [
+          250,
+          9195
+        ],
+        [
+          250,
+          9170
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "dlatch",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 315,
+        "bottom": 1380,
+        "right": 575,
+        "top": 1640
+      },
+      "polygon": [
+        [
+          315,
+          1380
+        ],
+        [
+          315,
+          1640
+        ],
+        [
+          575,
+          1640
+        ],
+        [
+          575,
+          1380
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "dlatch",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 315,
+        "bottom": 9650,
+        "right": 575,
+        "top": 9910
+      },
+      "polygon": [
+        [
+          315,
+          9650
+        ],
+        [
+          315,
+          9910
+        ],
+        [
+          575,
+          9910
+        ],
+        [
+          575,
+          9650
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "dlatch",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 625,
+        "bottom": 4500,
+        "right": 885,
+        "top": 4760
+      },
+      "polygon": [
+        [
+          625,
+          4500
+        ],
+        [
+          625,
+          4760
+        ],
+        [
+          885,
+          4760
+        ],
+        [
+          885,
+          4500
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "dlatch",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 625,
+        "bottom": 7490,
+        "right": 885,
+        "top": 7750
+      },
+      "polygon": [
+        [
+          625,
+          7490
+        ],
+        [
+          625,
+          7750
+        ],
+        [
+          885,
+          7750
+        ],
+        [
+          885,
+          7490
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "dlatch",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 640,
+        "bottom": 9170,
+        "right": 855,
+        "top": 9430
+      },
+      "polygon": [
+        [
+          640,
+          9170
+        ],
+        [
+          640,
+          9430
+        ],
+        [
+          840,
+          9430
+        ],
+        [
+          840,
+          9405
+        ],
+        [
+          855,
+          9405
+        ],
+        [
+          855,
+          9195
+        ],
+        [
+          840,
+          9195
+        ],
+        [
+          840,
+          9170
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "dlatch",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 1375,
+        "bottom": 535,
+        "right": 1665,
+        "top": 825
+      },
+      "polygon": [
+        [
+          1375,
+          535
+        ],
+        [
+          1375,
+          825
+        ],
+        [
+          1665,
+          825
+        ],
+        [
+          1665,
+          535
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "dlatch",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3395,
+        "bottom": 9300,
+        "right": 3610,
+        "top": 9560
+      },
+      "polygon": [
+        [
+          3410,
+          9300
+        ],
+        [
+          3410,
+          9345
+        ],
+        [
+          3395,
+          9345
+        ],
+        [
+          3395,
+          9555
+        ],
+        [
+          3410,
+          9555
+        ],
+        [
+          3410,
+          9560
+        ],
+        [
+          3610,
+          9560
+        ],
+        [
+          3610,
+          9300
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "dlatch",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3445,
+        "bottom": 3290,
+        "right": 3670,
+        "top": 3550
+      },
+      "polygon": [
+        [
+          3470,
+          3290
+        ],
+        [
+          3470,
+          3295
+        ],
+        [
+          3445,
+          3295
+        ],
+        [
+          3445,
+          3505
+        ],
+        [
+          3470,
+          3505
+        ],
+        [
+          3470,
+          3550
+        ],
+        [
+          3670,
+          3550
+        ],
+        [
+          3670,
+          3290
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "dlatch",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3445,
+        "bottom": 6280,
+        "right": 3670,
+        "top": 6540
+      },
+      "polygon": [
+        [
+          3470,
+          6280
+        ],
+        [
+          3470,
+          6295
+        ],
+        [
+          3445,
+          6295
+        ],
+        [
+          3445,
+          6505
+        ],
+        [
+          3470,
+          6505
+        ],
+        [
+          3470,
+          6540
+        ],
+        [
+          3670,
+          6540
+        ],
+        [
+          3670,
+          6280
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "dlatch",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3675,
+        "bottom": 1510,
+        "right": 3935,
+        "top": 1770
+      },
+      "polygon": [
+        [
+          3675,
+          1510
+        ],
+        [
+          3675,
+          1770
+        ],
+        [
+          3935,
+          1770
+        ],
+        [
+          3935,
+          1510
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "dlatch",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3675,
+        "bottom": 9780,
+        "right": 3935,
+        "top": 10040
+      },
+      "polygon": [
+        [
+          3675,
+          9780
+        ],
+        [
+          3675,
+          10040
+        ],
+        [
+          3935,
+          10040
+        ],
+        [
+          3935,
+          9780
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "dlatch",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3735,
+        "bottom": 3870,
+        "right": 3995,
+        "top": 4130
+      },
+      "polygon": [
+        [
+          3735,
+          3870
+        ],
+        [
+          3735,
+          4130
+        ],
+        [
+          3995,
+          4130
+        ],
+        [
+          3995,
+          3870
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "dlatch",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3735,
+        "bottom": 6860,
+        "right": 3995,
+        "top": 7120
+      },
+      "polygon": [
+        [
+          3735,
+          6860
+        ],
+        [
+          3735,
+          7120
+        ],
+        [
+          3995,
+          7120
+        ],
+        [
+          3995,
+          6860
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "dlatch",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3995,
+        "bottom": 9300,
+        "right": 4205,
+        "top": 9560
+      },
+      "polygon": [
+        [
+          4000,
+          9300
+        ],
+        [
+          4000,
+          9345
+        ],
+        [
+          3995,
+          9345
+        ],
+        [
+          3995,
+          9555
+        ],
+        [
+          4000,
+          9555
+        ],
+        [
+          4000,
+          9560
+        ],
+        [
+          4200,
+          9560
+        ],
+        [
+          4200,
+          9555
+        ],
+        [
+          4205,
+          9555
+        ],
+        [
+          4205,
+          9345
+        ],
+        [
+          4200,
+          9345
+        ],
+        [
+          4200,
+          9300
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "dlatch",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 4735,
+        "bottom": 665,
+        "right": 5025,
+        "top": 955
+      },
+      "polygon": [
+        [
+          4735,
+          665
+        ],
+        [
+          4735,
+          955
+        ],
+        [
+          5025,
+          955
+        ],
+        [
+          5025,
+          665
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "inv",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 45,
+        "bottom": 3290,
+        "right": 255,
+        "top": 3550
+      },
+      "polygon": [
+        [
+          50,
+          3290
+        ],
+        [
+          50,
+          3295
+        ],
+        [
+          45,
+          3295
+        ],
+        [
+          45,
+          3505
+        ],
+        [
+          50,
+          3505
+        ],
+        [
+          50,
+          3550
+        ],
+        [
+          250,
+          3550
+        ],
+        [
+          250,
+          3505
+        ],
+        [
+          255,
+          3505
+        ],
+        [
+          255,
+          3295
+        ],
+        [
+          250,
+          3295
+        ],
+        [
+          250,
+          3290
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "inv",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 315,
+        "bottom": 3870,
+        "right": 575,
+        "top": 4130
+      },
+      "polygon": [
+        [
+          315,
+          3870
+        ],
+        [
+          315,
+          4130
+        ],
+        [
+          575,
+          4130
+        ],
+        [
+          575,
+          3870
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "inv",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 625,
+        "bottom": 1510,
+        "right": 885,
+        "top": 1770
+      },
+      "polygon": [
+        [
+          625,
+          1510
+        ],
+        [
+          625,
+          1770
+        ],
+        [
+          885,
+          1770
+        ],
+        [
+          885,
+          1510
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "inv_x4",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 625,
+        "bottom": 4510,
+        "right": 885,
+        "top": 4770
+      },
+      "polygon": [
+        [
+          625,
+          4510
+        ],
+        [
+          625,
+          4770
+        ],
+        [
+          885,
+          4770
+        ],
+        [
+          885,
+          4510
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "inv_x4",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3735,
+        "bottom": 2380,
+        "right": 3995,
+        "top": 2640
+      },
+      "polygon": [
+        [
+          3735,
+          2380
+        ],
+        [
+          3735,
+          2640
+        ],
+        [
+          3995,
+          2640
+        ],
+        [
+          3995,
+          2380
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 450,
+        "right": -120,
+        "top": 710
+      },
+      "polygon": [
+        [
+          -380,
+          450
+        ],
+        [
+          -380,
+          710
+        ],
+        [
+          -120,
+          710
+        ],
+        [
+          -120,
+          450
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 6500,
+        "right": -120,
+        "top": 6760
+      },
+      "polygon": [
+        [
+          -380,
+          6500
+        ],
+        [
+          -380,
+          6760
+        ],
+        [
+          -120,
+          6760
+        ],
+        [
+          -120,
+          6500
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 7660,
+        "right": -120,
+        "top": 7920
+      },
+      "polygon": [
+        [
+          -380,
+          7660
+        ],
+        [
+          -380,
+          7920
+        ],
+        [
+          -120,
+          7920
+        ],
+        [
+          -120,
+          7660
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 13710,
+        "right": -120,
+        "top": 13970
+      },
+      "polygon": [
+        [
+          -380,
+          13710
+        ],
+        [
+          -380,
+          13970
+        ],
+        [
+          -120,
+          13970
+        ],
+        [
+          -120,
+          13710
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 14870,
+        "right": -120,
+        "top": 15130
+      },
+      "polygon": [
+        [
+          -380,
+          14870
+        ],
+        [
+          -380,
+          15130
+        ],
+        [
+          -120,
+          15130
+        ],
+        [
+          -120,
+          14870
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 20920,
+        "right": -120,
+        "top": 21180
+      },
+      "polygon": [
+        [
+          -380,
+          20920
+        ],
+        [
+          -380,
+          21180
+        ],
+        [
+          -120,
+          21180
+        ],
+        [
+          -120,
+          20920
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 22080,
+        "right": -120,
+        "top": 22340
+      },
+      "polygon": [
+        [
+          -380,
+          22080
+        ],
+        [
+          -380,
+          22340
+        ],
+        [
+          -120,
+          22340
+        ],
+        [
+          -120,
+          22080
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 28130,
+        "right": -120,
+        "top": 28390
+      },
+      "polygon": [
+        [
+          -380,
+          28130
+        ],
+        [
+          -380,
+          28390
+        ],
+        [
+          -120,
+          28390
+        ],
+        [
+          -120,
+          28130
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 29290,
+        "right": -120,
+        "top": 29550
+      },
+      "polygon": [
+        [
+          -380,
+          29290
+        ],
+        [
+          -380,
+          29550
+        ],
+        [
+          -120,
+          29550
+        ],
+        [
+          -120,
+          29290
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 35340,
+        "right": -120,
+        "top": 35600
+      },
+      "polygon": [
+        [
+          -380,
+          35340
+        ],
+        [
+          -380,
+          35600
+        ],
+        [
+          -120,
+          35600
+        ],
+        [
+          -120,
+          35340
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 36500,
+        "right": -120,
+        "top": 36760
+      },
+      "polygon": [
+        [
+          -380,
+          36500
+        ],
+        [
+          -380,
+          36760
+        ],
+        [
+          -120,
+          36760
+        ],
+        [
+          -120,
+          36500
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 42550,
+        "right": -120,
+        "top": 42810
+      },
+      "polygon": [
+        [
+          -380,
+          42550
+        ],
+        [
+          -380,
+          42810
+        ],
+        [
+          -120,
+          42810
+        ],
+        [
+          -120,
+          42550
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 43710,
+        "right": -120,
+        "top": 43970
+      },
+      "polygon": [
+        [
+          -380,
+          43710
+        ],
+        [
+          -380,
+          43970
+        ],
+        [
+          -120,
+          43970
+        ],
+        [
+          -120,
+          43710
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 49760,
+        "right": -120,
+        "top": 50020
+      },
+      "polygon": [
+        [
+          -380,
+          49760
+        ],
+        [
+          -380,
+          50020
+        ],
+        [
+          -120,
+          50020
+        ],
+        [
+          -120,
+          49760
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 50920,
+        "right": -120,
+        "top": 51180
+      },
+      "polygon": [
+        [
+          -380,
+          50920
+        ],
+        [
+          -380,
+          51180
+        ],
+        [
+          -120,
+          51180
+        ],
+        [
+          -120,
+          50920
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 56970,
+        "right": -120,
+        "top": 57230
+      },
+      "polygon": [
+        [
+          -380,
+          56970
+        ],
+        [
+          -380,
+          57230
+        ],
+        [
+          -120,
+          57230
+        ],
+        [
+          -120,
+          56970
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 58130,
+        "right": -120,
+        "top": 58390
+      },
+      "polygon": [
+        [
+          -380,
+          58130
+        ],
+        [
+          -380,
+          58390
+        ],
+        [
+          -120,
+          58390
+        ],
+        [
+          -120,
+          58130
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 64180,
+        "right": -120,
+        "top": 64440
+      },
+      "polygon": [
+        [
+          -380,
+          64180
+        ],
+        [
+          -380,
+          64440
+        ],
+        [
+          -120,
+          64440
+        ],
+        [
+          -120,
+          64180
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 65340,
+        "right": -120,
+        "top": 65600
+      },
+      "polygon": [
+        [
+          -380,
+          65340
+        ],
+        [
+          -380,
+          65600
+        ],
+        [
+          -120,
+          65600
+        ],
+        [
+          -120,
+          65340
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 71390,
+        "right": -120,
+        "top": 71650
+      },
+      "polygon": [
+        [
+          -380,
+          71390
+        ],
+        [
+          -380,
+          71650
+        ],
+        [
+          -120,
+          71650
+        ],
+        [
+          -120,
+          71390
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 72550,
+        "right": -120,
+        "top": 72810
+      },
+      "polygon": [
+        [
+          -380,
+          72550
+        ],
+        [
+          -380,
+          72810
+        ],
+        [
+          -120,
+          72810
+        ],
+        [
+          -120,
+          72550
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 78600,
+        "right": -120,
+        "top": 78860
+      },
+      "polygon": [
+        [
+          -380,
+          78600
+        ],
+        [
+          -380,
+          78860
+        ],
+        [
+          -120,
+          78860
+        ],
+        [
+          -120,
+          78600
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 79760,
+        "right": -120,
+        "top": 80020
+      },
+      "polygon": [
+        [
+          -380,
+          79760
+        ],
+        [
+          -380,
+          80020
+        ],
+        [
+          -120,
+          80020
+        ],
+        [
+          -120,
+          79760
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 85810,
+        "right": -120,
+        "top": 86070
+      },
+      "polygon": [
+        [
+          -380,
+          85810
+        ],
+        [
+          -380,
+          86070
+        ],
+        [
+          -120,
+          86070
+        ],
+        [
+          -120,
+          85810
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 86970,
+        "right": -120,
+        "top": 87230
+      },
+      "polygon": [
+        [
+          -380,
+          86970
+        ],
+        [
+          -380,
+          87230
+        ],
+        [
+          -120,
+          87230
+        ],
+        [
+          -120,
+          86970
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 93020,
+        "right": -120,
+        "top": 93280
+      },
+      "polygon": [
+        [
+          -380,
+          93020
+        ],
+        [
+          -380,
+          93280
+        ],
+        [
+          -120,
+          93280
+        ],
+        [
+          -120,
+          93020
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 94180,
+        "right": -120,
+        "top": 94440
+      },
+      "polygon": [
+        [
+          -380,
+          94180
+        ],
+        [
+          -380,
+          94440
+        ],
+        [
+          -120,
+          94440
+        ],
+        [
+          -120,
+          94180
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 100230,
+        "right": -120,
+        "top": 100490
+      },
+      "polygon": [
+        [
+          -380,
+          100230
+        ],
+        [
+          -380,
+          100490
+        ],
+        [
+          -120,
+          100490
+        ],
+        [
+          -120,
+          100230
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 101390,
+        "right": -120,
+        "top": 101650
+      },
+      "polygon": [
+        [
+          -380,
+          101390
+        ],
+        [
+          -380,
+          101650
+        ],
+        [
+          -120,
+          101650
+        ],
+        [
+          -120,
+          101390
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 107440,
+        "right": -120,
+        "top": 107700
+      },
+      "polygon": [
+        [
+          -380,
+          107440
+        ],
+        [
+          -380,
+          107700
+        ],
+        [
+          -120,
+          107700
+        ],
+        [
+          -120,
+          107440
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 108600,
+        "right": -120,
+        "top": 108860
+      },
+      "polygon": [
+        [
+          -380,
+          108600
+        ],
+        [
+          -380,
+          108860
+        ],
+        [
+          -120,
+          108860
+        ],
+        [
+          -120,
+          108600
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 114650,
+        "right": -120,
+        "top": 114910
+      },
+      "polygon": [
+        [
+          -380,
+          114650
+        ],
+        [
+          -380,
+          114910
+        ],
+        [
+          -120,
+          114910
+        ],
+        [
+          -120,
+          114650
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 115810,
+        "right": -120,
+        "top": 116070
+      },
+      "polygon": [
+        [
+          -380,
+          115810
+        ],
+        [
+          -380,
+          116070
+        ],
+        [
+          -120,
+          116070
+        ],
+        [
+          -120,
+          115810
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 121860,
+        "right": -120,
+        "top": 122120
+      },
+      "polygon": [
+        [
+          -380,
+          121860
+        ],
+        [
+          -380,
+          122120
+        ],
+        [
+          -120,
+          122120
+        ],
+        [
+          -120,
+          121860
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 123020,
+        "right": -120,
+        "top": 123280
+      },
+      "polygon": [
+        [
+          -380,
+          123020
+        ],
+        [
+          -380,
+          123280
+        ],
+        [
+          -120,
+          123280
+        ],
+        [
+          -120,
+          123020
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 129070,
+        "right": -120,
+        "top": 129330
+      },
+      "polygon": [
+        [
+          -380,
+          129070
+        ],
+        [
+          -380,
+          129330
+        ],
+        [
+          -120,
+          129330
+        ],
+        [
+          -120,
+          129070
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 130230,
+        "right": -120,
+        "top": 130490
+      },
+      "polygon": [
+        [
+          -380,
+          130230
+        ],
+        [
+          -380,
+          130490
+        ],
+        [
+          -120,
+          130490
+        ],
+        [
+          -120,
+          130230
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 136280,
+        "right": -120,
+        "top": 136540
+      },
+      "polygon": [
+        [
+          -380,
+          136280
+        ],
+        [
+          -380,
+          136540
+        ],
+        [
+          -120,
+          136540
+        ],
+        [
+          -120,
+          136280
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 137440,
+        "right": -120,
+        "top": 137700
+      },
+      "polygon": [
+        [
+          -380,
+          137440
+        ],
+        [
+          -380,
+          137700
+        ],
+        [
+          -120,
+          137700
+        ],
+        [
+          -120,
+          137440
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 143490,
+        "right": -120,
+        "top": 143750
+      },
+      "polygon": [
+        [
+          -380,
+          143490
+        ],
+        [
+          -380,
+          143750
+        ],
+        [
+          -120,
+          143750
+        ],
+        [
+          -120,
+          143490
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 144650,
+        "right": -120,
+        "top": 144910
+      },
+      "polygon": [
+        [
+          -380,
+          144650
+        ],
+        [
+          -380,
+          144910
+        ],
+        [
+          -120,
+          144910
+        ],
+        [
+          -120,
+          144650
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 150700,
+        "right": -120,
+        "top": 150960
+      },
+      "polygon": [
+        [
+          -380,
+          150700
+        ],
+        [
+          -380,
+          150960
+        ],
+        [
+          -120,
+          150960
+        ],
+        [
+          -120,
+          150700
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 151860,
+        "right": -120,
+        "top": 152120
+      },
+      "polygon": [
+        [
+          -380,
+          151860
+        ],
+        [
+          -380,
+          152120
+        ],
+        [
+          -120,
+          152120
+        ],
+        [
+          -120,
+          151860
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 157910,
+        "right": -120,
+        "top": 158170
+      },
+      "polygon": [
+        [
+          -380,
+          157910
+        ],
+        [
+          -380,
+          158170
+        ],
+        [
+          -120,
+          158170
+        ],
+        [
+          -120,
+          157910
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 159070,
+        "right": -120,
+        "top": 159330
+      },
+      "polygon": [
+        [
+          -380,
+          159070
+        ],
+        [
+          -380,
+          159330
+        ],
+        [
+          -120,
+          159330
+        ],
+        [
+          -120,
+          159070
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 165120,
+        "right": -120,
+        "top": 165380
+      },
+      "polygon": [
+        [
+          -380,
+          165120
+        ],
+        [
+          -380,
+          165380
+        ],
+        [
+          -120,
+          165380
+        ],
+        [
+          -120,
+          165120
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 166280,
+        "right": -120,
+        "top": 166540
+      },
+      "polygon": [
+        [
+          -380,
+          166280
+        ],
+        [
+          -380,
+          166540
+        ],
+        [
+          -120,
+          166540
+        ],
+        [
+          -120,
+          166280
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 172330,
+        "right": -120,
+        "top": 172590
+      },
+      "polygon": [
+        [
+          -380,
+          172330
+        ],
+        [
+          -380,
+          172590
+        ],
+        [
+          -120,
+          172590
+        ],
+        [
+          -120,
+          172330
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 173490,
+        "right": -120,
+        "top": 173750
+      },
+      "polygon": [
+        [
+          -380,
+          173490
+        ],
+        [
+          -380,
+          173750
+        ],
+        [
+          -120,
+          173750
+        ],
+        [
+          -120,
+          173490
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 179540,
+        "right": -120,
+        "top": 179800
+      },
+      "polygon": [
+        [
+          -380,
+          179540
+        ],
+        [
+          -380,
+          179800
+        ],
+        [
+          -120,
+          179800
+        ],
+        [
+          -120,
+          179540
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 180700,
+        "right": -120,
+        "top": 180960
+      },
+      "polygon": [
+        [
+          -380,
+          180700
+        ],
+        [
+          -380,
+          180960
+        ],
+        [
+          -120,
+          180960
+        ],
+        [
+          -120,
+          180700
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 186750,
+        "right": -120,
+        "top": 187010
+      },
+      "polygon": [
+        [
+          -380,
+          186750
+        ],
+        [
+          -380,
+          187010
+        ],
+        [
+          -120,
+          187010
+        ],
+        [
+          -120,
+          186750
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 187910,
+        "right": -120,
+        "top": 188170
+      },
+      "polygon": [
+        [
+          -380,
+          187910
+        ],
+        [
+          -380,
+          188170
+        ],
+        [
+          -120,
+          188170
+        ],
+        [
+          -120,
+          187910
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 193960,
+        "right": -120,
+        "top": 194220
+      },
+      "polygon": [
+        [
+          -380,
+          193960
+        ],
+        [
+          -380,
+          194220
+        ],
+        [
+          -120,
+          194220
+        ],
+        [
+          -120,
+          193960
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 195120,
+        "right": -120,
+        "top": 195380
+      },
+      "polygon": [
+        [
+          -380,
+          195120
+        ],
+        [
+          -380,
+          195380
+        ],
+        [
+          -120,
+          195380
+        ],
+        [
+          -120,
+          195120
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 201170,
+        "right": -120,
+        "top": 201430
+      },
+      "polygon": [
+        [
+          -380,
+          201170
+        ],
+        [
+          -380,
+          201430
+        ],
+        [
+          -120,
+          201430
+        ],
+        [
+          -120,
+          201170
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 202330,
+        "right": -120,
+        "top": 202590
+      },
+      "polygon": [
+        [
+          -380,
+          202330
+        ],
+        [
+          -380,
+          202590
+        ],
+        [
+          -120,
+          202590
+        ],
+        [
+          -120,
+          202330
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 208380,
+        "right": -120,
+        "top": 208640
+      },
+      "polygon": [
+        [
+          -380,
+          208380
+        ],
+        [
+          -380,
+          208640
+        ],
+        [
+          -120,
+          208640
+        ],
+        [
+          -120,
+          208380
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 209540,
+        "right": -120,
+        "top": 209800
+      },
+      "polygon": [
+        [
+          -380,
+          209540
+        ],
+        [
+          -380,
+          209800
+        ],
+        [
+          -120,
+          209800
+        ],
+        [
+          -120,
+          209540
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 215590,
+        "right": -120,
+        "top": 215850
+      },
+      "polygon": [
+        [
+          -380,
+          215590
+        ],
+        [
+          -380,
+          215850
+        ],
+        [
+          -120,
+          215850
+        ],
+        [
+          -120,
+          215590
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 216750,
+        "right": -120,
+        "top": 217010
+      },
+      "polygon": [
+        [
+          -380,
+          216750
+        ],
+        [
+          -380,
+          217010
+        ],
+        [
+          -120,
+          217010
+        ],
+        [
+          -120,
+          216750
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 222800,
+        "right": -120,
+        "top": 223060
+      },
+      "polygon": [
+        [
+          -380,
+          222800
+        ],
+        [
+          -380,
+          223060
+        ],
+        [
+          -120,
+          223060
+        ],
+        [
+          -120,
+          222800
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 223960,
+        "right": -120,
+        "top": 224220
+      },
+      "polygon": [
+        [
+          -380,
+          223960
+        ],
+        [
+          -380,
+          224220
+        ],
+        [
+          -120,
+          224220
+        ],
+        [
+          -120,
+          223960
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 230010,
+        "right": -120,
+        "top": 230270
+      },
+      "polygon": [
+        [
+          -380,
+          230010
+        ],
+        [
+          -380,
+          230270
+        ],
+        [
+          -120,
+          230270
+        ],
+        [
+          -120,
+          230010
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 231170,
+        "right": -120,
+        "top": 231430
+      },
+      "polygon": [
+        [
+          -380,
+          231170
+        ],
+        [
+          -380,
+          231430
+        ],
+        [
+          -120,
+          231430
+        ],
+        [
+          -120,
+          231170
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 237220,
+        "right": -120,
+        "top": 237480
+      },
+      "polygon": [
+        [
+          -380,
+          237220
+        ],
+        [
+          -380,
+          237480
+        ],
+        [
+          -120,
+          237480
+        ],
+        [
+          -120,
+          237220
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 238380,
+        "right": -120,
+        "top": 238640
+      },
+      "polygon": [
+        [
+          -380,
+          238380
+        ],
+        [
+          -380,
+          238640
+        ],
+        [
+          -120,
+          238640
+        ],
+        [
+          -120,
+          238380
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 244430,
+        "right": -120,
+        "top": 244690
+      },
+      "polygon": [
+        [
+          -380,
+          244430
+        ],
+        [
+          -380,
+          244690
+        ],
+        [
+          -120,
+          244690
+        ],
+        [
+          -120,
+          244430
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 245590,
+        "right": -120,
+        "top": 245850
+      },
+      "polygon": [
+        [
+          -380,
+          245590
+        ],
+        [
+          -380,
+          245850
+        ],
+        [
+          -120,
+          245850
+        ],
+        [
+          -120,
+          245590
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 251640,
+        "right": -120,
+        "top": 251900
+      },
+      "polygon": [
+        [
+          -380,
+          251640
+        ],
+        [
+          -380,
+          251900
+        ],
+        [
+          -120,
+          251900
+        ],
+        [
+          -120,
+          251640
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 252800,
+        "right": -120,
+        "top": 253060
+      },
+      "polygon": [
+        [
+          -380,
+          252800
+        ],
+        [
+          -380,
+          253060
+        ],
+        [
+          -120,
+          253060
+        ],
+        [
+          -120,
+          252800
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 258850,
+        "right": -120,
+        "top": 259110
+      },
+      "polygon": [
+        [
+          -380,
+          258850
+        ],
+        [
+          -380,
+          259110
+        ],
+        [
+          -120,
+          259110
+        ],
+        [
+          -120,
+          258850
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 260010,
+        "right": -120,
+        "top": 260270
+      },
+      "polygon": [
+        [
+          -380,
+          260010
+        ],
+        [
+          -380,
+          260270
+        ],
+        [
+          -120,
+          260270
+        ],
+        [
+          -120,
+          260010
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 266060,
+        "right": -120,
+        "top": 266320
+      },
+      "polygon": [
+        [
+          -380,
+          266060
+        ],
+        [
+          -380,
+          266320
+        ],
+        [
+          -120,
+          266320
+        ],
+        [
+          -120,
+          266060
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 267220,
+        "right": -120,
+        "top": 267480
+      },
+      "polygon": [
+        [
+          -380,
+          267220
+        ],
+        [
+          -380,
+          267480
+        ],
+        [
+          -120,
+          267480
+        ],
+        [
+          -120,
+          267220
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 273270,
+        "right": -120,
+        "top": 273530
+      },
+      "polygon": [
+        [
+          -380,
+          273270
+        ],
+        [
+          -380,
+          273530
+        ],
+        [
+          -120,
+          273530
+        ],
+        [
+          -120,
+          273270
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 274430,
+        "right": -120,
+        "top": 274690
+      },
+      "polygon": [
+        [
+          -380,
+          274430
+        ],
+        [
+          -380,
+          274690
+        ],
+        [
+          -120,
+          274690
+        ],
+        [
+          -120,
+          274430
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 280480,
+        "right": -120,
+        "top": 280740
+      },
+      "polygon": [
+        [
+          -380,
+          280480
+        ],
+        [
+          -380,
+          280740
+        ],
+        [
+          -120,
+          280740
+        ],
+        [
+          -120,
+          280480
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 281640,
+        "right": -120,
+        "top": 281900
+      },
+      "polygon": [
+        [
+          -380,
+          281640
+        ],
+        [
+          -380,
+          281900
+        ],
+        [
+          -120,
+          281900
+        ],
+        [
+          -120,
+          281640
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 287690,
+        "right": -120,
+        "top": 287950
+      },
+      "polygon": [
+        [
+          -380,
+          287690
+        ],
+        [
+          -380,
+          287950
+        ],
+        [
+          -120,
+          287950
+        ],
+        [
+          -120,
+          287690
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 288850,
+        "right": -120,
+        "top": 289110
+      },
+      "polygon": [
+        [
+          -380,
+          288850
+        ],
+        [
+          -380,
+          289110
+        ],
+        [
+          -120,
+          289110
+        ],
+        [
+          -120,
+          288850
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 294900,
+        "right": -120,
+        "top": 295160
+      },
+      "polygon": [
+        [
+          -380,
+          294900
+        ],
+        [
+          -380,
+          295160
+        ],
+        [
+          -120,
+          295160
+        ],
+        [
+          -120,
+          294900
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 296060,
+        "right": -120,
+        "top": 296320
+      },
+      "polygon": [
+        [
+          -380,
+          296060
+        ],
+        [
+          -380,
+          296320
+        ],
+        [
+          -120,
+          296320
+        ],
+        [
+          -120,
+          296060
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 302110,
+        "right": -120,
+        "top": 302370
+      },
+      "polygon": [
+        [
+          -380,
+          302110
+        ],
+        [
+          -380,
+          302370
+        ],
+        [
+          -120,
+          302370
+        ],
+        [
+          -120,
+          302110
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 303270,
+        "right": -120,
+        "top": 303530
+      },
+      "polygon": [
+        [
+          -380,
+          303270
+        ],
+        [
+          -380,
+          303530
+        ],
+        [
+          -120,
+          303530
+        ],
+        [
+          -120,
+          303270
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 309320,
+        "right": -120,
+        "top": 309580
+      },
+      "polygon": [
+        [
+          -380,
+          309320
+        ],
+        [
+          -380,
+          309580
+        ],
+        [
+          -120,
+          309580
+        ],
+        [
+          -120,
+          309320
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 310480,
+        "right": -120,
+        "top": 310740
+      },
+      "polygon": [
+        [
+          -380,
+          310480
+        ],
+        [
+          -380,
+          310740
+        ],
+        [
+          -120,
+          310740
+        ],
+        [
+          -120,
+          310480
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 316530,
+        "right": -120,
+        "top": 316790
+      },
+      "polygon": [
+        [
+          -380,
+          316530
+        ],
+        [
+          -380,
+          316790
+        ],
+        [
+          -120,
+          316790
+        ],
+        [
+          -120,
+          316530
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 317690,
+        "right": -120,
+        "top": 317950
+      },
+      "polygon": [
+        [
+          -380,
+          317690
+        ],
+        [
+          -380,
+          317950
+        ],
+        [
+          -120,
+          317950
+        ],
+        [
+          -120,
+          317690
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 323740,
+        "right": -120,
+        "top": 324000
+      },
+      "polygon": [
+        [
+          -380,
+          323740
+        ],
+        [
+          -380,
+          324000
+        ],
+        [
+          -120,
+          324000
+        ],
+        [
+          -120,
+          323740
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 324900,
+        "right": -120,
+        "top": 325160
+      },
+      "polygon": [
+        [
+          -380,
+          324900
+        ],
+        [
+          -380,
+          325160
+        ],
+        [
+          -120,
+          325160
+        ],
+        [
+          -120,
+          324900
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 330950,
+        "right": -120,
+        "top": 331210
+      },
+      "polygon": [
+        [
+          -380,
+          330950
+        ],
+        [
+          -380,
+          331210
+        ],
+        [
+          -120,
+          331210
+        ],
+        [
+          -120,
+          330950
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 332110,
+        "right": -120,
+        "top": 332370
+      },
+      "polygon": [
+        [
+          -380,
+          332110
+        ],
+        [
+          -380,
+          332370
+        ],
+        [
+          -120,
+          332370
+        ],
+        [
+          -120,
+          332110
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 338160,
+        "right": -120,
+        "top": 338420
+      },
+      "polygon": [
+        [
+          -380,
+          338160
+        ],
+        [
+          -380,
+          338420
+        ],
+        [
+          -120,
+          338420
+        ],
+        [
+          -120,
+          338160
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 339320,
+        "right": -120,
+        "top": 339580
+      },
+      "polygon": [
+        [
+          -380,
+          339320
+        ],
+        [
+          -380,
+          339580
+        ],
+        [
+          -120,
+          339580
+        ],
+        [
+          -120,
+          339320
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 345370,
+        "right": -120,
+        "top": 345630
+      },
+      "polygon": [
+        [
+          -380,
+          345370
+        ],
+        [
+          -380,
+          345630
+        ],
+        [
+          -120,
+          345630
+        ],
+        [
+          -120,
+          345370
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 346530,
+        "right": -120,
+        "top": 346790
+      },
+      "polygon": [
+        [
+          -380,
+          346530
+        ],
+        [
+          -380,
+          346790
+        ],
+        [
+          -120,
+          346790
+        ],
+        [
+          -120,
+          346530
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 352580,
+        "right": -120,
+        "top": 352840
+      },
+      "polygon": [
+        [
+          -380,
+          352580
+        ],
+        [
+          -380,
+          352840
+        ],
+        [
+          -120,
+          352840
+        ],
+        [
+          -120,
+          352580
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 353740,
+        "right": -120,
+        "top": 354000
+      },
+      "polygon": [
+        [
+          -380,
+          353740
+        ],
+        [
+          -380,
+          354000
+        ],
+        [
+          -120,
+          354000
+        ],
+        [
+          -120,
+          353740
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 359790,
+        "right": -120,
+        "top": 360050
+      },
+      "polygon": [
+        [
+          -380,
+          359790
+        ],
+        [
+          -380,
+          360050
+        ],
+        [
+          -120,
+          360050
+        ],
+        [
+          -120,
+          359790
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 360950,
+        "right": -120,
+        "top": 361210
+      },
+      "polygon": [
+        [
+          -380,
+          360950
+        ],
+        [
+          -380,
+          361210
+        ],
+        [
+          -120,
+          361210
+        ],
+        [
+          -120,
+          360950
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 367000,
+        "right": -120,
+        "top": 367260
+      },
+      "polygon": [
+        [
+          -380,
+          367000
+        ],
+        [
+          -380,
+          367260
+        ],
+        [
+          -120,
+          367260
+        ],
+        [
+          -120,
+          367000
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 368160,
+        "right": -120,
+        "top": 368420
+      },
+      "polygon": [
+        [
+          -380,
+          368160
+        ],
+        [
+          -380,
+          368420
+        ],
+        [
+          -120,
+          368420
+        ],
+        [
+          -120,
+          368160
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 374210,
+        "right": -120,
+        "top": 374470
+      },
+      "polygon": [
+        [
+          -380,
+          374210
+        ],
+        [
+          -380,
+          374470
+        ],
+        [
+          -120,
+          374470
+        ],
+        [
+          -120,
+          374210
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 375370,
+        "right": -120,
+        "top": 375630
+      },
+      "polygon": [
+        [
+          -380,
+          375370
+        ],
+        [
+          -380,
+          375630
+        ],
+        [
+          -120,
+          375630
+        ],
+        [
+          -120,
+          375370
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 381420,
+        "right": -120,
+        "top": 381680
+      },
+      "polygon": [
+        [
+          -380,
+          381420
+        ],
+        [
+          -380,
+          381680
+        ],
+        [
+          -120,
+          381680
+        ],
+        [
+          -120,
+          381420
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 382580,
+        "right": -120,
+        "top": 382840
+      },
+      "polygon": [
+        [
+          -380,
+          382580
+        ],
+        [
+          -380,
+          382840
+        ],
+        [
+          -120,
+          382840
+        ],
+        [
+          -120,
+          382580
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 388630,
+        "right": -120,
+        "top": 388890
+      },
+      "polygon": [
+        [
+          -380,
+          388630
+        ],
+        [
+          -380,
+          388890
+        ],
+        [
+          -120,
+          388890
+        ],
+        [
+          -120,
+          388630
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 389790,
+        "right": -120,
+        "top": 390050
+      },
+      "polygon": [
+        [
+          -380,
+          389790
+        ],
+        [
+          -380,
+          390050
+        ],
+        [
+          -120,
+          390050
+        ],
+        [
+          -120,
+          389790
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 395840,
+        "right": -120,
+        "top": 396100
+      },
+      "polygon": [
+        [
+          -380,
+          395840
+        ],
+        [
+          -380,
+          396100
+        ],
+        [
+          -120,
+          396100
+        ],
+        [
+          -120,
+          395840
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 397000,
+        "right": -120,
+        "top": 397260
+      },
+      "polygon": [
+        [
+          -380,
+          397000
+        ],
+        [
+          -380,
+          397260
+        ],
+        [
+          -120,
+          397260
+        ],
+        [
+          -120,
+          397000
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 403050,
+        "right": -120,
+        "top": 403310
+      },
+      "polygon": [
+        [
+          -380,
+          403050
+        ],
+        [
+          -380,
+          403310
+        ],
+        [
+          -120,
+          403310
+        ],
+        [
+          -120,
+          403050
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 404210,
+        "right": -120,
+        "top": 404470
+      },
+      "polygon": [
+        [
+          -380,
+          404210
+        ],
+        [
+          -380,
+          404470
+        ],
+        [
+          -120,
+          404470
+        ],
+        [
+          -120,
+          404210
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 410260,
+        "right": -120,
+        "top": 410520
+      },
+      "polygon": [
+        [
+          -380,
+          410260
+        ],
+        [
+          -380,
+          410520
+        ],
+        [
+          -120,
+          410520
+        ],
+        [
+          -120,
+          410260
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 411420,
+        "right": -120,
+        "top": 411680
+      },
+      "polygon": [
+        [
+          -380,
+          411420
+        ],
+        [
+          -380,
+          411680
+        ],
+        [
+          -120,
+          411680
+        ],
+        [
+          -120,
+          411420
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 417470,
+        "right": -120,
+        "top": 417730
+      },
+      "polygon": [
+        [
+          -380,
+          417470
+        ],
+        [
+          -380,
+          417730
+        ],
+        [
+          -120,
+          417730
+        ],
+        [
+          -120,
+          417470
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 418630,
+        "right": -120,
+        "top": 418890
+      },
+      "polygon": [
+        [
+          -380,
+          418630
+        ],
+        [
+          -380,
+          418890
+        ],
+        [
+          -120,
+          418890
+        ],
+        [
+          -120,
+          418630
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 424680,
+        "right": -120,
+        "top": 424940
+      },
+      "polygon": [
+        [
+          -380,
+          424680
+        ],
+        [
+          -380,
+          424940
+        ],
+        [
+          -120,
+          424940
+        ],
+        [
+          -120,
+          424680
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 425840,
+        "right": -120,
+        "top": 426100
+      },
+      "polygon": [
+        [
+          -380,
+          425840
+        ],
+        [
+          -380,
+          426100
+        ],
+        [
+          -120,
+          426100
+        ],
+        [
+          -120,
+          425840
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 431890,
+        "right": -120,
+        "top": 432150
+      },
+      "polygon": [
+        [
+          -380,
+          431890
+        ],
+        [
+          -380,
+          432150
+        ],
+        [
+          -120,
+          432150
+        ],
+        [
+          -120,
+          431890
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 433050,
+        "right": -120,
+        "top": 433310
+      },
+      "polygon": [
+        [
+          -380,
+          433050
+        ],
+        [
+          -380,
+          433310
+        ],
+        [
+          -120,
+          433310
+        ],
+        [
+          -120,
+          433050
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 439100,
+        "right": -120,
+        "top": 439360
+      },
+      "polygon": [
+        [
+          -380,
+          439100
+        ],
+        [
+          -380,
+          439360
+        ],
+        [
+          -120,
+          439360
+        ],
+        [
+          -120,
+          439100
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 440260,
+        "right": -120,
+        "top": 440520
+      },
+      "polygon": [
+        [
+          -380,
+          440260
+        ],
+        [
+          -380,
+          440520
+        ],
+        [
+          -120,
+          440520
+        ],
+        [
+          -120,
+          440260
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 446310,
+        "right": -120,
+        "top": 446570
+      },
+      "polygon": [
+        [
+          -380,
+          446310
+        ],
+        [
+          -380,
+          446570
+        ],
+        [
+          -120,
+          446570
+        ],
+        [
+          -120,
+          446310
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 447470,
+        "right": -120,
+        "top": 447730
+      },
+      "polygon": [
+        [
+          -380,
+          447470
+        ],
+        [
+          -380,
+          447730
+        ],
+        [
+          -120,
+          447730
+        ],
+        [
+          -120,
+          447470
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 453520,
+        "right": -120,
+        "top": 453780
+      },
+      "polygon": [
+        [
+          -380,
+          453520
+        ],
+        [
+          -380,
+          453780
+        ],
+        [
+          -120,
+          453780
+        ],
+        [
+          -120,
+          453520
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 454680,
+        "right": -120,
+        "top": 454940
+      },
+      "polygon": [
+        [
+          -380,
+          454680
+        ],
+        [
+          -380,
+          454940
+        ],
+        [
+          -120,
+          454940
+        ],
+        [
+          -120,
+          454680
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "macro",
+      "source_cell": "rails",
+      "source_path": [
+        "rails"
+      ],
+      "bbox": {
+        "left": -380,
+        "bottom": 460730,
+        "right": -120,
+        "top": 460990
+      },
+      "polygon": [
+        [
+          -380,
+          460730
+        ],
+        [
+          -380,
+          460990
+        ],
+        [
+          -120,
+          460990
+        ],
+        [
+          -120,
+          460730
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "nand2",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 315,
+        "bottom": 4370,
+        "right": 575,
+        "top": 4630
+      },
+      "polygon": [
+        [
+          315,
+          4370
+        ],
+        [
+          315,
+          4630
+        ],
+        [
+          575,
+          4630
+        ],
+        [
+          575,
+          4370
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "nand2",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 625,
+        "bottom": 1510,
+        "right": 885,
+        "top": 1770
+      },
+      "polygon": [
+        [
+          625,
+          1510
+        ],
+        [
+          625,
+          1770
+        ],
+        [
+          885,
+          1770
+        ],
+        [
+          885,
+          1510
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "nand2",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 1375,
+        "bottom": 3525,
+        "right": 1665,
+        "top": 3815
+      },
+      "polygon": [
+        [
+          1375,
+          3525
+        ],
+        [
+          1375,
+          3815
+        ],
+        [
+          1665,
+          3815
+        ],
+        [
+          1665,
+          3525
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "nand2",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3365,
+        "bottom": 4370,
+        "right": 3625,
+        "top": 4630
+      },
+      "polygon": [
+        [
+          3365,
+          4370
+        ],
+        [
+          3365,
+          4630
+        ],
+        [
+          3625,
+          4630
+        ],
+        [
+          3625,
+          4370
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "nand2",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 4045,
+        "bottom": 1510,
+        "right": 4305,
+        "top": 1770
+      },
+      "polygon": [
+        [
+          4045,
+          1510
+        ],
+        [
+          4045,
+          1770
+        ],
+        [
+          4305,
+          1770
+        ],
+        [
+          4305,
+          1510
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "nand3",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 315,
+        "bottom": 8230,
+        "right": 575,
+        "top": 8490
+      },
+      "polygon": [
+        [
+          315,
+          8230
+        ],
+        [
+          315,
+          8490
+        ],
+        [
+          575,
+          8490
+        ],
+        [
+          575,
+          8230
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "nand3",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 625,
+        "bottom": 1510,
+        "right": 885,
+        "top": 1770
+      },
+      "polygon": [
+        [
+          625,
+          1510
+        ],
+        [
+          625,
+          1770
+        ],
+        [
+          885,
+          1770
+        ],
+        [
+          885,
+          1510
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "nand3",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 625,
+        "bottom": 4500,
+        "right": 885,
+        "top": 4760
+      },
+      "polygon": [
+        [
+          625,
+          4500
+        ],
+        [
+          625,
+          4760
+        ],
+        [
+          885,
+          4760
+        ],
+        [
+          885,
+          4500
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "nand3",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 1375,
+        "bottom": 7135,
+        "right": 1665,
+        "top": 7425
+      },
+      "polygon": [
+        [
+          1375,
+          7135
+        ],
+        [
+          1375,
+          7425
+        ],
+        [
+          1665,
+          7425
+        ],
+        [
+          1665,
+          7135
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "nand3",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3365,
+        "bottom": 8230,
+        "right": 3625,
+        "top": 8490
+      },
+      "polygon": [
+        [
+          3365,
+          8230
+        ],
+        [
+          3365,
+          8490
+        ],
+        [
+          3625,
+          8490
+        ],
+        [
+          3625,
+          8230
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "nand3",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3735,
+        "bottom": 4870,
+        "right": 3995,
+        "top": 5130
+      },
+      "polygon": [
+        [
+          3735,
+          4870
+        ],
+        [
+          3735,
+          5130
+        ],
+        [
+          3995,
+          5130
+        ],
+        [
+          3995,
+          4870
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "nand3",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 4045,
+        "bottom": 1510,
+        "right": 4305,
+        "top": 1770
+      },
+      "polygon": [
+        [
+          4045,
+          1510
+        ],
+        [
+          4045,
+          1770
+        ],
+        [
+          4305,
+          1770
+        ],
+        [
+          4305,
+          1510
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "nand3",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 4795,
+        "bottom": 3775,
+        "right": 5085,
+        "top": 4065
+      },
+      "polygon": [
+        [
+          4795,
+          3775
+        ],
+        [
+          4795,
+          4065
+        ],
+        [
+          5085,
+          4065
+        ],
+        [
+          5085,
+          3775
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "nand4",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 315,
+        "bottom": 9230,
+        "right": 575,
+        "top": 9490
+      },
+      "polygon": [
+        [
+          315,
+          9230
+        ],
+        [
+          315,
+          9490
+        ],
+        [
+          575,
+          9490
+        ],
+        [
+          575,
+          9230
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "nand4",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 625,
+        "bottom": 1510,
+        "right": 885,
+        "top": 1770
+      },
+      "polygon": [
+        [
+          625,
+          1510
+        ],
+        [
+          625,
+          1770
+        ],
+        [
+          885,
+          1770
+        ],
+        [
+          885,
+          1510
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "nand4",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 625,
+        "bottom": 4500,
+        "right": 885,
+        "top": 4760
+      },
+      "polygon": [
+        [
+          625,
+          4500
+        ],
+        [
+          625,
+          4760
+        ],
+        [
+          885,
+          4760
+        ],
+        [
+          885,
+          4500
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "nand4",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 1375,
+        "bottom": 7885,
+        "right": 1665,
+        "top": 8175
+      },
+      "polygon": [
+        [
+          1375,
+          7885
+        ],
+        [
+          1375,
+          8175
+        ],
+        [
+          1665,
+          8175
+        ],
+        [
+          1665,
+          7885
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "nand4",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3365,
+        "bottom": 9230,
+        "right": 3625,
+        "top": 9490
+      },
+      "polygon": [
+        [
+          3365,
+          9230
+        ],
+        [
+          3365,
+          9490
+        ],
+        [
+          3625,
+          9490
+        ],
+        [
+          3625,
+          9230
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "nand4",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 3735,
+        "bottom": 5370,
+        "right": 3995,
+        "top": 5630
+      },
+      "polygon": [
+        [
+          3735,
+          5370
+        ],
+        [
+          3735,
+          5630
+        ],
+        [
+          3995,
+          5630
+        ],
+        [
+          3995,
+          5370
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "nand4",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 4045,
+        "bottom": 1510,
+        "right": 4305,
+        "top": 1770
+      },
+      "polygon": [
+        [
+          4045,
+          1510
+        ],
+        [
+          4045,
+          1770
+        ],
+        [
+          4305,
+          1770
+        ],
+        [
+          4305,
+          1510
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "nand4",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 4795,
+        "bottom": 4025,
+        "right": 5085,
+        "top": 4315
+      },
+      "polygon": [
+        [
+          4795,
+          4025
+        ],
+        [
+          4795,
+          4315
+        ],
+        [
+          5085,
+          4315
+        ],
+        [
+          5085,
+          4025
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "nand4",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 6785,
+        "bottom": 5370,
+        "right": 7045,
+        "top": 5630
+      },
+      "polygon": [
+        [
+          6785,
+          5370
+        ],
+        [
+          6785,
+          5630
+        ],
+        [
+          7045,
+          5630
+        ],
+        [
+          7045,
+          5370
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "nand4",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 7465,
+        "bottom": 1510,
+        "right": 7725,
+        "top": 1770
+      },
+      "polygon": [
+        [
+          7465,
+          1510
+        ],
+        [
+          7465,
+          1770
+        ],
+        [
+          7725,
+          1770
+        ],
+        [
+          7725,
+          1510
+        ]
+      ]
+    },
+    {
+      "rule": "M1.d",
+      "description": "Min. Metal1 area (\u00b5m\u00b2) = 0.09",
+      "check": "external",
+      "layer": "M1.d",
+      "cell": "nand4",
+      "source_cell": null,
+      "source_path": null,
+      "bbox": {
+        "left": 7845,
+        "bottom": 4025,
+        "right": 8135,
+        "top": 4315
+      },
+      "polygon": [
+        [
+          7845,
+          4025
+        ],
+        [
+          7845,
+          4315
+        ],
+        [
+          8135,
+          4315
+        ],
+        [
+          8135,
+          4025
+        ]
+      ]
+    }
+  ],
+  "coverage_assertion": {
+    "kind": "expected_rule_category_names",
+    "expected_names": [
+      "AFil.a",
+      "AFil.a1",
+      "AFil.b",
+      "AFil.i",
+      "Act.c",
+      "Act.d",
+      "Act.e",
+      "Cnt.b1",
+      "Cnt.f",
+      "Cnt.g",
+      "Cnt.h",
+      "Cnt.j",
+      "CntB.a",
+      "CntB.a1",
+      "CntB.b",
+      "CntB.b2",
+      "CntB.c",
+      "CntB.d",
+      "CntB.e",
+      "CntB.f",
+      "CntB.g",
+      "CntB.g1",
+      "CntB.g2",
+      "CntB.h",
+      "CntB.j",
+      "EXTB.a",
+      "EXTB.b",
+      "EXTB.c",
+      "GFil.a",
+      "GFil.b",
+      "GFil.c",
+      "GFil.f",
+      "GFil.j",
+      "Gat.a3",
+      "Gat.a4",
+      "Gat.b1",
+      "Gat.c",
+      "Gat.e",
+      "Gat.f",
+      "LBE.b2",
+      "LBE.e.Passiv",
+      "LBE.e.dfPad",
+      "LBE.f",
+      "LU.a",
+      "LU.c",
+      "LU.c1",
+      "LU.d",
+      "LU.d1",
+      "M1.c",
+      "M1.c1",
+      "M1.d",
+      "M1Fil.a1",
+      "M1Fil.b",
+      "M1Fil.d",
+      "M2.c",
+      "M2.c1",
+      "M2.d",
+      "M2Fil.a1",
+      "M2Fil.b",
+      "M2Fil.d",
+      "M3.c",
+      "M3.c1",
+      "M3.d",
+      "M3Fil.a1",
+      "M3Fil.b",
+      "M3Fil.d",
+      "M4.c",
+      "M4.c1",
+      "M4.d",
+      "M4Fil.a1",
+      "M4Fil.b",
+      "M4Fil.d",
+      "M5.c",
+      "M5.c1",
+      "M5.d",
+      "M5Fil.a1",
+      "M5Fil.b",
+      "M5Fil.d",
+      "MIM.a",
+      "MIM.b",
+      "MIM.e",
+      "MIM.f",
+      "MIM.g",
+      "MIM.h",
+      "NBL.a",
+      "NBLB.a",
+      "NBLB.b",
+      "NBLB.c",
+      "NBLB.d",
+      "NW.a",
+      "NW.c",
+      "NW.c1",
+      "NW.c1.dig",
+      "NW.d",
+      "NW.d1",
+      "NW.d1.dig",
+      "NW.e",
+      "NW.e1",
+      "NW.e1.dig",
+      "NW.f",
+      "PWB.a",
+      "PWB.b",
+      "PWB.c",
+      "Pad.a1",
+      "Pad.aR",
+      "Pad.bR",
+      "Pad.d",
+      "Pad.d1R",
+      "Pad.dR",
+      "Pad.gR",
+      "Pad.jR",
+      "Pad.kR",
+      "Padc.d",
+      "Rhi.a",
+      "Rhi.b",
+      "Rhi.c",
+      "Rhi.d",
+      "Rhi.e",
+      "Rhi.f",
+      "Rppd.a",
+      "Rppd.b",
+      "Rppd.c",
+      "Rppd.d",
+      "Rppd.e",
+      "Rsil.a",
+      "Rsil.b",
+      "Rsil.c",
+      "Rsil.d",
+      "Rsil.e",
+      "Rsil.f",
+      "Sal.a",
+      "Sal.b",
+      "Sal.c",
+      "Sal.d",
+      "Sal.e",
+      "Sdiod.a",
+      "Seal.a_Activ",
+      "Seal.a_Metal1",
+      "Seal.a_Metal2",
+      "Seal.a_Metal3",
+      "Seal.a_Metal4",
+      "Seal.a_Metal5",
+      "Seal.a_TopMetal1",
+      "Seal.a_TopMetal2",
+      "Seal.a_pSD",
+      "Seal.c",
+      "Seal.c1.Via1",
+      "Seal.c1.Via2",
+      "Seal.c1.Via3",
+      "Seal.c1.Via4",
+      "Seal.c2",
+      "Seal.c3",
+      "Seal.d.Cont",
+      "Seal.d.TopVia1",
+      "Seal.d.TopVia2",
+      "Seal.d.Via1",
+      "Seal.d.Via2",
+      "Seal.d.Via3",
+      "Seal.d.Via4",
+      "Seal.e",
+      "Seal.f.Activ",
+      "Seal.f.Metal1",
+      "Seal.f.Metal2",
+      "Seal.f.Metal3",
+      "Seal.f.Metal4",
+      "Seal.f.Metal5",
+      "Seal.f.TopMetal1",
+      "Seal.f.TopMetal2",
+      "Seal.f.pSD",
+      "Slt.a.M1",
+      "Slt.a.M2",
+      "Slt.a.M3",
+      "Slt.a.M4",
+      "Slt.a.M5",
+      "Slt.a.TM1",
+      "Slt.a.TM2",
+      "Slt.b.M1",
+      "Slt.b.M2",
+      "Slt.b.M3",
+      "Slt.b.M4",
+      "Slt.b.M5",
+      "Slt.b.TM1",
+      "Slt.b.TM2",
+      "Slt.c.M1",
+      "Slt.c.M2",
+      "Slt.c.M3",
+      "Slt.c.M4",
+      "Slt.c.M5",
+      "Slt.c.TM1",
+      "Slt.c.TM2",
+      "Slt.e.M1",
+      "Slt.e.M2",
+      "Slt.e.M3",
+      "Slt.e.M4",
+      "Slt.e.M5",
+      "Slt.e.TM1",
+      "Slt.e.TM2",
+      "Slt.f.M1",
+      "Slt.f.M2",
+      "Slt.f.M3",
+      "Slt.f.M4",
+      "Slt.f.M5",
+      "Slt.f.TM1",
+      "Slt.f.TM2",
+      "Slt.g.M5",
+      "Slt.g.TM1",
+      "Slt.h1",
+      "Slt.h2.M2",
+      "Slt.h2.M3",
+      "Slt.h2.M4",
+      "Slt.h2.M5",
+      "Slt.h3",
+      "Slt.h4",
+      "TGO.a",
+      "TGO.b",
+      "TGO.c",
+      "TGO.d",
+      "TGO.e",
+      "TM1Fil.a",
+      "TM1Fil.b",
+      "TM1Fil.d",
+      "TM2Fil.a",
+      "TM2Fil.b",
+      "TM2Fil.d",
+      "V1.b1",
+      "V1.c1",
+      "V2.b1",
+      "V2.c1",
+      "V3.b1",
+      "V3.c1",
+      "V4.b1",
+      "V4.c1",
+      "nSDB.a",
+      "nSDB.b",
+      "nSDB.c",
+      "nSDB.e",
+      "nmosi.b",
+      "nmosi.c",
+      "nmosi.d",
+      "nmosi.f",
+      "nmosi.g",
+      "npn13G2.a",
+      "npn13G2L.a",
+      "npn13G2L.b",
+      "npn13G2V.a",
+      "npn13G2V.b",
+      "npnG2.b",
+      "npnG2.c",
+      "npnG2.d.NWell",
+      "npnG2.d.N_Activ",
+      "npnG2.d.PWell_block",
+      "npnG2.d.nBuLay",
+      "npnG2.d.nSD_block",
+      "npnG2.d1",
+      "npnG2.d2",
+      "npnG2.e",
+      "pSD.a",
+      "pSD.b",
+      "pSD.c",
+      "pSD.d",
+      "pSD.d1",
+      "pSD.e",
+      "pSD.f",
+      "pSD.g",
+      "pSD.i",
+      "pSD.i1",
+      "pSD.j",
+      "pSD.j1",
+      "pSD.k",
+      "pSD.l",
+      "pSD.m",
+      "pSD.n"
+    ],
+    "observed_names": [
+      "AFil.a",
+      "AFil.a1",
+      "AFil.b",
+      "AFil.i",
+      "Act.c",
+      "Act.d",
+      "Act.e",
+      "Cnt.b1",
+      "Cnt.f",
+      "Cnt.g",
+      "Cnt.h",
+      "Cnt.j",
+      "CntB.a",
+      "CntB.a1",
+      "CntB.b",
+      "CntB.b2",
+      "CntB.c",
+      "CntB.d",
+      "CntB.e",
+      "CntB.f",
+      "CntB.g",
+      "CntB.g1",
+      "CntB.g2",
+      "CntB.h",
+      "CntB.j",
+      "EXTB.a",
+      "EXTB.b",
+      "EXTB.c",
+      "GFil.a",
+      "GFil.b",
+      "GFil.c",
+      "GFil.f",
+      "GFil.j",
+      "Gat.a3",
+      "Gat.a4",
+      "Gat.b1",
+      "Gat.c",
+      "Gat.e",
+      "Gat.f",
+      "LBE.b2",
+      "LBE.e.Passiv",
+      "LBE.e.dfPad",
+      "LBE.f",
+      "LU.a",
+      "LU.c",
+      "LU.c1",
+      "LU.d",
+      "LU.d1",
+      "M1.c",
+      "M1.c1",
+      "M1.d",
+      "M1Fil.a1",
+      "M1Fil.b",
+      "M1Fil.d",
+      "M2.c",
+      "M2.c1",
+      "M2.d",
+      "M2Fil.a1",
+      "M2Fil.b",
+      "M2Fil.d",
+      "M3.c",
+      "M3.c1",
+      "M3.d",
+      "M3Fil.a1",
+      "M3Fil.b",
+      "M3Fil.d",
+      "M4.c",
+      "M4.c1",
+      "M4.d",
+      "M4Fil.a1",
+      "M4Fil.b",
+      "M4Fil.d",
+      "M5.c",
+      "M5.c1",
+      "M5.d",
+      "M5Fil.a1",
+      "M5Fil.b",
+      "M5Fil.d",
+      "MIM.a",
+      "MIM.b",
+      "MIM.e",
+      "MIM.f",
+      "MIM.g",
+      "MIM.h",
+      "NBL.a",
+      "NBLB.a",
+      "NBLB.b",
+      "NBLB.c",
+      "NBLB.d",
+      "NW.a",
+      "NW.c",
+      "NW.c1",
+      "NW.c1.dig",
+      "NW.d",
+      "NW.d1",
+      "NW.d1.dig",
+      "NW.e",
+      "NW.e1",
+      "NW.e1.dig",
+      "NW.f",
+      "PWB.a",
+      "PWB.b",
+      "PWB.c",
+      "Pad.a1",
+      "Pad.aR",
+      "Pad.bR",
+      "Pad.d",
+      "Pad.d1R",
+      "Pad.dR",
+      "Pad.gR",
+      "Pad.jR",
+      "Pad.kR",
+      "Padc.d",
+      "Rhi.a",
+      "Rhi.b",
+      "Rhi.c",
+      "Rhi.d",
+      "Rhi.e",
+      "Rhi.f",
+      "Rppd.a",
+      "Rppd.b",
+      "Rppd.c",
+      "Rppd.d",
+      "Rppd.e",
+      "Rsil.a",
+      "Rsil.b",
+      "Rsil.c",
+      "Rsil.d",
+      "Rsil.e",
+      "Rsil.f",
+      "Sal.a",
+      "Sal.b",
+      "Sal.c",
+      "Sal.d",
+      "Sal.e",
+      "Sdiod.a",
+      "Seal.a_Activ",
+      "Seal.a_Metal1",
+      "Seal.a_Metal2",
+      "Seal.a_Metal3",
+      "Seal.a_Metal4",
+      "Seal.a_Metal5",
+      "Seal.a_TopMetal1",
+      "Seal.a_TopMetal2",
+      "Seal.a_pSD",
+      "Seal.c",
+      "Seal.c1.Via1",
+      "Seal.c1.Via2",
+      "Seal.c1.Via3",
+      "Seal.c1.Via4",
+      "Seal.c2",
+      "Seal.c3",
+      "Seal.d.Cont",
+      "Seal.d.TopVia1",
+      "Seal.d.TopVia2",
+      "Seal.d.Via1",
+      "Seal.d.Via2",
+      "Seal.d.Via3",
+      "Seal.d.Via4",
+      "Seal.e",
+      "Seal.f.Activ",
+      "Seal.f.Metal1",
+      "Seal.f.Metal2",
+      "Seal.f.Metal3",
+      "Seal.f.Metal4",
+      "Seal.f.Metal5",
+      "Seal.f.TopMetal1",
+      "Seal.f.TopMetal2",
+      "Seal.f.pSD",
+      "Slt.a.M1",
+      "Slt.a.M2",
+      "Slt.a.M3",
+      "Slt.a.M4",
+      "Slt.a.M5",
+      "Slt.a.TM1",
+      "Slt.a.TM2",
+      "Slt.b.M1",
+      "Slt.b.M2",
+      "Slt.b.M3",
+      "Slt.b.M4",
+      "Slt.b.M5",
+      "Slt.b.TM1",
+      "Slt.b.TM2",
+      "Slt.c.M1",
+      "Slt.c.M2",
+      "Slt.c.M3",
+      "Slt.c.M4",
+      "Slt.c.M5",
+      "Slt.c.TM1",
+      "Slt.c.TM2",
+      "Slt.e.M1",
+      "Slt.e.M2",
+      "Slt.e.M3",
+      "Slt.e.M4",
+      "Slt.e.M5",
+      "Slt.e.TM1",
+      "Slt.e.TM2",
+      "Slt.f.M1",
+      "Slt.f.M2",
+      "Slt.f.M3",
+      "Slt.f.M4",
+      "Slt.f.M5",
+      "Slt.f.TM1",
+      "Slt.f.TM2",
+      "Slt.g.M5",
+      "Slt.g.TM1",
+      "Slt.h1",
+      "Slt.h2.M2",
+      "Slt.h2.M3",
+      "Slt.h2.M4",
+      "Slt.h2.M5",
+      "Slt.h3",
+      "Slt.h4",
+      "TGO.a",
+      "TGO.b",
+      "TGO.c",
+      "TGO.d",
+      "TGO.e",
+      "TM1Fil.a",
+      "TM1Fil.b",
+      "TM1Fil.d",
+      "TM2Fil.a",
+      "TM2Fil.b",
+      "TM2Fil.d",
+      "V1.b1",
+      "V1.c1",
+      "V2.b1",
+      "V2.c1",
+      "V3.b1",
+      "V3.c1",
+      "V4.b1",
+      "V4.c1",
+      "nSDB.a",
+      "nSDB.b",
+      "nSDB.c",
+      "nSDB.e",
+      "nmosi.b",
+      "nmosi.c",
+      "nmosi.d",
+      "nmosi.f",
+      "nmosi.g",
+      "npn13G2.a",
+      "npn13G2L.a",
+      "npn13G2L.b",
+      "npn13G2V.a",
+      "npn13G2V.b",
+      "npnG2.b",
+      "npnG2.c",
+      "npnG2.d.NWell",
+      "npnG2.d.N_Activ",
+      "npnG2.d.PWell_block",
+      "npnG2.d.nBuLay",
+      "npnG2.d.nSD_block",
+      "npnG2.d1",
+      "npnG2.d2",
+      "npnG2.e",
+      "pSD.a",
+      "pSD.b",
+      "pSD.c",
+      "pSD.d",
+      "pSD.d1",
+      "pSD.e",
+      "pSD.f",
+      "pSD.g",
+      "pSD.i",
+      "pSD.i1",
+      "pSD.j",
+      "pSD.j1",
+      "pSD.k",
+      "pSD.l",
+      "pSD.m",
+      "pSD.n"
+    ],
+    "missing_names": [],
+    "unexpected_names": [],
+    "satisfied": true
+  },
+  "provenance": {
+    "klt_version": "0.10.12.dev16+g9ff9a5764e1a",
+    "klt_git_commit": "9ff9a5764e1a851bc813c0cbf17bd64e9a45ee85",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@9ff9a5764e1a851bc813c0cbf17bd64e9a45ee85",
+    "klayout_version": "0.30.12",
+    "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "--pdk-root flag",
+      "version": "fetched:0.3.0",
+      "install": {
+        "sha256": "b3943b5757f106b62bf54d3477f76e4ea6deed9ff3e9772dab598e03b9f4b863",
+        "version": "0.3.0",
+        "via": "artifact-broker",
+        "synced": "2026-11-23T07:18:05Z"
+      },
+      "store_layout": "flat"
+    },
+    "deck": {
+      "name": "sg13g2_maximal.drc",
+      "content_hash": "sha256:9516612355c2d96aaffd15281727816b52cda43beffbcc54df42488aaac812db",
+      "released": false,
+      "options": {
+        "threads": "2"
+      }
+    },
+    "input": {
+      "content_hash": "sha256:abf46bc3386b691810b88bfad498738dc9c260b2fec498512bdaf52f97bbcf00",
+      "role": "layout"
+    },
+    "klayout_version_mismatch": true,
+    "klayout_module_version": "0.30.14",
+    "klayout_binary_source": "path"
+  },
+  "portable_paths": true
+}

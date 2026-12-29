@@ -44,4 +44,4 @@ jobs:
 
       - name: Macro generator tests
         working-directory: layout/sram_256x32
-        run: pytest -q test_macro.py test_erc_controls.py --durations=10
+        run: pytest -q test_lef_frame.py test_macro.py test_erc_controls.py --durations=10

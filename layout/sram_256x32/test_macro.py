@@ -18,7 +18,7 @@ import pytest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import generate as g  # noqa: E402
 
-LEF = os.path.join(g.HERE, "macro.lef")
+LEF = os.path.join(g.CANDIDATE_DIR, "macro.lef")
 
 
 @cache
@@ -35,18 +35,23 @@ def _built():
 
 
 def _bytes(layout, path):
-    layout.write(str(path), g.save_options())
+    g.write_gds(layout, str(path))
     return path.read_bytes()
 
 
 def test_deterministic(tmp_path):
+    """Two independent generations serialize to the same bytes: this session's build against a second build, or
+    against the GDS a caller names in ``MACRO_DETERMINISM_GDS`` -- one its own ``generate.py`` run wrote
+    (``layout/verify.sh`` step 6). A named file must be readable and must match; nothing falls back to a build."""
     first = _bytes(_cached_build()[0], tmp_path / "a.gds")
-    assert first == _bytes(g.build()[0], tmp_path / "b.gds")
+    supplied = os.environ.get("MACRO_DETERMINISM_GDS")
+    second = Path(supplied).read_bytes() if supplied is not None else _bytes(g.build()[0], tmp_path / "b.gds")
+    assert first == second
 
 
 def test_committed_gds_is_current(tmp_path):
     generated = _bytes(_cached_build()[0], tmp_path / "c.gds")
-    assert generated == Path(g.GDS_PATH).read_bytes()
+    assert generated == Path(g.CANDIDATE_GDS_PATH).read_bytes()
 
 
 def test_bitcell_count_and_top():
@@ -200,6 +205,106 @@ def test_bitline_trace_has_teeth():
     gen, net = _extract(cut)
     ok = _bl_ok(_bl_ids(gen, net, [0, 63]))
     assert not ok[(0, "BL0")] and ok[(0, "BLB0")]
+
+
+# ---- every device terminal of the array interface (issue #401) ----------------------
+_WL_RE = re.compile(r"WL\[(\d+)\]")
+_BL_RE = re.compile(r"XS\[(\d+)\]/(BLB?[01])")
+
+
+def _extract_flat(mutate=None):
+    """``_extract`` with the mutation applied to the flattened macro (a cut at macro-frame coordinates)."""
+    layout, gen, top = _built()
+    top.flatten(True)
+    if mutate:
+        mutate(layout, top, gen)
+    return gen, _probe_nets(layout, top)
+
+
+def _interface_ids(gen, net, probes, names):
+    """``{net: [array-side cluster, cluster of each expected device terminal]}`` for the named interface nets: the
+    wordline's GatPoly row, the bit line's Metal1 stripe, or nothing for ``BLM`` / ``BLBM`` (no array side)."""
+    out = {}
+    for n in names:
+        cl = [net("m1", x, y) for x, y in probes[n]]
+        m = _BL_RE.fullmatch(n)
+        if _WL_RE.fullmatch(n):
+            cl.insert(0, net("poly", 1.0, gen.wl_y(int(_WL_RE.fullmatch(n)[1]))))
+        elif m:
+            cl.insert(0, net("m1", gen.bl_stripe_x[m[2]] + int(m[1]) * 2 * g.bc.W_CELL, 100.3))
+        out[n] = cl
+    return out
+
+
+def _interface_ok(ids):
+    return {n: None not in cl and len(set(cl)) == 1 for n, cl in ids.items()}
+
+
+def test_array_interface_joins_every_device_terminal():
+    """Every wordline, local bit line and BLM / BLBM link is one extracted cluster at *all* of its periphery device
+    terminals (``interface_probes``: 320 nets, 1,152 terminals, from the flattened schematic and the placement),
+    each wordline and bit line together with its array row or stripe, and no two of them share a cluster."""
+    gen, net = _extract()
+    probes = gen.interface_probes()
+    assert len(probes) == g.ROWS + 2 * g.SLICES * 2 + 2 * g.SLICES == 320
+    assert sorted(map(len, probes.values())) == sorted([2] * g.ROWS + [4] * (4 * g.SLICES) + [6] * (2 * g.SLICES))
+    ids = _interface_ids(gen, net, probes, probes)
+    ok = _interface_ok(ids)
+    assert all(ok.values()), [n for n, v in ok.items() if not v]
+    reps = [cl[0] for cl in ids.values()]
+    assert len(set(reps)) == len(reps), "two interface nets share a cluster"
+    # the fan-out nets stay clear of the interface nets
+    fan = {net("m1", *p) for pts in gen.fanout_probes().values() for p in pts}
+    assert not (set(reps) & fan), "an inter-block net is shorted to an array-interface net"
+
+
+def test_array_interface_trace_detects_a_disconnected_extra_terminal():
+    """Teeth for the extra terminals: with the Via1 landing of WL[0]'s second driver drain removed, that drain is on
+    its own cluster while the representative endpoint (the first drain, ``wl_terms``) still reaches the array row,
+    and the other wordlines are untouched. The pre-#401 check probed the representative endpoint alone."""
+    def cut(layout, top, gen):
+        first, second = gen.leaf_terms["wl_driver"]["WL"]
+        x, y = gen.wl_landing(0)
+        _erase_at(top, g.L_VIA1, round(x + second[0] - first[0], 3), round(y + second[1] - first[1], 3))
+
+    gen, net = _extract_flat(cut)
+    probes = gen.interface_probes()
+    names = ["WL[0]", "WL[1]", "WL[127]"]
+    ids = _interface_ids(gen, net, probes, names)
+    ok = _interface_ok(ids)
+    assert ok == {"WL[0]": False, "WL[1]": True, "WL[127]": True}, ids
+    # ... and the representative endpoint of WL[0] is still on the array row's cluster
+    assert ids["WL[0]"][0] == ids["WL[0]"][1] and ids["WL[0]"][2] is not None and ids["WL[0]"][2] != ids["WL[0]"][0]
+
+
+def _erase_in(cell, lp, x0, y0, x1, y1):
+    layer = cell.layout().layer(*lp)
+    box = kdb.DBox(x0, y0, x1, y1)
+    hit = [sh for sh in cell.shapes(layer).each() if sh.dbbox().overlaps(box)]
+    assert hit, (cell.name, lp, box)
+    for sh in hit:
+        cell.shapes(layer).erase(sh)
+
+
+def test_array_interface_trace_detects_a_broken_blm_link():
+    """Teeth for the links: with every Metal2 / Metal3 shape cut out of the band between slice 0's sense amplifier
+    and write driver, that slice's BLM and BLBM are split between the column-path cells while slice 31's links stay
+    one cluster."""
+    def cut(layout, top, gen):
+        sa = gen.cells["sense_amp"].bbox().moved(*gen.place_of["bit_slice"]["XSA"])
+        wd = gen.cells["write_driver"].bbox().moved(*gen.place_of["bit_slice"]["XWR"])
+        y0, y1 = wd.top * g.DBU, sa.bottom * g.DBU
+        assert y0 < y1, (y0, y1)  # the band is the gap between the two cells
+        for lp in (g.L_METAL2, g.L_METAL3):
+            _erase_in(top, lp, 0.0, y0, 2 * g.bc.W_CELL, y1)
+
+    gen, net = _extract_flat(cut)
+    probes = gen.interface_probes()
+    names = [f"XS[{i}]/{n}" for i in (0, 31) for n in ("BLM", "BLBM")]
+    ids = _interface_ids(gen, net, probes, names)
+    ok = _interface_ok(ids)
+    assert ok == {f"XS[0]/{n}": False for n in ("BLM", "BLBM")} | {f"XS[31]/{n}": True for n in ("BLM", "BLBM")}, ids
+    assert all(len(set(ids[f"XS[0]/{n}"])) >= 2 for n in ("BLM", "BLBM"))
 
 
 def test_every_periphery_device_has_a_body_tie():
@@ -514,7 +619,8 @@ def test_leaf_cell_nets_are_one_net_each_and_never_short():
         reps = [cl[0] for cl in ids.values()]
         assert len(set(reps)) == len(reps), (name, "two netlist nets share a cluster")
         n_checked += len(ids)
-    assert n_checked == sum(len(r["routed"]) for r in gen.leaf_report.values()) == 54
+    # +1 wl_driver WL, +2 precharge BL/BLB, +4 column_mux bit lines since issue #401
+    assert n_checked == sum(len(r["routed"]) for r in gen.leaf_report.values()) == 54 + 7
 
 
 def test_leaf_cell_undrawn_nets_are_listed():
@@ -525,12 +631,19 @@ def test_leaf_cell_undrawn_nets_are_listed():
         nets = {n for inst in gen.nl[name].insts if inst.ref in g.DEVICE_REFS for n in inst.nets[:3]}
         listed = set(rep["routed"]) | set(rep["failed"]) | set(rep["single_terminal"]) | set(rep["excluded"])
         assert listed == nets, (name, nets ^ listed)
+        # Each leaf net has one status, including ports explicitly joined in their leaf.
+        assert len(nets) == sum(len(rep[group]) for group in ("routed", "failed", "single_terminal", "excluded")), name
     # every leaf-cell net is drawn (issue #159 joined the column mux's BLBM, the last undrawn one)
     undrawn = {(name, n) for name in g.LEAF_ROUTED for n in gen.leaf_report[name]["failed"]}
     assert undrawn == set(), undrawn
     assert gen.leaf_report["column_mux"]["routed"]["BLBM"] == 4
     assert gen.leaf_report["inv"]["routed"] == {"A": 2, "Y": 2}
-    assert gen.leaf_report["precharge"]["excluded"]["BL"]["reason"] == "bit line"
+    # the bit lines and the wordline are joined in their leaf cells (issue #401): routed, no longer excluded
+    assert {n: gen.leaf_report["precharge"]["routed"][n] for n in ("BL", "BLB")} == {"BL": 2, "BLB": 2}
+    assert {n: gen.leaf_report["column_mux"]["routed"][n] for n in ("BL0", "BLB0", "BL1", "BLB1")} == {n: 2 for n in ("BL0", "BLB0", "BL1", "BLB1")}
+    assert gen.leaf_report["wl_driver"]["routed"]["WL"] == 2
+    assert not {"BL", "BLB"} & set(gen.leaf_report["precharge"]["excluded"]) and "WL" not in gen.leaf_report["wl_driver"]["excluded"]
+    assert gen.leaf_report["wl_driver"]["excluded"] == {"VDD": {"reason": "supply", "terminals": 4}, "VSS": {"reason": "supply", "terminals": 2}}
 
 
 def test_column_path_ties_recorded_once_per_device():
@@ -652,12 +765,16 @@ def _hier_split(name, erase_lp, pick):
 
 
 def test_hier_cell_trace_has_teeth_via2():
-    def pick(gen, layout):
-        sh = next(iter(layout.cell("control").shapes(layout.layer(*g.L_VIA2)).each()))
-        return sh.dbox.center().x, sh.dbox.center().y
-
-    after = _hier_split("control", g.L_VIA2, pick)
-    assert any(len(c) > 1 for c in after.values())
+    # Escape-only vias need not connect two device terminals. Find a via that
+    # carries an internal connection and confirm that breaking it splits a net.
+    layout, _, _ = _cached_build()
+    vias = layout.cell("control").shapes(layout.layer(*g.L_VIA2))
+    for shape in vias.each():
+        center = shape.dbox.center()
+        after = _hier_split("control", g.L_VIA2, lambda *_: (center.x, center.y))
+        if any(len(clusters) > 1 for clusters in after.values()):
+            return
+    pytest.fail("no control Via2 cut separated the terminals of a routed net")
 
 
 def test_hier_cell_trace_has_teeth_wire():
@@ -692,6 +809,174 @@ def test_decoder_trace_has_teeth_via2():
 
     after = _hier_split("predec3", g.L_VIA2, pick)
     assert any(len(c) > 1 for c in after.values())
+
+
+# ---- the macro-level fan-out between the blocks (issue #107) ---------------------
+def test_slice_escape_connects_each_port_and_reserves_body_ties():
+    """Probe the repeated cell before routing the macro, including both PRE_B gates."""
+    gen = g.Gen()
+    cell = gen.bit_slice()
+    assert all(not report["failed"] for report in gen.leaf_report.values())
+    ties = gen.ties(cell)
+    assert len(gen.slice_tie_landings) == len(ties)
+    for layer, keepout in gen.slice_tie_keepouts():
+        if layer == 1:
+            # The reserved stack has not been drawn yet. There must be room for its full landing.
+            metal = gen.cell_shapes(cell, g.L_METAL3)
+            clearance = g.dbu(g.M3_SPACE) - 1
+            assert (metal & kdb.Region(keepout.enlarged(clearance, clearance))).is_empty()
+
+    cell.flatten(True)
+    probe = _probe_nets(gen.layout, cell)
+    ids = {n: probe("m2", x, y) for n, (x, y, _) in gen.escape_pins["bit_slice"].items()}
+    assert set(ids) == set(g.SLICE_PORTS)
+    assert None not in ids.values() and len(set(ids.values())) == len(ids)
+    for inst in gen.nl["bit_slice"].insts:
+        if inst.ref not in g.COLPATH_CELLS:
+            continue
+        dx, dy = gen.place_of["bit_slice"][inst.name]
+        for port, n in zip(gen.nl[inst.ref].ports, inst.nets):
+            if n not in ids and n != "DOUTB":
+                continue
+            x, y = gen.terminal(inst.ref, port)
+            device = probe("m1", x + dx * g.DBU, y + dy * g.DBU)
+            if n == "DOUTB":
+                assert device is not None and device not in ids.values()
+            else:
+                assert device == ids[n], (inst.name, port, n)
+
+
+def _slice_probes(gen, net_name, i):
+    """The probe points of ``net_name`` that lie in slice ``i``."""
+    w = 2 * g.bc.W_CELL
+    return [p for p in gen.fanout_probes()[net_name] if i * w <= p[0] < (i + 1) * w]
+
+
+def _block_probes(gen, net_name, block):
+    bb = gen.cells[block].bbox().moved(*gen.place_of[g.TOP][block]).to_dtype(g.DBU)
+    return [p for p in gen.fanout_probes()[net_name] if bb.contains(kdb.DPoint(*p))]
+
+
+def test_fanout_wires_every_inter_block_net():
+    """The nets wired by ``route_fanout`` are exactly the nets of ``.subckt macro`` with a terminal in two or more
+    placed blocks or slices -- nothing in that set is left out, and nothing outside it is invented."""
+    _, gen, _ = _built()
+    want = set(gen.inter_block_nets())
+    assert want == set(gen.fanout_report["nets"]) == set(gen.fanout_probes())
+    # the acceptance list of the issue, spelled out
+    assert {"PRE_B", "SEL0", "SEL0B", "SEL1", "SEL1B", "SAE", "WE", "WLEN"} <= want
+    assert {"CENL", "GWENL", "WENL"} <= want and {f"AL[{k}]" for k in range(8)} <= want
+    assert {f"DL[{i}]" for i in range(g.SLICES)} <= want
+    assert {f"DOUT[{i}]" for i in range(g.SLICES)} <= want
+    assert len(want) == 8 + 3 + 8 + 1 + 2 * g.SLICES  # + CLK
+    # PRE_B reaches both precharges of every slice as well as the control block's driver
+    assert len(gen.fanout_probes()["PRE_B"]) == 1 + 2 * g.SLICES
+
+
+def test_fanout_nets_are_one_net_each_and_never_short():
+    """Every inter-block net is one extracted net at its Metal1 device terminals in every block and slice, and no
+    two of them (nor any of them and a wordline or bit line) share a cluster."""
+    gen, net = _extract()
+    ids = {}
+    for n, pts in gen.fanout_probes().items():
+        cl = {net("m1", x, y) for x, y in pts}
+        assert None not in cl and len(cl) == 1, (n, len(pts), sorted(cl, key=str))
+        ids[n] = cl.pop()
+    assert len(set(ids.values())) == len(ids), "two inter-block nets share a cluster"
+    arr = {a for a, _ in _wl_ids(gen, net, [0, 63, 127]).values()}
+    arr |= {a for a, _ in _bl_ids(gen, net, [0, 63]).values()}
+    assert not (set(ids.values()) & arr), "an inter-block net is shorted to the array interface"
+
+
+def test_fanout_trace_has_teeth_across_the_whole_array():
+    """Teeth for the span of the array: cutting the Via2 where a global net's trunk meets slice 31 must separate
+    slice 31 from the control block and leave slice 0 connected, and the same cut at slice 0 the other way."""
+    def cut(i):
+        def f(layout, top):
+            gen = _built()[1]
+            x = g.snap(i * 2 * g.bc.W_CELL + gen.fanout_report["slice_pins"]["PRE_B"])
+            _erase_at(top, g.L_VIA2, x, gen.fanout_report["trunks"]["PRE_B"])
+        return f
+
+    def joined(gen, net):
+        src = net("m1", *_block_probes(gen, "PRE_B", "control")[0])
+        return [src is not None and all(net("m1", *p) == src for p in _slice_probes(gen, "PRE_B", i))
+                for i in (0, 31)]
+
+    gen, net = _extract()
+    assert joined(gen, net) == [True, True]
+    gen, net = _extract(cut(31))
+    assert joined(gen, net) == [True, False]
+    gen, net = _extract(cut(0))
+    assert joined(gen, net) == [False, True]
+
+
+def test_per_slice_data_nets_trace_to_both_ends_of_the_array():
+    """``DL[i]`` and ``DOUT[i]`` are per-slice nets that cross the macro: check the two end slices, with teeth."""
+    def cut(layout, top):
+        gen = _built()[1]
+        x = g.snap(31 * 2 * g.bc.W_CELL + gen.fanout_report["slice_pins"]["DOUT"])
+        _erase_at(top, g.L_VIA2, x, gen.fanout_report["trunks"]["DOUT[31]"])
+
+    def ends(gen, net):
+        out = []
+        for i in (0, 31):
+            for n, blk in ((f"DL[{i}]", "data_latch"), (f"DOUT[{i}]", "out_latch")):
+                a = net("m1", *_block_probes(gen, n, blk)[0])
+                out.append(a is not None and all(net("m1", *p) == a for p in _slice_probes(gen, n, i)))
+        return out
+
+    gen, net = _extract()
+    assert ends(gen, net) == [True] * 4
+    gen, net = _extract(cut)
+    assert ends(gen, net) == [True, True, True, False]  # only DOUT[31] is cut
+
+
+def test_doutb_is_dangling_by_design():
+    """``DOUTB[i]`` is the sense amplifier's complementary output: its only terminals in the whole macro are
+    inside slice ``i``, so the slice-level route is all it can have. Read off ``macro.spice``, not extraction."""
+    flat = g.flat_nets(g.parse_netlist(g.NETLIST))
+    _, gen, _ = _built()
+    for i in (0, 7, 31):
+        n = f"DOUTB[{i}]"
+        assert not flat[n]["excluded"]
+        assert {t[0] for t in flat[n]["terminals"]} == {f"XS[{i}]/XSA"}, flat[n]["terminals"]
+        assert n not in gen.inter_block_nets() and n not in gen.fanout_report["nets"]
+    assert gen.fanout_report["dangling_by_design"] == [f"DOUTB[{i}]" for i in range(g.SLICES)]
+    assert "DOUTB" not in gen.escape_pins["bit_slice"]  # not escaped from the slice either
+
+
+def test_block_escape_pins_are_on_one_edge_and_keep_their_spacing():
+    _, gen, _ = _built()
+    for name, (side, ports) in sorted(g.BLOCK_ESCAPES.items()):
+        pins = gen.escape_pins[name]
+        assert set(pins) == set(ports), (name, set(pins) ^ set(ports))
+        want_layer, along = (1, 1) if side == "left" else (0, 0)
+        assert {p[2] for p in pins.values()} == {want_layer}, name
+        assert len({round(p[1 - along], 3) for p in pins.values()}) == 1, (name, "pins are not on one edge")
+        co = sorted(p[along] for p in pins.values())
+        assert all(round(b - a, 3) >= round(g.M2_W + g.M2_SPACE, 3) for a, b in zip(co, co[1:])), name
+
+
+def test_fanout_tracks_and_lanes_keep_the_deck_spacing():
+    """The channel is a reserved-track router, so its pitch is checkable without extraction."""
+    _, gen, _ = _built()
+    r = gen.fanout_report
+    for key in ("trunks", "decoder_approach"):
+        ys = sorted(r[key].values())
+        assert len(ys) == len(set(ys)), key
+        assert all(round(b - a, 3) >= round(g.M3_W + g.M3_SPACE, 3) for a, b in zip(ys, ys[1:])), key
+    for key in ("west_lanes", "gap_lanes"):
+        xs = sorted(r[key].values())
+        assert len(xs) == len(set(xs)), key
+        assert all(round(b - a, 3) >= round(g.M2_W + g.M2_SPACE, 3) for a, b in zip(xs, xs[1:])), key
+    pins = sorted(r["slice_pins"].values())
+    assert len(pins) == len(g.SLICE_PORTS)
+    assert all(round(b - a, 3) >= round(g.M2_W + g.M2_SPACE, 3) for a, b in zip(pins, pins[1:]))
+    # ... and a slice pin keeps M2.b from the same pin one slice pitch away
+    assert round(2 * g.bc.W_CELL - (max(pins) - min(pins)), 3) >= round(g.M2_W + g.M2_SPACE, 3)
+    # the channel is the gap the latch block was moved down by, to the track it holds
+    assert r["channel_h"] == round(2 * g.CHANNEL_MARGIN + len(r["trunks"]) * g.TRACK_PITCH, 3)
 
 
 # ---- periphery supply D/S terminal routing (issue #231) ---------------------------------
@@ -877,4 +1162,3 @@ def test_supply_ds_routing_uses_resolved_net_not_polarity_and_handles_repeated_i
     for net in ("VDD", "VSS"):
         grown = rails_check._grow(regs, kdb.Region(rails_check._box(trunk_pts[net][0], trunk_pts[net][1], 0.01)))
         assert (kdb.Region(rails_check._box(sig_x, sig_y, 0.01)) & grown["m1"]).is_empty()
-

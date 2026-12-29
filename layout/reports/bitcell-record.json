@@ -2,8 +2,8 @@
   "generator_command": "uv run --with klayout python3 layout/bitcell/generate.py",
   "verify_command": "./layout/verify.sh",
   "gds": {
-    "layout/bitcell/sg13g2_sram_bitcell_6t.gds": "8ee91cbc44ed393c0730b89c8e8e639859629302a21d9313cb32c46f2198046a",
-    "layout/bitcell/sg13g2_sram_bitcell_tile2x2.gds": "47bd8c76698e37e9e5c540c173cad8128f9b789112457b20029a3a5123d7cc1d"
+    "layout/bitcell/sg13g2_sram_bitcell_6t.gds": "11ffd230b36f461794f02d47105869caa66f20ee457919ac7264c61b32b41091",
+    "layout/bitcell/sg13g2_sram_bitcell_tile2x2.gds": "9d64854d7a398960d2ba7f32b207e683e5504952274963fff8b14e7224e9b2e7"
   },
   "pitch_um": {
     "x": 2.87,
@@ -15,12 +15,12 @@
   "area_ratio_vs_reference": 2.96,
   "deck": {
     "name": "sg13g2",
-    "content_hash": "sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15",
+    "content_hash": "sha256:cf6dfeadf75bd95bf89beb0a64e06ed43b65f6ff782df10ae200ea200a73d8e9",
     "released": true,
     "release": {
-      "git_tag": "v0.8.0",
-      "git_commit": "c572046be644e0407f693f2410f3abb799d68a3a",
-      "package_version": "0.8.0"
+      "git_tag": "v0.9.2",
+      "git_commit": null,
+      "package_version": "0.9.2"
     },
     "unmodeled_rules": [
       "LU.a",
@@ -39,5 +39,5 @@
       "Pad.kR"
     ]
   },
-  "klt_version": "klt 0.8.1.dev738+gd73dc11df57f"
+  "klt_version": "klt 0.9.2"
 }

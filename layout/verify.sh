@@ -8,7 +8,8 @@
 # which first carries `array-check`; it does not use the host klt at all but pins
 # klayout-tools==0.9.1 through `uvx`, matching layout/reports/array-check-macro.json. Step 11
 # (issue #228, the bitcell PEX digest) likewise bypasses the host klt: it pins `uvx` to the tool.klt_pin of the newest
-# sim/bitcell/records/<UTC>/record.json it selects -- the pin that record was minted at.
+# sim/bitcell/records/<UTC>/record.json it selects -- the pin that record was minted at -- and runs the mint's own
+# PDK-free extraction helper (sim/bitcell/pex_free.sh).
 # Step 12 (issue #229) validates the supply spec, checks layout/reports/erc-macro.json against its
 # committed inputs and runs the erc negative controls (test_erc_controls.py; the controls
 # run on the signoff-pinned klt through uvx, never the host klt). Nothing
@@ -20,9 +21,13 @@ cd "$ROOT"
 
 # shellcheck source=/dev/null
 source "$ROOT/scripts/klt_pin.sh"
+# shellcheck source=/dev/null
+source "$ROOT/sim/bitcell/pex_free.sh"
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
+# mktemp returns a relative path under a relative TMPDIR; steps that cd elsewhere need it absolute.
+[[ $WORK == /* ]] || WORK="$PWD/$WORK"
 
 PY="uv run --with klayout python3"
 CELL=layout/bitcell/sg13g2_sram_bitcell_6t.gds
@@ -66,25 +71,29 @@ klt lvs "{\"layout\":{\"netlist\":\"$WORK/tile.spice\",\"top\":\"sg13g2_sram_bit
 hr "5. generator tests (determinism, W/L read-back, LVS teeth)"
 (cd layout/bitcell && uv run --with pytest --with klayout pytest -q test_bitcell.py)
 
-hr "6. macro: regenerate (the committed GDS, socket and LEF must not change)"
+hr "6. candidate (fan-out, #107; every device terminal joined, #401): regenerate GDS, socket and LEF"
 D=layout/sram_256x32
-cp $D/macro.gds "$WORK/macro.gds.committed"
-cp $D/macro.socket.json "$WORK/macro.socket.json.committed"
-$PY $D/generate.py
-klt lef-abstract $D/macro.gds --socket $D/macro.socket.json --macro-name macro \
-  --cell-library sg13g2_stdcell --pdk ihp-sg13g2 --obs-mode coarse -o "$WORK/macro.lef" > /dev/null
-if cmp -s "$WORK/macro.gds.committed" $D/macro.gds && cmp -s "$WORK/macro.socket.json.committed" $D/macro.socket.json \
-   && cmp -s "$WORK/macro.lef" $D/macro.lef; then
-  echo "PASS: regenerated macro GDS, socket and LEF are identical to the committed files"
-else
-  echo "FAIL: regenerated macro outputs differ from the committed files"; exit 1
-fi
+CANDIDATE="$D/joins"
+CANDIDATE_KLT=(uv run --with "klayout-tools==$(signoff_klt_pin)" --with klayout==0.30.12 klt)
+uv run --with klayout==0.30.12 python3 "$D/generate.py" "$WORK/macro.gds" \
+  --socket "$WORK/macro.socket.json"
+"${CANDIDATE_KLT[@]}" lef-abstract \
+  "$WORK/macro.gds" --socket "$WORK/macro.socket.json" --macro-name macro \
+  --cell-library sg13g2_stdcell --pdk ihp-sg13g2 --obs-mode coarse --require-power-pins \
+  -o "$WORK/macro.lef" > /dev/null
+for file in macro.gds macro.socket.json macro.lef; do
+  if ! cmp -s "$WORK/$file" "$CANDIDATE/$file"; then
+    echo "FAIL: regenerated $file differs from the committed candidate"
+    exit 1
+  fi
+done
+echo "PASS: regenerated candidate GDS, socket and LEF match the committed candidate"
 
 hr "7. macro: socket-check and generator tests (8192 bitcells, LEF pins = netlist ports)"
-klt socket-check --socket $D/macro.socket.json $D/macro.gds
-(cd $D && uv run --with pytest --with klayout pytest -q test_macro.py)
+klt socket-check --socket "$CANDIDATE/macro.socket.json" "$CANDIDATE/macro.gds"
+(cd $D && MACRO_DETERMINISM_GDS="$WORK/macro.gds" uv run --with pytest --with klayout==0.30.12 pytest -q test_lef_frame.py test_macro.py)
 
-hr "8. macro: DRC of the full array (klt drc --deck sg13g2; coverage gaps are in the report)"
+hr "8. macro: DRC of the full array (klt drc --deck sg13g2; coverage gaps are in the report), candidate and #107 records"
 klt drc --deck sg13g2 --top macro $D/macro.gds
 # The record check runs at the signoff pin (the report's provenance), never whichever
 # klt is on PATH: --check's cheap mode re-hashes the deck from the running klt, and the
@@ -92,11 +101,18 @@ klt drc --deck sg13g2 --top macro $D/macro.gds
 # dev-build host klt ships a different deck and would report drift that is the tool's,
 # not the layout's (same pattern as step 12).
 signoff_klt drc --check layout/reports/drc-macro.json
+# The #401 candidate's DRC and ERC reports, then the preserved #107 stream's (its views under fanout/ are committed
+# as they were and so are their hash-bound reports, issue #401).
+"${CANDIDATE_KLT[@]}" drc --check layout/reports/drc-macro-joins.json "$CANDIDATE/macro.gds"
+"${CANDIDATE_KLT[@]}" erc --check layout/reports/erc-macro-joins.json
+"${CANDIDATE_KLT[@]}" drc --check layout/reports/drc-macro-fanout.json "$D/fanout/macro.gds"
+"${CANDIDATE_KLT[@]}" erc --check layout/reports/erc-macro-fanout.json
 
-hr "9. macro: the latest (supply-terminal routing, issue #231) record matches the committed layout; every tie, periphery supply D/S pad and riser reaches its rail; no rail below Metal4 in the wordline gap"
-python3 - <<'PYEOF'
+hr "9. macro: signoff, #107 and #401 records, supply connectivity, fan-out and array-interface extraction coverage"
+for rec_path in layout/reports/macro-record-bitcell-psd.json layout/reports/macro-record-fanout.json layout/reports/macro-record-joins.json; do
+python3 - "$rec_path" <<'PYEOF'
 import hashlib, json, sys
-rec_path = "layout/reports/macro-record-supply-terminals.json"
+rec_path = sys.argv[1]
 rec = json.load(open(rec_path))
 for key in ("gds", "lef", "socket"):
     for path, want in rec[key].items():
@@ -119,17 +135,33 @@ if not ok:
 if rec["rails_vs_wordline_gap"]["total"] != 0:
     sys.exit(f"FAIL: {rec_path} reports a rail shape below Metal4 in the wordline gap")
 erc = rec["erc"]
-if erc["isolated_periphery_supply_ds_islands"] != {"VDD": 0, "VSS": 0}:
-    sys.exit(f"FAIL: {rec_path} reports isolated periphery supply D/S islands in ERC: {erc['isolated_periphery_supply_ds_islands']}")
+if rec_path.endswith("macro-record-bitcell-psd.json"):
+    if erc["isolated_periphery_supply_ds_islands"] != {"VDD": 0, "VSS": 0}:
+        sys.exit(f"FAIL: {rec_path} reports isolated periphery supply D/S islands in ERC")
+else:
+    if erc["findings"] != [{"rule": "erc.unconnected_net", "net": n} for n in ("VDD", "VSS")]:
+        sys.exit(f"FAIL: {rec_path} lists ERC findings beyond the two detached supply squares")
+    fanout = rec["inter_block_fanout"]
+    if (set(fanout["nets_wired"]) != set(fanout["terminals_probed_per_net"])
+            or any(n < 2 for n in fanout["terminals_probed_per_net"].values())
+            or fanout["dangling_outputs_probed"] != 32):
+        sys.exit(f"FAIL: {rec_path} lacks fan-out extraction coverage")
+    if "array_interface" in rec:  # issue #401: every device terminal of the 320 wordline / bit-line / BLM-BLBM nets, plus the array side
+        ai = rec["array_interface"]
+        if (ai["nets"] != 320 or ai["opens"] != 0 or ai["shorts"] != 0
+                or sum(ai["terminals_probed_per_net"].values()) != 128 * 3 + 128 * 5 + 64 * 6
+                or sorted(ai["terminals_probed_per_net"].values()) != sorted([3] * 128 + [5] * 128 + [6] * 64)):
+            sys.exit(f"FAIL: {rec_path} lacks array-interface extraction coverage")
 if any(erc["supplies"][n]["matched_islands"] != 2 or erc["supplies"][n]["unlabelled_islands"] != 0 for n in ("VDD", "VSS")):
     sys.exit(f"FAIL: {rec_path} ERC island summary differs from expected 2 islands (trunk + pin square) per supply")
 print(
-    f"PASS: record matches the files; {c['ties_on_own_rail']}/{c['ties_expected']} ties, "
+    f"PASS: {rec_path} matches the files; {c['ties_on_own_rail']}/{c['ties_expected']} ties, "
     f"{ds['VDD']['on_own_rail']}/{ds['VDD']['expected']} VDD D/S pads, "
     f"{ds['VSS']['on_own_rail']}/{ds['VSS']['expected']} VSS D/S pads and all bitcell risers on their rail; "
     "ERC 2 islands/supply (0 isolated D/S); wordline gap clear; no undrawn signal net"
 )
 PYEOF
+done
 
 hr "10. macro: array regularity (klt array-check; pinned klt 0.9.1 -- reproduces the committed report: layout/reports/array-check-macro.json records provenance klt_version 0.9.1)"
 # The clip, the abutment/symmetry invocations, the assertions on them and the provenance checks
@@ -146,31 +178,22 @@ hr "11. bitcell PEX: PDK-free extraction digest matches the latest klt pex recor
 # PDK-bound digest live in the record. klt is pinned to the selected record's
 # own tool.klt_pin (not the CI KLT_VERSION) for the same reason as step 10:
 # the committed digest was minted at that pin and is reproducible only there,
-# and the host `klt` is a dev build.
+# and the host `klt` is a dev build. The command and its result checks are the
+# mint's own (sim/bitcell/pex_free.sh, issue #412), so the two cannot drift.
 PEXREC="$(ls -d "$ROOT"/sim/bitcell/records/*/pex-envelope.json 2>/dev/null | sort | tail -1 || true)"
 if [ -z "$PEXREC" ]; then
   echo "FAIL: no klt pex record under sim/bitcell/records/ (run sim/bitcell/run_pex.sh)"; exit 1
 fi
 PEXDIR="$(dirname "$PEXREC")"
 KLTPIN="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["tool"]["klt_pin"])' "$PEXDIR/record.json")"
-KLTPEX=(uvx --from "klayout-tools==$KLTPIN" klt)
 echo "re-extracting at klayout-tools==$KLTPIN (tool.klt_pin in $PEXDIR/record.json)"
-rc=0
-"${KLTPEX[@]}" pex "$CELL" --deck sg13g2 --extract-only --reference-netlist "$REF" \
-  -o "$WORK/pex-free.spice" --envelope-out "$WORK/pex-free.json" \
-  --outdir "$WORK/pex-free-out" --format json >/dev/null 2> "$WORK/pex-free.stderr" || rc=$?
-# --extract-only measures nothing: exit 4 with a valid envelope is the result.
-if [ "$rc" -ne 4 ]; then
-  echo "FAIL: klt pex --extract-only exited $rc (want 4)"; tail -5 "$WORK/pex-free.stderr"; exit 1
-fi
-python3 -I - "$WORK/pex-free.spice" "$WORK/pex-free.json" "$PEXDIR" <<'PEXEOF'
+pex_free_extract "$KLTPIN" "$CELL" "$REF" "$WORK" || exit 1
+python3 -I - "$PEX_FREE_NETLIST" "$PEX_FREE_ENVELOPE" "$PEXDIR" <<'PEXEOF'
 import hashlib, json, sys
 netlist, envelope, recdir = sys.argv[1:4]
 got = hashlib.sha256(open(netlist, "rb").read()).hexdigest()
 env = json.load(open(envelope))
 rec = json.load(open(f"{recdir}/record.json"))
-assert env["status"] == "not_checked", env["status"]
-assert env["measurement"]["mode"] == "extract-only", env["measurement"]["mode"]
 want = rec["extraction_digests"]["pdk_free_spice_sha256"]
 if got != want:
     sys.exit(f"FAIL: PDK-free extraction digest {got} != {recdir}/record.json "

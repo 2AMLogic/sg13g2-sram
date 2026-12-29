@@ -56,20 +56,8 @@ MAIN_FLAGS=(--n "${N}")
 "${POST[@]}" request "${REC}/negctl/request.json" --n "${NC}" --typical
 
 run_klt_set write_mc 1 "${HERE}/.req_wmc_main.json" "${REC}/negctl/request.json" "${HERE}/.req_wmc_repeat.json"
-python3 -I - "${REC}" <<'PY'
-import gzip, json, shutil, sys
-rec = sys.argv[1]
-agg = json.load(open(f"{rec}/reports/write_mc.json"))
-names = {"main": ".req_wmc_main.json", "negctl": "request.json", "repeat": ".req_wmc_repeat.json"}
-for m in agg["requests"]:
-    if m.get("error") or not m.get("report"):
-        sys.exit(f"run_write_mc.sh: {m.get('request')}: {m.get('error')}")
-    for k, suffix in names.items():
-        if m["request"].endswith(suffix):
-            with open(m["report"], "rb") as s, gzip.open(f"{rec}/reports/{k}.json.gz", "wb") as d:
-                shutil.copyfileobj(s, d)
-PY
-
+python3 -I "${SIM_DIR}/harness/common/archive_members.py" "${REC}/reports/write_mc.json" "${REC}/reports" \
+  .req_wmc_main.json=main request.json=negctl .req_wmc_repeat.json=repeat
 for k in main negctl repeat; do
   [[ -s "${REC}/reports/${k}.json.gz" ]] || { echo "run_write_mc.sh: no ${k} report in the batch set" >&2; exit 6; }
   request="${HERE}/.req_wmc_${k}.json"

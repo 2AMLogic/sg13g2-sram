@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "job_id": "klt-sim-b6ab0f19080a",
+  "bucket": "<bucket>",
+  "region": "us-east-1",
+  "job_uri": "s3://<bucket>/jobs/klt-sim-b6ab0f19080a",
+  "state": "failed",
+  "terminal": true,
+  "known_state": true,
+  "detail": "job command exited 4",
+  "started_at": "2026-12-22T04:20:38Z",
+  "updated_at": "2026-12-22T06:18:59Z",
+  "elapsed_seconds": 7101,
+  "exit_code": "4",
+  "tool": "ngspice",
+  "exit_reason": {
+    "exit_code": 4,
+    "report_status": "error",
+    "nothing_checked": true,
+    "nothing_checked_reasons": [
+      "characterization_without_limits",
+      "unavailable_measurement"
+    ],
+    "message": "klt sim exited 4 (errored / not_checked / inconclusive): no measurements declared; nothing was checked; the job state is failed because of this verdict exit code, not a runner crash and not the whole-job ceiling (a ceiling kill reports state timeout, exit 124)",
+    "units": {
+      "total": 1,
+      "by_status": {
+        "error": 1
+      },
+      "first_not_passed": [
+        {
+          "corner_id": "mos_tt/1.200V/25C",
+          "status": "error",
+          "code": "timeout",
+          "message": "ngspice did not complete within 7080s, killed"
+        }
+      ]
+    }
+  },
+  "instance": {
+    "instance_type": "m7i.4xlarge",
+    "region": "us-east-1",
+    "lifecycle": "spot",
+    "spot": true,
+    "concurrency": "1",
+    "physical_cores": "8",
+    "vcpus": "16"
+  }
+}

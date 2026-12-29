@@ -3,11 +3,80 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage agent. Newest first.
 
+## Archives
+
+- [2026-10](work_log/WORK_LOG_2026-10.md)
+
 ## Entries
+
+### 2026-12-28
+
+- **PR #411**: sim: share batch-set member report archiving across the array runners (issue #409)
+- **Issue #409** (closed): Share batch-set member report archiving across the array runners
+
+### 2026-12-27
+
+- **PR #410**: layout: join every split device terminal of the array interface (issue #401)
+- **PR #408**: layout: drop the unreachable wordline-stub search, share router setup and tie drawing (issue #277)
+- **Issue #401** (closed): layout: 320 periphery nets have split device terminals (wordline drivers, local bit lines, BLM/BLBM)
+- **Issue #277** (closed): Remove unreachable wordline-stub search, duplicated router setup and write-only state in sram_256x32/generate.py
+
+### 2026-12-26
+
+- **PR #406**: layout: pair the verifier's fresh CLI GDS with the session build in the determinism check (#405)
+- **PR #404**: chore(loom): resync installed Loom to v0.20.187
+- **PR #354**: WIP: inter-block fan-out routing (issue #107, prior builder work)
+- **PR #400**: layout: fix the bitcell's PDK-native pSD.i finding by enlarging pSD (issue #395, part 1)
+- **PR #399**: chore(loom): resync installed Loom to v0.20.186
+- **Issue #405** (closed): Reuse the fresh CLI GDS for the layout verifier’s determinism check
+- **Issue #107** (closed): layout: route global control fan-out and per-slice DL/DOUT
+- **Issue #395** (closed): layout: fix the PDK-native DRC findings on the bitcell, tile and macro (pSD.i, metal area and endcap, Act.d, off-grid)
+
+### 2026-12-25
+
+- **PR #398**: chore(loom): resync installed Loom to v0.20.184
+- **PR #394**: layout: put macro.gds in the LEF frame and make the supply pins reachable from above
+- **PR #396**: layout: record PDK-native DRC on the bitcell, 2x2 tile and macro (#388)
+- **Issue #391** (closed): layout: sram_256x32 macro.gds is offset from macro.lef by (-230.9, -154.81) um; supply pins are obstructed from above
+- **Issue #388** (closed): Run the PDK's KLayout DRC deck on the bitcell, 2x2 tile and macro and compare it with the curated deck
+- **PR #393**: feat: behavioural Verilog model of the 256x32 macro with a self-checking bench
+- **Issue #389** (closed): Add a behavioural Verilog model of the 256x32 macro with a self-checking bench
+
+### 2026-12-24
+
+- **PR #384**: Bump Repo Skills 0.29.20 -> 0.29.29
+- **PR #385**: chore(loom): resync installed Loom to v0.20.176
+
+### 2026-12-22
+
+- **PR #382**: chore(loom): resync installed Loom to v0.20.165
+- **PR #379**: feat(sim/array): phase the word readback campaign behind a pilot
+- **PR #380**: chore(loom): resync installed Loom to v0.20.164
+- **PR #377**: feat(sim/array): add full-word macro readback bench generator
+
+### 2026-12-21
+
+- **PR #376**: fix: mint item 2 at the signoff pin instead of refusing it
+- **PR #371**: docs: refresh the roadmap to 2026-12-21
+- **Issue #375** (closed): Remove attest/mint.sh's item 2 refusal: the 0.9.2 pin mints item 2, and the recipe it prints pins 0.9.1
+
+### 2026-12-17
+
+- **PR #367**: Bump Repo Skills 0.26.1 -> 0.29.20
+
+### 2026-12-16
+
+- **PR #366**: chore(loom): resync installed Loom to v0.20.144
+- **PR #365**: chore(loom): resync installed Loom to v0.20.136
 
 ### 2026-12-13
 
+- **PR #357**: chore(loom): resync installed Loom to v0.20.125
+- **PR #81**: docs(spec): pin the write-margin definition in a decision record
+- **PR #363**: feat(sim): generate SRAM characterization table by measurement scope
 - **PR #360**: feat(sim/array): add deterministic PVT write signoff evidence
+- **Issue #361** (closed): T1 item 8 — separate measured bitcell margins from macro-level requirements
+- **Issue #71** (closed): spec: write-margin definition under-specified
 - **Issue #358** (closed): Collect deterministic SRAM write signoff evidence across PVT
 
 ### 2026-12-08
@@ -278,62 +347,3 @@ triage agent. Newest first.
 - **PR #86**: feat: add SG13G2 6T bitcell generator with 2x2 tile and DRC/LVS evidence
 - **Issue #27** (closed): T1 item 2 (layout): generated 6T bitcell layout with cell-level DRC/LVS pre-check
 
-### 2026-10-28
-
-- **PR #65**: refactor: share one run_klt helper across the sim run scripts
-- **Issue #61** (closed): Consolidate duplicated run_klt helper across sim/*/run_*.sh (3 diverging copies)
-- **PR #63**: docs: link gf180-sram issue for parents[2] default-root finding
-- **Issue #62** (closed): Follow-on from PR #59: file the common/ layout parents[2] finding on gf180-sram
-- **PR #60**: chore: drop unused vendored env_provenance.py and record departure
-- **Issue #33** (closed): Remove env_provenance.py: dead vendored gf180 helper with no callers
-- **PR #59**: chore: remove unrunnable vendored sign-off tooling and record the departure
-- **Issue #36** (closed): Remove mint_sim_envelope.py and render_signoff_table.py: unrunnable vendored gf180 sign-off tooling (~660 LOC)
-- **PR #58**: chore: drop vendored design-evidence-tiers.md, use klt-bundled copy
-- **Issue #41** (closed): Remove vendored design-evidence-tiers.md: klt 0.8.0 bundles it (~1055 LOC)
-- **PR #55**: feat: add array-level benches, testbench inventory and item 9 attestation
-- **Issue #26** (closed): T1 item 9 (testbenches shipped): array read/write and access-time benches, inventory and --attest 9
-- **PR #53**: feat: decoder, control, latch and macro-top schematics with item 1 attestation
-- **Issue #24** (closed): T1 item 1 (design sources): row decoder, control timing and 256x32 macro top netlist + attest 1
-- **PR #51**: feat: record write-driver width sweep and justify driver sizing
-- **Issue #23** (closed): T1 item 1 (design sources): column path schematics (precharge, column mux, sense amp, write driver)
-- **PR #49**: feat: batch-set write-driver width sweep and sizing summary for the column
-- **PR #47**: fix: define each column subckt once by including only column.spice in the benches
-- **Issue #46** (closed): Remove duplicated sub-block subckt definitions in the column deck (benches include them twice)
-
-### 2026-10-27
-
-- **PR #45**: chore: alias check:ci to npm test to remove drifted duplicate chain
-- **PR #44**: feat: per-pair precharge enables keep the unselected bit-line pair precharged
-- **PR #42**: feat: record nominal column bench on the batch fleet; fix netlist cwd and comment wrapping
-- **PR #40**: docs: install two-key ratification keys and open post-hoc review record
-- **Issue #43** (closed): Column bench: unselected-mux bit lines collapse to ~0.07 V while WL is high (needs per-pair precharge enable)
-- **Issue #38** (closed): Collapse package.json check:ci into 'npm test': hand-copied chain already drifted
-- **PR #34**: feat: column path schematics, derived netlists and nominal bench (bench not yet run)
-- **PR #32**: docs: README spec table, reproduction steps and item 10 attestation (klt 0.8.0)
-- **Issue #25** (closed): T1 item 10 (repo hygiene): README reproduction steps and spec table, klt signoff --attest 10
-
-### 2026-10-23
-
-- **PR #21**: feat: 6T bitcell reference cell with hold/read SNM and write margin over 45 corners
-- **Issue #18** (closed): design+sim: SG13G2 6T bitcell schematic and hold/read SNM + 1 ns write-margin bench (typical corner, then the 45-corner grid)
-- **PR #6**: chore: vendor gf180-sram PDK-free harness via reuse.lock.json and test it in CI
-- **PR #19**: ci: add klt signoff manifest and byte-compare workflow
-- **Issue #4** (closed): Port of gf180-sram: take the PDK-independent sim harness and CI checkers by pinned reference (reuse.lock.json)
-- **Issue #17** (closed): T1 item 10: commit a klt signoff block manifest, vendored checklist and a signoff CI job as the verdict of record
-
-### 2026-10-21
-
-- **PR #12**: Bump Repo Skills 0.24.3 -> 0.24.7
-
-### 2026-10-19
-
-- **PR #10**: refactor(sim): take OpenVAF tag from build-osdi.sh and drop duplicate pins in pdk.json
-- **Issue #9** (closed): Remove duplicated osdi_toolchain block from sim/pdk.json: false 'not consumed' claim, second copy of vendored pins
-
-### 2026-10-17
-
-- **PR #8**: feat(sim): pin IHP-Open-PDK, vendor OSDI build, add four-device smoke record
-- **PR #7**: docs(spec): propose SG13G2 SRAM spec, porting plan and bitcell decision
-- **PR #1**: chore(loom): Install Loom 0.19.1181
-- **Issue #5** (closed): T1 item 9: pin IHP-Open-PDK, adopt the sibling OSDI model build by pinned reference, and commit a smoke simulation
-- **Issue #2** (closed): Draft and ratify the target spec
