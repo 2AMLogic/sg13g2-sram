@@ -12,8 +12,8 @@ Bitcell layout for the SG13G2 6T SRAM (issue #27) and the macro layout generator
 | Re-mint the evidence reports | `./layout/reports/generate.sh` |
 | Generator tests (CI runs these: `layout-tests` in `ci.yml`; the slow macro tests in `layout-macro-tests.yml`, on `main` and PRs touching the macro) | `cd layout/bitcell && uv run --with pytest --with klayout pytest test_bitcell.py` |
 
-| Regenerate the candidate GDS and socket (fan-out plus every device terminal joined, #107 and #401) | `uv run --with klayout==0.30.12 python3 layout/sram_256x32/generate.py` |
-| Mint the candidate views and extraction, DRC and ERC evidence | `./layout/reports/generate-macro-joins.sh` |
+| Regenerate the pin-routed candidate GDS and socket (`layout/sram_256x32/pin-routed/`, ~15 min) | `uv run --with klayout==0.30.12 python3 layout/sram_256x32/generate.py` |
+| Mint the pin-routed candidate views, socket check, LEF, point-to-net extraction, DRC and ERC evidence and `macro-record-signals.json` (~25 min) | `./layout/reports/generate-macro-signals.sh` |
 | Regenerate the signoff GDS in scratch space and print its digest for item 2 | `./layout/reports/generate-macro-bitcell-psd.sh --gds-hash` |
 | Re-mint the #395 signoff GDS, socket, LEF, DRC, ERC and `macro-record-bitcell-psd.json` (~15 min) | `./layout/reports/generate-macro-bitcell-psd.sh` |
 | Mint the PDK-native DRC records of the committed bitcell, tile and macro under both PDK decks (needs a standalone KLayout >= 0.29.11 and `PDK_ROOT`; records are append-only, so each mint takes a new `OUT_PREFIX`) | `OUT_PREFIX=layout/reports/drc-native-<name> ./layout/reports/generate-drc-native.sh` |
@@ -34,16 +34,17 @@ The same rule removed the per-stage scripts whose records no longer match the co
 - `generate-macro-blbm.sh`: `git show 58a3959:layout/reports/generate-macro-blbm.sh` (superseded by `generate-macro-supply-terminals.sh`; its #159 record stays as evidence of that older layout)
 - `generate-macro-supply-terminals.sh`: `git show 54ef18f:layout/reports/generate-macro-supply-terminals.sh` (superseded by `generate-macro-lef-frame.sh`, #391; its #231 record stays as evidence of that older layout)
 - `generate-macro-lef-frame.sh`: `git show c85d35e:layout/reports/generate-macro-lef-frame.sh` (superseded by `generate-macro-bitcell-psd.sh`, #395; its #391 record `macro-record-lef-frame.json` stays as evidence of that older layout)
-- `generate-macro-fanout.sh`: `git show 9f17662:layout/reports/generate-macro-fanout.sh` (superseded by `generate-macro-joins.sh`, #401; its #107 record `macro-record-fanout.json`, its reports `drc-` / `erc-macro-fanout.json` *and its stream* `layout/sram_256x32/fanout/` stay as committed, hash-bound evidence of that layout; `layout/verify.sh` steps 8 and 9 still check them against those files)
+- `generate-macro-fanout.sh`: `git show 9f17662:layout/reports/generate-macro-fanout.sh` (superseded by `generate-macro-joins.sh`, #401; its #107 record, reports and `fanout/` views stay as evidence of that layout)
+- `generate-macro-joins.sh`: `git show 8a1451d:layout/reports/generate-macro-joins.sh` (superseded by `generate-macro-signals.sh`, #108; `macro-record-joins.json`, `drc-` / `erc-macro-joins.json` and the `joins/` views stay as evidence of that layout)
 
 The bitcell and the 2x2 tile are also clean under the PDK's own KLayout decks since #395 ([PDK-native DRC](#pdk-native-drc-issues-388-395)); the bitcell's `pSD.i` finding was fixed by enlarging pSD, not by drawing `SRAM.drawing` ([decision record](../spec/psd-enclosure-decision.md)).
 
-The #107 candidate uses that bitcell and has its views under `layout/sram_256x32/fanout/`, preserved as
-committed since #401. The current candidate (the #107 fan-out with every split device terminal joined: the two
-drains of each wordline driver, the second precharge and column-mux terminal of each local bit line, and the
-`BLM` / `BLBM` links across the column mux, sense amplifier and write driver) has its views under
-`layout/sram_256x32/joins/`; `layout/reports/macro-record-joins.json` records its GDS hash, tool, deck and the
-extraction result over all 1,152 device terminals of those 320 nets (`array_interface`).
+The #107 candidate uses that bitcell and has its views under `layout/sram_256x32/fanout/`; #401 joined every
+split device terminal (views under `layout/sram_256x32/joins/`, record `layout/reports/macro-record-joins.json`).
+The pin-routed candidate of #108, which `generate.py` now builds on top of those joins, has its views under
+`layout/sram_256x32/pin-routed/`. The fan-out and joins candidates and the signoff views in
+`layout/sram_256x32/` are earlier layouts kept as evidence: the generator no longer reproduces them,
+and `verify.sh` checks them against their records only ([Pin-routed candidate](#pin-routed-candidate-issue-108)).
 
 Friction filed: 2AMLogic/klayout-tools#4605 (`.include` path with a hyphen truncated in `klt lvs`; the tile reference is inlined as a workaround).
 
@@ -281,7 +282,8 @@ area and the klt/deck identity are in `layout/reports/macro-record.json`.
   the array). No `OBS` covers them on Metal5 or above, so a parent power grid can drop a via
   stack onto them from TopMetal1. That is a property of the abstract: no parent PDN has been run
   or DRC-checked against it. The `VDD`/`VSS` Metal2 squares on the left edge are still drawn and
-  labelled, but they are on no rail (#108) and are not LEF ports.
+  labelled, but in this layout they are on no rail; the pin-routed candidate below connects them
+  (#108). They are not LEF ports.
 - **Frame** (#391): `macro.gds`, `macro.socket.json` and `macro.lef` share one frame, the macro
   bounding box lower-left at (0, 0) (`ORIGIN 0 0`, `FOREIGN macro 0 0`), so a flow that places
   the GDS cell by its own origin puts the metal where the LEF says. The generator builds with the
@@ -318,6 +320,10 @@ is the new record (`macro-record.json` is unchanged).
 
 ### What this macro is not (read before citing it)
 
+This section describes the signoff stream, `layout/sram_256x32/macro.gds` (the #395 layout). The
+[pin-routed candidate](#pin-routed-candidate-issue-108) below is the current layout; what is said
+here about missing routing holds for the signoff stream only.
+
 It is **partly routed**. The array interface (wordlines, bit lines) is wired; every
 periphery transistor carries a body tie (n+ Activ in the PMOS well; p+ Activ in pSD for NMOS)
 with a Metal1 pad labelled with the netlist bulk net (#88 step 1, `macro-record-taps.json`); and
@@ -328,10 +334,71 @@ rails** (the LEF supply ports are the Metal5 trunks instead, #391), and there is
 and none to the signal pins. The LEF signal pins are drawn Metal2 but are not connected to the logic, so
 the macro is not LVS-able yet. The wordline label on GatPoly text (5/1) sits mid-cell, off the
 poly row, and is not read by `klt extract`; the wordline nets take their names from the driver
-labels. Routing the rest is #95; #30 (LVS) and #31 (power ERC) cannot proceed past it. Under
+labels. Routing the rest is #95, done in the three candidates below; #30 (LVS) and #31 (power ERC)
+run on the pin-routed candidate. Under
 the PDK-native decks the macro is still **not** DRC clean (its bitcell is, since #395; see
 [PDK-native DRC](#pdk-native-drc-issues-388-395)). `klt array-check` **has** now been run -- see "Array regularity" below for what it
 does and does not establish.
+
+### Pin-routed candidate (issue #108)
+
+Three candidates follow the signoff stream. Each records one step of #95. `generate.py` builds the pin-routed candidate.
+
+- **Fan-out candidate** (#107, `layout/sram_256x32/fanout/`, `macro-record-fanout.json`, minted by the
+  since-removed `generate-macro-fanout.sh`): the 84 inter-block nets are wired by a reserved-track channel router
+  (`route_fanout`); every block escapes its ports to an edge pin. 417.880 x 718.535 um (300,261.4 um2). Its signal
+  pins were still labelled Metal2 squares on no net, and its ERC carried the two detached supply squares.
+- **Array-interface candidate** (#401, `layout/sram_256x32/joins/`, `macro-record-joins.json`): both drains of
+  each wordline driver, the local bit lines and the internal slice links are connected. The pin-routed candidate
+  repeats the extraction on all 320 nets, including 1,152 device terminals and 256 array-side probes.
+- **Pin-routed candidate** (#108, `layout/sram_256x32/pin-routed/`, `macro-record-signals.json`, minted by
+  `./layout/reports/generate-macro-signals.sh`): every pin square is wired to its net.
+
+**What the pin routes are.** After the #107 routing and the rails, `route_pin_escapes` brings the macro's own
+ports out of their blocks in the space the rails left (a second maze pass over each block; the #107 nets and the
+rail stubs are fixed obstacles): the address latch's inputs `A[7:0]`, `CEN`, `GWEN`, `WEN` off its left edge beside
+the fan-out's escapes, and the data latch's `D[31:0]` and the output latch's `Q[31:0]` off their right edges. `route_pins` then wires each square as reserved tracks: a left-edge pin runs on Metal3 to a
+private Metal2 lane west of the fan-out's west lanes and up to its escape row; `CLK` ends on its own trunk; a `D` /
+`Q` pin rises straight from its square on Metal2 and turns west on Metal3 into its escape. The `VDD` / `VSS` Metal2
+squares reach their Metal5 trunks on Metal4 lanes of their own. Every shape is checked against everything already
+drawn before it is committed, and `pin_report` lists each pin's route. The latch blocks' children are now packed
+5 um apart (`LATCH_PACK_GAP`, was 4) so that all 75 escapes fit after the rail stubs; that is the only change to
+the latch packing compared with #107. The array-interface joins from #401 are included.
+
+- **Pin assignment**: `D[i]` / `Q[i]` moved east of the latch blocks they connect to, along the bottom edge under
+  the empty space east of those blocks (`DQ_PIN_CLEAR`, `DQ_PIN_PITCH`), no longer under slice *i*. The left-edge
+  pins keep their places. The 6.5 um strip beside each latch block is left to the rails' straight stubs
+  (`reserved_for_pin_routes` keeps the rails out of the pin lanes beyond it); the D / Q entries cross it on rows
+  `route_pin_escapes` picks clear of the rails' Metal3. The socket and LEF are generated from the same list and carry exactly the `.subckt macro`
+  port set, 78 ports, with the supply ports on the Metal5 trunks (#391).
+- **Area**: 417.880 x 756.735 um = 316,224.4 um2, **6.39x** the shipped macro's 49,488.5 um2 and
+  15,963.0 um2 (5.32%) over the #107 baseline 417.880 x 718.535 um (300,261.4 um2). Recorded, no threshold.
+
+**Evidence** (`layout/reports/macro-record-signals.json`, klt 0.9.2, released deck): the record hashes the GDS,
+socket and LEF and the generator inputs; `klt extract --deck sg13g2` with point-to-net probes puts each of the 76
+signal pin squares (Metal2 at the socket coordinates) on one cluster per port with all its Metal1 device terminals.
+The flattened `macro.spice` and the placement record identify 306 terminals, including 92 on `CLK` across three
+blocks. All pin, terminal, supply square and trunk probes use the committed GDS frame in µm, with the lower-left
+corner at (0, 0). No two ports share a cluster; the 84 inter-block nets are still one cluster each with no
+short, as in the #107 record; each supply square shares a cluster with its trunk; the extracted device count equals
+the flattened schematic's (`devices`). `klt drc` is clean (`drc-macro-signals.json`), `klt socket-check` passes,
+and `klt erc` is **clean** for the first time (`erc-macro-signals.json`): no findings, one island per supply,
+unlabelled remainder 0. `./layout/verify.sh` steps 6 to 9 regenerate the candidate byte for byte and check the
+record against the committed files. Step 9 checks the input digests, exact socket port set and agreement between
+each pin cluster and its terminal clusters.
+
+`test_macro.py` traces every pin square to its device terminals through the flat Metal1-Metal3 stack (both ends of
+each bus: `A[7]`, `A[0]`, `D[31]`, `D[0]`, `Q[31]`, `Q[0]`), and has teeth: erasing one lane segment (`A[7]`,
+`D[31]`, `Q[0]`) or one turn via (`A[0]`, `D[0]`, `Q[31]`) of a pin's route in a test copy, the square and its label
+still in place, opens exactly that pin. Removing only the Via1 at `XDL/XL[0]/XMPI:S` disconnects the PMOS while
+the NMOS still reaches `D[0]`. The tests also replay the recorded probes on the committed GDS. Erasing the Via4 of
+the `VDD` square's lane floats only that square.
+
+**Remaining work** (the record's `not_drawn`): the per-bit `WEN[31:0]` interface (#126, PR #130), and `DOUTB[i]`, dangling by design.
+Nothing else is known to be undrawn: with #108 the macro is routed, and the checks that must run on it are the
+macro LVS (#30, T1 item 4) and the power delivery signoff (#31, item 11). The pin routes are DRC-clean under the
+curated deck only; under the PDK-native decks they add to the open endcap and area findings above like the rest of
+the routing.
 
 #### Supply rails (issue #92, re-planned in #102)
 
@@ -577,14 +644,16 @@ and `erc.floating_gate` per gate net. **Run cost at this size** (8,192 cells, 17
 nets, klt 0.9.2, one core of an 8-vCPU AWS runner): 19.6 s wall, 345 MB peak RSS. No
 tool gap to file.
 
-**As built, the report is honestly red:** `erc_status: violations` (exit 3) with exactly
+**As built, the report is honestly red** (this is the signoff stream; the
+[pin-routed candidate](#pin-routed-candidate-issue-108) is clean, `erc-macro-signals.json`):
+`erc_status: violations` (exit 3) with exactly
 two findings, `erc.unconnected_net` for each supply, and **no** `islands`,
 `unlabelled_allowed_boxes` or any other declaration was used to quiet it:
 
 | supply | islands | composition | owning issue |
 |---|---|---|---|
-| VDD | 2 | 1 rail network (trunk + lanes + risers + tie pads + 1038 periphery D/S pads) + 1 boundary pin square | pin square: #108 |
-| VSS | 2 | 1 rail network (trunk + lanes + risers + tie pads + 620 periphery D/S pads) + 1 boundary pin square | pin square: #108 |
+| VDD | 2 | 1 rail network (trunk + lanes + risers + tie pads + 1038 periphery D/S pads) + 1 boundary pin square | pin square: #108 (connected in the pin-routed candidate) |
+| VSS | 2 | 1 rail network (trunk + lanes + risers + tie pads + 620 periphery D/S pads) + 1 boundary pin square | pin square: #108 (connected in the pin-routed candidate) |
 
 Before #231 (`macro.gds` `e0a06f5f…`, `macro-record-blbm.json`), the 1,038 VDD and 620 VSS
 periphery supply S/D terminal bars were isolated single-Metal1 islands (1,040 VDD and 622 VSS

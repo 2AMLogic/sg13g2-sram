@@ -4,7 +4,9 @@
 #
 #     ./layout/verify.sh
 #
-# Needs klt (>= 0.8.0, sg13g2 deck) and uv on PATH for steps 1-9. Step 10 needs klt >= 0.9.0,
+# Needs klt (>= 0.8.0, sg13g2 deck) and uv on PATH for steps 1-9. Steps 6-9 check the pin-routed candidate
+# (layout/sram_256x32/pin-routed, issue #108) that generate.py builds, and the preserved #107 candidate and
+# signoff stream against their records. Step 10 needs klt >= 0.9.0,
 # which first carries `array-check`; it does not use the host klt at all but pins
 # klayout-tools==0.9.1 through `uvx`, matching layout/reports/array-check-macro.json. Step 11
 # (issue #228, the bitcell PEX digest) likewise bypasses the host klt: it pins `uvx` to the tool.klt_pin of the newest
@@ -71,9 +73,9 @@ klt lvs "{\"layout\":{\"netlist\":\"$WORK/tile.spice\",\"top\":\"sg13g2_sram_bit
 hr "5. generator tests (determinism, W/L read-back, LVS teeth)"
 (cd layout/bitcell && uv run --with pytest --with klayout pytest -q test_bitcell.py)
 
-hr "6. candidate (fan-out, #107; every device terminal joined, #401): regenerate GDS, socket and LEF"
+hr "6. pin-routed candidate: regenerate GDS, socket and LEF"
 D=layout/sram_256x32
-CANDIDATE="$D/joins"
+CANDIDATE="$D/pin-routed"
 CANDIDATE_KLT=(uv run --with "klayout-tools==$(signoff_klt_pin)" --with klayout==0.30.12 klt)
 uv run --with klayout==0.30.12 python3 "$D/generate.py" "$WORK/macro.gds" \
   --socket "$WORK/macro.socket.json"
@@ -89,11 +91,11 @@ for file in macro.gds macro.socket.json macro.lef; do
 done
 echo "PASS: regenerated candidate GDS, socket and LEF match the committed candidate"
 
-hr "7. macro: socket-check and generator tests (8192 bitcells, LEF pins = netlist ports)"
+hr "7. macro: socket-check and generator tests (8192 bitcells, LEF pins = netlist ports, every pin on its net)"
 klt socket-check --socket "$CANDIDATE/macro.socket.json" "$CANDIDATE/macro.gds"
 (cd $D && MACRO_DETERMINISM_GDS="$WORK/macro.gds" uv run --with pytest --with klayout==0.30.12 pytest -q test_lef_frame.py test_macro.py)
 
-hr "8. macro: DRC of the full array (klt drc --deck sg13g2; coverage gaps are in the report), candidate and #107 records"
+hr "8. macro: DRC of the full array (klt drc --deck sg13g2; coverage gaps are in the report) and the candidate records"
 klt drc --deck sg13g2 --top macro $D/macro.gds
 # The record check runs at the signoff pin (the report's provenance), never whichever
 # klt is on PATH: --check's cheap mode re-hashes the deck from the running klt, and the
@@ -101,15 +103,17 @@ klt drc --deck sg13g2 --top macro $D/macro.gds
 # dev-build host klt ships a different deck and would report drift that is the tool's,
 # not the layout's (same pattern as step 12).
 signoff_klt drc --check layout/reports/drc-macro.json
-# The #401 candidate's DRC and ERC reports, then the preserved #107 stream's (its views under fanout/ are committed
-# as they were and so are their hash-bound reports, issue #401).
-"${CANDIDATE_KLT[@]}" drc --check layout/reports/drc-macro-joins.json "$CANDIDATE/macro.gds"
+# The preserved #401 stream's DRC and ERC reports (views under joins/ committed as they were), then the #107 stream's.
+"${CANDIDATE_KLT[@]}" drc --check layout/reports/drc-macro-joins.json "$D/joins/macro.gds"
 "${CANDIDATE_KLT[@]}" erc --check layout/reports/erc-macro-joins.json
 "${CANDIDATE_KLT[@]}" drc --check layout/reports/drc-macro-fanout.json "$D/fanout/macro.gds"
 "${CANDIDATE_KLT[@]}" erc --check layout/reports/erc-macro-fanout.json
+"${CANDIDATE_KLT[@]}" drc --check layout/reports/drc-macro-signals.json "$CANDIDATE/macro.gds"
+"${CANDIDATE_KLT[@]}" erc --check layout/reports/erc-macro-signals.json
 
-hr "9. macro: signoff, #107 and #401 records, supply connectivity, fan-out and array-interface extraction coverage"
-for rec_path in layout/reports/macro-record-bitcell-psd.json layout/reports/macro-record-fanout.json layout/reports/macro-record-joins.json; do
+hr "9. macro: signoff, fan-out, joins and signals records, supply connectivity and extraction coverage"
+for rec_path in layout/reports/macro-record-bitcell-psd.json layout/reports/macro-record-fanout.json \
+                layout/reports/macro-record-joins.json layout/reports/macro-record-signals.json; do
 python3 - "$rec_path" <<'PYEOF'
 import hashlib, json, sys
 rec_path = sys.argv[1]
@@ -135,30 +139,46 @@ if not ok:
 if rec["rails_vs_wordline_gap"]["total"] != 0:
     sys.exit(f"FAIL: {rec_path} reports a rail shape below Metal4 in the wordline gap")
 erc = rec["erc"]
+islands = 2  # the rail network and the detached pin square, per supply
 if rec_path.endswith("macro-record-bitcell-psd.json"):
     if erc["isolated_periphery_supply_ds_islands"] != {"VDD": 0, "VSS": 0}:
         sys.exit(f"FAIL: {rec_path} reports isolated periphery supply D/S islands in ERC")
 else:
-    if erc["findings"] != [{"rule": "erc.unconnected_net", "net": n} for n in ("VDD", "VSS")]:
+    if rec_path.endswith("macro-record-signals.json"):
+        islands = 1  # the pin squares reach their trunks (issue #108)
+        if erc["findings"] != [] or erc["status"] not in ("clean", "clean_partial"):
+            sys.exit(f"FAIL: {rec_path} lists ERC findings: {erc['findings']}")
+        sys.path.insert(0, "layout/sram_256x32")
+        from check_signals import check_signals
+        try:
+            check_signals(rec)
+        except ValueError as error:
+            sys.exit(f"FAIL: {rec_path} {error}")
+        if rec["devices"]["extracted"] != rec["devices"]["schematic_flattened"] or not rec["devices"]["match"]:
+            sys.exit(f"FAIL: {rec_path} device counts differ: {rec['devices']}")
+        if rec["inter_block_fanout"]["escape_pins"].get("addr_latch") != 23 or rec["inter_block_fanout"]["escape_pins"].get("data_latch") != 65 \
+                or rec["inter_block_fanout"]["escape_pins"].get("out_latch") != 65:
+            sys.exit(f"FAIL: {rec_path} lacks the pin escapes: {rec['inter_block_fanout']['escape_pins']}")
+    elif erc["findings"] != [{"rule": "erc.unconnected_net", "net": n} for n in ("VDD", "VSS")]:
         sys.exit(f"FAIL: {rec_path} lists ERC findings beyond the two detached supply squares")
     fanout = rec["inter_block_fanout"]
     if (set(fanout["nets_wired"]) != set(fanout["terminals_probed_per_net"])
             or any(n < 2 for n in fanout["terminals_probed_per_net"].values())
             or fanout["dangling_outputs_probed"] != 32):
         sys.exit(f"FAIL: {rec_path} lacks fan-out extraction coverage")
-    if "array_interface" in rec:  # issue #401: every device terminal of the 320 wordline / bit-line / BLM-BLBM nets, plus the array side
+    if rec_path.endswith(("macro-record-joins.json", "macro-record-signals.json")):  # issue #401: every device terminal of the 320 wordline / bit-line / BLM-BLBM nets, plus the array side
         ai = rec["array_interface"]
         if (ai["nets"] != 320 or ai["opens"] != 0 or ai["shorts"] != 0
                 or sum(ai["terminals_probed_per_net"].values()) != 128 * 3 + 128 * 5 + 64 * 6
                 or sorted(ai["terminals_probed_per_net"].values()) != sorted([3] * 128 + [5] * 128 + [6] * 64)):
             sys.exit(f"FAIL: {rec_path} lacks array-interface extraction coverage")
-if any(erc["supplies"][n]["matched_islands"] != 2 or erc["supplies"][n]["unlabelled_islands"] != 0 for n in ("VDD", "VSS")):
-    sys.exit(f"FAIL: {rec_path} ERC island summary differs from expected 2 islands (trunk + pin square) per supply")
+if any(erc["supplies"][n]["matched_islands"] != islands or erc["supplies"][n]["unlabelled_islands"] != 0 for n in ("VDD", "VSS")):
+    sys.exit(f"FAIL: {rec_path} ERC island summary differs from the expected {islands} island(s) per supply")
 print(
     f"PASS: {rec_path} matches the files; {c['ties_on_own_rail']}/{c['ties_expected']} ties, "
     f"{ds['VDD']['on_own_rail']}/{ds['VDD']['expected']} VDD D/S pads, "
     f"{ds['VSS']['on_own_rail']}/{ds['VSS']['expected']} VSS D/S pads and all bitcell risers on their rail; "
-    "ERC 2 islands/supply (0 isolated D/S); wordline gap clear; no undrawn signal net"
+    f"ERC {islands} island(s)/supply; wordline gap clear; no undrawn signal net"
 )
 PYEOF
 done
