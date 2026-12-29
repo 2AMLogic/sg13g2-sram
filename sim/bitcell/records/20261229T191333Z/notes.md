@@ -10,8 +10,12 @@ client; `klt yield` 0.9.2.
 
 ## What was run
 
-- `sweep_10`, `search_10`, `search_30` and `sweep_30` draws 0–19 are the same
-  jobs and samples as the partial record.
+- `sweep_10`, `search_10` and `search_30` are the same jobs and samples as
+  the partial record.
+- `sweep_30` draws 0–19 come from the first two `sweep_30` jobs, submitted at
+  the same time as the others. The partial record has no `sweep_30` run; these
+  draws were taken from the report written before the resume, which is not in
+  the tree.
 - `sweep_30` draws 20–29 had never launched. They were resumed with
   `klt sim sweep_30.json --backend batch --resume` (`klt-sim-507ed8c90d6e`).
 - `deterministic.json`: 46 of 46 comparisons agree with
@@ -26,7 +30,9 @@ two earlier entries verbatim from the report written before the resume. No
 corner, measurement or runtime was changed. Without this the cost table would
 name one job and time only the resume.
 ([klayout-tools#7117](https://github.com/2AMLogic/klayout-tools/issues/7117)
-added run-level counts to such reports, not the earlier job entries.)
+added run-level counts to such reports, not the earlier job entries. The
+remaining gap is
+[klayout-tools#12137](https://github.com/2AMLogic/klayout-tools/issues/12137).)
 
 ## Reading the cost table
 
@@ -51,8 +57,12 @@ added run-level counts to such reports, not the earlier job entries.)
 
 ## Errored draws under `search`
 
-2 of 10 and 6 of 30 search draws crashed ngspice (SIGSEGV, one SIGABRT;
-[klayout-tools#11980](https://github.com/2AMLogic/klayout-tools/issues/11980)).
+2 of 10 and 6 of 30 search draws crashed ngspice (SIGSEGV, one SIGABRT). The
+crash is not fixed and is tracked in
+[klayout-tools#12136](https://github.com/2AMLogic/klayout-tools/issues/12136).
+The earlier [#11980](https://github.com/2AMLogic/klayout-tools/issues/11980) is
+closed: it delivered a diagnostic only. The pilot ran before that change, so
+its errored draws carry no `[search_*]` progress token.
 The same draws resolve under the sweep. Their engine time is included in the
 rate; their margins are not used. Dropping them can bias a `search` yield
 estimate, so a campaign using `search` needs that fixed or the errored draws

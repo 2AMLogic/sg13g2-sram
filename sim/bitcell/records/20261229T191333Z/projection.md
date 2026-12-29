@@ -23,3 +23,10 @@ Projected write-margin engine unit-hours using the n=30 rates. Assumes the typic
 | 45 | 100 | 2.14996 | 1.56096 |
 | 45 | 300 | 6.44988 | 4.68287 |
 | 45 | 1000 | 21.49958 | 15.60958 |
+
+The search column depends on an unfixed ngspice crash
+([klayout-tools#12136](https://github.com/2AMLogic/klayout-tools/issues/12136);
+[#11980](https://github.com/2AMLogic/klayout-tools/issues/11980), now closed,
+added a diagnostic only). The pilot ran before that diagnostic, so its errored
+draws carry no `[search_*]` progress token. A `search` campaign needs the crash
+fixed or the errored draws re-run with the sweep; see `notes.md`.
