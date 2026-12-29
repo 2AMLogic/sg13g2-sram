@@ -244,6 +244,22 @@ for _ in 1 2 3; do
 done
 check "new_record refuses an existing record (append-only)" 4 "${guard_rc}"
 
+# Runs racing for one stamp (date is pinned): exactly one may get the record.
+race="${TMP}/rec-race"
+for i in 1 2 3 4 5 6 7 8; do
+  (
+    set -euo pipefail
+    HERE="${TMP}"
+    # shellcheck source=/dev/null
+    source "${REPO}/sim/harness/common/setup.sh"
+    date() { echo 20000101T000000Z; }
+    new_record "${race}" reports && : > "${TMP}/race-won.${i}"
+  ) >/dev/null 2>&1 &
+done
+wait
+won=("${TMP}"/race-won.*)
+check "new_record gives a raced stamp to exactly one run" 1 "${#won[@]}"
+
 # Sibling isolation (issue #171): the EXIT trap must remove only the scratch
 # requests the caller declared, not every .*.json in the shared HERE directory.
 # .req_read.json and .typ_snm.json stand in for sibling scripts' in-flight
