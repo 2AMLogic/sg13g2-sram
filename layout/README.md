@@ -34,13 +34,15 @@ The same rule removed the per-stage scripts whose records no longer match the co
 - `generate-macro-blbm.sh`: `git show 58a3959:layout/reports/generate-macro-blbm.sh` (superseded by `generate-macro-supply-terminals.sh`; its #159 record stays as evidence of that older layout)
 - `generate-macro-supply-terminals.sh`: `git show 54ef18f:layout/reports/generate-macro-supply-terminals.sh` (superseded by `generate-macro-lef-frame.sh`, #391; its #231 record stays as evidence of that older layout)
 - `generate-macro-lef-frame.sh`: `git show c85d35e:layout/reports/generate-macro-lef-frame.sh` (superseded by `generate-macro-bitcell-psd.sh`, #395; its #391 record `macro-record-lef-frame.json` stays as evidence of that older layout)
-- `generate-macro-fanout.sh`: `git show 9f17662:layout/reports/generate-macro-fanout.sh` (superseded by `generate-macro-signals.sh`, #108; its #107 record `macro-record-fanout.json` and the `fanout/` views stay as evidence of that older layout)
+- `generate-macro-fanout.sh`: `git show 9f17662:layout/reports/generate-macro-fanout.sh` (superseded by `generate-macro-joins.sh`, #401; its #107 record, reports and `fanout/` views stay as evidence of that layout)
+- `generate-macro-joins.sh`: `git show origin/main:layout/reports/generate-macro-joins.sh` (superseded by `generate-macro-signals.sh`, #108; `macro-record-joins.json`, `drc-` / `erc-macro-joins.json` and the `joins/` views stay as evidence of that layout)
 
 The bitcell and the 2x2 tile are also clean under the PDK's own KLayout decks since #395 ([PDK-native DRC](#pdk-native-drc-issues-388-395)); the bitcell's `pSD.i` finding was fixed by enlarging pSD, not by drawing `SRAM.drawing` ([decision record](../spec/psd-enclosure-decision.md)).
 
-The #107 candidate uses that bitcell and has its views under `layout/sram_256x32/fanout/`; the
-pin-routed candidate of #108, which `generate.py` now builds, has its views under
-`layout/sram_256x32/pin-routed/`. Both the #107 candidate and the signoff views in
+The #107 candidate uses that bitcell and has its views under `layout/sram_256x32/fanout/`; #401 joined every
+split device terminal (views under `layout/sram_256x32/joins/`, record `layout/reports/macro-record-joins.json`).
+The pin-routed candidate of #108, which `generate.py` now builds on top of those joins, has its views under
+`layout/sram_256x32/pin-routed/`. The fan-out and joins candidates and the signoff views in
 `layout/sram_256x32/` are earlier layouts kept as evidence: the generator no longer reproduces them,
 and `verify.sh` checks them against their records only ([Pin-routed candidate](#pin-routed-candidate-issue-108)).
 

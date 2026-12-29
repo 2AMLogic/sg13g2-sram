@@ -10,7 +10,7 @@ The 256 x 32 macro is organised mux-2 (``design/macro/README.md``): 128 rows x
 Output (byte-stable; GDS timestamps are disabled): ``layout/sram_256x32/pin-routed/macro.gds``
 and ``layout/sram_256x32/pin-routed/macro.socket.json`` (the socket descriptor that
 ``klt lef-abstract`` consumes), both in the LEF frame: macro bbox lower-left at (0, 0) (``write_gds``).
-The #107 candidate under ``fanout/`` and the signoff views in this directory are earlier layouts, kept as
+The #107 and #401 candidates under ``fanout/`` and ``joins/``, and the signoff views in this directory are earlier layouts, kept as
 evidence (``layout/reports/macro-record-*.json`` hash them); this generator no longer reproduces them.
 
 What is drawn
@@ -96,6 +96,22 @@ is first brought to an **escape pin** on the edge of its own cell.
 ``DOUTB[i]`` is not wired: the sense amplifier's complementary output has no terminal outside slice *i* in the
 whole macro (``flat_nets``), so it is dangling by design, and recorded as such in ``fanout_report``.
 
+Split device terminals (issue #401)
+-----------------------------------
+The array interface used to land on the *first* terminal of each wordline and bit line (``terminal``), leaving the
+net's other device terminals on their own clusters. Now every terminal is joined, and ``interface_probes`` lists
+them all (320 nets, 1,152 terminals) for the extraction check:
+
+* ``wl_driver`` joins its two output drains inside the cell (``LEAF_JOINS``: the wordline is routed in the leaf
+  cell although ``excluded_net`` names it), under the Metal3 band ``route_wordlines`` keeps for its track;
+  the decoder's stub leaves from the leaf's landing (``wl_landing``).
+* ``precharge`` and ``column_mux`` join the second terminal of each bit line to the first, the one the slice's
+  jog lands on (``route_bitlines`` lands at the terminal's lattice node and names each net's jog and lane in
+  ``bl_regions`` / ``bl_lanes`` so the leaf route may run through its own).
+* ``route_slice_escape`` also links ``BLM`` and ``BLBM`` across the column mux, the sense amplifier and the write
+  driver (``slice_internal_nets``); the column path sits ``SLICE_MARGIN`` from the slice edge, which leaves room
+  for those two links beside the nine escapes.
+
 Pin routes (issue #108)
 -----------------------
 ``route_pins`` wires every pin square to the net it is a port of, with the same reserved-track scheme, after the
@@ -109,9 +125,8 @@ already drawn before it is committed, and ``pin_report`` lists each pin's route.
 What is NOT drawn (disclosed, not hidden)
 -----------------------------------------
 The supply ports are the Metal5 trunks (#391); the ``VDD``/``VSS`` Metal2 squares now reach them. Every leaf-cell
-net, every periphery supply D/S terminal (#231), every inter-block net (#107) and every macro pin is drawn, except
-the split internal wordline drivers, local bit lines and ``BLM``/``BLBM`` links of #401. The macro is routed, not
-LVS-verified: LVS (#30) and the power delivery checks (#31) are the checks that must be run on it.
+net, every periphery supply D/S terminal (#231), every inter-block net (#107), every split device terminal (#401)
+and every macro pin is drawn. The macro is routed, not LVS-verified: LVS (#30) and the power delivery checks (#31) are the checks that must be run on it.
 
 Supply rails (issues #92, #102, #231)
 -------------------------------------
@@ -153,9 +168,14 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 NETLIST = os.path.join(ROOT, "design", "macro", "macro.spice")
 GDS_PATH = os.path.join(HERE, "macro.gds")
 SOCKET_PATH = os.path.join(HERE, "macro.socket.json")
+# The #401 stream under ``joins/``, the #107 stream under ``fanout/`` and the signoff stream beside this file are
+# preserved with their hash-bound evidence (``layout/reports``). The current candidate is the pin-routed one (#108).
 FANOUT_DIR = os.path.join(HERE, "fanout")
 FANOUT_GDS_PATH = os.path.join(FANOUT_DIR, "macro.gds")
 FANOUT_SOCKET_PATH = os.path.join(FANOUT_DIR, "macro.socket.json")
+JOINS_DIR = os.path.join(HERE, "joins")
+JOINS_GDS_PATH = os.path.join(JOINS_DIR, "macro.gds")
+JOINS_SOCKET_PATH = os.path.join(JOINS_DIR, "macro.socket.json")
 PINROUTED_DIR = os.path.join(HERE, "pin-routed")
 PINROUTED_GDS_PATH = os.path.join(PINROUTED_DIR, "macro.gds")
 PINROUTED_SOCKET_PATH = os.path.join(PINROUTED_DIR, "macro.socket.json")
@@ -209,9 +229,13 @@ PACK_GAP = 0.65  # um between packed cells (> NW.b 0.62; wells are inside the bb
 DECODER_CLEAR = 1.0  # um between the address latch / control and the wordline gap: room for their body-tie stubs (issue #104)
 LEAF_PACK_GAP = 1.2  # um between the devices of a signal-routed leaf cell: room for its Metal2/Metal3 nets (issue #104)
 BLOCK_GAP = 3.0  # um between floorplan blocks
-SLICE_MARGIN = 1.95  # um, sets the column-path device pack width and the offset from the slice edge
-# The narrower pack fits one device per row and leaves room beside it for the escape and tie stubs (#107).
-COLPATH_ROUTE_MARGIN = (0.55, 0.65)  # um, open space left/right of the leaf devices available for leaf routing
+SLICE_MARGIN = 1.7  # um, sets the column-path device pack width and the offset from the slice edge
+# The narrower pack fits one device per row and leaves room beside it for the escape and tie stubs (#107). The
+# BLM / BLBM links take two of the lanes the escapes used (#401), so the cells sit 0.25 um further left than at
+# #107: one more lane on the right, where the bit lines leave none of their Metal3 lanes.
+COLPATH_ROUTE_MARGIN = {"default": (0.55, 0.65), "column_mux": (1.0, 0.65)}  # um, open space left/right of the devices
+# available for leaf routing. The column mux needs more on the left: each of its four bit lines passes its select
+# gate landing to reach the second terminal (#401).
 PIN = 0.5  # um, macro pin square on Metal2
 PIN_PITCH = 1.0  # um between left-edge pins
 
@@ -254,6 +278,10 @@ LATCH_PACK_GAP = 5.0  # um between the child cells of data_latch / out_latch: 32
 WL_STUB_DX = -0.15  # um: the wordline Metal2 stub leaves its terminal sideways first, clear of the gate landing of the same driver
 WL_ROW_TRACKS = 16  # wordline Metal3 tracks stacked above one decoder terminal row (``route_wordlines``)
 COLPATH_CELLS = ("precharge", "column_mux", "sense_amp", "write_driver")
+# The excluded nets a leaf cell joins as well (issue #401): cell -> the reason ``excluded_net`` gives. The level above
+# lands on the net's *first* terminal (the slice's bit-line jog, the decoder's wordline stub); the leaf route brings
+# the net's other terminals to it, so every device terminal of the net is on the one extracted cluster.
+LEAF_JOINS = {"precharge": "bit line", "column_mux": "bit line", "wl_driver": "wordline"}
 BLBM_CROSSING_CLEAR = M3_W + M3_SPACE  # M3.a + M3.b: Metal3 room a bit-line jog's lane must leave under a ``BLBM`` terminal band for the crossing ``route_leaf`` joins the net with
 BLBM_JOGLANE_CLEAR = M2_W / 2 + M2_SPACE  # M2.a/2 + M2.b: how far right of the jog's own M2 terminal column the ``BLBM`` reserve starts (the reserve blocks a jog's lane landing, never its descent)
 SUPPLY_NETS = ("VDD", "VSS")
@@ -775,6 +803,7 @@ class Gen:
         # leaf-cell signal routing (issue #104): what was drawn and what was not, per cell
         self.leaf_report: dict[str, dict] = {}
         self.leaf_terms: dict[str, dict[str, list[tuple[float, float]]]] = {}  # cell -> net -> M1 landing points
+        self.leaf_landed: dict[str, dict[str, list[tuple[int, int]]]] = {}  # cell -> net -> landed lattice nodes (pads phase)
         self.leaf_vias: dict[str, list[dict]] = {}
         self.leaf_shapes: dict[str, dict[str, dict[int, kdb.Region]]] = {}  # cell -> net -> {0: Metal2, 1: Metal3} drawn
         self.leaf_ties: dict[str, list[tuple[float, float]]] = {}  # cell -> body-tie points (their Metal2 / Metal3 pads)
@@ -943,8 +972,13 @@ class Gen:
         if name in COLPATH_CELLS:
             self.route_leaf(name, cell, phase="pads")  # their nets are routed after the bit-line jogs (``bit_slice``)
         elif name == "wl_driver":  # placed once per wordline: keeps room for ``route_wordlines`` over its terminal
+            # (the Metal2 stub is the wordline's own, so the leaf route of ``WL`` may run through it; the Metal3 band
+            # stays clear for the track the decoder draws there, issue #401)
             band = self.wl_reserve(name, "WL", worst=True)
-            self.route_leaf(name, cell, [(l, kdb.Box(dbu(a), dbu(b), dbu(c), dbu(d))) for l, a, b, c, d in band])
+            extra = [(l, kdb.Box(dbu(a), dbu(b), dbu(c), dbu(d))) + (("WL",) if l == 0 else ())
+                     for l, a, b, c, d in band]
+            extra += self.rail_landing_reserve(name)  # the wordline join runs right where the rails land (issue #401)
+            self.route_leaf(name, cell, extra)
         elif name in LEAF_ROUTED:
             self.route_leaf(name, cell)
         elif name in HIER_ROUTED:
@@ -986,6 +1020,24 @@ class Gen:
         return None
 
     # ---- leaf-cell signal routing (issue #104) ------------------------------
+    @staticmethod
+    def wire_box(a: tuple[int, int], b: tuple[int, int]) -> kdb.DBox:
+        """The box (um) of a ``MazeRouter`` wire between two lattice nodes: ``M2_W`` wide, square ends."""
+        return kdb.DBox(min(a[0], b[0]) * STEP * DBU - M2_W / 2, min(a[1], b[1]) * STEP * DBU - M2_W / 2,
+                        max(a[0], b[0]) * STEP * DBU + M2_W / 2, max(a[1], b[1]) * STEP * DBU + M2_W / 2)
+
+    def draw_wire(self, cell: kdb.Cell, layer: int, a: tuple[int, int], b: tuple[int, int]) -> kdb.DBox:
+        """Draw a ``MazeRouter`` wire (layer 0: Metal2, 1: Metal3) into ``cell``; returns its box in um."""
+        self.seg(cell, L_METAL2 if layer == 0 else L_METAL3, M2_W,
+                 a[0] * STEP * DBU, a[1] * STEP * DBU, b[0] * STEP * DBU, b[1] * STEP * DBU)
+        return self.wire_box(a, b)
+
+    def draw_via2(self, cell: kdb.Cell, x: float, y: float) -> None:
+        """A Via2 at (x, y) um with its Metal2 and Metal3 pads."""
+        self.via_pad(cell, L_VIA2, x, y)
+        self.rect(cell, L_METAL2, x, y, M2_W, M2_W)
+        self.rect(cell, L_METAL3, x, y, M3_W, M3_W)
+
     def draw_shapes(self, cell: kdb.Cell, shapes: list[tuple]) -> tuple[dict[int, kdb.Region], list[dict]]:
         """Draw a ``MazeRouter`` net's wires (Metal2 / Metal3) and Via2s into ``cell``; returns the net's regions per
         layer and its vias."""
@@ -994,15 +1046,11 @@ class Gen:
         for sh in shapes:
             if sh[0] == "wire":
                 _, l, a, b = sh
-                self.seg(cell, L_METAL2 if l == 0 else L_METAL3, M2_W,
-                         a[0] * STEP * DBU, a[1] * STEP * DBU, b[0] * STEP * DBU, b[1] * STEP * DBU)
-                drawn[l].insert(kdb.Box(dbu(min(a[0], b[0]) * STEP * DBU - M2_W / 2), dbu(min(a[1], b[1]) * STEP * DBU - M2_W / 2),
-                                        dbu(max(a[0], b[0]) * STEP * DBU + M2_W / 2), dbu(max(a[1], b[1]) * STEP * DBU + M2_W / 2)))
+                bx = self.draw_wire(cell, l, a, b)
+                drawn[l].insert(kdb.Box(dbu(bx.left), dbu(bx.bottom), dbu(bx.right), dbu(bx.top)))
             else:
                 x, y = sh[1][0] * STEP * DBU, sh[1][1] * STEP * DBU
-                self.via_pad(cell, L_VIA2, x, y)
-                self.rect(cell, L_METAL2, x, y, M2_W, M2_W)
-                self.rect(cell, L_METAL3, x, y, M3_W, M3_W)
+                self.draw_via2(cell, x, y)
                 vias.append({"x": round(x, 3), "y": round(y, 3)})
         return drawn, vias
 
@@ -1011,42 +1059,56 @@ class Gen:
         for t in sorted(set(nodes)):
             self.m1_via1(cell, t[0] * STEP * DBU, t[1] * STEP * DBU)
 
-    def route_leaf(self, name: str, cell: kdb.Cell, extra: list[tuple[int, kdb.Box]] = (), phase: str = "all") -> None:
+    def setup_route(self, by_net: dict[str, list], names: list[str], bb: kdb.Box) -> tuple[dict, dict[str, int], MazeRouter]:
+        """Assign IDs to nets selected for routing and classify the remaining nets in the report."""
+        ids = {name: k + 1 for k, name in enumerate(names)}
+        report = {"routed": {}, "single_terminal": [], "excluded": {}, "failed": []}
+        for n, v in sorted(by_net.items()):
+            if n in ids:
+                continue
+            why = excluded_net(n)
+            if why:
+                report["excluded"][n] = {"reason": why, "terminals": len(v)}
+            else:
+                report["single_terminal"].append(n)
+        return report, ids, MazeRouter(bb.left, bb.bottom, bb.right, bb.top)
+
+    def route_leaf(self, name: str, cell: kdb.Cell, extra: list[tuple] = (), phase: str = "all") -> None:
         """Draw the intra-cell signal nets of a leaf cell on Metal2/Metal3 (Via1 landings on the Metal1 terminals).
 
-        A net is drawn when it has two or more D/G/S terminals in the cell; supply nets and the bit-line nets
-        (routed at slice level) are not signal-routed here, and a net with one terminal has nothing to join.
+        A net is drawn when it has two or more D/G/S terminals in the cell; supply nets are not signal-routed
+        here, and a net with one terminal has nothing to join. The bit-line nets of a column-path cell and the
+        wordline of ``wl_driver`` are joined here too (``LEAF_JOINS``, issue #401): the slice's jog and the
+        decoder's stub land on the net's *first* terminal, and this route brings the net's other terminals there.
         Whatever is not drawn is listed in ``leaf_report``. The routes stay inside the cell's bounding box, so
         placement and every other cell are unchanged. ``phase`` "pads" only draws the terminal landings (so the
         slice's bit-line jogs, which are drawn next, keep clear of them) and sets nothing else up: the maze, the
-        body-tie records and the report are built when the wires are routed; "wires" the nets between them."""
+        body-tie records and the report are built when the wires are routed; "wires" the nets between them.
+        ``extra`` names what the parent already drew over the cell: ``(layer, box)`` is an obstacle for every
+        net, ``(layer, box, net)`` belongs to the cell's net ``net`` (the slice's jog of a bit line), which may
+        route through it."""
         pts = self.dev_pts[name]
         by_net: dict[str, list[tuple[str, str, tuple[float, float]]]] = {}
         for inst in self.nl[name].insts:
             if inst.name in pts:
                 for t, n in zip("DGS", inst.nets[:3]):
                     by_net.setdefault(n, []).append((inst.name, t, pts[inst.name][t]))
-        names = sorted(n for n, v in by_net.items() if not excluded_net(n) and len(v) >= 2)
+        joined = LEAF_JOINS.get(name)
+        names = sorted(n for n, v in by_net.items() if len(v) >= 2
+                       and (not excluded_net(n) or excluded_net(n) == joined))
         node = {n: [MazeRouter.node(x, y) for _, _, (x, y) in by_net[n]] for n in names}
         if phase == "pads":
             for n in names:
                 self.draw_landings(cell, node[n])
+            self.leaf_landed[name] = {n: sorted(set(node[n])) for n in names}
             return
-        report = {"routed": {}, "single_terminal": [], "excluded": {}, "failed": []}
-        for n, v in sorted(by_net.items()):
-            why = excluded_net(n)
-            if why:
-                report["excluded"][n] = {"reason": why, "terminals": len(v)}
-            elif len(v) < 2:
-                report["single_terminal"].append(n)
-        ids = {n: k + 1 for k, n in enumerate(names)}
         bb = cell.bbox()
         if name in COLPATH_CELLS:
-            left, right = map(dbu, COLPATH_ROUTE_MARGIN)
+            left, right = map(dbu, COLPATH_ROUTE_MARGIN.get(name, COLPATH_ROUTE_MARGIN["default"]))
             bb = kdb.Box(bb.left - left, bb.bottom, bb.right + right, bb.top)
-        mz = MazeRouter(bb.left, bb.bottom, bb.right, bb.top)
-        # fixed obstacles: body-tie Metal2 pads, bit-line terminals (their Metal2 comes at slice level) and,
-        # in the column path, the slice's bit-line Metal3 lanes
+        report, ids, mz = self.setup_route(by_net, names, bb)
+        # fixed obstacles: body-tie Metal2 pads, the terminals the slice lands on for a net not joined here (a bit
+        # line with one terminal in the cell, a BLM / BLBM link), and, in the column path, the slice's Metal3 lanes
         hp = VIA_PAD / 2
         for inst in self.nl[name].insts:
             if inst.name in pts:
@@ -1054,12 +1116,19 @@ class Gen:
                 self.leaf_ties.setdefault(name, []).append((tx, ty))
                 mz.block(0, tx - hp, ty - hp, tx + hp, ty + hp)
                 mz.block(1, tx - hp, ty - hp, tx + hp, ty + hp)  # room for a Via2 + Metal3 pad on the tie (rails)
+        links = set(self.slice_internal_nets())  # joined at slice level where they have one terminal here (issue #401)
         for n, v in by_net.items():
-            if excluded_net(n) == "bit line":
+            if n not in names and (excluded_net(n) == "bit line" or n in links):
                 for _, _, (x, y) in v:
                     mz.block(0, x - M2_W / 2, y - M2_W / 2, x + M2_W / 2, y + M2_W / 2)
-        for layer, eb in extra:  # Metal2 jogs and Metal3 lanes the parent already drew over the cell (bit lines)
-            mz.block(layer, eb.left * DBU, eb.bottom * DBU, eb.right * DBU, eb.top * DBU)
+        own_boxes: dict[str, dict[int, kdb.Region]] = {}  # the net's shapes the parent drew over the cell, per layer
+        for eb in extra:  # Metal2 jogs and Metal3 lanes the parent already drew over the cell (bit lines), the wordline room
+            layer, box = eb[0], eb[1]
+            nid = ids.get(eb[2], -1) if len(eb) > 2 else -1
+            mz._mark(layer, box.left, box.bottom, box.right, box.top, nid)
+            if nid > 0:  # the net's own shape costs it no geometry, so it may route through it
+                mz.own(layer, box.left * DBU, box.bottom * DBU, box.right * DBU, box.top * DBU, nid)
+                own_boxes.setdefault(eb[2], {0: kdb.Region(), 1: kdb.Region()})[layer].insert(box)
         mz, failed = self.search_routes(bb, mz, names, ids, node)
         for n in names:
             if phase == "all":
@@ -1068,7 +1137,9 @@ class Gen:
                 report["failed"].append(n)
                 continue
             report["routed"][n] = len(by_net[n])
-            drawn, vias = self.draw_net(cell, mz, ids[n], node[n])
+            # the parent's shapes are the net's own: the leaf route joins them as one shape (every gap under the
+            # layer's spacing between them is filled), as the slice does for its escapes
+            drawn, vias = self.draw_net(cell, mz, ids[n], node[n], own_boxes.get(n))
             self.leaf_shapes.setdefault(name, {})[n] = drawn
             self.leaf_vias.setdefault(name, []).extend({"net": n, **v} for v in vias)
         self.leaf_terms[name] = {n: [(t[0] * STEP * DBU, t[1] * STEP * DBU) for t in sorted(set(node[n]))]
@@ -1145,6 +1216,21 @@ class Gen:
         top = TRACK_OFFSET + (WL_ROW_TRACKS - 1) * TRACK_PITCH
         return max(0.0, self.terminal("wl_driver", "WL")[1] + top + M3_W / 2 + M3_SPACE - c.bbox().top * DBU)
 
+    def rail_landing_reserve(self, name: str) -> list[tuple]:
+        """Metal3 boxes (um, in ``name``'s frame) under the body ties of the devices that drive ``name``'s wordline, where
+        the rails land a Via3 on a Metal4 lane: a lane of the tie's net sits at most ``RAIL_LANE_PITCH / 2`` from the
+        tie's height and the band above the output stage leaves no Metal3 there, and the Via3's Metal3 pad with M3.b
+        reaches ``VIA_PAD / 2 + M3_SPACE`` around the lane. The leaf routes keep clear of it (issue #401: the join of
+        the two wordline drains runs through the output stage)."""
+        out: list[tuple] = []
+        reach = VIA_PAD / 2 + M3_SPACE
+        for inst in self.nl[name].insts:
+            pts = self.dev_pts[name].get(inst.name)
+            if pts is not None and "WL" in inst.nets[:3]:
+                bx, by = pts["B"]
+                out.append((1, kdb.Box(dbu(bx - 0.75), dbu(by - RAIL_LANE_PITCH / 2 - reach), dbu(bx + 0.75), dbu(by - reach))))
+        return out
+
     def wl_reserve(self, name: str, port: str, worst: bool = False) -> list[tuple[int, float, float, float, float]]:
         """Metal2 / Metal3 boxes (layer, um, in ``name``'s frame) that ``route_wordlines`` will draw over the wordline
         terminals of ``name`` (ports ``port`` or ``port[r]``): the Metal2 stub up from each terminal and, ``TRACK_OFFSET``
@@ -1205,18 +1291,11 @@ class Gen:
         esc = tuple(p for _, ports in sides for p in ports if p in by_net)
         assert len(esc) == sum(len(ports) for _, ports in sides), \
             (name, "escape port with no terminal", {p for _, ports in sides for p in ports} - set(esc))
-        report = {"routed": {}, "single_terminal": [], "excluded": {}, "failed": [], "escaped": list(esc)}
         routed_here: dict[str, tuple[dict[int, kdb.Region], list[dict]]] = {}
         names = sorted(n for n, v in by_net.items() if not excluded_net(n) and (len(v) >= 2 or n in esc))
-        for n, v in sorted(by_net.items()):
-            why = excluded_net(n)
-            if why:
-                report["excluded"][n] = {"reason": why, "terminals": len(v)}
-            elif len(v) < 2 and n not in esc:
-                report["single_terminal"].append(n)
-        ids = {n: k + 1 for k, n in enumerate(names)}
         bb = cell.bbox()
-        mz = MazeRouter(bb.left, bb.bottom, bb.right, bb.top)
+        report, ids, mz = self.setup_route(by_net, names, bb)
+        report["escaped"] = list(esc)
 
         exits: dict[str, set[tuple[int, int, int]]] = {}
         exit_edge: dict[str, tuple[bool, int]] = {}
@@ -1407,12 +1486,20 @@ class Gen:
         return out
 
     def route_slice_escape(self, cell: kdb.Cell) -> None:
-        """Join the slice terminals to spaced Metal2 pins below the column path."""
+        """Join the slice terminals to spaced Metal2 pins below the column path, and link ``BLM`` / ``BLBM`` across
+        the column mux, the sense amplifier and the write driver (``slice_internal_nets``, issue #401).
+
+        Each link is a tree over its terminals (the mux's, already one net inside the cell; the single terminal of
+        the sense amplifier and of the write driver, landed here), routed through the same maze as the escapes,
+        around every cell's wires, the bit-line jogs and the tie landings. ``slice_links`` records each link's
+        terminals and Via2s for the connectivity controls (issue #401)."""
+        links = tuple(self.slice_internal_nets())
         pitch = 2 * bc.W_CELL
         x_lo = SLICE_PIN_X0
-        x_hi = ((dbu(pitch - x_lo)) // STEP) * STEP * DBU
+        x_hi = ((dbu(pitch - x_lo)) // STEP) * STEP * DBU  # the outermost pin column
         y_pin = ((self.colpath_bottom - dbu(SLICE_ESCAPE_H)) // STEP) * STEP
-        box = kdb.Box(dbu(x_lo - M2_W / 2), y_pin - dbu(M2_W / 2), dbu(x_hi + M2_W / 2), self.colpath_top)
+        # the routes may run one lane further out, up to the slice's edge: the neighbouring slices' shapes are obstacles
+        box = kdb.Box(dbu(x_lo - M2_W / 2), y_pin - dbu(M2_W / 2), dbu(pitch), self.colpath_top)
         win = box.enlarged(KEEP, KEEP)
 
         by_net: dict[str, list[tuple[float, float, bool]]] = {}
@@ -1426,7 +1513,7 @@ class Gen:
             dx, dy = off
             port_net = dict(zip(self.nl[inst.ref].ports, inst.nets))
             for port, n in zip(self.nl[inst.ref].ports, inst.nets):
-                if n in SLICE_PORTS:
+                if n in SLICE_PORTS or n in links:
                     t = self.terminal(inst.ref, port)
                     assert t is not None, (inst.name, port)
                     by_net.setdefault(n, []).append((t[0] + dx * DBU, t[1] + dy * DBU,
@@ -1449,7 +1536,8 @@ class Gen:
         vias += self.via_centres(cell, recursive=False)
         vias += [(x + s * pitch, y) for x, y in list(vias) for s in (-1, 1)]
 
-        ids = {n: k + 1 for k, n in enumerate(SLICE_PORTS)}
+        wired = SLICE_PORTS + links
+        ids = {n: k + 1 for k, n in enumerate(wired)}
         mz = MazeRouter(box.left, box.bottom, box.right, box.top)
         for l, b in blocked:
             mz.block(l, b.left * DBU, b.bottom * DBU, b.right * DBU, b.top * DBU)
@@ -1463,39 +1551,55 @@ class Gen:
             vi, vj = mz.node(vx, vy)
             mz.via_near.update((vi + a, vj + b) for a in range(-near, near + 1) for b in range(-near, near + 1))
         nodes = {n: sorted({mz.node(x, y) for x, y, _ in terms}) for n, terms in by_net.items()}
-        for n in SLICE_PORTS:
+        for n in wired:
             for x, y, landed in by_net[n]:
                 if not landed:
                     ti, tj = mz.node(x, y)
                     self.m1_via1(cell, ti * STEP * DBU, tj * STEP * DBU)
         first_pin = mz.node(SLICE_PIN_PITCH, 0)[0]
         pin_step = dbu(SLICE_PIN_PITCH) // STEP
-        edge = {(0, i, mz.j0) for i in range(first_pin, mz.i1 - first_pin + 1, pin_step)}
-        # Route the longest escapes first, then promote any net that could not reach the edge.
-        order = sorted(SLICE_PORTS, key=lambda n: (-max(y for _, y, _ in by_net[n]), n))
+        edge = {(0, i, mz.j0) for i in range(first_pin, mz.node(x_hi, 0)[0] - first_pin + 1, pin_step)}
+        # the longest escapes first and the links last, then every net that did not fit goes to the front
+        order = sorted(SLICE_PORTS, key=lambda n: (-max(y for _, y, _ in by_net[n]), n)) + list(links)
         seen = set()
         for _ in range(MAX_ROUTE_TRIES):
             if tuple(order) in seen:
                 break
             seen.add(tuple(order))
             trial = mz.clone()
-            for n in order:
+            for n in wired:
                 for i, j in nodes[n]:
                     trial.own(0, i * STEP * DBU - M2_W / 2, j * STEP * DBU - M2_W / 2,
                               i * STEP * DBU + M2_W / 2, j * STEP * DBU + M2_W / 2, ids[n])
                     trial.pad(0, (i, j), ids[n])
+            failed = []
             for n in order:
                 nid = ids[n]
-                exits = {e for e in edge if trial.owner[0][e[1] - trial.i0][0] in (0, nid)}
-                if not exits or not trial.route_net(nid, nodes[n], directed=True, exits=exits,
-                                                     exit_edge=(True, trial.j0)):
-                    order = [n] + [other for other in order if other != n]
-                    break
-            else:
+                if n in links:
+                    ok = trial.route_net(nid, nodes[n], directed=True)
+                else:
+                    exits = {e for e in edge if trial.owner[0][e[1] - trial.i0][0] in (0, nid)}
+                    ok = bool(exits) and trial.route_net(nid, nodes[n], directed=True, exits=exits,
+                                                         exit_edge=(True, trial.j0))
+                if not ok:
+                    failed.append(n)
+            if not failed:
                 break
+            order = failed + [other for other in order if other not in failed]
         missing = [n for n in SLICE_PORTS if ids[n] not in trial.exits]
         if missing:
             raise RuntimeError(f"slice escape could not route {', '.join(missing)} in {len(seen)} route orders")
+        unlinked = [n for n in links if n in failed]
+        if unlinked:
+            raise RuntimeError(f"slice link could not route {', '.join(unlinked)} in {len(seen)} route orders")
+        self.slice_links: dict[str, dict] = {}
+        for n in links:
+            own = {l: kdb.Region() for l in (0, 1)}
+            for l, key, b in own_boxes:
+                if key == n:
+                    own[l].insert(b)
+            _, link_vias = self.draw_net(cell, trial, ids[n], nodes[n], own)
+            self.slice_links[n] = {"terminals": [(round(x, 3), round(y, 3)) for x, y, _ in by_net[n]], "vias": link_vias}
         pins = {}
         for n in SLICE_PORTS:
             nid = ids[n]
@@ -1510,6 +1614,7 @@ class Gen:
         self.escape_report["bit_slice"] = {
             "pins": pins,
             "routed": {n: len(nodes[n]) + 1 for n in SLICE_PORTS},
+            "links": {n: len(nodes[n]) for n in links},
             "failed": [],
             "dangling": sorted(n for n, v in self.slice_port_terms().items()
                                if len(v) == 1 and n not in SLICE_PORTS),
@@ -1555,8 +1660,8 @@ class Gen:
         """``{net: terminal count}`` for the nets between ``bit_slice``'s own child cells that are *not* ports of
         the slice: ``BLM`` and ``BLBM``, between the column mux, the sense amplifier and the write driver.
 
-        They are inside the slice, so the macro-level fan-out does not reach them, and no child of #95 claims
-        them either -- disclosed here and in the record rather than left unmentioned."""
+        They are inside the slice, so the macro-level fan-out does not reach them; ``route_slice_escape`` joins
+        them (issue #401) and the record names them."""
         ports = set(self.nl["bit_slice"].ports)
         out: dict[str, int] = {}
         for inst in self.nl["bit_slice"].insts:
@@ -1619,6 +1724,41 @@ class Gen:
                         add(n, t, dx, dy)
         wired = set(self.fanout_report["nets"])
         return {n: sorted(set(v)) for n, v in sorted(out.items()) if n in wired}
+
+    def interface_probes(self, top_name: str = TOP) -> dict[str, list[tuple[float, float]]]:
+        """``{net: [(x, y) Metal1 device terminal in the macro's frame]}`` for every wordline, bit-line and ``BLM`` /
+        ``BLBM`` net of ``macro.spice``: all of its periphery D/G/S terminals, from the flattened schematic
+        (``flat_nets``: the net is ``WL[r]``, ``XS[i]/BL0`` ... or ``XS[i]/BLM``) and the placement record, over
+        every placed instance path (issue #401).
+
+        These are the points the array-interface joins must make one cluster each. The slice's jog and the
+        decoder's stub land on the *first* terminal of a wordline or bit line (``terminal``, the representative
+        endpoint the older checks probed); the leaf route brings the net's other terminals there, and the
+        slice's link joins the mux, sense amplifier and write driver terminals of ``BLM`` / ``BLBM``."""
+        flat = flat_nets(self.nl, top=top_name)
+        name_of: dict[tuple[str, str, str], str] = {}
+        for entry in flat.values():
+            if entry["excluded"] in ("wordline", "bit line") or entry["aliases"][0].rsplit("/", 1)[-1] in ("BLM", "BLBM"):
+                for t in entry["terminals"]:
+                    name_of[t] = entry["aliases"][0]
+        out: dict[str, list[tuple[float, float]]] = {}
+
+        def walk(sub: str, path: tuple[str, ...], ox: int, oy: int) -> None:
+            for inst in self.nl[sub].insts:
+                if inst.ref in ("bitcell", "bl_pair"):
+                    continue
+                if inst.ref in DEVICE_REFS:
+                    pts = self.dev_pts[sub][inst.name]
+                    for term in ("D", "G", "S"):
+                        n = name_of.get(("/".join(path), inst.name, term))
+                        if n is not None:
+                            out.setdefault(n, []).append((round(pts[term][0] + ox * DBU, 3), round(pts[term][1] + oy * DBU, 3)))
+                else:
+                    dx, dy = self.place_of[sub][inst.name]
+                    walk(inst.ref, path + (inst.name,), ox + dx, oy + dy)
+
+        walk(top_name, (), 0, 0)
+        return {n: sorted(set(v)) for n, v in sorted(out.items())}
 
     def pin_probes(self) -> dict[str, dict]:
         """``{macro port: {"pin": (x, y) centre of its Metal2 square, "terminals": [(block, x, y) Metal1 device terminal]}}``
@@ -1805,7 +1945,7 @@ class Gen:
             "slice_pin_y": slice_pin_y,
             "channel_h": self.channel_h(),
             "dangling_by_design": [f"DOUTB[{i}]" for i in range(SLICES)],
-            "slice_internal_not_drawn": self.slice_internal_nets(),
+            "slice_internal_links": self.escape_report["bit_slice"]["links"],  # BLM / BLBM, joined in the slice (#401)
         }
 
     def rect(self, cell: kdb.Cell, lp, cx: float, cy: float, w: float, h: float) -> None:
@@ -1862,12 +2002,18 @@ class Gen:
         return out
 
     def route_bitlines(self, cell: kdb.Cell) -> None:
-        """Bit-line stripe bottoms to one BL/BLB terminal of the precharge and of
+        """Bit-line stripe bottoms to the first BL/BLB terminal of the precharge and of
         the column mux. Per net: Via1 stack under the stripe, a Metal3 lane at the
-        stripe's own x, and a Metal2 jog from each terminal to the lane (the jog
+        stripe's own x, and a Metal2 jog from the terminal's landing to the lane (the jog
         y moves down in 0.1 um steps until it clears the other nets' Metal2, and
-        the ``BLBM`` terminal bands of ``blbm_reserve`` until it clears those too)."""
+        the ``BLBM`` terminal bands of ``blbm_reserve`` until it clears those too).
+
+        The landing on the terminal is the one the leaf cell drew in its pads phase (``LEAF_JOINS``, issue #401),
+        at the terminal's lattice node; the net's other terminal is joined to it inside the cell, and
+        ``bl_regions`` / ``bl_lanes`` name what belongs to each net so the cell's leaf route may run through it."""
         self.bl_terms: dict[str, list[tuple[float, float]]] = {}
+        self.bl_regions: dict[str, kdb.Region] = {}
+        self.bl_lanes: dict[str, kdb.Box] = {}
         sl = {}  # net -> (stripe x, [terminal (x, y)])
         for inst in self.nl["bit_slice"].insts:
             if inst.ref != "bl_pair":
@@ -1886,6 +2032,7 @@ class Gen:
                     t = self.terminal(inst.ref, port)
                     assert t is not None, (inst.name, port)
                     sl[n][1].append((snap(t[0] + off[0] * DBU), snap(t[1] + off[1] * DBU)))
+                    assert MazeRouter.node(*t) in self.leaf_landed[inst.ref][port], (inst.ref, port, "no landing on the first terminal")
         # every net's Metal2 pads are obstacles for the others from the start
         def pad_region(x: float, y: float) -> kdb.Region:
             return kdb.Region(kdb.Box(dbu(x - M2_W / 2), dbu(y - M2_W / 2), dbu(x + M2_W / 2), dbu(y + M2_W / 2)))
@@ -1905,25 +2052,26 @@ class Gen:
         # leaves the band's Metal3 crossing free under the jog's lane for ``route_leaf``
         for b in self.blbm_reserve():
             supply.insert(b)
+        node_xy = lambda t: (v * STEP * DBU for v in MazeRouter.node(*t))  # a terminal's lattice point, um
         placed: dict[str, kdb.Region] = {}
         for net, (xs, terms) in sl.items():
             placed[net] = pad_region(xs, BL_VIA_Y)
             for tx, ty in terms:
-                placed[net] += pad_region(tx, ty)
+                placed[net] += pad_region(*node_xy((tx, ty)))
         for net, (xs, terms) in sl.items():
             self.m1_via1_stripe(cell, xs)
             mine = kdb.Region()
             lane_bot = BL_VIA_Y
             for tx, ty in sorted(terms, key=lambda t: -t[1]):
-                self.m1_via1(cell, tx, ty)
+                nx, ny = node_xy((tx, ty))
                 for k in range(0, 40):
                     yh = snap(ty - 0.1 * k)
                     cand = kdb.Region()
-                    for (x0, y0, x1, y1) in ((tx, ty, tx, yh), (tx, yh, xs, yh)):
+                    for (x0, y0, x1, y1) in ((nx, ny, nx, yh), (nx, yh, xs, yh)):
                         w = M2_W
                         cand.insert(kdb.Box(dbu(min(x0, x1) - w / 2), dbu(min(y0, y1) - w / 2),
                                             dbu(max(x0, x1) + w / 2), dbu(max(y0, y1) + w / 2)))
-                    other = supply.dup()
+                    other = supply.dup() - pad_region(nx, ny)  # the landing the jog leaves from is the net's own
                     for n2, rg in placed.items():
                         if n2 != net:
                             other += rg
@@ -1931,14 +2079,16 @@ class Gen:
                         break
                 else:
                     raise AssertionError(f"no clear Metal2 jog for {net} at {tx},{ty}")
-                self.seg(cell, L_METAL2, M2_W, tx, ty, tx, yh)
-                self.seg(cell, L_METAL2, M2_W, tx, yh, xs, yh)
+                self.seg(cell, L_METAL2, M2_W, nx, ny, nx, yh)
+                self.seg(cell, L_METAL2, M2_W, nx, yh, xs, yh)
                 self.via_pad(cell, L_VIA2, xs, yh)
                 mine += cand
                 lane_bot = min(lane_bot, yh)
                 self.bl_terms.setdefault(net, []).append((tx, ty))
             self.seg(cell, L_METAL3, M3_W, xs, BL_VIA_Y, xs, lane_bot)
             placed[net] = placed[net] + mine
+            self.bl_regions[net] = placed[net]
+            self.bl_lanes[net] = kdb.Box(dbu(xs - M3_W / 2), dbu(lane_bot - M3_W / 2), dbu(xs + M3_W / 2), dbu(BL_VIA_Y + M3_W / 2))
         self.bl_stripe_x = {n: v[0] for n, v in sl.items()}
 
     def m1_via1_stripe(self, cell: kdb.Cell, xs: float) -> None:
@@ -1954,6 +2104,15 @@ class Gen:
         """y centre of wordline r's GatPoly row (odd rows are Y-mirrored)."""
         yc = 0.5 * (bc.Y_WL[0] + bc.Y_WL[1])
         return snap(r * bc.H_CELL + yc if r % 2 == 0 else (r + 1) * bc.H_CELL - yc)
+
+    def wl_landing(self, r: int) -> tuple[float, float]:
+        """The macro-frame point of the Via1 landing ``wl_driver`` drew on the first drain of wordline ``r``
+        (``leaf_terms``, at the terminal's lattice node in the leaf's frame), carried out through the placement."""
+        lt = self.terminal("wl_driver", "WL")
+        land = min(self.leaf_terms["wl_driver"]["WL"], key=lambda p: abs(p[0] - lt[0]) + abs(p[1] - lt[1]))
+        t = self.terminal("row_decoder", f"WL[{r}]")
+        rd = self.place_of[TOP]["row_decoder"]
+        return round(land[0] + t[0] - lt[0] + rd[0] * DBU, 3), round(land[1] + t[1] - lt[1] + rd[1] * DBU, 3)
 
     def route_wordlines(self, top: kdb.Cell) -> None:
         """Wordline r: poly pad at the array's left edge -> Cont -> Metal1 -> Via1 ->
@@ -1999,23 +2158,15 @@ class Gen:
         tie_pads = [kdb.DBox(t["x"] - VIA_PAD / 2, t["y"] - VIA_PAD / 2, t["x"] + VIA_PAD / 2, t["y"] + VIA_PAD / 2)
                     for t in self.ties(top)]
         for r in range(ROWS):
-            tx, ty = self.wl_terms[r]
+            # The fixed stub starts on the Via1 landing shared by the driver drains.
+            tx, ty = self.wl_landing(r)
             ya, yt, xl = self.wl_y(r), track[r], lane[r]
-            self.m1_via1(top, tx, ty)
-            # stub up to the private track; if a tie pad sits beside it, jog right (toward the track) first
-            for jog in [WL_STUB_DX, 0.0] + [round(0.2 * i, 3) for i in range(2, 16)]:
-                sx = snap(tx + jog)
-                parts = [kdb.DBox(sx - M2_W / 2, ty - M2_W / 2, sx + M2_W / 2, yt + M2_W / 2)]
-                if jog:
-                    parts.append(kdb.DBox(tx - M2_W / 2, ty - M2_W / 2, sx + M2_W / 2, ty + M2_W / 2))
-                grown = [pt.enlarged(M2_SPACE, M2_SPACE) for pt in parts]
-                if not any(gr.overlaps(tp) for gr in grown for tp in tie_pads):
-                    break
-            else:
-                raise AssertionError(f"no tie-clear Metal2 stub for wordline {r}")
-            assert jog == WL_STUB_DX, (r, jog)  # ``wl_reserve`` kept this stub's room clear in the decoder cells
-            if jog:
-                self.seg(top, L_METAL2, M2_W, tx, ty, sx, ty)
+            sx = snap(tx + WL_STUB_DX)
+            for x0, y0, x1, y1 in ((tx, ty, sx, ty), (sx, ty, sx, yt)):
+                stub = kdb.DBox(min(x0, x1) - M2_W / 2, min(y0, y1) - M2_W / 2, max(x0, x1) + M2_W / 2, max(y0, y1) + M2_W / 2)
+                near = [tp for tp in tie_pads if stub.enlarged(M2_SPACE, M2_SPACE).overlaps(tp)]
+                assert not near, f"wordline {r} stub {stub} is within M2.b of tie pads {near}"
+            self.seg(top, L_METAL2, M2_W, tx, ty, sx, ty)
             self.seg(top, L_METAL2, M2_W, sx, ty, sx, yt)
             self.via_pad(top, L_VIA2, sx, yt)
             self.seg(top, L_METAL3, M3_W, sx, yt, xl, yt)
@@ -2035,8 +2186,6 @@ class Gen:
             self.box(top, bc.L_GATPOLY, snap(WL_PAD_X + bc.POLY_PAD / 2), snap(ya - 0.08), 0.0, snap(ya + 0.08))
             self.rect(top, bc.L_CONT, WL_PAD_X, ya, bc.CO, bc.CO)
             self.rect(top, bc.L_METAL1, WL_PAD_X, ya, bc.CO + 2 * bc.CO_ENC_M1, bc.CO + 2 * bc.CO_ENC_M1)
-        self.wl_lane = lane
-        self.wl_track = track
 
     # ---- array ------------------------------------------------------------
     def bitcell(self) -> kdb.Cell:
@@ -2084,7 +2233,6 @@ class Gen:
         self.cells["bit_slice"] = cell
         w = dbu(bc.W_CELL)
         pair = self.bl_pair()
-        arr_h = dbu(ROWS * bc.H_CELL)
         for inst in self.nl["bit_slice"].insts:
             if inst.ref == "bl_pair":
                 col = int(inst.name[-1])
@@ -2110,11 +2258,11 @@ class Gen:
             self.place_of["bit_slice"][inst.name] = (dx, dy)
             y = y - bb.height() - dbu(PACK_GAP)
         self.colpath_bottom = y + dbu(PACK_GAP)
-        assert arr_h > 0
         self.route_bitlines(cell)
         self.plan_slice_ties(cell)
         tie_keepouts = self.slice_tie_keepouts()
-        # the column-path cells route around the jogs (a cell is shared by the slice's instances of it)
+        # the column-path cells route around the jogs (a cell is shared by the slice's instances of it); a jog or lane
+        # is tagged with the cell's port whose bit line it carries, so the leaf route of that bit line may run through it
         jogs = [kdb.Region(cell.shapes(self.li(lp))) for lp in (L_METAL2, L_METAL3)]  # Metal2 jogs, Metal3 lanes
         for ref in COLPATH_CELLS:
             extra = []
@@ -2122,14 +2270,24 @@ class Gen:
                 off = self.place_of["bit_slice"].get(inst.name)
                 if inst.ref == ref and off is not None:
                     cb = self.cells[ref].bbox().moved(off[0], off[1]).enlarged(dbu(1.0), dbu(1.0))
+                    port_of = {n: p for p, n in zip(self.nl[ref].ports, inst.nets)}
                     extra.extend((layer, b.enlarged(TIE_CLEARANCE_ALLOWANCE, TIE_CLEARANCE_ALLOWANCE).moved(-off[0], -off[1]))
                                  for layer, b in tie_keepouts if b.overlaps(cb))
                     for layer, rg in enumerate(jogs):
                         for poly in (rg & kdb.Region(cb)).each():
-                            extra.append((layer, poly.bbox().moved(-off[0], -off[1])))
+                            owner = self.bl_owner(poly.bbox(), layer)
+                            extra.append((layer, poly.bbox().moved(-off[0], -off[1])) + ((port_of[owner],) if owner in port_of else ()))
             self.route_leaf(ref, self.cells[ref], extra, phase="wires")
-        self.route_slice_escape(cell)  # the nine ports the macro fans out, to pins on the slice's bottom edge (#107)
+        self.route_slice_escape(cell)  # the BLM / BLBM links and the nine ports the macro fans out (issues #401, #107)
         return cell
+
+    def bl_owner(self, b: kdb.Box, layer: int) -> str | None:
+        """The bit-line net whose slice-level route (``route_bitlines``) covers ``b`` (slice frame) on ``layer``."""
+        if layer == 0:
+            rg_of = self.bl_regions
+        else:
+            rg_of = {n: kdb.Region(lane) for n, lane in self.bl_lanes.items()}
+        return next((n for n, rg in rg_of.items() if not (rg & kdb.Region(b)).is_empty()), None)
 
     # ---- macro ------------------------------------------------------------
     def macro(self) -> kdb.Cell:
@@ -2195,7 +2353,7 @@ class Gen:
 
         # pins on the content bounding box
         bb = top.bbox()
-        pins = self.pins(top, bb, ports, arr_w)
+        pins = self.pins(top, bb, ports)
         self.pin_list = pins
         before = top.bbox()
         self.pre_rail_bb = before
@@ -2866,36 +3024,29 @@ class Gen:
         if path is None:
             return retry()
         mz.commit(1, path)
+        shapes = mz.shapes.get(1, [])
         # the tie's own pad is not an obstacle to its own path (the path starts on it), so a path that leaves it
         # and runs back underneath merges with it and leaves a notch: reject that and let the window grow, or
         # the tie fall through to a lane of its own (issue #107)
-        m2 = [kdb.DBox(min(a[0], b[0]) * STEP * DBU - M2_W / 2, min(a[1], b[1]) * STEP * DBU - M2_W / 2,
-                       max(a[0], b[0]) * STEP * DBU + M2_W / 2, max(a[1], b[1]) * STEP * DBU + M2_W / 2)
-              for kind, l, a, b in (sh for sh in mz.shapes.get(1, []) if sh[0] == "wire") if l == 0]
+        m2 = [self.wire_box(a, b) for _, l, a, b in (sh for sh in shapes if sh[0] == "wire") if l == 0]
         m2 += [kdb.DBox(sh[1][0] * STEP * DBU - M2_W / 2, sh[1][1] * STEP * DBU - M2_W / 2,
                         sh[1][0] * STEP * DBU + M2_W / 2, sh[1][1] * STEP * DBU + M2_W / 2)
-               for sh in mz.shapes.get(1, []) if sh[0] == "via"]
+               for sh in shapes if sh[0] == "via"]
         if not self.notch_free(obs, net, x, y, m2):
             return retry()
         ly = min(lanes, key=lambda v: abs(v - path[-1][2] * STEP * DBU))
         # the Metal2 pad of the tie to the path start (lattice nodes are 0.05 apart, the pad is on the 0.005 grid)
         self.seg(state.rc, L_METAL2, M2_W, x, y, start[0] * STEP * DBU, start[1] * STEP * DBU)
-        for sh in mz.shapes.get(1, []):
+        for sh in shapes:
             if sh[0] == "wire":
                 _, l, a, b = sh
-                lp = L_METAL2 if l == 0 else L_METAL3
-                self.seg(state.rc, lp, M2_W, a[0] * STEP * DBU, a[1] * STEP * DBU, b[0] * STEP * DBU, b[1] * STEP * DBU)
-                bx = kdb.DBox(min(a[0], b[0]) * STEP * DBU - M2_W / 2, min(a[1], b[1]) * STEP * DBU - M2_W / 2,
-                              max(a[0], b[0]) * STEP * DBU + M2_W / 2, max(a[1], b[1]) * STEP * DBU + M2_W / 2)
+                bx = self.draw_wire(state.rc, l, a, b)
                 if l == 0:
                     obs.add(net, bx)
                 else:
                     obs.add_m3(bx)
             else:
-                vx, vy = sh[1][0] * STEP * DBU, sh[1][1] * STEP * DBU
-                self.via_pad(state.rc, L_VIA2, vx, vy)
-                for lp in (L_METAL2, L_METAL3):
-                    self.rect(state.rc, lp, vx, vy, M2_W, M2_W)
+                self.draw_via2(state.rc, sh[1][0] * STEP * DBU, sh[1][1] * STEP * DBU)
         gx, gy = path[-1][1] * STEP * DBU, path[-1][2] * STEP * DBU
         self.via_pad(state.rc, L_VIA3, gx, gy)
         self.rect(state.rc, L_METAL3, gx, gy, M3_W, M3_W)
@@ -2906,7 +3057,7 @@ class Gen:
         target.append({"net": net, "x": x, "y": y, "lane_y": ly, "lane_x": round(gx, 3), "region": ri, "stub": "maze"})
         return True
 
-    def pins(self, top: kdb.Cell, bb: kdb.Box, ports: list[str], arr_w: int) -> list[dict]:
+    def pins(self, top: kdb.Cell, bb: kdb.Box, ports: list[str]) -> list[dict]:
         """The macro's pin squares: 0.5 um Metal2 on the boundary, labelled on Metal2 text, named as in ``.subckt macro``.
 
         D / Q sit on the bottom edge east of the latch blocks they connect to (``DQ_PIN_CLEAR``, ``DQ_PIN_PITCH``), where
@@ -3227,7 +3378,8 @@ class Gen:
             stack(L_VIA2, V2_SPACE, via2, px, py)
             if abs(ly - py) > 1e-9:  # the square is not itself clear of the rails' lanes: jog on Metal3 to one that is
                 pad(L_METAL3, px, ly, VIA_PAD)
-                shapes.append(("Metal3", tuple(round(v, 3) for v in wire(net, rc, L_METAL3, M2_W, px, py, px, ly))))
+                jog = wire(net, rc, L_METAL3, M2_W, px, py, px, ly)
+                shapes.append(("Metal3", (jog.left, jog.bottom, jog.right, jog.top)))
             pad(L_METAL4, px, ly, VIA_PAD)
             stack(L_VIA3, V3_SPACE, via3, px, ly)
             lane = kdb.DBox(px - LANE_W / 2, ly - LANE_W / 2, tx + hp, ly + LANE_W / 2)
@@ -3305,9 +3457,10 @@ def main() -> None:
     args = parser.parse_args()
     out = os.path.abspath(args.gds)
     socket_path = args.socket_path
-    views = (GDS_PATH, FANOUT_GDS_PATH)
-    if out in views or (socket_path and os.path.abspath(socket_path) in (SOCKET_PATH, FANOUT_SOCKET_PATH)):
-        parser.error("choose a candidate output path outside the signoff views and the #107 candidate")
+    views = (GDS_PATH, FANOUT_GDS_PATH, JOINS_GDS_PATH)
+    sockets = (SOCKET_PATH, FANOUT_SOCKET_PATH, JOINS_SOCKET_PATH)
+    if out in views or (socket_path and os.path.abspath(socket_path) in sockets):
+        parser.error("choose a candidate output path outside the signoff views and the earlier candidates")
     if out == PINROUTED_GDS_PATH:
         os.makedirs(PINROUTED_DIR, exist_ok=True)
         socket_path = socket_path or PINROUTED_SOCKET_PATH

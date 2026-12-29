@@ -10,7 +10,8 @@
 # which first carries `array-check`; it does not use the host klt at all but pins
 # klayout-tools==0.9.1 through `uvx`, matching layout/reports/array-check-macro.json. Step 11
 # (issue #228, the bitcell PEX digest) likewise bypasses the host klt: it pins `uvx` to the tool.klt_pin of the newest
-# sim/bitcell/records/<UTC>/record.json it selects -- the pin that record was minted at.
+# sim/bitcell/records/<UTC>/record.json it selects -- the pin that record was minted at -- and runs the mint's own
+# PDK-free extraction helper (sim/bitcell/pex_free.sh).
 # Step 12 (issue #229) validates the supply spec, checks layout/reports/erc-macro.json against its
 # committed inputs and runs the erc negative controls (test_erc_controls.py; the controls
 # run on the signoff-pinned klt through uvx, never the host klt). Nothing
@@ -22,9 +23,13 @@ cd "$ROOT"
 
 # shellcheck source=/dev/null
 source "$ROOT/scripts/klt_pin.sh"
+# shellcheck source=/dev/null
+source "$ROOT/sim/bitcell/pex_free.sh"
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
+# mktemp returns a relative path under a relative TMPDIR; steps that cd elsewhere need it absolute.
+[[ $WORK == /* ]] || WORK="$PWD/$WORK"
 
 PY="uv run --with klayout python3"
 CELL=layout/bitcell/sg13g2_sram_bitcell_6t.gds
@@ -80,15 +85,15 @@ uv run --with klayout==0.30.12 python3 "$D/generate.py" "$WORK/macro.gds" \
   -o "$WORK/macro.lef" > /dev/null
 for file in macro.gds macro.socket.json macro.lef; do
   if ! cmp -s "$WORK/$file" "$CANDIDATE/$file"; then
-    echo "FAIL: regenerated $file differs from the committed fan-out candidate"
+    echo "FAIL: regenerated $file differs from the committed candidate"
     exit 1
   fi
 done
-echo "PASS: regenerated fan-out GDS, socket and LEF match the committed candidate"
+echo "PASS: regenerated candidate GDS, socket and LEF match the committed candidate"
 
 hr "7. macro: socket-check and generator tests (8192 bitcells, LEF pins = netlist ports, every pin on its net)"
 klt socket-check --socket "$CANDIDATE/macro.socket.json" "$CANDIDATE/macro.gds"
-(cd $D && uv run --with pytest --with klayout==0.30.12 pytest -q test_lef_frame.py test_macro.py)
+(cd $D && MACRO_DETERMINISM_GDS="$WORK/macro.gds" uv run --with pytest --with klayout==0.30.12 pytest -q test_lef_frame.py test_macro.py)
 
 hr "8. macro: DRC of the full array (klt drc --deck sg13g2; coverage gaps are in the report) and the candidate records"
 klt drc --deck sg13g2 --top macro $D/macro.gds
@@ -98,14 +103,17 @@ klt drc --deck sg13g2 --top macro $D/macro.gds
 # dev-build host klt ships a different deck and would report drift that is the tool's,
 # not the layout's (same pattern as step 12).
 signoff_klt drc --check layout/reports/drc-macro.json
+# The preserved #401 stream's DRC and ERC reports (views under joins/ committed as they were), then the #107 stream's.
+"${CANDIDATE_KLT[@]}" drc --check layout/reports/drc-macro-joins.json "$D/joins/macro.gds"
+"${CANDIDATE_KLT[@]}" erc --check layout/reports/erc-macro-joins.json
 "${CANDIDATE_KLT[@]}" drc --check layout/reports/drc-macro-fanout.json "$D/fanout/macro.gds"
 "${CANDIDATE_KLT[@]}" erc --check layout/reports/erc-macro-fanout.json
 "${CANDIDATE_KLT[@]}" drc --check layout/reports/drc-macro-signals.json "$CANDIDATE/macro.gds"
 "${CANDIDATE_KLT[@]}" erc --check layout/reports/erc-macro-signals.json
 
-hr "9. macro: signoff, fan-out and signals records, supply connectivity and extraction coverage"
+hr "9. macro: signoff, fan-out, joins and signals records, supply connectivity and extraction coverage"
 for rec_path in layout/reports/macro-record-bitcell-psd.json layout/reports/macro-record-fanout.json \
-                layout/reports/macro-record-signals.json; do
+                layout/reports/macro-record-joins.json layout/reports/macro-record-signals.json; do
 python3 - "$rec_path" <<'PYEOF'
 import hashlib, json, sys
 rec_path = sys.argv[1]
@@ -161,6 +169,12 @@ else:
             or any(n < 2 for n in fanout["terminals_probed_per_net"].values())
             or fanout["dangling_outputs_probed"] != 32):
         sys.exit(f"FAIL: {rec_path} lacks fan-out extraction coverage")
+    if "array_interface" in rec:  # issue #401: every device terminal of the 320 wordline / bit-line / BLM-BLBM nets, plus the array side
+        ai = rec["array_interface"]
+        if (ai["nets"] != 320 or ai["opens"] != 0 or ai["shorts"] != 0
+                or sum(ai["terminals_probed_per_net"].values()) != 128 * 3 + 128 * 5 + 64 * 6
+                or sorted(ai["terminals_probed_per_net"].values()) != sorted([3] * 128 + [5] * 128 + [6] * 64)):
+            sys.exit(f"FAIL: {rec_path} lacks array-interface extraction coverage")
 if any(erc["supplies"][n]["matched_islands"] != islands or erc["supplies"][n]["unlabelled_islands"] != 0 for n in ("VDD", "VSS")):
     sys.exit(f"FAIL: {rec_path} ERC island summary differs from the expected {islands} island(s) per supply")
 print(
@@ -187,31 +201,22 @@ hr "11. bitcell PEX: PDK-free extraction digest matches the latest klt pex recor
 # PDK-bound digest live in the record. klt is pinned to the selected record's
 # own tool.klt_pin (not the CI KLT_VERSION) for the same reason as step 10:
 # the committed digest was minted at that pin and is reproducible only there,
-# and the host `klt` is a dev build.
+# and the host `klt` is a dev build. The command and its result checks are the
+# mint's own (sim/bitcell/pex_free.sh, issue #412), so the two cannot drift.
 PEXREC="$(ls -d "$ROOT"/sim/bitcell/records/*/pex-envelope.json 2>/dev/null | sort | tail -1 || true)"
 if [ -z "$PEXREC" ]; then
   echo "FAIL: no klt pex record under sim/bitcell/records/ (run sim/bitcell/run_pex.sh)"; exit 1
 fi
 PEXDIR="$(dirname "$PEXREC")"
 KLTPIN="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["tool"]["klt_pin"])' "$PEXDIR/record.json")"
-KLTPEX=(uvx --from "klayout-tools==$KLTPIN" klt)
 echo "re-extracting at klayout-tools==$KLTPIN (tool.klt_pin in $PEXDIR/record.json)"
-rc=0
-"${KLTPEX[@]}" pex "$CELL" --deck sg13g2 --extract-only --reference-netlist "$REF" \
-  -o "$WORK/pex-free.spice" --envelope-out "$WORK/pex-free.json" \
-  --outdir "$WORK/pex-free-out" --format json >/dev/null 2> "$WORK/pex-free.stderr" || rc=$?
-# --extract-only measures nothing: exit 4 with a valid envelope is the result.
-if [ "$rc" -ne 4 ]; then
-  echo "FAIL: klt pex --extract-only exited $rc (want 4)"; tail -5 "$WORK/pex-free.stderr"; exit 1
-fi
-python3 -I - "$WORK/pex-free.spice" "$WORK/pex-free.json" "$PEXDIR" <<'PEXEOF'
+pex_free_extract "$KLTPIN" "$CELL" "$REF" "$WORK" || exit 1
+python3 -I - "$PEX_FREE_NETLIST" "$PEX_FREE_ENVELOPE" "$PEXDIR" <<'PEXEOF'
 import hashlib, json, sys
 netlist, envelope, recdir = sys.argv[1:4]
 got = hashlib.sha256(open(netlist, "rb").read()).hexdigest()
 env = json.load(open(envelope))
 rec = json.load(open(f"{recdir}/record.json"))
-assert env["status"] == "not_checked", env["status"]
-assert env["measurement"]["mode"] == "extract-only", env["measurement"]["mode"]
 want = rec["extraction_digests"]["pdk_free_spice_sha256"]
 if got != want:
     sys.exit(f"FAIL: PDK-free extraction digest {got} != {recdir}/record.json "

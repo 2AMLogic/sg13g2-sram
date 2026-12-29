@@ -96,8 +96,13 @@ new_record() {
   parent="$1"; shift
   STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
   REC="${parent}/${STAMP}"
-  [[ -e "${REC}" ]] && { echo "${0##*/}: ${REC} exists (records are append-only)" >&2; exit 4; }
-  mkdir -p "${REC}"
+  # one exclusive mkdir reserves the record: of two runs in the same UTC second only one gets it
+  mkdir -p "${parent}"
+  if ! mkdir "${REC}" 2>/dev/null; then
+    [[ -e "${REC}" ]] && echo "${0##*/}: ${REC} exists (records are append-only)" >&2 \
+      || echo "${0##*/}: cannot create ${REC}" >&2
+    exit 4
+  fi
   for d in "$@"; do
     mkdir -p "${REC}/${d}"
   done
