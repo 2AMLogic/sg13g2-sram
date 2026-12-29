@@ -155,9 +155,10 @@ OUT_PREFIX="$(mktemp -d)/drc-native" ./layout/reports/generate-drc-native.sh
 ```
 
 The script reads the expected categories from the two committed PR #400 lists. Each report names its
-input SHA-256, deck, options and tool revisions. The displaced-contact GDS has a reproducible
-digest. The deck log records the time and memory use of each run. `./layout/reports/generate-drc-native.sh --check`
-checks the committed reports against the current GDS files and category lists. To replay one of
+input SHA-256, deck, options and tool revisions. The deck log records the time and memory use of
+each run. `./layout/reports/generate-drc-native.sh --check` checks the reports against the current
+GDS files and category lists. It uses `uv` and the KLayout 0.30.12 Python module to regenerate the
+displaced bitcell in scratch and compare its SHA-256 with the control report's input. To replay one of
 the historical macro views, set `MACRO_GDS` to its path and choose a fresh `OUT_PREFIX`.
 
 - **Options**: deck var `threads=2`; every other switch at the deck default (deep mode, FEOL,
@@ -412,8 +413,10 @@ corner at (0, 0). No two ports share a cluster; the 84 inter-block nets are stil
 short, as in the #107 record; each supply square shares a cluster with its trunk; the extracted device count equals
 the flattened schematic's (`devices`). `klt drc` is clean (`drc-macro-signals.json`), `klt socket-check` passes,
 and `klt erc` is **clean** for the first time (`erc-macro-signals.json`): no findings, one island per supply,
-unlabelled remainder 0. `./layout/verify.sh` checks this archived #108 record against its views, input
-digests, socket port set and terminal clusters. Steps 6 and 7 regenerate its #395 successor byte for byte.
+unlabelled remainder 0. `./layout/verify.sh` checks each routed macro's ERC input against its GDS and
+compares the findings and island counts with its connectivity record. For #108 it checks the five
+input digests pinned at `8a329550`. For #395 it hashes the current files. Both checks cover the
+socket port set and terminal clusters. Steps 6 and 7 regenerate the #395 views byte for byte.
 
 `test_macro.py` traces every pin square to its device terminals through the flat Metal1-Metal3 stack (both ends of
 each bus: `A[7]`, `A[0]`, `D[31]`, `D[0]`, `Q[31]`, `Q[0]`), and has teeth: erasing one lane segment (`A[7]`,

@@ -116,6 +116,8 @@ import json
 from pathlib import Path
 import sys
 
+from layout.reports.check_macro_erc import erc_summary
+
 work = Path(sys.argv[1])
 out = Path(sys.argv[2])
 pin = sys.argv[3]
@@ -271,11 +273,7 @@ record = {
     "klt_version": pin,
     "deck": drc["provenance"]["deck"],
     "drc": {"status": drc["status"], "violation_count": drc["violation_count"]},
-    "erc": {
-        "status": erc["erc_status"],
-        "supplies": {n["name"]: {k: n[k] for k in ("matched_islands", "unlabelled_islands")} for n in erc["nets"]},
-        "findings": [{"rule": f["rule"], "net": f["net"]} for f in erc["erc_findings"]],
-    },
+    "erc": erc_summary(erc),
     "signal_pins": {
         "expected": len(signal),
         "connected": sum(s["connected"] for s in signal.values()),

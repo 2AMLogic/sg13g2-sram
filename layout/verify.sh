@@ -103,15 +103,18 @@ klt drc --deck sg13g2 --top macro $D/macro.gds
 # dev-build host klt ships a different deck and would report drift that is the tool's,
 # not the layout's (same pattern as step 12).
 signoff_klt drc --check layout/reports/drc-macro.json
-# The preserved #401 stream's DRC and ERC reports (views under joins/ committed as they were), then the #107 stream's.
-"${CANDIDATE_KLT[@]}" drc --check layout/reports/drc-macro-joins.json "$D/joins/macro.gds"
-"${CANDIDATE_KLT[@]}" erc --check layout/reports/erc-macro-joins.json
-"${CANDIDATE_KLT[@]}" drc --check layout/reports/drc-macro-fanout.json "$D/fanout/macro.gds"
-"${CANDIDATE_KLT[@]}" erc --check layout/reports/erc-macro-fanout.json
-"${CANDIDATE_KLT[@]}" drc --check layout/reports/drc-macro-signals.json "$D/pin-routed/macro.gds"
-"${CANDIDATE_KLT[@]}" erc --check layout/reports/erc-macro-signals.json
-"${CANDIDATE_KLT[@]}" drc --check layout/reports/drc-macro-signals-native.json "$CANDIDATE/macro.gds"
-"${CANDIDATE_KLT[@]}" erc --check layout/reports/erc-macro-signals-native.json
+# Bind each ERC report to the same GDS selected for DRC before klt follows its recorded path.
+for variant in joins fanout signals signals-native; do
+  case "$variant" in
+    signals)        gds="$D/pin-routed/macro.gds" ;;
+    signals-native) gds="$CANDIDATE/macro.gds" ;;
+    *)             gds="$D/$variant/macro.gds" ;;
+  esac
+  erc="layout/reports/erc-macro-$variant.json"
+  "${CANDIDATE_KLT[@]}" drc --check "layout/reports/drc-macro-$variant.json" "$gds"
+  python3 layout/reports/check_macro_erc.py "$gds" "$erc" "layout/reports/macro-record-$variant.json"
+  "${CANDIDATE_KLT[@]}" erc --check "$erc"
+done
 
 ./layout/reports/generate-drc-native.sh --check
 

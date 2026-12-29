@@ -5,8 +5,18 @@ import json
 from pathlib import Path
 
 CANDIDATE = Path("layout/sram_256x32/pin-routed-native")
+ARCHIVE = Path("layout/sram_256x32/pin-routed")
 INPUTS = ("design/macro/macro.spice", "layout/bitcell/generate.py", "layout/sram_256x32/generate.py",
           "layout/sram_256x32/rails_check.py", "layout/sram_256x32/macro.supply.json")
+
+# SHA-256 of the five #108 inputs at 8a329550, the revision used for the archived views.
+ARCHIVED_INPUTS = {
+    "design/macro/macro.spice": "5637521969c90e9dfffbf8fa731f69ec3c2e322f23c4296d739518ff71c221a1",
+    "layout/bitcell/generate.py": "39ac9cc61230b26c0fbd7e0a1547a0acd8d0541a93c22a9e55aa1214d6c8df47",
+    "layout/sram_256x32/generate.py": "e2f62cd1359309d87c98b3efa624056a83155390985818a9f3e35462f501c65a",
+    "layout/sram_256x32/rails_check.py": "af30afac75024fd2e0ed6ed23a7a76b4639b0f269d2d0435cc39cdf8be382d0d",
+    "layout/sram_256x32/macro.supply.json": "267a32f1990d349297bcb70cb943fe628e0015578d39181da021275843ec197c",
+}
 
 
 def check_signals(rec, candidate=CANDIDATE):
@@ -14,16 +24,13 @@ def check_signals(rec, candidate=CANDIDATE):
     for key, filename in (("gds", "macro.gds"), ("socket", "macro.socket.json"), ("lef", "macro.lef")):
         if set(rec[key]) != {str(candidate / filename)}:
             raise ValueError(f"unexpected {key} artifact")
-    if set(rec["inputs"]) != set(INPUTS):
+    expected = ARCHIVED_INPUTS if candidate == ARCHIVE else {
+        path: hashlib.sha256(Path(path).read_bytes()).hexdigest() for path in INPUTS
+    }
+    if rec["inputs"].keys() != expected.keys():
         raise ValueError("unexpected generator inputs")
-    for path, digest in rec["inputs"].items():
-        # #108's geometry and records are archived alongside the new candidate.
-        # Its generator is the one at 8a329550, before the native DRC changes.
-        if candidate.name == "pin-routed" and path == "layout/sram_256x32/generate.py":
-            expected = "e2f62cd1359309d87c98b3efa624056a83155390985818a9f3e35462f501c65a"
-        else:
-            expected = hashlib.sha256(Path(path).read_bytes()).hexdigest()
-        if digest != expected:
+    for path, digest in expected.items():
+        if rec["inputs"][path] != digest:
             raise ValueError(f"stale input hash for {path}")
 
     socket = json.loads((candidate / "macro.socket.json").read_text())

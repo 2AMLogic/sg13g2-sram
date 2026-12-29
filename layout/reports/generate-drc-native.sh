@@ -24,47 +24,11 @@ DECKS="$PDK_ROOT/ihp-sg13g2/libs.tech/klayout/tech/drc"
 OUT="${OUT_PREFIX:-layout/reports/drc-native-pin-routed}"
 MACRO="${MACRO_GDS:-layout/sram_256x32/pin-routed-native/macro.gds}"
 CATEGORIES=layout/reports/drc-native-395
+CONTROL_PYTHON=(uv run --with klayout==0.30.12 python3)
 
-# Validate committed evidence without needing a PDK installation or KLayout.
+# Rebuild the control with the same Python module as the mint. No PDK or standalone KLayout needed.
 if [[ ${1:-} == --check ]]; then
-  python3 -I - "$OUT" "$CATEGORIES" "$MACRO" <<'PYEOF'
-import hashlib
-import json
-from pathlib import Path
-import sys
-
-out, historical, macro = sys.argv[1:]
-designs = {"macro": macro, "bitcell": "layout/bitcell/sg13g2_sram_bitcell_6t.gds",
-           "tile2x2": "layout/bitcell/sg13g2_sram_bitcell_tile2x2.gds"}
-for deck in ("main", "maximal"):
-    reference = json.loads(Path(f"{historical}-{deck}-macro.json").read_text())["provenance"]["deck"]
-    categories = Path(f"{historical}-{deck}.categories.txt").read_text().splitlines()
-    layouts = list(designs)
-    if deck == "maximal":
-        layouts.append("negctl")
-    for name in layouts:
-        path = Path(f"{out}-{deck}-{name}.json")
-        report = json.loads(path.read_text())
-        coverage = report["coverage_assertion"]
-        prov = report["provenance"]
-        if (report["engine"] != "klayout" or prov["deck"]["content_hash"] != reference["content_hash"]
-                or prov["deck"].get("tree", {}).get("content_hash") != reference.get("tree", {}).get("content_hash")
-                or prov["deck"]["options"] != reference["options"] or not coverage["satisfied"]
-                or sorted(coverage["expected_names"]) != sorted(categories)
-                or sorted(coverage["observed_names"]) != sorted(categories)
-                or report["coverage"]["nothing_checked"] or report["coverage"]["rules_skipped"]):
-            sys.exit(f"FAIL: incomplete coverage or unexpected deck in {path}")
-        if name == "negctl":
-            if report["status"] != "violations" or not report["rule_counts"].get("Cnt.f"):
-                sys.exit(f"FAIL: {path} did not detect the displaced contact")
-            continue
-        digest = hashlib.sha256(Path(designs[name]).read_bytes()).hexdigest()
-        if (prov["input"]["content_hash"] != "sha256:" + digest or report["status"] != "clean"
-                or report["violation_count"] or report["rule_counts"]):
-            sys.exit(f"FAIL: {path} does not record a clean run on {designs[name]}")
-print("PASS: native reports match all three layouts, both category sets and the Cnt.f control")
-PYEOF
-  exit
+  exec "${CONTROL_PYTHON[@]}" layout/reports/check_drc_native.py "$OUT" "$CATEGORIES" "$MACRO"
 fi
 
 for f in "$OUT"-*; do
@@ -99,7 +63,7 @@ for deck in main:ihp-sg13g2.drc maximal:rule_decks/sg13g2_maximal.drc; do
   run_drc "$name" "$file" "$MACRO" "$STAGE/run-$name-macro.json"
 done
 
-uv run --with klayout==0.30.12 python3 layout/reports/drc_native_negative_control.py \
+"${CONTROL_PYTHON[@]}" layout/reports/drc_native_negative_control.py \
   layout/bitcell/sg13g2_sram_bitcell_6t.gds "$TMP/bitcell_cnt_f.gds"
 run_drc maximal "$DECKS/rule_decks/sg13g2_maximal.drc" "$TMP/bitcell_cnt_f.gds" \
   "$STAGE/run-maximal-negctl.json"
