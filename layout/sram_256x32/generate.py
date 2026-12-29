@@ -1735,15 +1735,17 @@ class Gen:
         decoder's stub land on the *first* terminal of a wordline or bit line (``terminal``, the representative
         endpoint the older checks probed); the leaf route brings the net's other terminals there, and the
         slice's link joins the mux, sense amplifier and write driver terminals of ``BLM`` / ``BLBM``."""
-        flat = flat_nets(self.nl, top=top_name)
-        name_of: dict[tuple[str, str, str], str] = {}
-        for entry in flat.values():
-            if entry["excluded"] in ("wordline", "bit line") or entry["aliases"][0].rsplit("/", 1)[-1] in ("BLM", "BLBM"):
-                for t in entry["terminals"]:
-                    name_of[t] = entry["aliases"][0]
+        nets = {name: entry for name, entry in flat_nets(self.nl, top=top_name).items()
+                if entry["excluded"] in ("wordline", "bit line") or name.rsplit("/", 1)[-1] in ("BLM", "BLBM")}
         out: dict[str, list[tuple[float, float]]] = {}
+        for name, _, x, y in self._placed_terminals(nets, top_name):
+            out.setdefault(name, []).append((x, y))
+        return {n: sorted(set(v)) for n, v in sorted(out.items())}
 
-        def walk(sub: str, path: tuple[str, ...], ox: int, oy: int) -> None:
+    def _placed_terminals(self, nets: dict[str, dict], top_name: str):
+        """Yield the flat net, instance path and Metal1 point of each selected D/G/S terminal."""
+        name_of = {term: name for name, entry in nets.items() for term in entry["terminals"]}
+        def walk(sub: str, path: tuple[str, ...], ox: int, oy: int):
             for inst in self.nl[sub].insts:
                 if inst.ref in ("bitcell", "bl_pair"):
                     continue
@@ -1752,31 +1754,21 @@ class Gen:
                     for term in ("D", "G", "S"):
                         n = name_of.get(("/".join(path), inst.name, term))
                         if n is not None:
-                            out.setdefault(n, []).append((round(pts[term][0] + ox * DBU, 3), round(pts[term][1] + oy * DBU, 3)))
+                            yield n, "/".join(path), round(pts[term][0] + ox * DBU, 3), round(pts[term][1] + oy * DBU, 3)
                 else:
                     dx, dy = self.place_of[sub][inst.name]
-                    walk(inst.ref, path + (inst.name,), ox + dx, oy + dy)
+                    yield from walk(inst.ref, path + (inst.name,), ox + dx, oy + dy)
 
-        walk(top_name, (), 0, 0)
-        return {n: sorted(set(v)) for n, v in sorted(out.items())}
+        yield from walk(top_name, (), 0, 0)
 
     def pin_probes(self) -> dict[str, dict]:
-        """``{macro port: {"pin": (x, y) centre of its Metal2 square, "terminals": [(block, x, y) Metal1 device terminal]}}``
-        in the macro's frame, for every port of ``.subckt macro`` (issue #108).
-
-        The terminals are identified from the netlist and the placement record, not from the pin's label: the first
-        device terminal of the port's net in every top-level block the netlist wires it to (``CLK``: three blocks).
-        The supplies have no device terminal here: their target is the Metal5 trunk, the LEF supply port."""
-        out: dict[str, dict] = {p["name"]: {"pin": (p["x"], p["y"]), "terminals": []} for p in self.pin_list}
-        ports = set(self.nl[TOP].ports)
-        for inst in self.nl[TOP].insts:
-            if inst.ref not in self.nl:
-                continue
-            dx, dy = self.place_of[TOP][inst.name]
-            for port, n in zip(self.nl[inst.ref].ports, inst.nets):
-                t = self.terminal(inst.ref, port) if n in ports and not excluded_net(n) else None
-                if t is not None:
-                    out[n]["terminals"].append((inst.ref, round(t[0] + dx * DBU, 3), round(t[1] + dy * DBU, 3)))
+        """Metal2 pin centres and all placed Metal1 device terminals of each signal port, in the macro frame.
+        Supply squares target the Metal5 trunks instead (issue #108)."""
+        out = {p["name"]: {"pin": (p["x"], p["y"]), "terminals": []} for p in self.pin_list}
+        flat = flat_nets(self.nl)
+        nets = {n: flat[n] for n in self.nl[TOP].ports if n not in SUPPLY_NETS}
+        for name, path, x, y in self._placed_terminals(nets, TOP):
+            out[name]["terminals"].append((path, x, y))
         assert all(v["terminals"] for n, v in out.items() if n not in SUPPLY_NETS), "a signal port with no device terminal"
         return out
 

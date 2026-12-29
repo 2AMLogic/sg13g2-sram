@@ -148,15 +148,12 @@ else:
         islands = 1  # the pin squares reach their trunks (issue #108)
         if erc["findings"] != [] or erc["status"] not in ("clean", "clean_partial"):
             sys.exit(f"FAIL: {rec_path} lists ERC findings: {erc['findings']}")
-        pins = rec["signal_pins"]
-        if pins["expected"] != 76 or pins["connected"] != 76 or pins["open_or_shorted"]:
-            sys.exit(f"FAIL: {rec_path} reports {pins['connected']}/{pins['expected']} signal pins connected")
-        if len(pins["ports"]) != 76 or not all(p["connected"] and len(p["terminal_clusters"]) == 1 for p in pins["ports"].values()):
-            sys.exit(f"FAIL: {rec_path} lists a signal pin not on one cluster with its terminals")
-        if len({p["pin_cluster"] for p in pins["ports"].values()}) != 76:
-            sys.exit(f"FAIL: {rec_path} lists two signal pins on one cluster")
-        if not all(rec["supply_pins"][n]["reaches_trunk"] for n in ("VDD", "VSS")) or rec["supply_pins"]["VDD"]["clusters"] == rec["supply_pins"]["VSS"]["clusters"]:
-            sys.exit(f"FAIL: {rec_path} reports a supply square off its trunk, or the supplies shorted")
+        sys.path.insert(0, "layout/sram_256x32")
+        from check_signals import check_signals
+        try:
+            check_signals(rec)
+        except ValueError as error:
+            sys.exit(f"FAIL: {rec_path} {error}")
         if rec["devices"]["extracted"] != rec["devices"]["schematic_flattened"] or not rec["devices"]["match"]:
             sys.exit(f"FAIL: {rec_path} device counts differ: {rec['devices']}")
         if rec["inter_block_fanout"]["escape_pins"].get("addr_latch") != 23 or rec["inter_block_fanout"]["escape_pins"].get("data_latch") != 65 \

@@ -376,19 +376,23 @@ the latch packing compared with #107. The array-interface joins from #401 are in
 
 **Evidence** (`layout/reports/macro-record-signals.json`, klt 0.9.2, released deck): the record hashes the GDS,
 socket and LEF and the generator inputs; `klt extract --deck sg13g2` with point-to-net probes puts each of the 76
-signal pin squares (probed on Metal2 at the socket coordinates) on one cluster with the Metal1 device terminal(s) of
-its net, identified from `macro.spice` and the placement record and not from the pin's label (`CLK` with its three
-blocks' terminals), and no two ports share a cluster; the 84 inter-block nets are still one cluster each with no
+signal pin squares (Metal2 at the socket coordinates) on one cluster per port with all its Metal1 device terminals.
+The flattened `macro.spice` and the placement record identify 306 terminals, including 92 on `CLK` across three
+blocks. All pin, terminal, supply square and trunk probes use the committed GDS frame in µm, with the lower-left
+corner at (0, 0). No two ports share a cluster; the 84 inter-block nets are still one cluster each with no
 short, as in the #107 record; each supply square shares a cluster with its trunk; the extracted device count equals
 the flattened schematic's (`devices`). `klt drc` is clean (`drc-macro-signals.json`), `klt socket-check` passes,
 and `klt erc` is **clean** for the first time (`erc-macro-signals.json`): no findings, one island per supply,
 unlabelled remainder 0. `./layout/verify.sh` steps 6 to 9 regenerate the candidate byte for byte and check the
-record against the committed files.
+record against the committed files. Step 9 checks the input digests, exact socket port set and agreement between
+each pin cluster and its terminal clusters.
 
 `test_macro.py` traces every pin square to its device terminals through the flat Metal1-Metal3 stack (both ends of
 each bus: `A[7]`, `A[0]`, `D[31]`, `D[0]`, `Q[31]`, `Q[0]`), and has teeth: erasing one lane segment (`A[7]`,
 `D[31]`, `Q[0]`) or one turn via (`A[0]`, `D[0]`, `Q[31]`) of a pin's route in a test copy, the square and its label
-still in place, opens exactly that pin; erasing the Via4 of the `VDD` square's lane floats only that square.
+still in place, opens exactly that pin. Removing only the Via1 at `XDL/XL[0]/XMPI:S` disconnects the PMOS while
+the NMOS still reaches `D[0]`. The tests also replay the recorded probes on the committed GDS. Erasing the Via4 of
+the `VDD` square's lane floats only that square.
 
 **Remaining work** (the record's `not_drawn`): the per-bit `WEN[31:0]` interface (#126, PR #130), and `DOUTB[i]`, dangling by design.
 Nothing else is known to be undrawn: with #108 the macro is routed, and the checks that must run on it are the

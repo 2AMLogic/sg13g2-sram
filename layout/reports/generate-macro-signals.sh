@@ -75,7 +75,9 @@ analysis = {
     "escape_pins": {k: len(v) for k, v in gen.escape_pins.items()},
     "pin_escapes": gen.pin_escape_report,
     "fanout": gen.fanout_report,
-    "pins": {"report": gen.pin_report, "probes": {n: {"pin": p["pin"], "terminals": p["terminals"]} for n, p in pins.items()}},
+    "pins": {"report": gen.pin_report,
+             "lane_y_um": {n: round(gen.pin_report[n]["lane_y"] - bb.bottom, 3) for n in g.SUPPLY_NETS},
+             "probes": {n: [path for path, _, _ in p["terminals"]] for n, p in pins.items()}},
     "interface_probe_counts": {n: len(v) for n, v in interface.items()},
     "probe_counts": {n: len(v) for n, v in probes.items()},
     "schematic_device_count": gen.schematic_device_count(),
@@ -138,7 +140,7 @@ by_name = {p["name"]: p for p in extracted["probes"]}
 requested = {f"{net}:{i}" for net, count in expected.items() for i in range(count)}
 for name, port in analysis["pins"]["probes"].items():
     requested.add(f"pin:{name}")
-    requested.update(f"port:{name}:{k}" for k in range(len(port["terminals"])))
+    requested.update(f"port:{name}:{k}" for k in range(len(port)))
 requested.update(("trunk:VDD", "trunk:VSS"))
 if len(by_name) != len(extracted["probes"]) or set(by_name) != requested:
     sys.exit("FAIL: extraction result omitted or duplicated a requested probe")
@@ -172,16 +174,21 @@ for net, ids in clusters.items():
 
 # every macro port: its pin square on one cluster with each device terminal of its net, identified from the
 # netlist and the placement, not from the pin's label; and no two ports on one cluster
+def point(probe):
+    return [by_name[probe]["x_um"], by_name[probe]["y_um"]]
+
+
 signal = {}
 open_or_short = []
-for name, p in analysis["pins"]["probes"].items():
+for name, paths in analysis["pins"]["probes"].items():
     if name in ("VDD", "VSS"):
         continue
-    terms = [f"port:{name}:{k}" for k in range(len(p["terminals"]))]
+    terms = [f"port:{name}:{k}" for k in range(len(paths))]
     ok, ids = one_cluster([f"pin:{name}"] + terms)
     signal[name] = {
-        "pin_um": list(p["pin"]),
-        "terminals": [{"block": b, "x_um": x, "y_um": y} for b, x, y in p["terminals"]],
+        "pin_um": point(f"pin:{name}"),
+        "terminals": [{"block": path, "x_um": by_name[t]["x_um"], "y_um": by_name[t]["y_um"]}
+                      for path, t in zip(paths, terms)],
         "pin_cluster": by_name[f"pin:{name}"]["cluster_id"],
         "terminal_clusters": sorted({by_name[t]["cluster_id"] for t in terms}, key=str),
         "connected": ok,
@@ -200,10 +207,9 @@ for name, cluster in reps.items():
         sys.exit(f"FAIL: port {name} is disconnected from its fan-out")
 supply = {}
 for net in ("VDD", "VSS"):
-    p = analysis["pins"]["probes"][net]
     ok, ids = one_cluster([f"pin:{net}", f"trunk:{net}"])
-    supply[net] = {"square_um": list(p["pin"]), "trunk_probe_um": [by_name[f"trunk:{net}"]["x_um"], by_name[f"trunk:{net}"]["y_um"]],
-                   "clusters": ids, "reaches_trunk": ok, "lane_y_um": analysis["pins"]["report"][net]["lane_y"]}
+    supply[net] = {"square_um": point(f"pin:{net}"), "trunk_probe_um": point(f"trunk:{net}"),
+                   "clusters": ids, "reaches_trunk": ok, "lane_y_um": analysis["pins"]["lane_y_um"][net]}
     if not ok or ids[0] in owners or ids[0] in reps.values():
         open_or_short.append(net)
 if supply["VDD"]["clusters"] == supply["VSS"]["clusters"]:

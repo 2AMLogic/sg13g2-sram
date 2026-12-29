@@ -5,6 +5,7 @@ leaf-cell signal routing (flat-net resolution, router, per-cell connectivity).
     cd layout/sram_256x32 && uv run --with pytest --with klayout pytest -q test_macro.py
 """
 
+import json
 import os
 import random
 import re
@@ -17,6 +18,7 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import generate as g  # noqa: E402
+from check_signals import check_signals  # noqa: E402
 
 LEF = os.path.join(g.PINROUTED_DIR, "macro.lef")
 
@@ -995,19 +997,9 @@ _STACK_TOP = dict(_STACK, v3=g.L_VIA3, m4=g.L_METAL4, v4=g.L_VIA4, m5=g.L_METAL5
 
 
 def _pin_terminals(gen):
-    """``{macro port: [(x, y)]}``: the Metal1 device terminal of every block port the netlist wires to that port, in
-    the macro's frame -- read from ``macro.spice`` and the placement record, not from the pin's label."""
-    out: dict[str, list[tuple[float, float]]] = {}
-    ports = set(gen.nl[g.TOP].ports)
-    for inst in gen.nl[g.TOP].insts:
-        if inst.ref not in gen.nl:
-            continue
-        dx, dy = gen.place_of[g.TOP][inst.name]
-        for port, n in zip(gen.nl[inst.ref].ports, inst.nets):
-            t = gen.terminal(inst.ref, port) if n in ports and not g.excluded_net(n) else None
-            if t is not None:
-                out.setdefault(n, []).append((round(t[0] + dx * g.DBU, 3), round(t[1] + dy * g.DBU, 3)))
-    return out
+    """Use the mint's flattened terminal set for both intact and damaged layouts."""
+    return {name: [(x, y) for _, x, y in port["terminals"]]
+            for name, port in gen.pin_probes().items() if name not in g.SUPPLY_NETS}
 
 
 def _pins_ok(gen, net, names=None):
@@ -1036,9 +1028,91 @@ def test_every_pin_square_is_on_its_port_net():
     assert {"A[7]", "A[0]", "D[31]", "D[0]", "Q[31]", "Q[0]"} <= set(ok)
     assert len(set(ids.values())) == len(ids), "two ports share a cluster"
     terms = _pin_terminals(gen)  # the terminals the pins had to reach, from the netlist
-    assert len(terms["CLK"]) == 3
-    assert all(len(terms[n]) == 1 for n in ("A[7]", "A[0]", "CEN", "GWEN", "WEN", "D[31]", "D[0]", "Q[31]", "Q[0]"))
+    flat = g.flat_nets(gen.nl)
+    assert {n: len(v) for n, v in terms.items()} == {n: len(flat[n]["terminals"]) for n in terms}
+    assert len(terms["CLK"]) == 92
+    assert len(terms["D[0]"]) == 2
     assert set(gen.pin_report) == set(terms) | {"VDD", "VSS"}
+
+
+def test_pin_detects_an_open_at_the_second_latch_terminal():
+    """Cut just the PMOS Via1 of D[0]. The NMOS and the square still share a cluster."""
+    def cut(layout, top, gen):
+        dx, dy = gen.place_of[g.TOP]["XDL"]
+        lx, ly = gen.place_of["data_latch"]["XL[0]"]
+        x, y = gen.dev_pts["dlatch"]["XMPI"]["S"]
+        _erase_at(top, g.L_VIA1, x + (dx + lx) * g.DBU, y + (dy + ly) * g.DBU)
+
+    gen, net = _extract_flat(cut)
+    ok, ids = _pins_ok(gen, net)
+    assert [n for n in ok if not ok[n]] == ["D[0]"]
+    assert ids["D[0]"] is not None
+    nmos, pmos = _pin_terminals(gen)["D[0]"]
+    assert net("m1", *nmos) == ids["D[0]"]
+    assert net("m1", *pmos) != ids["D[0]"]
+
+
+def _signal_record():
+    return json.loads((Path(g.ROOT) / "layout/reports/macro-record-signals.json").read_text())
+
+
+def test_recorded_probes_replay_on_the_committed_gds():
+    rec = _signal_record()
+    layout = kdb.Layout()
+    layout.read(g.PINROUTED_GDS_PATH)
+    top = layout.cell(g.TOP)
+    top.flatten(True)
+    net = _probe_nets(layout, top, stack=_STACK_TOP)
+    clusters = set()
+    for name, port in rec["signal_pins"]["ports"].items():
+        pin = net("m2", *port["pin_um"])
+        assert pin is not None and pin not in clusters, name
+        assert {net("m1", t["x_um"], t["y_um"]) for t in port["terminals"]} == {pin}, name
+        clusters.add(pin)
+    for name, supply in rec["supply_pins"].items():
+        square = net("m2", *supply["square_um"])
+        assert square is not None and square not in clusters, name
+        assert net("m5", *supply["trunk_probe_um"]) == square, name
+        clusters.add(square)
+
+
+def test_recorded_probes_match_the_placed_terminals_in_the_gds_frame(monkeypatch):
+    monkeypatch.chdir(g.ROOT)
+    rec = _signal_record()
+    check_signals(rec)
+    _, gen, top = _cached_build()
+    bb = top.dbbox()
+
+    def point(x, y):
+        return [round(x - bb.left, 3), round(y - bb.bottom, 3)]
+
+    for name, probe in gen.pin_probes().items():
+        if name in g.SUPPLY_NETS:
+            assert rec["supply_pins"][name]["square_um"] == point(*probe["pin"])
+            continue
+        port = rec["signal_pins"]["ports"][name]
+        assert port["pin_um"] == point(*probe["pin"])
+        assert [[t["x_um"], t["y_um"]] for t in port["terminals"]] == [
+            point(x, y) for _, x, y in probe["terminals"]]
+
+
+@pytest.mark.parametrize("defect", ["cluster", "port", "digest", "missing_input", "frame"])
+def test_signals_record_rejects_contradictions(monkeypatch, defect):
+    monkeypatch.chdir(g.ROOT)
+    rec = _signal_record()
+    ports = rec["signal_pins"]["ports"]
+    if defect == "cluster":
+        ports["A[7]"]["terminal_clusters"] = rec["supply_pins"]["VDD"]["clusters"]
+    elif defect == "port":
+        ports["NO_SUCH_PIN"] = ports.pop("D[0]")
+    elif defect == "digest":
+        rec["inputs"]["design/macro/macro.spice"] = "0" * 64
+    elif defect == "missing_input":
+        del rec["inputs"]["design/macro/macro.spice"]
+    else:
+        ports["A[7]"]["pin_um"] = [-230.65, -293.19]
+    with pytest.raises(ValueError):
+        check_signals(rec)
 
 
 def test_supply_pin_squares_reach_their_trunks():
