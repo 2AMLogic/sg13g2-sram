@@ -124,6 +124,10 @@ On a busy fleet, `--capacity-wait SECONDS` raises the 600 s that each request
 waits for a launch. If the run is interrupted or a request is refused, pass
 `--resume DIR` (the work directory printed at start) to re-attach to the shard
 jobs recorded there. Wall time includes time queued for capacity.
+If every request returned a report but post-processing failed, `--collect DIR`
+rebuilds the record without submitting. A unit on which ngspice crashed
+(`engine_killed`) has no margin: a draw is counted `errored` in the yield sample
+set, and a deterministic corner counts as not agreeing.
 
 ## Post-layout re-run (`klt pex`, issue #228)
 
