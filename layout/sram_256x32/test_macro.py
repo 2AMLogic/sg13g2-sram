@@ -5,10 +5,13 @@ leaf-cell signal routing (flat-net resolution, router, per-cell connectivity).
     cd layout/sram_256x32 && uv run --with pytest --with klayout pytest -q test_macro.py
 """
 
+import hashlib
 import json
 import os
 import random
 import re
+import shutil
+import subprocess
 import sys
 from functools import cache
 from pathlib import Path
@@ -18,9 +21,9 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import generate as g  # noqa: E402
-from check_signals import check_signals  # noqa: E402
+from check_signals import ARCHIVE, CANDIDATE, check_signals  # noqa: E402
 
-LEF = os.path.join(g.PINROUTED_DIR, "macro.lef")
+LEF = os.path.join(g.NATIVE_DIR, "macro.lef")
 
 
 @cache
@@ -53,7 +56,7 @@ def test_deterministic(tmp_path):
 
 def test_committed_gds_is_current(tmp_path):
     generated = _bytes(_cached_build()[0], tmp_path / "c.gds")
-    assert generated == Path(g.PINROUTED_GDS_PATH).read_bytes()
+    assert generated == Path(g.NATIVE_GDS_PATH).read_bytes()
 
 
 def test_bitcell_count_and_top():
@@ -1052,14 +1055,70 @@ def test_pin_detects_an_open_at_the_second_latch_terminal():
     assert net("m1", *pmos) != ids["D[0]"]
 
 
+REPORTS = Path(g.ROOT) / "layout/reports"
+
+
 def _signal_record():
-    return json.loads((Path(g.ROOT) / "layout/reports/macro-record-signals.json").read_text())
+    return json.loads((REPORTS / "macro-record-signals-native.json").read_text())
+
+
+def test_archive_uses_original_inputs_after_live_change(tmp_path, monkeypatch):
+    archive = json.loads((REPORTS / "macro-record-signals.json").read_text())
+    current = _signal_record()
+    for name in (*current["inputs"], *current["socket"], *archive["socket"]):
+        target = tmp_path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(Path(g.ROOT) / name, target)
+    monkeypatch.chdir(tmp_path)
+    rails = Path("layout/sram_256x32/rails_check.py")
+    rails.write_bytes(rails.read_bytes() + b"\n# changed since #108\n")
+    with pytest.raises(ValueError, match="stale input hash for .*rails_check.py"):
+        check_signals(current)
+    current["inputs"][str(rails)] = hashlib.sha256(rails.read_bytes()).hexdigest()
+    check_signals(current)
+    check_signals(archive, ARCHIVE)
+    archive["inputs"][str(rails)] = current["inputs"][str(rails)]
+    with pytest.raises(ValueError, match="stale input hash for .*rails_check.py"):
+        check_signals(archive, ARCHIVE)
+
+
+@pytest.mark.parametrize("defect", ["archive", "findings", "matched_islands", "unlabelled_islands"])
+def test_candidate_erc_rejects_wrong_evidence(tmp_path, defect):
+    report = json.loads((REPORTS / "erc-macro-signals-native.json").read_text())
+    if defect == "archive":
+        report = json.loads((REPORTS / "erc-macro-signals.json").read_text())
+    elif defect == "findings":
+        report["erc_findings"] = [{"rule": "erc.unconnected_net", "net": "VDD"}]
+    else:
+        report["nets"][0][defect] += 1
+    path = tmp_path / "erc-macro-signals-native.json"
+    path.write_text(json.dumps(report))
+    result = subprocess.run(
+        [sys.executable, REPORTS / "check_macro_erc.py", CANDIDATE / "macro.gds", path,
+         REPORTS / "macro-record-signals-native.json"],
+        cwd=g.ROOT, capture_output=True, text=True,
+    )
+    assert result.returncode == 1
+    assert ("ERC input hash" if defect == "archive" else "differ from the macro record") in result.stderr
+
+
+def test_native_drc_rejects_archived_control(tmp_path):
+    prefix = "drc-native-pin-routed"
+    for report in REPORTS.glob(f"{prefix}-*.json"):
+        shutil.copyfile(report, tmp_path / report.name)
+    command = [sys.executable, REPORTS / "check_drc_native.py", tmp_path / prefix,
+               REPORTS / "drc-native-395", CANDIDATE / "macro.gds"]
+    subprocess.run(command, cwd=g.ROOT, check=True)
+    shutil.copyfile(REPORTS / "drc-native-maximal-negctl.json", tmp_path / f"{prefix}-maximal-negctl.json")
+    result = subprocess.run(command, cwd=g.ROOT, capture_output=True, text=True)
+    assert result.returncode == 1
+    assert "input hash differs from the expected negctl GDS" in result.stderr
 
 
 def test_recorded_probes_replay_on_the_committed_gds():
     rec = _signal_record()
     layout = kdb.Layout()
-    layout.read(g.PINROUTED_GDS_PATH)
+    layout.read(g.NATIVE_GDS_PATH)
     top = layout.cell(g.TOP)
     top.flatten(True)
     net = _probe_nets(layout, top, stack=_STACK_TOP)

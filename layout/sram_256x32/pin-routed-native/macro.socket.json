@@ -1,0 +1,1416 @@
+{
+  "schema": "klt.socket/1",
+  "name": "sg13g2-sram macro",
+  "outline": {
+    "x0": 0.0,
+    "y0": 0.0,
+    "x1": 509.5,
+    "y1": 742.35
+  },
+  "pins": [
+    {
+      "name": "D[0]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 398.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[0]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 399.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[1]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 400.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[1]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 401.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[2]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 402.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[2]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 403.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[3]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 404.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[3]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 405.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[4]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 406.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[4]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 407.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[5]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 408.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[5]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 409.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[6]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 410.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[6]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 411.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[7]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 412.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[7]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 413.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[8]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 414.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[8]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 415.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[9]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 416.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[9]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 417.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[10]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 418.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[10]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 419.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[11]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 420.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[11]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 421.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[12]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 422.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[12]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 423.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[13]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 424.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[13]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 425.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[14]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 426.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[14]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 427.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[15]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 428.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[15]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 429.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[16]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 430.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[16]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 431.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[17]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 432.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[17]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 433.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[18]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 434.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[18]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 435.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[19]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 436.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[19]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 437.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[20]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 438.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[20]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 439.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[21]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 440.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[21]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 441.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[22]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 442.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[22]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 443.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[23]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 444.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[23]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 445.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[24]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 446.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[24]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 447.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[25]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 448.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[25]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 449.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[26]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 450.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[26]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 451.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[27]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 452.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[27]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 453.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[28]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 454.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[28]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 455.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[29]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 456.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[29]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 457.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[30]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 458.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[30]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 459.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "D[31]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 460.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "Q[31]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 461.44,
+      "y": 0.25,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "OUTPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "A[7]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 0.25,
+      "y": 1.96,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "A[6]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 0.25,
+      "y": 2.96,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "A[5]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 0.25,
+      "y": 3.96,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "A[4]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 0.25,
+      "y": 4.96,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "A[3]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 0.25,
+      "y": 5.96,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "A[2]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 0.25,
+      "y": 6.96,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "A[1]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 0.25,
+      "y": 7.96,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "A[0]",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 0.25,
+      "y": 8.96,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "CEN",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 0.25,
+      "y": 9.96,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "CLK",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 0.25,
+      "y": 10.96,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "CLOCK"
+    },
+    {
+      "name": "GWEN",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 0.25,
+      "y": 11.96,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "WEN",
+      "layer": [
+        10,
+        25
+      ],
+      "metal_layer": [
+        10,
+        0
+      ],
+      "x": 0.25,
+      "y": 12.96,
+      "tolerance_um": 0.01,
+      "width_um": 0.5,
+      "height_um": 0.5,
+      "direction": "INPUT",
+      "use": "SIGNAL"
+    },
+    {
+      "name": "VDD",
+      "layer": [
+        67,
+        25
+      ],
+      "metal_layer": [
+        67,
+        0
+      ],
+      "x": 509.1,
+      "y": 2.05,
+      "tolerance_um": 0.01,
+      "width_um": 0.8,
+      "height_um": 736.885,
+      "direction": "INOUT",
+      "use": "POWER"
+    },
+    {
+      "name": "VSS",
+      "layer": [
+        67,
+        25
+      ],
+      "metal_layer": [
+        67,
+        0
+      ],
+      "x": 507.7,
+      "y": 1.39,
+      "tolerance_um": 0.01,
+      "width_um": 0.8,
+      "height_um": 741.15,
+      "direction": "INOUT",
+      "use": "GROUND"
+    }
+  ]
+}
