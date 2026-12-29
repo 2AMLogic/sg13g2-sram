@@ -1,7 +1,7 @@
 # layout
 
 Bitcell layout for the SG13G2 6T SRAM (issue #27) and the macro layout generator
-(issue #28), both T1 checklist item 2. Macro DRC (#29) is in the section below; LVS and power delivery are #30-#31.
+(issue #28), both T1 checklist item 2. Macro DRC (#29) and [macro LVS](#macro-lvs-issue-30-t1-item-4) (#30) are in the sections below; power delivery is #31.
 
 ## Entry points
 
@@ -10,6 +10,7 @@ Bitcell layout for the SG13G2 6T SRAM (issue #27) and the macro layout generator
 | Regenerate the bitcell and the 2x2 tile | `uv run --with klayout python3 layout/bitcell/generate.py` |
 | Regenerate, then DRC / extract / LVS / tests | `./layout/verify.sh` |
 | Re-mint the evidence reports | `./layout/reports/generate.sh` |
+| Re-run the full-macro LVS with its negative controls and device census (~10 min) | `./layout/reports/generate-lvs-macro.sh` |
 | Generator tests (CI runs these: `layout-tests` in `ci.yml`; the slow macro tests in `layout-macro-tests.yml`, on `main` and PRs touching the macro) | `cd layout/bitcell && uv run --with pytest --with klayout pytest test_bitcell.py` |
 
 | Regenerate the pin-routed candidate GDS and socket (`layout/sram_256x32/pin-routed/`, ~15 min) | `uv run --with klayout==0.30.12 python3 layout/sram_256x32/generate.py` |
@@ -395,10 +396,52 @@ the NMOS still reaches `D[0]`. The tests also replay the recorded probes on the 
 the `VDD` square's lane floats only that square.
 
 **Remaining work** (the record's `not_drawn`): the per-bit `WEN[31:0]` interface (#126, PR #130), and `DOUTB[i]`, dangling by design.
-Nothing else is known to be undrawn: with #108 the macro is routed, and the checks that must run on it are the
-macro LVS (#30, T1 item 4) and the power delivery signoff (#31, item 11). The pin routes are DRC-clean under the
+Nothing else is known to be undrawn: with #108 the macro is routed. [Macro LVS](#macro-lvs-issue-30-t1-item-4)
+matches it; the power delivery signoff (#31, item 11) is still to run. The pin routes are DRC-clean under the
 curated deck only; under the PDK-native decks they add to the open endcap and area findings above like the rest of
 the routing.
+
+### Macro LVS (issue #30, T1 item 4)
+
+`layout/reports/lvs-macro.json` is `match` (0 errors): the pin-routed GDS (`pin-routed/macro.gds`) against
+`design/macro/macro.spice`, with all 78 boundary ports paired to their own names and `VDD` and `VSS` each paired to
+their own reference net in `net_correspondence` (the pairings #31 consumes). `power_connectivity.status` is
+`unchecked`: that separate check covers gate-level references only, so the ordinary pairings are the supply evidence.
+`lvs-macro-record.json` binds the GDS, schematic, derived netlists, reports, decks and tool versions by hash.
+
+**Note the stream.** Items 2 and 3 in the manifest still cite the partly routed `layout/sram_256x32/macro.gds`;
+item 4 is measured on the pin-routed candidate.
+
+**How it is decomposed.** A flat compare of the 51,948 devices reached no verdict (30 minutes, klayout-tools 0.10.14),
+so the bitcell is a black box in the macro compare (2,796 peripheral devices + 8,192 instances):
+
+| What | Covered by |
+|---|---|
+| Periphery devices and all wiring to the bitcells' `BL` / `BLB` / `WL` / `VDD` / `VSS` | `lvs-macro.json` |
+| The bitcell's own devices and sizes | `lvs-macro-bitcell.json`: the standalone cell against the `bitcell` subcircuit of `macro.spice`. `lvs_macro.py` first shows the macro's `bitcell` is the same geometry, and takes the five pin positions from its labels |
+| Storage nodes `Q` / `QB`, which the black box hides | `census` in the record: a flat extraction has exactly 8,192 six-transistor cells (49,152 devices) whose 16,384 storage nodes touch nothing else, one cell at each of 64 bit-line pairs x 128 wordlines, and 2,796 devices outside them |
+
+The reference used in the compare (`macro-lvs-reference.spice`) is generated from `macro.spice`: the bitcell becomes a
+pin-only stub and each call loses its `Q` / `QB` nets, after checking that no other card uses them. `macro.spice` is
+not edited.
+
+**Negative controls** (scratch copies, one top-cell via removed; both must give `mismatch` and name what was opened):
+the Via2 under the `CLK` pin, and one wordline's Via1 landing, which is a connection into the black-boxed array.
+
+**Correspondence hints.** `options.anchor_top_level_pins` ties each port by name and `options.derive_net_anchors`
+asserts 1,243 further net pairs derived from connectivity. The report's three warnings record these two and the
+reference flattening.
+
+**Tool versions, and what that changes.** The signoff pin (0.9.2) has neither `layout.abstract_cell_pins` nor
+`options.derive_net_anchors`, so the macro extraction and compare use klayout-tools 0.10.14 (KLayout 0.30.14), whose
+released `sg13g2` deck (`sha256:789879d4...`) differs from the pin's (`sha256:cf6dfead...`). The bitcell report and
+the census's flat extraction stay on 0.9.2 and its deck, and 0.9.2 runs `lvs --check` and `signoff` on the result.
+The pin does not move and no other item's evidence changes.
+
+**What `lvs --check` and `signoff` do not see.** The macro report compares a kept netlist
+(`macro-lvs-extracted.spice`), because the same compare on the in-memory extraction reached no verdict. The report,
+and so the manifest's `content_hash`, bind that netlist, not the GDS. The GDS binding is in the record, which
+`./layout/verify.sh` step 8 checks.
 
 #### Supply rails (issue #92, re-planned in #102)
 
@@ -427,7 +470,7 @@ it, and `RAIL_LANE_PITCH` (4 um, the rail lane pitch) is named apart from `LANE_
   rules now checked (they had no geometry before).
 - **Not covered**: no current or electromigration analysis of the rail widths; the Via1 sits
   directly over the tie Cont and the curated deck does not test stacking; extraction-level
-  netlist comparison is #30. Area 417.960 x 588.365 um = 245,913.0 um2, **4.97x** the reference
+  netlist comparison is in "Macro LVS" above. Area 417.960 x 588.365 um = 245,913.0 um2, **4.97x** the reference
   (trunks widen x by 3.08 um; the D/Q pins sit 0.5 um outside the content).
 
 ### Macro DRC (issue #29, T1 item 3)

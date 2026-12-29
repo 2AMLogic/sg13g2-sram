@@ -110,6 +110,16 @@ signoff_klt drc --check layout/reports/drc-macro.json
 "${CANDIDATE_KLT[@]}" erc --check layout/reports/erc-macro-fanout.json
 "${CANDIDATE_KLT[@]}" drc --check layout/reports/drc-macro-signals.json "$CANDIDATE/macro.gds"
 "${CANDIDATE_KLT[@]}" erc --check layout/reports/erc-macro-signals.json
+# Macro LVS (#30). `lvs --check` sees the netlists only; the record also binds the GDS they came from.
+signoff_klt lvs --check layout/reports/lvs-macro.json
+signoff_klt lvs --check layout/reports/lvs-macro-bitcell.json
+python3 -I - <<'PYEOF'
+import hashlib, json, sys
+for path, want in json.load(open("layout/reports/lvs-macro-record.json"))["inputs_and_outputs"].items():
+    if hashlib.sha256(open(path, "rb").read()).hexdigest() != want:
+        sys.exit(f"FAIL: {path} differs from lvs-macro-record.json (rerun layout/reports/generate-lvs-macro.sh)")
+print("PASS: macro LVS record matches the committed GDS, schematic and reports")
+PYEOF
 
 hr "9. macro: signoff, fan-out, joins and signals records, supply connectivity and extraction coverage"
 for rec_path in layout/reports/macro-record-bitcell-psd.json layout/reports/macro-record-fanout.json \

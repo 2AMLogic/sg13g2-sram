@@ -16,18 +16,18 @@ evidence of record is the signoff record, `layout/reports/`, `sim/*/records/` an
 
 ## Where it stands
 
-`manifests/sg13g2-sram.signoff.json` is the verdict of record: **5 of 11 T1 items
-met, `tier: null`**, unchanged in count since the last revision of this file.
+`manifests/sg13g2-sram.signoff.json` is the verdict of record: **6 of 11 T1 items
+met, `tier: null`** (item 4 added by #30).
 
 | T1 item | Grade | Evidence or gap |
 |---|---|---|
 | 1 Design sources | met | `design/` up to `design/macro/macro.spice`; `attest/item1.envelope.json` |
 | 2 Layout | met | generated `layout/sram_256x32/macro.gds`, LEF, socket; `attest/item2.envelope.json` |
 | 3 DRC clean | met | `layout/reports/drc-macro.json`: clean at the 0.9.2 signoff pin, 43 rules checked, 20 inapplicable; coverage gaps in [`layout/README.md`](layout/README.md) |
-| 4 LVS clean | unmet | macro is partly routed, so not LVS-able (#30) |
+| 4 LVS clean | met | `layout/reports/lvs-macro.json` on the pin-routed candidate (#30); items 2 and 3 still cite the partly routed stream |
 | 5 Corners vs a ratified spec | unmet | 45-corner records exist; [`spec/sram.md`](spec/sram.md) is Proposed, not ratified |
 | 6 Monte Carlo | unmet | ten-sample driven-column pilot at typical conditions (#349). The standalone bitcell campaign (#68) and paired loaded-column campaign (#359) remain open. |
-| 7 Post-layout verification | unmet | bitcell half done (#228); the macro run needs item 4 |
+| 7 Post-layout verification | unmet | bitcell half done (#228); the macro run is open |
 | 8 Characterization report | unmet | table exists ([`sim/characterization/`](sim/characterization/README.md), #361) with its gaps listed; needs items 5 to 7 |
 | 9 Testbenches shipped | met | `attest/item9.envelope.json`, cold start `sim/run_all.sh` |
 | 10 Repo hygiene | met | `attest/item10.envelope.json` |
@@ -101,9 +101,6 @@ In dependency order after #107:
   record lists expected vs connected nets. Closes #95 and #88.
 - **Layout pins for per-bit `WEN[31:0]`**: after PR #130; the generator and LEF
   draw one `WEN` pin today. Needs an issue, or #108 rescoped.
-- **Macro LVS, T1 item 4** (#30): `klt lvs` of the extracted macro against
-  `design/macro/macro.spice` reports `status: match` with `power_connectivity`
-  not `mismatch`.
 - **Power delivery, T1 item 11** (#31). Connect the detached VDD and VSS pins
   to their rails in #108, then pair both supplies in the macro LVS report
   (#30). Rerun `klt erc` on that same layout and cite the clean report
@@ -156,8 +153,6 @@ In dependency order after #107:
 | #230 | batch run of the standalone bitcell cost pilot, using the pinned PDK |
 | PR #130 (#126) | operator re-rule of the 2026-11-06 item 9 ruling |
 | #108, #95, #88 | #107 |
-| #30 | #108 |
-| #31, macro post-layout, wire-RC | #30 |
 | #68 | #230 (standalone bitcell campaign budget) |
 | T1 items 5 and 8 | spec ratification by the operator |
 
