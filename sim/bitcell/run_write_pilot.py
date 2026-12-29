@@ -18,6 +18,10 @@ HERE = Path(__file__).resolve().parent
 
 REFERENCE = HERE / "records/20261023T231238Z"
 SIZES = (10, 30)
+# The fleet runner refuses a request from a client of another klt version, so
+# simulation uses its release. `klt yield` runs here and keeps the repo's pin.
+SIM_KLT = "0.10.0"
+YIELD_KLT = "0.9.2"
 METHODS = {"sweep": "request_write_mc.json", "search": "request_write_search.json"}
 
 
@@ -51,6 +55,11 @@ def requests(directory):
     return paths
 
 
+def engine_killed(corner):
+    """True when ngspice crashed on this unit, so klt grades it `error`."""
+    return any(d["code"] == "engine_killed" for d in corner.get("diagnostics", []))
+
+
 def check_equivalence(report, point):
     reference = read(REFERENCE / f"{point}_write.json")
     grid = {c["corner_id"]: c["write_margin_v"] for c in reference["corners"]}
@@ -58,6 +67,26 @@ def check_equivalence(report, point):
     for corner in report["corners"]:
         cid = corner["corner_id"]
         old = grid.pop(cid)
+        if engine_killed(corner):
+            comparisons.append(
+                {
+                    "corner_id": cid,
+                    "grid_v": old,
+                    "search_v": None,
+                    "engine_killed": corner.get("engine_killed_by_signal"),
+                    # Kept for investigation only; the corner graded `error`.
+                    "reported_bracket": next(
+                        (
+                            m.get("search")
+                            for m in corner["measurements"]
+                            if m["name"] == "write_margin_v"
+                        ),
+                        None,
+                    ),
+                    "agrees": False,
+                }
+            )
+            continue
         value = searched_margin(corner)
         # The old grid reports the highest passing level. A true threshold
         # between it and the next level is consistent with that observation.
@@ -112,14 +141,21 @@ def sample_cost(path, request, method):
             raise ValueError(f"unresolved or non-monotonic sweep in {path}")
         values = [c["write_margin_v"] for c in grid]
     else:
-        values = [searched_margin(c) for c in corners]
+        # A crashed draw has no usable margin, whatever the report carries.
+        values = [None if engine_killed(c) else searched_margin(c) for c in corners]
     samples = []
     for corner, margin in zip(corners, values, strict=True):
         runtime = corner["runtime_s"]
         if not math.isfinite(runtime) or runtime <= 0:
             raise ValueError(f"missing engine time for {corner['corner_id']}")
+        crash = (
+            {"engine_killed": corner.get("engine_killed_by_signal")}
+            if engine_killed(corner)
+            else {}
+        )
         samples.append(
             {
+                **crash,
                 "corner_id": corner["corner_id"],
                 **corner["monte_carlo"],
                 "write_margin_v": margin,
@@ -131,8 +167,10 @@ def sample_cost(path, request, method):
     start = min(datetime.fromisoformat(j["client_submitted_at"]) for j in jobs)
     end = max(datetime.fromisoformat(j["client_collected_at"]) for j in jobs)
     hours = sum(s["runtime_s"] for s in samples) / 3600
+    errored = sum(engine_killed(c) for c in corners)
     cost = {
         **mc,
+        "errored_draws": errored,
         "unit_count": len(samples),
         "wall_s": (end - start).total_seconds(),
         "unit_hours": hours,
@@ -158,7 +196,8 @@ def sample_cost(path, request, method):
                 "name": "write_margin_v",
                 "unit": "V",
                 "samples": numeric,
-                "failed_unmeasurable": n - len(numeric),
+                "errored": errored,
+                "failed_unmeasurable": n - len(numeric) - errored,
                 "limits": {"min": 0.0, "exclusive_min": True},
             }
         ]
@@ -173,15 +212,30 @@ def projections(runs):
     lines = [
         "Write-margin cost pilot at mos_tt_mismatch, 1.20 V, 27 °C.",
         "These sample counts are too small for item 6 yield evidence.",
+        f"Simulated with klt {SIM_KLT}; yield reports from klt {YIELD_KLT}.",
         "",
-        "| Method | n | Units | Wall s | Engine unit-h/sample |",
-        "|---|---:|---:|---:|---:|",
+        (
+            "Draws is the runner's `unit_count`: Monte Carlo samples, each one "
+            "batch unit. Jobs counts the batch submissions that carried them "
+            "(IDs in `write_pilot.json`). Wall time runs from first submission "
+            "to last collection, so it includes the wait for fleet capacity."
+        ),
+        "",
+        (
+            "Errored draws are ones where ngspice crashed. They carry no margin "
+            "but their engine time is included."
+        ),
+        "",
+        "| Method | n | Seed | Draws | Errored | Jobs | Wall s | Engine unit-h/sample |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for method in METHODS:
         for n in SIZES:
             run = runs[f"{method}_{n}"]
             lines.append(
-                f"| {method} | {n} | {run['unit_count']} | {run['wall_s']:.2f} | "
+                f"| {method} | {n} | {run['seed']} | {run['unit_count']} | "
+                f"{run['errored_draws']} | "
+                f"{len(run['jobs'])} | {run['wall_s']:.2f} | "
                 f"{run['unit_hours_per_sample']:.7f} |"
             )
     lines.extend(
@@ -206,7 +260,11 @@ def projections(runs):
     return "\n".join(lines) + "\n"
 
 
-def run(work, dry_run):
+def klt_version(klt):
+    return subprocess.check_output([klt, "--version"], text=True).split()[1]
+
+
+def run(work, dry_run, capacity_wait=600, resume=False, yield_klt="klt"):
     paths = requests(work)
     cmd = [
         "klt",
@@ -218,12 +276,14 @@ def run(work, dry_run):
         "--capacity-retries",
         "4",
         "--wait-for-capacity",
-        "600",
+        str(capacity_wait),
         "--format",
         "json",
         "-o",
         work / "jobs",
     ]
+    if resume:
+        cmd.append("--resume")
     if dry_run:
         subprocess.run([*cmd, "--dry-run"], check=True)
         return
@@ -231,7 +291,14 @@ def run(work, dry_run):
     (work / "batch-set.json").write_text(proc.stdout)
     if proc.returncode not in (0, 3, 4):
         raise RuntimeError(proc.stdout.strip() or f"klt sim exited {proc.returncode}")
-    members = json.loads(proc.stdout)["requests"]
+    collect(work, yield_klt)
+
+
+def collect(work, yield_klt):
+    """Turn the reports named in <work>/batch-set.json into a record."""
+    paths = [work / f"{m}_{n}.json" for m in METHODS for n in SIZES]
+    paths += [work / "typical.json", work / "grid.json"]
+    members = json.loads((work / "batch-set.json").read_text())["requests"]
     if sorted(Path(m["request"]) for m in members) != sorted(paths):
         raise ValueError("batch-set returned an incomplete or unexpected request set")
     for member in members:
@@ -239,7 +306,7 @@ def run(work, dry_run):
             raise RuntimeError(f"{member['request']}: {member['error']}")
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     record = work / "record"
-    record.mkdir()
+    record.mkdir(exist_ok=True)
     runs = {}
     comparisons = []
     for member in members:
@@ -254,7 +321,7 @@ def run(work, dry_run):
         sample_set = record / f"{name}_samples.json"
         write(sample_set, samples)
         result = subprocess.run(
-            ["klt", "yield", sample_set, "--format", "json"],
+            [yield_klt, "yield", sample_set, "--format", "json"],
             capture_output=True,
             text=True,
             check=False,
@@ -268,7 +335,8 @@ def run(work, dry_run):
         {
             "purpose": "Write-margin cost pilot only. Sample sizes are too small for item 6 yield evidence.",
             "corner": "mos_tt_mismatch/1.200V/27C",
-            "klt_client": "0.9.2",
+            "klt_client": SIM_KLT,
+            "klt_yield": YIELD_KLT,
             "pdk_release": read(HERE.parent / "pdk.json")["release_tag"],
             "grid_step_v": BL_STEP_V,
             "search_tolerance_v": 0.00625,
@@ -294,10 +362,50 @@ if __name__ == "__main__":
         action="store_true",
         help="validate the batch set without submitting",
     )
+    parser.add_argument(
+        "--capacity-wait",
+        type=int,
+        default=600,
+        metavar="SECONDS",
+        help="how long each request waits for fleet capacity (default: 600)",
+    )
+    parser.add_argument(
+        "--resume",
+        type=Path,
+        metavar="DIR",
+        help="reuse the work directory of an interrupted run instead of a new one",
+    )
+    parser.add_argument(
+        "--yield-klt",
+        required=True,
+        metavar="PATH",
+        help=f"klt from an install of klayout-tools[yield]=={YIELD_KLT}",
+    )
+    parser.add_argument(
+        "--collect",
+        type=Path,
+        metavar="DIR",
+        help="only post-process the reports of a finished run; submit nothing",
+    )
     args = parser.parse_args()
-    if subprocess.check_output(["klt", "--version"], text=True).strip() != "klt 0.9.2":
-        sys.exit("activate an environment with klayout-tools[yield]==0.9.2")
-    work = Path(tempfile.mkdtemp(prefix="write-pilot-"))
+    if klt_version("klt") != SIM_KLT:
+        sys.exit(f"activate an environment with klayout-tools=={SIM_KLT}")
+    if klt_version(args.yield_klt) != YIELD_KLT:
+        sys.exit(f"--yield-klt must be klt {YIELD_KLT}")
+    if args.collect:
+        collect(args.collect.resolve(), args.yield_klt)
+        sys.exit()
+    work = (
+        args.resume.resolve()
+        if args.resume
+        else Path(tempfile.mkdtemp(prefix="write-pilot-"))
+    )
     print(f"Pilot batch requests and raw reports: {work}", file=sys.stderr, flush=True)
-    run(work, args.dry_run)
+    run(
+        work,
+        args.dry_run,
+        args.capacity_wait,
+        resume=args.resume is not None,
+        yield_klt=args.yield_klt,
+    )
     shutil.rmtree(work)  # keep the original reports if processing or collection fails

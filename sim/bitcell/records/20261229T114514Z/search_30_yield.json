@@ -1,0 +1,121 @@
+{
+  "samples": "search_30_samples.json",
+  "limits": null,
+  "source": {
+    "kind": "sample-set",
+    "netlist": null,
+    "monte_carlo": null,
+    "provenance": null,
+    "sample_count": 24,
+    "native": {
+      "module": "klt_yield_native",
+      "version": "0.1.0"
+    }
+  },
+  "schema_version": 1,
+  "confidence": 0.95,
+  "target_ci_halfwidth": 0.01,
+  "min_samples": 2,
+  "status": "reported",
+  "measurement_count": 1,
+  "measurements": [
+    {
+      "name": "write_margin_v",
+      "unit": "V",
+      "n": 24,
+      "errored": 6,
+      "failed_unmeasurable": 0,
+      "censored": 0,
+      "inconclusive": 0,
+      "limits": {
+        "min": 0.0,
+        "exclusive_min": true
+      },
+      "source_corners": [],
+      "distribution": {
+        "model": "normal",
+        "mean": 0.4208333333333334,
+        "stddev": 0.020490268656156,
+        "min": 0.3890625,
+        "max": 0.459375,
+        "median": 0.41796875,
+        "skewness": 0.28583240020097556,
+        "excess_kurtosis": -1.1816778738499931,
+        "normality": {
+          "test": "anderson-darling",
+          "statistic": 0.7766523652947749,
+          "critical_value": 0.787,
+          "significance": 0.05,
+          "verdict": "consistent"
+        }
+      },
+      "yield": {
+        "empirical": {
+          "method": "clopper-pearson",
+          "estimate": 1.0,
+          "confidence": 0.95,
+          "confidence_interval": {
+            "low": 0.8575264022774747,
+            "high": 1.0
+          },
+          "n": 24
+        },
+        "normal": {
+          "method": "normal-delta",
+          "estimate": 1.0,
+          "confidence": 0.95,
+          "confidence_interval": {
+            "low": 1.0,
+            "high": 1.0
+          },
+          "n": 24
+        },
+        "variance_reduced": null
+      },
+      "capability": {
+        "cp": null,
+        "cpk": 6.846068254728978,
+        "cpk_confidence_interval": {
+          "low": 4.863195506088943,
+          "high": 8.828941003369012
+        },
+        "sigma_to_spec": 20.538204764186936,
+        "sigma_to_spec_confidence_interval": {
+          "low": 14.589586518266831,
+          "high": 26.486823010107038
+        },
+        "limiting_side": "lower"
+      },
+      "sample_size": {
+        "n": 24,
+        "observed_ci_halfwidth": 0.07123679886126266,
+        "target_ci_halfwidth": 0.01,
+        "required_n": 183,
+        "required_n_for_target": null,
+        "verdict": "insufficient",
+        "method": "clopper-pearson-zero-failures",
+        "variance_reduced": null
+      },
+      "negative_control": null,
+      "analytic_cross_check": null,
+      "sampling": {
+        "strategy": "plain_random",
+        "replicates": null,
+        "effective_sample_size": null
+      },
+      "status": "reported",
+      "warnings": [
+        "measurement 'write_margin_v': no sample fell outside the limits, so the empirical yield is bounded only from below -- \"at least 85.7526% at 95% confidence, N = 24\" is the honest statement, not \"100% yield\"",
+        "measurement 'write_margin_v': N = 24 resolves the yield only to +/-0.0712 at 95% confidence; 183 samples are needed for the requested +/-0.01",
+        "measurement 'write_margin_v': 6 sample(s) produced no usable value and were excluded from every statistic below",
+        "measurement 'write_margin_v': 6 of the 30 sample(s) drawn (20.0%) produced no usable value, so the empirical yield reported here is conditional on the 24 sample(s) that produced one -- it is not the fraction of the whole draw that met spec. If a missing value is itself a failure for this measurement (an extraction only defined in-regime, a search that reports no operating point in range, a `.meas` that does not trigger), then counting every errored sample as a failure puts the yield over the whole draw at 0.800000, and the estimate reported here is an upper bound; see docs/cli/yield.md#errored-samples-and-conditional-yield"
+      ],
+      "spec_row": null
+    }
+  ],
+  "warnings": [
+    "no measurement declared a target_yield, so no yield claim was checked -- the estimates below are reported, never failed",
+    "no measurement declared a negative_control -- this campaign has no seeded, known-bad variant demonstrating that the statistics above can actually detect a degraded design; see docs/cli/yield.md#negative-control",
+    "at least one measurement excluded errored samples from its denominator, so its empirical yield is conditional on the samples that produced a value rather than over the whole draw -- see that measurement's own warnings, and docs/cli/yield.md#errored-samples-and-conditional-yield"
+  ]
+}

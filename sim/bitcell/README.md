@@ -102,7 +102,10 @@ was edited; the decision record stays Proposed.
 ## Write-margin cost pilot
 
 With the pinned PDK from the cold start, a configured batch submitter and
-`klayout-tools[yield]==0.9.2` on PATH, run `sim/bitcell/run_write_pilot.py`.
+`klayout-tools==0.10.0` on PATH, run
+`sim/bitcell/run_write_pilot.py --yield-klt <path to klt 0.9.2>`, where the
+second klt comes from a `klayout-tools[yield]==0.9.2` install. The fleet runner
+refuses a 0.9.2 client, so only the local `klt yield` step keeps the repo pin.
 Use `--dry-run` to validate the request set. At 1.20 V and 27 °C the pilot
 pairs the single-cell 33-level sweep from #68 (25 mV grid) with klt's falling
 source search (6.25 mV bracket tolerance) for 10 and 30 mismatch draws with
@@ -116,6 +119,15 @@ yield reports and the cost table for #68. Wall time spans first submission to
 last collection for each request. Engine unit-hours sum each draw's ngspice
 runtime and exclude provisioning and idle time. The small pilot measures cost
 only. The statistical campaign and its budget decision remain with #68.
+
+On a busy fleet, `--capacity-wait SECONDS` raises the 600 s that each request
+waits for a launch. If the run is interrupted or a request is refused, pass
+`--resume DIR` (the work directory printed at start) to re-attach to the shard
+jobs recorded there. Wall time includes time queued for capacity.
+If every request returned a report but post-processing failed, `--collect DIR`
+rebuilds the record without submitting. A unit on which ngspice crashed
+(`engine_killed`) has no margin: a draw is counted `errored` in the yield sample
+set, and a deterministic corner counts as not agreeing.
 
 ## Post-layout re-run (`klt pex`, issue #228)
 
