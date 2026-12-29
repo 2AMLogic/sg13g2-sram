@@ -1,0 +1,646 @@
+[
+  {
+    "corner_id": "mos_tt/1.200V/27C",
+    "grid_v": 0.4,
+    "search_v": 0.42187500000000006,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.4187500000000001,
+      "hi": 0.425,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_tt/1.080V/-40C",
+    "grid_v": 0.3,
+    "search_v": 0.32187500000000013,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.3187500000000001,
+      "hi": 0.3250000000000001,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_tt/1.080V/25C",
+    "grid_v": 0.35,
+    "search_v": 0.3515625,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 8,
+      "lo": 0.35,
+      "hi": 0.353125,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_tt/1.080V/125C",
+    "grid_v": 0.375,
+    "search_v": 0.3890625,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 8,
+      "lo": 0.3875,
+      "hi": 0.390625,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_tt/1.200V/-40C",
+    "grid_v": 0.375,
+    "search_v": 0.38593750000000004,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 8,
+      "lo": 0.384375,
+      "hi": 0.3875,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_tt/1.200V/25C",
+    "grid_v": 0.4,
+    "search_v": 0.41718750000000004,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 8,
+      "lo": 0.415625,
+      "hi": 0.4187500000000001,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_tt/1.200V/125C",
+    "grid_v": 0.45,
+    "search_v": 0.459375,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.45625,
+      "hi": 0.4625,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_tt/1.320V/-40C",
+    "grid_v": 0.45,
+    "search_v": 0.4546875,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 8,
+      "lo": 0.453125,
+      "hi": 0.45625,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_tt/1.320V/25C",
+    "grid_v": 0.475,
+    "search_v": 0.4859375,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 8,
+      "lo": 0.484375,
+      "hi": 0.4875,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_tt/1.320V/125C",
+    "grid_v": 0.525,
+    "search_v": 0.528125,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.525,
+      "hi": 0.53125,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_ss/1.080V/-40C",
+    "grid_v": 0.3,
+    "search_v": 0.3109375000000001,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 8,
+      "lo": 0.3093750000000001,
+      "hi": 0.3125000000000001,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_ss/1.080V/25C",
+    "grid_v": 0.325,
+    "search_v": 0.334375,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.33125,
+      "hi": 0.3375,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_ss/1.080V/125C",
+    "grid_v": 0.35,
+    "search_v": 0.371875,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.36875,
+      "hi": 0.375,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_ss/1.200V/-40C",
+    "grid_v": 0.35,
+    "search_v": 0.371875,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.36875,
+      "hi": 0.375,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_ss/1.200V/25C",
+    "grid_v": 0.4,
+    "search_v": 0.403125,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.4,
+      "hi": 0.40625,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_ss/1.200V/125C",
+    "grid_v": 0.425,
+    "search_v": 0.440625,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.4375,
+      "hi": 0.44375,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_ss/1.320V/-40C",
+    "grid_v": 0.425,
+    "search_v": 0.440625,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.4375,
+      "hi": 0.44375,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_ss/1.320V/25C",
+    "grid_v": 0.45,
+    "search_v": 0.471875,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.46875,
+      "hi": 0.475,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_ss/1.320V/125C",
+    "grid_v": 0.5,
+    "search_v": 0.5093749999999999,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.50625,
+      "hi": 0.5125,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_ff/1.080V/-40C",
+    "grid_v": 0.325,
+    "search_v": 0.340625,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.3375,
+      "hi": 0.34375,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_ff/1.080V/25C",
+    "grid_v": 0.35,
+    "search_v": 0.365625,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.3625,
+      "hi": 0.36875,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_ff/1.080V/125C",
+    "grid_v": 0.4,
+    "search_v": 0.41093749999999996,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 8,
+      "lo": 0.409375,
+      "hi": 0.4125,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_ff/1.200V/-40C",
+    "grid_v": 0.4,
+    "search_v": 0.4078125,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 8,
+      "lo": 0.40625,
+      "hi": 0.409375,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_ff/1.200V/25C",
+    "grid_v": 0.425,
+    "search_v": 0.440625,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.4375,
+      "hi": 0.44375,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_ff/1.200V/125C",
+    "grid_v": 0.475,
+    "search_v": 0.4828125,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 8,
+      "lo": 0.48125,
+      "hi": 0.484375,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_ff/1.320V/-40C",
+    "grid_v": 0.475,
+    "search_v": 0.478125,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.475,
+      "hi": 0.48125,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_ff/1.320V/25C",
+    "grid_v": 0.5,
+    "search_v": 0.5093749999999999,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.50625,
+      "hi": 0.5125,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_ff/1.320V/125C",
+    "grid_v": 0.55,
+    "search_v": 0.559375,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.55625,
+      "hi": 0.5625,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_sf/1.080V/-40C",
+    "grid_v": 0.25,
+    "search_v": 0.271875,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.26875,
+      "hi": 0.275,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_sf/1.080V/25C",
+    "grid_v": 0.275,
+    "search_v": 0.29687500000000006,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.2937500000000001,
+      "hi": 0.3,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_sf/1.080V/125C",
+    "grid_v": 0.325,
+    "search_v": 0.334375,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.33125,
+      "hi": 0.3375,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_sf/1.200V/-40C",
+    "grid_v": 0.325,
+    "search_v": 0.340625,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.3375,
+      "hi": 0.34375,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_sf/1.200V/25C",
+    "grid_v": 0.35,
+    "search_v": 0.365625,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.3625,
+      "hi": 0.36875,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_sf/1.200V/125C",
+    "grid_v": 0.4,
+    "search_v": 0.403125,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.4,
+      "hi": 0.40625,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_sf/1.320V/-40C",
+    "grid_v": 0.4,
+    "search_v": 0.41093749999999996,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 8,
+      "lo": 0.409375,
+      "hi": 0.4125,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_sf/1.320V/25C",
+    "grid_v": 0.425,
+    "search_v": 0.434375,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.43125,
+      "hi": 0.4375,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_sf/1.320V/125C",
+    "grid_v": 0.45,
+    "search_v": 0.471875,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.46875,
+      "hi": 0.475,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_fs/1.080V/-40C",
+    "grid_v": 0.375,
+    "search_v": 0.378125,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.375,
+      "hi": 0.38125,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_fs/1.080V/25C",
+    "grid_v": 0.4,
+    "search_v": 0.403125,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.4,
+      "hi": 0.40625,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_fs/1.080V/125C",
+    "grid_v": 0.425,
+    "search_v": 0.4453125,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 8,
+      "lo": 0.44375,
+      "hi": 0.446875,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_fs/1.200V/-40C",
+    "grid_v": 0.425,
+    "search_v": 0.440625,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.4375,
+      "hi": 0.44375,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_fs/1.200V/25C",
+    "grid_v": 0.45,
+    "search_v": 0.471875,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.46875,
+      "hi": 0.475,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_fs/1.200V/125C",
+    "grid_v": 0.5,
+    "search_v": 0.5171875,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 8,
+      "lo": 0.515625,
+      "hi": 0.51875,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_fs/1.320V/-40C",
+    "grid_v": 0.5,
+    "search_v": 0.5093749999999999,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.50625,
+      "hi": 0.5125,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_fs/1.320V/25C",
+    "grid_v": 0.525,
+    "search_v": 0.5406250000000001,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.5375000000000001,
+      "hi": 0.5437500000000001,
+      "converged": true
+    },
+    "agrees": true
+  },
+  {
+    "corner_id": "mos_fs/1.320V/125C",
+    "grid_v": 0.575,
+    "search_v": 0.5906250000000002,
+    "bracket": {
+      "source": "Vlevel",
+      "direction": "falling",
+      "iterations": 7,
+      "lo": 0.5875000000000001,
+      "hi": 0.5937500000000001,
+      "converged": true
+    },
+    "agrees": true
+  }
+]
