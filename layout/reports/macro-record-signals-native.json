@@ -1,0 +1,8217 @@
+{
+  "record_command": "./layout/reports/generate-macro-signals.sh",
+  "gds": {
+    "layout/sram_256x32/pin-routed-native/macro.gds": "443c8066acf041870d900a95660901baa4aed47214895216b995b29189ffc208"
+  },
+  "lef": {
+    "layout/sram_256x32/pin-routed-native/macro.lef": "f25c8112c70d4f7687c2b5e827cb80f2fbef07e734e7af0b46b51654d5012112"
+  },
+  "socket": {
+    "layout/sram_256x32/pin-routed-native/macro.socket.json": "da80c4b34b511274c5c8939213c26ce826b781f38ebccb0cb0248d107e2362be"
+  },
+  "top_cell": "macro",
+  "macro_size_um": {
+    "x": 509.5,
+    "y": 742.35
+  },
+  "area_um2": 378227.3,
+  "area_ratio_vs_shipped_macro": 7.64,
+  "outline_change_from_pin_routed_candidate": {
+    "before_um": {
+      "x": 417.88,
+      "y": 756.735
+    },
+    "after_um": {
+      "x": 509.5,
+      "y": 742.35
+    },
+    "area_growth_um2": 62002.9
+  },
+  "pin_assignment": {
+    "left_edge": "A[7:0], CEN, CLK, GWEN, WEN, VDD, VSS at the lower-left corner, as in the #107 candidate",
+    "bottom_edge": "D[i], Q[i] east of the latch blocks they connect to (DQ_PIN_CLEAR, DQ_PIN_PITCH), no longer under slice i",
+    "supply_ports": "the Metal5 trunks (#391); the Metal2 VDD / VSS squares now reach them"
+  },
+  "klt_version": "0.9.2",
+  "deck": {
+    "name": "sg13g2",
+    "content_hash": "sha256:cf6dfeadf75bd95bf89beb0a64e06ed43b65f6ff782df10ae200ea200a73d8e9",
+    "released": true
+  },
+  "drc": {
+    "status": "clean",
+    "violation_count": 0
+  },
+  "erc": {
+    "status": "clean",
+    "supplies": {
+      "VDD": {
+        "matched_islands": 1,
+        "unlabelled_islands": 0
+      },
+      "VSS": {
+        "matched_islands": 1,
+        "unlabelled_islands": 0
+      }
+    },
+    "findings": []
+  },
+  "signal_pins": {
+    "expected": 76,
+    "connected": 76,
+    "open_or_shorted": [],
+    "ports": {
+      "D[0]": {
+        "pin_um": [
+          398.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[0]",
+            "x_um": 365.96,
+            "y_um": 144.285
+          },
+          {
+            "block": "XDL/XL[0]",
+            "x_um": 369.32,
+            "y_um": 144.415
+          }
+        ],
+        "pin_cluster": 253,
+        "terminal_clusters": [
+          253
+        ],
+        "connected": true
+      },
+      "Q[0]": {
+        "pin_um": [
+          399.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[0]",
+            "x_um": 365.68,
+            "y_um": 72.3
+          },
+          {
+            "block": "XQL/XL[0]",
+            "x_um": 368.79,
+            "y_um": 71.92
+          },
+          {
+            "block": "XQL/XL[0]",
+            "x_um": 365.96,
+            "y_um": 75.01
+          },
+          {
+            "block": "XQL/XL[0]",
+            "x_um": 369.32,
+            "y_um": 75.14
+          }
+        ],
+        "pin_cluster": 138,
+        "terminal_clusters": [
+          138
+        ],
+        "connected": true
+      },
+      "D[1]": {
+        "pin_um": [
+          400.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[1]",
+            "x_um": 355.36,
+            "y_um": 144.285
+          },
+          {
+            "block": "XDL/XL[1]",
+            "x_um": 358.72,
+            "y_um": 144.415
+          }
+        ],
+        "pin_cluster": 252,
+        "terminal_clusters": [
+          252
+        ],
+        "connected": true
+      },
+      "Q[1]": {
+        "pin_um": [
+          401.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[1]",
+            "x_um": 355.08,
+            "y_um": 72.3
+          },
+          {
+            "block": "XQL/XL[1]",
+            "x_um": 358.19,
+            "y_um": 71.92
+          },
+          {
+            "block": "XQL/XL[1]",
+            "x_um": 355.36,
+            "y_um": 75.01
+          },
+          {
+            "block": "XQL/XL[1]",
+            "x_um": 358.72,
+            "y_um": 75.14
+          }
+        ],
+        "pin_cluster": 137,
+        "terminal_clusters": [
+          137
+        ],
+        "connected": true
+      },
+      "D[2]": {
+        "pin_um": [
+          402.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[2]",
+            "x_um": 344.76,
+            "y_um": 144.285
+          },
+          {
+            "block": "XDL/XL[2]",
+            "x_um": 348.12,
+            "y_um": 144.415
+          }
+        ],
+        "pin_cluster": 251,
+        "terminal_clusters": [
+          251
+        ],
+        "connected": true
+      },
+      "Q[2]": {
+        "pin_um": [
+          403.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[2]",
+            "x_um": 344.48,
+            "y_um": 72.3
+          },
+          {
+            "block": "XQL/XL[2]",
+            "x_um": 347.59,
+            "y_um": 71.92
+          },
+          {
+            "block": "XQL/XL[2]",
+            "x_um": 344.76,
+            "y_um": 75.01
+          },
+          {
+            "block": "XQL/XL[2]",
+            "x_um": 348.12,
+            "y_um": 75.14
+          }
+        ],
+        "pin_cluster": 124,
+        "terminal_clusters": [
+          124
+        ],
+        "connected": true
+      },
+      "D[3]": {
+        "pin_um": [
+          404.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[3]",
+            "x_um": 334.16,
+            "y_um": 144.285
+          },
+          {
+            "block": "XDL/XL[3]",
+            "x_um": 337.52,
+            "y_um": 144.415
+          }
+        ],
+        "pin_cluster": 250,
+        "terminal_clusters": [
+          250
+        ],
+        "connected": true
+      },
+      "Q[3]": {
+        "pin_um": [
+          405.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[3]",
+            "x_um": 333.88,
+            "y_um": 72.3
+          },
+          {
+            "block": "XQL/XL[3]",
+            "x_um": 336.99,
+            "y_um": 71.92
+          },
+          {
+            "block": "XQL/XL[3]",
+            "x_um": 334.16,
+            "y_um": 75.01
+          },
+          {
+            "block": "XQL/XL[3]",
+            "x_um": 337.52,
+            "y_um": 75.14
+          }
+        ],
+        "pin_cluster": 123,
+        "terminal_clusters": [
+          123
+        ],
+        "connected": true
+      },
+      "D[4]": {
+        "pin_um": [
+          406.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[4]",
+            "x_um": 323.56,
+            "y_um": 144.285
+          },
+          {
+            "block": "XDL/XL[4]",
+            "x_um": 326.92,
+            "y_um": 144.415
+          }
+        ],
+        "pin_cluster": 249,
+        "terminal_clusters": [
+          249
+        ],
+        "connected": true
+      },
+      "Q[4]": {
+        "pin_um": [
+          407.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[4]",
+            "x_um": 323.28,
+            "y_um": 72.3
+          },
+          {
+            "block": "XQL/XL[4]",
+            "x_um": 326.39,
+            "y_um": 71.92
+          },
+          {
+            "block": "XQL/XL[4]",
+            "x_um": 323.56,
+            "y_um": 75.01
+          },
+          {
+            "block": "XQL/XL[4]",
+            "x_um": 326.92,
+            "y_um": 75.14
+          }
+        ],
+        "pin_cluster": 136,
+        "terminal_clusters": [
+          136
+        ],
+        "connected": true
+      },
+      "D[5]": {
+        "pin_um": [
+          408.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[5]",
+            "x_um": 387.16,
+            "y_um": 128.185
+          },
+          {
+            "block": "XDL/XL[5]",
+            "x_um": 390.52,
+            "y_um": 128.315
+          }
+        ],
+        "pin_cluster": 227,
+        "terminal_clusters": [
+          227
+        ],
+        "connected": true
+      },
+      "Q[5]": {
+        "pin_um": [
+          409.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[5]",
+            "x_um": 386.88,
+            "y_um": 56.2
+          },
+          {
+            "block": "XQL/XL[5]",
+            "x_um": 389.99,
+            "y_um": 55.82
+          },
+          {
+            "block": "XQL/XL[5]",
+            "x_um": 387.16,
+            "y_um": 58.91
+          },
+          {
+            "block": "XQL/XL[5]",
+            "x_um": 390.52,
+            "y_um": 59.04
+          }
+        ],
+        "pin_cluster": 118,
+        "terminal_clusters": [
+          118
+        ],
+        "connected": true
+      },
+      "D[6]": {
+        "pin_um": [
+          410.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[6]",
+            "x_um": 376.56,
+            "y_um": 128.185
+          },
+          {
+            "block": "XDL/XL[6]",
+            "x_um": 379.92,
+            "y_um": 128.315
+          }
+        ],
+        "pin_cluster": 226,
+        "terminal_clusters": [
+          226
+        ],
+        "connected": true
+      },
+      "Q[6]": {
+        "pin_um": [
+          411.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[6]",
+            "x_um": 376.28,
+            "y_um": 56.2
+          },
+          {
+            "block": "XQL/XL[6]",
+            "x_um": 379.39,
+            "y_um": 55.82
+          },
+          {
+            "block": "XQL/XL[6]",
+            "x_um": 376.56,
+            "y_um": 58.91
+          },
+          {
+            "block": "XQL/XL[6]",
+            "x_um": 379.92,
+            "y_um": 59.04
+          }
+        ],
+        "pin_cluster": 117,
+        "terminal_clusters": [
+          117
+        ],
+        "connected": true
+      },
+      "D[7]": {
+        "pin_um": [
+          412.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[7]",
+            "x_um": 365.96,
+            "y_um": 128.185
+          },
+          {
+            "block": "XDL/XL[7]",
+            "x_um": 369.32,
+            "y_um": 128.315
+          }
+        ],
+        "pin_cluster": 225,
+        "terminal_clusters": [
+          225
+        ],
+        "connected": true
+      },
+      "Q[7]": {
+        "pin_um": [
+          413.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[7]",
+            "x_um": 365.68,
+            "y_um": 56.2
+          },
+          {
+            "block": "XQL/XL[7]",
+            "x_um": 368.79,
+            "y_um": 55.82
+          },
+          {
+            "block": "XQL/XL[7]",
+            "x_um": 365.96,
+            "y_um": 58.91
+          },
+          {
+            "block": "XQL/XL[7]",
+            "x_um": 369.32,
+            "y_um": 59.04
+          }
+        ],
+        "pin_cluster": 116,
+        "terminal_clusters": [
+          116
+        ],
+        "connected": true
+      },
+      "D[8]": {
+        "pin_um": [
+          414.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[8]",
+            "x_um": 355.36,
+            "y_um": 128.185
+          },
+          {
+            "block": "XDL/XL[8]",
+            "x_um": 358.72,
+            "y_um": 128.315
+          }
+        ],
+        "pin_cluster": 224,
+        "terminal_clusters": [
+          224
+        ],
+        "connected": true
+      },
+      "Q[8]": {
+        "pin_um": [
+          415.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[8]",
+            "x_um": 355.08,
+            "y_um": 56.2
+          },
+          {
+            "block": "XQL/XL[8]",
+            "x_um": 358.19,
+            "y_um": 55.82
+          },
+          {
+            "block": "XQL/XL[8]",
+            "x_um": 355.36,
+            "y_um": 58.91
+          },
+          {
+            "block": "XQL/XL[8]",
+            "x_um": 358.72,
+            "y_um": 59.04
+          }
+        ],
+        "pin_cluster": 115,
+        "terminal_clusters": [
+          115
+        ],
+        "connected": true
+      },
+      "D[9]": {
+        "pin_um": [
+          416.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[9]",
+            "x_um": 344.76,
+            "y_um": 128.185
+          },
+          {
+            "block": "XDL/XL[9]",
+            "x_um": 348.12,
+            "y_um": 128.315
+          }
+        ],
+        "pin_cluster": 223,
+        "terminal_clusters": [
+          223
+        ],
+        "connected": true
+      },
+      "Q[9]": {
+        "pin_um": [
+          417.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[9]",
+            "x_um": 344.48,
+            "y_um": 56.2
+          },
+          {
+            "block": "XQL/XL[9]",
+            "x_um": 347.59,
+            "y_um": 55.82
+          },
+          {
+            "block": "XQL/XL[9]",
+            "x_um": 344.76,
+            "y_um": 58.91
+          },
+          {
+            "block": "XQL/XL[9]",
+            "x_um": 348.12,
+            "y_um": 59.04
+          }
+        ],
+        "pin_cluster": 114,
+        "terminal_clusters": [
+          114
+        ],
+        "connected": true
+      },
+      "D[10]": {
+        "pin_um": [
+          418.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[10]",
+            "x_um": 334.16,
+            "y_um": 128.185
+          },
+          {
+            "block": "XDL/XL[10]",
+            "x_um": 337.52,
+            "y_um": 128.315
+          }
+        ],
+        "pin_cluster": 222,
+        "terminal_clusters": [
+          222
+        ],
+        "connected": true
+      },
+      "Q[10]": {
+        "pin_um": [
+          419.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[10]",
+            "x_um": 333.88,
+            "y_um": 56.2
+          },
+          {
+            "block": "XQL/XL[10]",
+            "x_um": 336.99,
+            "y_um": 55.82
+          },
+          {
+            "block": "XQL/XL[10]",
+            "x_um": 334.16,
+            "y_um": 58.91
+          },
+          {
+            "block": "XQL/XL[10]",
+            "x_um": 337.52,
+            "y_um": 59.04
+          }
+        ],
+        "pin_cluster": 113,
+        "terminal_clusters": [
+          113
+        ],
+        "connected": true
+      },
+      "D[11]": {
+        "pin_um": [
+          420.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[11]",
+            "x_um": 323.56,
+            "y_um": 128.185
+          },
+          {
+            "block": "XDL/XL[11]",
+            "x_um": 326.92,
+            "y_um": 128.315
+          }
+        ],
+        "pin_cluster": 221,
+        "terminal_clusters": [
+          221
+        ],
+        "connected": true
+      },
+      "Q[11]": {
+        "pin_um": [
+          421.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[11]",
+            "x_um": 323.28,
+            "y_um": 56.2
+          },
+          {
+            "block": "XQL/XL[11]",
+            "x_um": 326.39,
+            "y_um": 55.82
+          },
+          {
+            "block": "XQL/XL[11]",
+            "x_um": 323.56,
+            "y_um": 58.91
+          },
+          {
+            "block": "XQL/XL[11]",
+            "x_um": 326.92,
+            "y_um": 59.04
+          }
+        ],
+        "pin_cluster": 112,
+        "terminal_clusters": [
+          112
+        ],
+        "connected": true
+      },
+      "D[12]": {
+        "pin_um": [
+          422.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[12]",
+            "x_um": 387.16,
+            "y_um": 112.085
+          },
+          {
+            "block": "XDL/XL[12]",
+            "x_um": 390.52,
+            "y_um": 112.215
+          }
+        ],
+        "pin_cluster": 199,
+        "terminal_clusters": [
+          199
+        ],
+        "connected": true
+      },
+      "Q[12]": {
+        "pin_um": [
+          423.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[12]",
+            "x_um": 386.88,
+            "y_um": 40.1
+          },
+          {
+            "block": "XQL/XL[12]",
+            "x_um": 389.99,
+            "y_um": 39.72
+          },
+          {
+            "block": "XQL/XL[12]",
+            "x_um": 387.16,
+            "y_um": 42.81
+          },
+          {
+            "block": "XQL/XL[12]",
+            "x_um": 390.52,
+            "y_um": 42.94
+          }
+        ],
+        "pin_cluster": 90,
+        "terminal_clusters": [
+          90
+        ],
+        "connected": true
+      },
+      "D[13]": {
+        "pin_um": [
+          424.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[13]",
+            "x_um": 376.56,
+            "y_um": 112.085
+          },
+          {
+            "block": "XDL/XL[13]",
+            "x_um": 379.92,
+            "y_um": 112.215
+          }
+        ],
+        "pin_cluster": 198,
+        "terminal_clusters": [
+          198
+        ],
+        "connected": true
+      },
+      "Q[13]": {
+        "pin_um": [
+          425.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[13]",
+            "x_um": 376.28,
+            "y_um": 40.1
+          },
+          {
+            "block": "XQL/XL[13]",
+            "x_um": 379.39,
+            "y_um": 39.72
+          },
+          {
+            "block": "XQL/XL[13]",
+            "x_um": 376.56,
+            "y_um": 42.81
+          },
+          {
+            "block": "XQL/XL[13]",
+            "x_um": 379.92,
+            "y_um": 42.94
+          }
+        ],
+        "pin_cluster": 89,
+        "terminal_clusters": [
+          89
+        ],
+        "connected": true
+      },
+      "D[14]": {
+        "pin_um": [
+          426.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[14]",
+            "x_um": 365.96,
+            "y_um": 112.085
+          },
+          {
+            "block": "XDL/XL[14]",
+            "x_um": 369.32,
+            "y_um": 112.215
+          }
+        ],
+        "pin_cluster": 197,
+        "terminal_clusters": [
+          197
+        ],
+        "connected": true
+      },
+      "Q[14]": {
+        "pin_um": [
+          427.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[14]",
+            "x_um": 365.68,
+            "y_um": 40.1
+          },
+          {
+            "block": "XQL/XL[14]",
+            "x_um": 368.79,
+            "y_um": 39.72
+          },
+          {
+            "block": "XQL/XL[14]",
+            "x_um": 365.96,
+            "y_um": 42.81
+          },
+          {
+            "block": "XQL/XL[14]",
+            "x_um": 369.32,
+            "y_um": 42.94
+          }
+        ],
+        "pin_cluster": 88,
+        "terminal_clusters": [
+          88
+        ],
+        "connected": true
+      },
+      "D[15]": {
+        "pin_um": [
+          428.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[15]",
+            "x_um": 355.36,
+            "y_um": 112.085
+          },
+          {
+            "block": "XDL/XL[15]",
+            "x_um": 358.72,
+            "y_um": 112.215
+          }
+        ],
+        "pin_cluster": 196,
+        "terminal_clusters": [
+          196
+        ],
+        "connected": true
+      },
+      "Q[15]": {
+        "pin_um": [
+          429.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[15]",
+            "x_um": 355.08,
+            "y_um": 40.1
+          },
+          {
+            "block": "XQL/XL[15]",
+            "x_um": 358.19,
+            "y_um": 39.72
+          },
+          {
+            "block": "XQL/XL[15]",
+            "x_um": 355.36,
+            "y_um": 42.81
+          },
+          {
+            "block": "XQL/XL[15]",
+            "x_um": 358.72,
+            "y_um": 42.94
+          }
+        ],
+        "pin_cluster": 87,
+        "terminal_clusters": [
+          87
+        ],
+        "connected": true
+      },
+      "D[16]": {
+        "pin_um": [
+          430.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[16]",
+            "x_um": 344.76,
+            "y_um": 112.085
+          },
+          {
+            "block": "XDL/XL[16]",
+            "x_um": 348.12,
+            "y_um": 112.215
+          }
+        ],
+        "pin_cluster": 195,
+        "terminal_clusters": [
+          195
+        ],
+        "connected": true
+      },
+      "Q[16]": {
+        "pin_um": [
+          431.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[16]",
+            "x_um": 344.48,
+            "y_um": 40.1
+          },
+          {
+            "block": "XQL/XL[16]",
+            "x_um": 347.59,
+            "y_um": 39.72
+          },
+          {
+            "block": "XQL/XL[16]",
+            "x_um": 344.76,
+            "y_um": 42.81
+          },
+          {
+            "block": "XQL/XL[16]",
+            "x_um": 348.12,
+            "y_um": 42.94
+          }
+        ],
+        "pin_cluster": 86,
+        "terminal_clusters": [
+          86
+        ],
+        "connected": true
+      },
+      "D[17]": {
+        "pin_um": [
+          432.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[17]",
+            "x_um": 334.16,
+            "y_um": 112.085
+          },
+          {
+            "block": "XDL/XL[17]",
+            "x_um": 337.52,
+            "y_um": 112.215
+          }
+        ],
+        "pin_cluster": 194,
+        "terminal_clusters": [
+          194
+        ],
+        "connected": true
+      },
+      "Q[17]": {
+        "pin_um": [
+          433.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[17]",
+            "x_um": 333.88,
+            "y_um": 40.1
+          },
+          {
+            "block": "XQL/XL[17]",
+            "x_um": 336.99,
+            "y_um": 39.72
+          },
+          {
+            "block": "XQL/XL[17]",
+            "x_um": 334.16,
+            "y_um": 42.81
+          },
+          {
+            "block": "XQL/XL[17]",
+            "x_um": 337.52,
+            "y_um": 42.94
+          }
+        ],
+        "pin_cluster": 85,
+        "terminal_clusters": [
+          85
+        ],
+        "connected": true
+      },
+      "D[18]": {
+        "pin_um": [
+          434.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[18]",
+            "x_um": 323.56,
+            "y_um": 112.085
+          },
+          {
+            "block": "XDL/XL[18]",
+            "x_um": 326.92,
+            "y_um": 112.215
+          }
+        ],
+        "pin_cluster": 193,
+        "terminal_clusters": [
+          193
+        ],
+        "connected": true
+      },
+      "Q[18]": {
+        "pin_um": [
+          435.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[18]",
+            "x_um": 323.28,
+            "y_um": 40.1
+          },
+          {
+            "block": "XQL/XL[18]",
+            "x_um": 326.39,
+            "y_um": 39.72
+          },
+          {
+            "block": "XQL/XL[18]",
+            "x_um": 323.56,
+            "y_um": 42.81
+          },
+          {
+            "block": "XQL/XL[18]",
+            "x_um": 326.92,
+            "y_um": 42.94
+          }
+        ],
+        "pin_cluster": 84,
+        "terminal_clusters": [
+          84
+        ],
+        "connected": true
+      },
+      "D[19]": {
+        "pin_um": [
+          436.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[19]",
+            "x_um": 387.16,
+            "y_um": 95.985
+          },
+          {
+            "block": "XDL/XL[19]",
+            "x_um": 390.52,
+            "y_um": 96.115
+          }
+        ],
+        "pin_cluster": 171,
+        "terminal_clusters": [
+          171
+        ],
+        "connected": true
+      },
+      "Q[19]": {
+        "pin_um": [
+          437.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[19]",
+            "x_um": 386.88,
+            "y_um": 24.0
+          },
+          {
+            "block": "XQL/XL[19]",
+            "x_um": 389.99,
+            "y_um": 23.62
+          },
+          {
+            "block": "XQL/XL[19]",
+            "x_um": 387.16,
+            "y_um": 26.71
+          },
+          {
+            "block": "XQL/XL[19]",
+            "x_um": 390.52,
+            "y_um": 26.84
+          }
+        ],
+        "pin_cluster": 62,
+        "terminal_clusters": [
+          62
+        ],
+        "connected": true
+      },
+      "D[20]": {
+        "pin_um": [
+          438.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[20]",
+            "x_um": 376.56,
+            "y_um": 95.985
+          },
+          {
+            "block": "XDL/XL[20]",
+            "x_um": 379.92,
+            "y_um": 96.115
+          }
+        ],
+        "pin_cluster": 170,
+        "terminal_clusters": [
+          170
+        ],
+        "connected": true
+      },
+      "Q[20]": {
+        "pin_um": [
+          439.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[20]",
+            "x_um": 376.28,
+            "y_um": 24.0
+          },
+          {
+            "block": "XQL/XL[20]",
+            "x_um": 379.39,
+            "y_um": 23.62
+          },
+          {
+            "block": "XQL/XL[20]",
+            "x_um": 376.56,
+            "y_um": 26.71
+          },
+          {
+            "block": "XQL/XL[20]",
+            "x_um": 379.92,
+            "y_um": 26.84
+          }
+        ],
+        "pin_cluster": 61,
+        "terminal_clusters": [
+          61
+        ],
+        "connected": true
+      },
+      "D[21]": {
+        "pin_um": [
+          440.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[21]",
+            "x_um": 365.96,
+            "y_um": 95.985
+          },
+          {
+            "block": "XDL/XL[21]",
+            "x_um": 369.32,
+            "y_um": 96.115
+          }
+        ],
+        "pin_cluster": 169,
+        "terminal_clusters": [
+          169
+        ],
+        "connected": true
+      },
+      "Q[21]": {
+        "pin_um": [
+          441.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[21]",
+            "x_um": 365.68,
+            "y_um": 24.0
+          },
+          {
+            "block": "XQL/XL[21]",
+            "x_um": 368.79,
+            "y_um": 23.62
+          },
+          {
+            "block": "XQL/XL[21]",
+            "x_um": 365.96,
+            "y_um": 26.71
+          },
+          {
+            "block": "XQL/XL[21]",
+            "x_um": 369.32,
+            "y_um": 26.84
+          }
+        ],
+        "pin_cluster": 60,
+        "terminal_clusters": [
+          60
+        ],
+        "connected": true
+      },
+      "D[22]": {
+        "pin_um": [
+          442.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[22]",
+            "x_um": 355.36,
+            "y_um": 95.985
+          },
+          {
+            "block": "XDL/XL[22]",
+            "x_um": 358.72,
+            "y_um": 96.115
+          }
+        ],
+        "pin_cluster": 168,
+        "terminal_clusters": [
+          168
+        ],
+        "connected": true
+      },
+      "Q[22]": {
+        "pin_um": [
+          443.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[22]",
+            "x_um": 355.08,
+            "y_um": 24.0
+          },
+          {
+            "block": "XQL/XL[22]",
+            "x_um": 358.19,
+            "y_um": 23.62
+          },
+          {
+            "block": "XQL/XL[22]",
+            "x_um": 355.36,
+            "y_um": 26.71
+          },
+          {
+            "block": "XQL/XL[22]",
+            "x_um": 358.72,
+            "y_um": 26.84
+          }
+        ],
+        "pin_cluster": 59,
+        "terminal_clusters": [
+          59
+        ],
+        "connected": true
+      },
+      "D[23]": {
+        "pin_um": [
+          444.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[23]",
+            "x_um": 344.76,
+            "y_um": 95.985
+          },
+          {
+            "block": "XDL/XL[23]",
+            "x_um": 348.12,
+            "y_um": 96.115
+          }
+        ],
+        "pin_cluster": 167,
+        "terminal_clusters": [
+          167
+        ],
+        "connected": true
+      },
+      "Q[23]": {
+        "pin_um": [
+          445.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[23]",
+            "x_um": 344.48,
+            "y_um": 24.0
+          },
+          {
+            "block": "XQL/XL[23]",
+            "x_um": 347.59,
+            "y_um": 23.62
+          },
+          {
+            "block": "XQL/XL[23]",
+            "x_um": 344.76,
+            "y_um": 26.71
+          },
+          {
+            "block": "XQL/XL[23]",
+            "x_um": 348.12,
+            "y_um": 26.84
+          }
+        ],
+        "pin_cluster": 58,
+        "terminal_clusters": [
+          58
+        ],
+        "connected": true
+      },
+      "D[24]": {
+        "pin_um": [
+          446.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[24]",
+            "x_um": 334.16,
+            "y_um": 95.985
+          },
+          {
+            "block": "XDL/XL[24]",
+            "x_um": 337.52,
+            "y_um": 96.115
+          }
+        ],
+        "pin_cluster": 166,
+        "terminal_clusters": [
+          166
+        ],
+        "connected": true
+      },
+      "Q[24]": {
+        "pin_um": [
+          447.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[24]",
+            "x_um": 333.88,
+            "y_um": 24.0
+          },
+          {
+            "block": "XQL/XL[24]",
+            "x_um": 336.99,
+            "y_um": 23.62
+          },
+          {
+            "block": "XQL/XL[24]",
+            "x_um": 334.16,
+            "y_um": 26.71
+          },
+          {
+            "block": "XQL/XL[24]",
+            "x_um": 337.52,
+            "y_um": 26.84
+          }
+        ],
+        "pin_cluster": 57,
+        "terminal_clusters": [
+          57
+        ],
+        "connected": true
+      },
+      "D[25]": {
+        "pin_um": [
+          448.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[25]",
+            "x_um": 323.56,
+            "y_um": 95.985
+          },
+          {
+            "block": "XDL/XL[25]",
+            "x_um": 326.92,
+            "y_um": 96.115
+          }
+        ],
+        "pin_cluster": 165,
+        "terminal_clusters": [
+          165
+        ],
+        "connected": true
+      },
+      "Q[25]": {
+        "pin_um": [
+          449.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[25]",
+            "x_um": 323.28,
+            "y_um": 24.0
+          },
+          {
+            "block": "XQL/XL[25]",
+            "x_um": 326.39,
+            "y_um": 23.62
+          },
+          {
+            "block": "XQL/XL[25]",
+            "x_um": 323.56,
+            "y_um": 26.71
+          },
+          {
+            "block": "XQL/XL[25]",
+            "x_um": 326.92,
+            "y_um": 26.84
+          }
+        ],
+        "pin_cluster": 56,
+        "terminal_clusters": [
+          56
+        ],
+        "connected": true
+      },
+      "D[26]": {
+        "pin_um": [
+          450.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[26]",
+            "x_um": 383.86,
+            "y_um": 79.885
+          },
+          {
+            "block": "XDL/XL[26]",
+            "x_um": 387.22,
+            "y_um": 80.015
+          }
+        ],
+        "pin_cluster": 144,
+        "terminal_clusters": [
+          144
+        ],
+        "connected": true
+      },
+      "Q[26]": {
+        "pin_um": [
+          451.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[26]",
+            "x_um": 383.58,
+            "y_um": 7.9
+          },
+          {
+            "block": "XQL/XL[26]",
+            "x_um": 386.69,
+            "y_um": 7.52
+          },
+          {
+            "block": "XQL/XL[26]",
+            "x_um": 383.86,
+            "y_um": 10.61
+          },
+          {
+            "block": "XQL/XL[26]",
+            "x_um": 387.22,
+            "y_um": 10.74
+          }
+        ],
+        "pin_cluster": 30,
+        "terminal_clusters": [
+          30
+        ],
+        "connected": true
+      },
+      "D[27]": {
+        "pin_um": [
+          452.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[27]",
+            "x_um": 373.26,
+            "y_um": 79.885
+          },
+          {
+            "block": "XDL/XL[27]",
+            "x_um": 376.62,
+            "y_um": 80.015
+          }
+        ],
+        "pin_cluster": 143,
+        "terminal_clusters": [
+          143
+        ],
+        "connected": true
+      },
+      "Q[27]": {
+        "pin_um": [
+          453.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[27]",
+            "x_um": 372.98,
+            "y_um": 7.9
+          },
+          {
+            "block": "XQL/XL[27]",
+            "x_um": 376.09,
+            "y_um": 7.52
+          },
+          {
+            "block": "XQL/XL[27]",
+            "x_um": 373.26,
+            "y_um": 10.61
+          },
+          {
+            "block": "XQL/XL[27]",
+            "x_um": 376.62,
+            "y_um": 10.74
+          }
+        ],
+        "pin_cluster": 25,
+        "terminal_clusters": [
+          25
+        ],
+        "connected": true
+      },
+      "D[28]": {
+        "pin_um": [
+          454.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[28]",
+            "x_um": 362.66,
+            "y_um": 79.885
+          },
+          {
+            "block": "XDL/XL[28]",
+            "x_um": 366.02,
+            "y_um": 80.015
+          }
+        ],
+        "pin_cluster": 142,
+        "terminal_clusters": [
+          142
+        ],
+        "connected": true
+      },
+      "Q[28]": {
+        "pin_um": [
+          455.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[28]",
+            "x_um": 362.38,
+            "y_um": 7.9
+          },
+          {
+            "block": "XQL/XL[28]",
+            "x_um": 365.49,
+            "y_um": 7.52
+          },
+          {
+            "block": "XQL/XL[28]",
+            "x_um": 362.66,
+            "y_um": 10.61
+          },
+          {
+            "block": "XQL/XL[28]",
+            "x_um": 366.02,
+            "y_um": 10.74
+          }
+        ],
+        "pin_cluster": 29,
+        "terminal_clusters": [
+          29
+        ],
+        "connected": true
+      },
+      "D[29]": {
+        "pin_um": [
+          456.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[29]",
+            "x_um": 352.06,
+            "y_um": 79.885
+          },
+          {
+            "block": "XDL/XL[29]",
+            "x_um": 355.42,
+            "y_um": 80.015
+          }
+        ],
+        "pin_cluster": 141,
+        "terminal_clusters": [
+          141
+        ],
+        "connected": true
+      },
+      "Q[29]": {
+        "pin_um": [
+          457.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[29]",
+            "x_um": 351.78,
+            "y_um": 7.9
+          },
+          {
+            "block": "XQL/XL[29]",
+            "x_um": 354.89,
+            "y_um": 7.52
+          },
+          {
+            "block": "XQL/XL[29]",
+            "x_um": 352.06,
+            "y_um": 10.61
+          },
+          {
+            "block": "XQL/XL[29]",
+            "x_um": 355.42,
+            "y_um": 10.74
+          }
+        ],
+        "pin_cluster": 28,
+        "terminal_clusters": [
+          28
+        ],
+        "connected": true
+      },
+      "D[30]": {
+        "pin_um": [
+          458.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[30]",
+            "x_um": 341.46,
+            "y_um": 79.885
+          },
+          {
+            "block": "XDL/XL[30]",
+            "x_um": 344.82,
+            "y_um": 80.015
+          }
+        ],
+        "pin_cluster": 140,
+        "terminal_clusters": [
+          140
+        ],
+        "connected": true
+      },
+      "Q[30]": {
+        "pin_um": [
+          459.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[30]",
+            "x_um": 341.18,
+            "y_um": 7.9
+          },
+          {
+            "block": "XQL/XL[30]",
+            "x_um": 344.29,
+            "y_um": 7.52
+          },
+          {
+            "block": "XQL/XL[30]",
+            "x_um": 341.46,
+            "y_um": 10.61
+          },
+          {
+            "block": "XQL/XL[30]",
+            "x_um": 344.82,
+            "y_um": 10.74
+          }
+        ],
+        "pin_cluster": 27,
+        "terminal_clusters": [
+          27
+        ],
+        "connected": true
+      },
+      "D[31]": {
+        "pin_um": [
+          460.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XDL/XL[31]",
+            "x_um": 330.86,
+            "y_um": 79.885
+          },
+          {
+            "block": "XDL/XL[31]",
+            "x_um": 334.22,
+            "y_um": 80.015
+          }
+        ],
+        "pin_cluster": 139,
+        "terminal_clusters": [
+          139
+        ],
+        "connected": true
+      },
+      "Q[31]": {
+        "pin_um": [
+          461.44,
+          0.25
+        ],
+        "terminals": [
+          {
+            "block": "XQL/XL[31]",
+            "x_um": 330.58,
+            "y_um": 7.9
+          },
+          {
+            "block": "XQL/XL[31]",
+            "x_um": 333.69,
+            "y_um": 7.52
+          },
+          {
+            "block": "XQL/XL[31]",
+            "x_um": 330.86,
+            "y_um": 10.61
+          },
+          {
+            "block": "XQL/XL[31]",
+            "x_um": 334.22,
+            "y_um": 10.74
+          }
+        ],
+        "pin_cluster": 26,
+        "terminal_clusters": [
+          26
+        ],
+        "connected": true
+      },
+      "A[7]": {
+        "pin_um": [
+          0.25,
+          1.96
+        ],
+        "terminals": [
+          {
+            "block": "XAL/XLA[7]",
+            "x_um": 231.25,
+            "y_um": 281.4
+          },
+          {
+            "block": "XAL/XLA[7]",
+            "x_um": 234.61,
+            "y_um": 281.53
+          }
+        ],
+        "pin_cluster": 14,
+        "terminal_clusters": [
+          14
+        ],
+        "connected": true
+      },
+      "A[6]": {
+        "pin_um": [
+          0.25,
+          2.96
+        ],
+        "terminals": [
+          {
+            "block": "XAL/XLA[6]",
+            "x_um": 238.85,
+            "y_um": 281.4
+          },
+          {
+            "block": "XAL/XLA[6]",
+            "x_um": 242.21,
+            "y_um": 281.53
+          }
+        ],
+        "pin_cluster": 629,
+        "terminal_clusters": [
+          629
+        ],
+        "connected": true
+      },
+      "A[5]": {
+        "pin_um": [
+          0.25,
+          3.96
+        ],
+        "terminals": [
+          {
+            "block": "XAL/XLA[5]",
+            "x_um": 246.45,
+            "y_um": 281.4
+          },
+          {
+            "block": "XAL/XLA[5]",
+            "x_um": 249.81,
+            "y_um": 281.53
+          }
+        ],
+        "pin_cluster": 631,
+        "terminal_clusters": [
+          631
+        ],
+        "connected": true
+      },
+      "A[4]": {
+        "pin_um": [
+          0.25,
+          4.96
+        ],
+        "terminals": [
+          {
+            "block": "XAL/XLA[4]",
+            "x_um": 254.05,
+            "y_um": 281.4
+          },
+          {
+            "block": "XAL/XLA[4]",
+            "x_um": 257.41,
+            "y_um": 281.53
+          }
+        ],
+        "pin_cluster": 633,
+        "terminal_clusters": [
+          633
+        ],
+        "connected": true
+      },
+      "A[3]": {
+        "pin_um": [
+          0.25,
+          5.96
+        ],
+        "terminals": [
+          {
+            "block": "XAL/XLA[3]",
+            "x_um": 261.65,
+            "y_um": 281.4
+          },
+          {
+            "block": "XAL/XLA[3]",
+            "x_um": 265.01,
+            "y_um": 281.53
+          }
+        ],
+        "pin_cluster": 635,
+        "terminal_clusters": [
+          635
+        ],
+        "connected": true
+      },
+      "A[2]": {
+        "pin_um": [
+          0.25,
+          6.96
+        ],
+        "terminals": [
+          {
+            "block": "XAL/XLA[2]",
+            "x_um": 226.95,
+            "y_um": 294.5
+          },
+          {
+            "block": "XAL/XLA[2]",
+            "x_um": 230.31,
+            "y_um": 294.63
+          }
+        ],
+        "pin_cluster": 24,
+        "terminal_clusters": [
+          24
+        ],
+        "connected": true
+      },
+      "A[1]": {
+        "pin_um": [
+          0.25,
+          7.96
+        ],
+        "terminals": [
+          {
+            "block": "XAL/XLA[1]",
+            "x_um": 234.55,
+            "y_um": 294.5
+          },
+          {
+            "block": "XAL/XLA[1]",
+            "x_um": 237.91,
+            "y_um": 294.63
+          }
+        ],
+        "pin_cluster": 31,
+        "terminal_clusters": [
+          31
+        ],
+        "connected": true
+      },
+      "A[0]": {
+        "pin_um": [
+          0.25,
+          8.96
+        ],
+        "terminals": [
+          {
+            "block": "XAL/XLA[0]",
+            "x_um": 242.15,
+            "y_um": 294.5
+          },
+          {
+            "block": "XAL/XLA[0]",
+            "x_um": 245.51,
+            "y_um": 294.63
+          }
+        ],
+        "pin_cluster": 32,
+        "terminal_clusters": [
+          32
+        ],
+        "connected": true
+      },
+      "CEN": {
+        "pin_um": [
+          0.25,
+          9.96
+        ],
+        "terminals": [
+          {
+            "block": "XAL/XLC",
+            "x_um": 249.75,
+            "y_um": 294.5
+          },
+          {
+            "block": "XAL/XLC",
+            "x_um": 253.11,
+            "y_um": 294.63
+          }
+        ],
+        "pin_cluster": 1422,
+        "terminal_clusters": [
+          1422
+        ],
+        "connected": true
+      },
+      "CLK": {
+        "pin_um": [
+          0.25,
+          10.96
+        ],
+        "terminals": [
+          {
+            "block": "XAL/XCB",
+            "x_um": 226.715,
+            "y_um": 282.56
+          },
+          {
+            "block": "XAL/XCB",
+            "x_um": 226.405,
+            "y_um": 285.12
+          },
+          {
+            "block": "XAL/XLA[7]",
+            "x_um": 234.315,
+            "y_um": 282.56
+          },
+          {
+            "block": "XAL/XLA[7]",
+            "x_um": 230.955,
+            "y_um": 291.3
+          },
+          {
+            "block": "XAL/XLA[6]",
+            "x_um": 241.915,
+            "y_um": 282.56
+          },
+          {
+            "block": "XAL/XLA[6]",
+            "x_um": 238.555,
+            "y_um": 291.3
+          },
+          {
+            "block": "XAL/XLA[5]",
+            "x_um": 249.515,
+            "y_um": 282.56
+          },
+          {
+            "block": "XAL/XLA[5]",
+            "x_um": 246.155,
+            "y_um": 291.3
+          },
+          {
+            "block": "XAL/XLA[4]",
+            "x_um": 257.115,
+            "y_um": 282.56
+          },
+          {
+            "block": "XAL/XLA[4]",
+            "x_um": 253.755,
+            "y_um": 291.3
+          },
+          {
+            "block": "XAL/XLA[3]",
+            "x_um": 264.715,
+            "y_um": 282.56
+          },
+          {
+            "block": "XAL/XLA[3]",
+            "x_um": 261.355,
+            "y_um": 291.3
+          },
+          {
+            "block": "XAL/XLA[2]",
+            "x_um": 230.015,
+            "y_um": 295.66
+          },
+          {
+            "block": "XAL/XLA[2]",
+            "x_um": 226.655,
+            "y_um": 304.4
+          },
+          {
+            "block": "XAL/XLA[1]",
+            "x_um": 237.615,
+            "y_um": 295.66
+          },
+          {
+            "block": "XAL/XLA[1]",
+            "x_um": 234.255,
+            "y_um": 304.4
+          },
+          {
+            "block": "XAL/XLA[0]",
+            "x_um": 245.215,
+            "y_um": 295.66
+          },
+          {
+            "block": "XAL/XLA[0]",
+            "x_um": 241.855,
+            "y_um": 304.4
+          },
+          {
+            "block": "XAL/XLC",
+            "x_um": 252.815,
+            "y_um": 295.66
+          },
+          {
+            "block": "XAL/XLC",
+            "x_um": 249.455,
+            "y_um": 304.4
+          },
+          {
+            "block": "XAL/XLG",
+            "x_um": 260.415,
+            "y_um": 295.66
+          },
+          {
+            "block": "XAL/XLG",
+            "x_um": 257.055,
+            "y_um": 304.4
+          },
+          {
+            "block": "XAL/XLW",
+            "x_um": 230.015,
+            "y_um": 308.76
+          },
+          {
+            "block": "XAL/XLW",
+            "x_um": 226.655,
+            "y_um": 317.5
+          },
+          {
+            "block": "XCTL/XCB",
+            "x_um": 231.315,
+            "y_um": 322.855
+          },
+          {
+            "block": "XCTL/XCB",
+            "x_um": 231.005,
+            "y_um": 325.415
+          },
+          {
+            "block": "XDL/XCB",
+            "x_um": 323.325,
+            "y_um": 81.045
+          },
+          {
+            "block": "XDL/XCB",
+            "x_um": 323.015,
+            "y_um": 83.605
+          },
+          {
+            "block": "XDL/XL[31]",
+            "x_um": 333.925,
+            "y_um": 81.045
+          },
+          {
+            "block": "XDL/XL[31]",
+            "x_um": 330.565,
+            "y_um": 89.785
+          },
+          {
+            "block": "XDL/XL[30]",
+            "x_um": 344.525,
+            "y_um": 81.045
+          },
+          {
+            "block": "XDL/XL[30]",
+            "x_um": 341.165,
+            "y_um": 89.785
+          },
+          {
+            "block": "XDL/XL[29]",
+            "x_um": 355.125,
+            "y_um": 81.045
+          },
+          {
+            "block": "XDL/XL[29]",
+            "x_um": 351.765,
+            "y_um": 89.785
+          },
+          {
+            "block": "XDL/XL[28]",
+            "x_um": 365.725,
+            "y_um": 81.045
+          },
+          {
+            "block": "XDL/XL[28]",
+            "x_um": 362.365,
+            "y_um": 89.785
+          },
+          {
+            "block": "XDL/XL[27]",
+            "x_um": 376.325,
+            "y_um": 81.045
+          },
+          {
+            "block": "XDL/XL[27]",
+            "x_um": 372.965,
+            "y_um": 89.785
+          },
+          {
+            "block": "XDL/XL[26]",
+            "x_um": 386.925,
+            "y_um": 81.045
+          },
+          {
+            "block": "XDL/XL[26]",
+            "x_um": 383.565,
+            "y_um": 89.785
+          },
+          {
+            "block": "XDL/XL[25]",
+            "x_um": 326.625,
+            "y_um": 97.145
+          },
+          {
+            "block": "XDL/XL[25]",
+            "x_um": 323.265,
+            "y_um": 105.885
+          },
+          {
+            "block": "XDL/XL[24]",
+            "x_um": 337.225,
+            "y_um": 97.145
+          },
+          {
+            "block": "XDL/XL[24]",
+            "x_um": 333.865,
+            "y_um": 105.885
+          },
+          {
+            "block": "XDL/XL[23]",
+            "x_um": 347.825,
+            "y_um": 97.145
+          },
+          {
+            "block": "XDL/XL[23]",
+            "x_um": 344.465,
+            "y_um": 105.885
+          },
+          {
+            "block": "XDL/XL[22]",
+            "x_um": 358.425,
+            "y_um": 97.145
+          },
+          {
+            "block": "XDL/XL[22]",
+            "x_um": 355.065,
+            "y_um": 105.885
+          },
+          {
+            "block": "XDL/XL[21]",
+            "x_um": 369.025,
+            "y_um": 97.145
+          },
+          {
+            "block": "XDL/XL[21]",
+            "x_um": 365.665,
+            "y_um": 105.885
+          },
+          {
+            "block": "XDL/XL[20]",
+            "x_um": 379.625,
+            "y_um": 97.145
+          },
+          {
+            "block": "XDL/XL[20]",
+            "x_um": 376.265,
+            "y_um": 105.885
+          },
+          {
+            "block": "XDL/XL[19]",
+            "x_um": 390.225,
+            "y_um": 97.145
+          },
+          {
+            "block": "XDL/XL[19]",
+            "x_um": 386.865,
+            "y_um": 105.885
+          },
+          {
+            "block": "XDL/XL[18]",
+            "x_um": 326.625,
+            "y_um": 113.245
+          },
+          {
+            "block": "XDL/XL[18]",
+            "x_um": 323.265,
+            "y_um": 121.985
+          },
+          {
+            "block": "XDL/XL[17]",
+            "x_um": 337.225,
+            "y_um": 113.245
+          },
+          {
+            "block": "XDL/XL[17]",
+            "x_um": 333.865,
+            "y_um": 121.985
+          },
+          {
+            "block": "XDL/XL[16]",
+            "x_um": 347.825,
+            "y_um": 113.245
+          },
+          {
+            "block": "XDL/XL[16]",
+            "x_um": 344.465,
+            "y_um": 121.985
+          },
+          {
+            "block": "XDL/XL[15]",
+            "x_um": 358.425,
+            "y_um": 113.245
+          },
+          {
+            "block": "XDL/XL[15]",
+            "x_um": 355.065,
+            "y_um": 121.985
+          },
+          {
+            "block": "XDL/XL[14]",
+            "x_um": 369.025,
+            "y_um": 113.245
+          },
+          {
+            "block": "XDL/XL[14]",
+            "x_um": 365.665,
+            "y_um": 121.985
+          },
+          {
+            "block": "XDL/XL[13]",
+            "x_um": 379.625,
+            "y_um": 113.245
+          },
+          {
+            "block": "XDL/XL[13]",
+            "x_um": 376.265,
+            "y_um": 121.985
+          },
+          {
+            "block": "XDL/XL[12]",
+            "x_um": 390.225,
+            "y_um": 113.245
+          },
+          {
+            "block": "XDL/XL[12]",
+            "x_um": 386.865,
+            "y_um": 121.985
+          },
+          {
+            "block": "XDL/XL[11]",
+            "x_um": 326.625,
+            "y_um": 129.345
+          },
+          {
+            "block": "XDL/XL[11]",
+            "x_um": 323.265,
+            "y_um": 138.085
+          },
+          {
+            "block": "XDL/XL[10]",
+            "x_um": 337.225,
+            "y_um": 129.345
+          },
+          {
+            "block": "XDL/XL[10]",
+            "x_um": 333.865,
+            "y_um": 138.085
+          },
+          {
+            "block": "XDL/XL[9]",
+            "x_um": 347.825,
+            "y_um": 129.345
+          },
+          {
+            "block": "XDL/XL[9]",
+            "x_um": 344.465,
+            "y_um": 138.085
+          },
+          {
+            "block": "XDL/XL[8]",
+            "x_um": 358.425,
+            "y_um": 129.345
+          },
+          {
+            "block": "XDL/XL[8]",
+            "x_um": 355.065,
+            "y_um": 138.085
+          },
+          {
+            "block": "XDL/XL[7]",
+            "x_um": 369.025,
+            "y_um": 129.345
+          },
+          {
+            "block": "XDL/XL[7]",
+            "x_um": 365.665,
+            "y_um": 138.085
+          },
+          {
+            "block": "XDL/XL[6]",
+            "x_um": 379.625,
+            "y_um": 129.345
+          },
+          {
+            "block": "XDL/XL[6]",
+            "x_um": 376.265,
+            "y_um": 138.085
+          },
+          {
+            "block": "XDL/XL[5]",
+            "x_um": 390.225,
+            "y_um": 129.345
+          },
+          {
+            "block": "XDL/XL[5]",
+            "x_um": 386.865,
+            "y_um": 138.085
+          },
+          {
+            "block": "XDL/XL[4]",
+            "x_um": 326.625,
+            "y_um": 145.445
+          },
+          {
+            "block": "XDL/XL[4]",
+            "x_um": 323.265,
+            "y_um": 154.185
+          },
+          {
+            "block": "XDL/XL[3]",
+            "x_um": 337.225,
+            "y_um": 145.445
+          },
+          {
+            "block": "XDL/XL[3]",
+            "x_um": 333.865,
+            "y_um": 154.185
+          },
+          {
+            "block": "XDL/XL[2]",
+            "x_um": 347.825,
+            "y_um": 145.445
+          },
+          {
+            "block": "XDL/XL[2]",
+            "x_um": 344.465,
+            "y_um": 154.185
+          },
+          {
+            "block": "XDL/XL[1]",
+            "x_um": 358.425,
+            "y_um": 145.445
+          },
+          {
+            "block": "XDL/XL[1]",
+            "x_um": 355.065,
+            "y_um": 154.185
+          },
+          {
+            "block": "XDL/XL[0]",
+            "x_um": 369.025,
+            "y_um": 145.445
+          },
+          {
+            "block": "XDL/XL[0]",
+            "x_um": 365.665,
+            "y_um": 154.185
+          }
+        ],
+        "pin_cluster": 152,
+        "terminal_clusters": [
+          152
+        ],
+        "connected": true
+      },
+      "GWEN": {
+        "pin_um": [
+          0.25,
+          11.96
+        ],
+        "terminals": [
+          {
+            "block": "XAL/XLG",
+            "x_um": 257.35,
+            "y_um": 294.5
+          },
+          {
+            "block": "XAL/XLG",
+            "x_um": 260.71,
+            "y_um": 294.63
+          }
+        ],
+        "pin_cluster": 34,
+        "terminal_clusters": [
+          34
+        ],
+        "connected": true
+      },
+      "WEN": {
+        "pin_um": [
+          0.25,
+          12.96
+        ],
+        "terminals": [
+          {
+            "block": "XAL/XLW",
+            "x_um": 226.95,
+            "y_um": 307.6
+          },
+          {
+            "block": "XAL/XLW",
+            "x_um": 230.31,
+            "y_um": 307.73
+          }
+        ],
+        "pin_cluster": 33,
+        "terminal_clusters": [
+          33
+        ],
+        "connected": true
+      }
+    }
+  },
+  "supply_pins": {
+    "VDD": {
+      "square_um": [
+        0.25,
+        13.96
+      ],
+      "trunk_probe_um": [
+        509.1,
+        2.05
+      ],
+      "clusters": [
+        7
+      ],
+      "reaches_trunk": true,
+      "lane_y_um": 13.96
+    },
+    "VSS": {
+      "square_um": [
+        0.25,
+        14.96
+      ],
+      "trunk_probe_um": [
+        507.7,
+        1.39
+      ],
+      "clusters": [
+        25898
+      ],
+      "reaches_trunk": true,
+      "lane_y_um": 14.96
+    }
+  },
+  "devices": {
+    "extracted": 51948,
+    "schematic_flattened": 51948,
+    "match": true
+  },
+  "leaf_signal_routing": {
+    "cells": {
+      "precharge": {
+        "routed": {
+          "BL": 2,
+          "BLB": 2,
+          "PRE_B": 3
+        },
+        "single_terminal": [],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 2
+          }
+        },
+        "failed": []
+      },
+      "column_mux": {
+        "routed": {
+          "BL0": 2,
+          "BL1": 2,
+          "BLB0": 2,
+          "BLB1": 2,
+          "BLBM": 4,
+          "BLM": 4,
+          "SEL0": 2,
+          "SEL0B": 2,
+          "SEL1": 2,
+          "SEL1B": 2
+        },
+        "single_terminal": [],
+        "excluded": {},
+        "failed": []
+      },
+      "sense_amp": {
+        "routed": {
+          "OUT": 5,
+          "OUTB": 5,
+          "SAE": 3,
+          "TAIL": 3
+        },
+        "single_terminal": [
+          "BLBM",
+          "BLM"
+        ],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 2
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 1
+          }
+        },
+        "failed": []
+      },
+      "write_driver": {
+        "routed": {
+          "DIN": 3,
+          "DINB": 3,
+          "WA": 2,
+          "WB": 2,
+          "WE": 2
+        },
+        "single_terminal": [
+          "BLBM",
+          "BLM"
+        ],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 1
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 3
+          }
+        },
+        "failed": []
+      },
+      "inv": {
+        "routed": {
+          "A": 2,
+          "Y": 2
+        },
+        "single_terminal": [],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 1
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 1
+          }
+        },
+        "failed": []
+      },
+      "dlatch": {
+        "routed": {
+          "D": 2,
+          "EN": 2,
+          "ENB": 2,
+          "N1": 6,
+          "Q": 4,
+          "QB": 4
+        },
+        "single_terminal": [],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 2
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 2
+          }
+        },
+        "failed": []
+      },
+      "nor2": {
+        "routed": {
+          "A": 2,
+          "B": 2,
+          "N1": 2,
+          "Y": 3
+        },
+        "single_terminal": [],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 1
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 2
+          }
+        },
+        "failed": []
+      },
+      "nand2": {
+        "routed": {
+          "A": 2,
+          "B": 2,
+          "N1": 2,
+          "Y": 3
+        },
+        "single_terminal": [],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 2
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 1
+          }
+        },
+        "failed": []
+      },
+      "inv_x4": {
+        "routed": {
+          "A": 2,
+          "Y": 2
+        },
+        "single_terminal": [],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 1
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 1
+          }
+        },
+        "failed": []
+      },
+      "nand3": {
+        "routed": {
+          "A": 2,
+          "B": 2,
+          "C": 2,
+          "N1": 2,
+          "N2": 2,
+          "Y": 4
+        },
+        "single_terminal": [],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 3
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 1
+          }
+        },
+        "failed": []
+      },
+      "nand4": {
+        "routed": {
+          "A": 2,
+          "B": 2,
+          "C": 2,
+          "D": 2,
+          "N1": 2,
+          "N2": 2,
+          "N3": 2,
+          "Y": 5
+        },
+        "single_terminal": [],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 4
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 1
+          }
+        },
+        "failed": []
+      },
+      "wl_driver": {
+        "routed": {
+          "N1": 2,
+          "N2": 2,
+          "WL": 2,
+          "WLB": 6,
+          "WLEN": 2,
+          "X": 2,
+          "Y": 2
+        },
+        "single_terminal": [],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 4
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 2
+          }
+        },
+        "failed": []
+      }
+    },
+    "undrawn": []
+  },
+  "hier_signal_routing": {
+    "cells": {
+      "addr_latch": {
+        "routed": {
+          "AL[0]": 1,
+          "AL[1]": 1,
+          "AL[2]": 1,
+          "AL[3]": 1,
+          "AL[4]": 1,
+          "AL[5]": 1,
+          "AL[6]": 1,
+          "AL[7]": 1,
+          "CENL": 1,
+          "CLK": 12,
+          "CLKB": 12,
+          "GWENL": 1,
+          "WENL": 1
+        },
+        "single_terminal": [
+          "A[0]",
+          "A[1]",
+          "A[2]",
+          "A[3]",
+          "A[4]",
+          "A[5]",
+          "A[6]",
+          "A[7]",
+          "CEN",
+          "GWEN",
+          "WEN"
+        ],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 12
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 12
+          }
+        },
+        "failed": [],
+        "escaped": [
+          "CLK",
+          "AL[7]",
+          "AL[6]",
+          "AL[5]",
+          "AL[4]",
+          "AL[3]",
+          "AL[2]",
+          "AL[1]",
+          "AL[0]",
+          "CENL",
+          "GWENL",
+          "WENL"
+        ]
+      },
+      "control": {
+        "routed": {
+          "A0L": 1,
+          "ACT": 4,
+          "CENL": 1,
+          "CLK": 1,
+          "CLKB": 2,
+          "D1": 2,
+          "D2": 2,
+          "D3": 2,
+          "D4": 2,
+          "E1": 2,
+          "E2": 2,
+          "E3": 2,
+          "E4": 2,
+          "GWENL": 1,
+          "NA": 3,
+          "PA": 2,
+          "PREB1": 2,
+          "PRE_B": 1,
+          "SAE": 1,
+          "SAEN": 2,
+          "SEL0": 2,
+          "SEL0B": 1,
+          "SEL1": 2,
+          "SEL1B": 1,
+          "WE": 1,
+          "WEB": 2,
+          "WENL": 1,
+          "WLEN": 4,
+          "WLENB": 2,
+          "WRITE": 3,
+          "WRITEB": 2
+        },
+        "single_terminal": [],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 26
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 26
+          }
+        },
+        "failed": [],
+        "escaped": [
+          "CLK",
+          "CENL",
+          "GWENL",
+          "WENL",
+          "A0L",
+          "PRE_B",
+          "WLEN",
+          "SAE",
+          "WE",
+          "SEL0",
+          "SEL0B",
+          "SEL1",
+          "SEL1B"
+        ]
+      },
+      "predec3": {
+        "routed": {
+          "A0B": 5,
+          "A1B": 5,
+          "A2B": 5,
+          "A[0]": 5,
+          "A[1]": 5,
+          "A[2]": 5,
+          "N0": 2,
+          "N1": 2,
+          "N2": 2,
+          "N3": 2,
+          "N4": 2,
+          "N5": 2,
+          "N6": 2,
+          "N7": 2
+        },
+        "single_terminal": [
+          "X[0]",
+          "X[1]",
+          "X[2]",
+          "X[3]",
+          "X[4]",
+          "X[5]",
+          "X[6]",
+          "X[7]"
+        ],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 19
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 19
+          }
+        },
+        "failed": [],
+        "escaped": []
+      },
+      "predec4": {
+        "routed": {
+          "A0B": 9,
+          "A1B": 9,
+          "A2B": 9,
+          "A3B": 9,
+          "A[0]": 9,
+          "A[1]": 9,
+          "A[2]": 9,
+          "A[3]": 9,
+          "N0": 2,
+          "N1": 2,
+          "N10": 2,
+          "N11": 2,
+          "N12": 2,
+          "N13": 2,
+          "N14": 2,
+          "N15": 2,
+          "N2": 2,
+          "N3": 2,
+          "N4": 2,
+          "N5": 2,
+          "N6": 2,
+          "N7": 2,
+          "N8": 2,
+          "N9": 2
+        },
+        "single_terminal": [
+          "Y[0]",
+          "Y[10]",
+          "Y[11]",
+          "Y[12]",
+          "Y[13]",
+          "Y[14]",
+          "Y[15]",
+          "Y[1]",
+          "Y[2]",
+          "Y[3]",
+          "Y[4]",
+          "Y[5]",
+          "Y[6]",
+          "Y[7]",
+          "Y[8]",
+          "Y[9]"
+        ],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 36
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 36
+          }
+        },
+        "failed": [],
+        "escaped": []
+      },
+      "wl_drivers": {
+        "routed": {
+          "WLEN": 128,
+          "X[0]": 16,
+          "X[1]": 16,
+          "X[2]": 16,
+          "X[3]": 16,
+          "X[4]": 16,
+          "X[5]": 16,
+          "X[6]": 16,
+          "X[7]": 16,
+          "Y[0]": 8,
+          "Y[10]": 8,
+          "Y[11]": 8,
+          "Y[12]": 8,
+          "Y[13]": 8,
+          "Y[14]": 8,
+          "Y[15]": 8,
+          "Y[1]": 8,
+          "Y[2]": 8,
+          "Y[3]": 8,
+          "Y[4]": 8,
+          "Y[5]": 8,
+          "Y[6]": 8,
+          "Y[7]": 8,
+          "Y[8]": 8,
+          "Y[9]": 8
+        },
+        "single_terminal": [],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 128
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 128
+          },
+          "WL[0]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[100]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[101]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[102]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[103]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[104]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[105]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[106]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[107]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[108]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[109]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[10]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[110]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[111]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[112]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[113]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[114]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[115]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[116]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[117]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[118]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[119]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[11]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[120]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[121]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[122]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[123]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[124]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[125]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[126]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[127]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[12]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[13]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[14]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[15]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[16]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[17]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[18]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[19]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[1]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[20]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[21]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[22]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[23]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[24]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[25]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[26]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[27]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[28]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[29]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[2]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[30]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[31]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[32]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[33]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[34]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[35]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[36]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[37]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[38]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[39]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[3]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[40]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[41]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[42]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[43]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[44]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[45]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[46]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[47]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[48]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[49]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[4]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[50]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[51]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[52]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[53]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[54]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[55]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[56]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[57]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[58]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[59]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[5]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[60]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[61]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[62]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[63]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[64]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[65]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[66]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[67]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[68]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[69]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[6]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[70]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[71]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[72]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[73]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[74]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[75]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[76]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[77]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[78]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[79]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[7]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[80]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[81]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[82]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[83]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[84]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[85]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[86]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[87]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[88]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[89]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[8]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[90]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[91]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[92]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[93]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[94]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[95]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[96]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[97]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[98]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[99]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[9]": {
+            "reason": "wordline",
+            "terminals": 1
+          }
+        },
+        "failed": [],
+        "escaped": []
+      },
+      "row_decoder": {
+        "routed": {
+          "A[0]": 1,
+          "A[1]": 1,
+          "A[2]": 1,
+          "A[3]": 1,
+          "A[4]": 1,
+          "A[5]": 1,
+          "A[6]": 1,
+          "WLEN": 1,
+          "X[0]": 2,
+          "X[1]": 2,
+          "X[2]": 2,
+          "X[3]": 2,
+          "X[4]": 2,
+          "X[5]": 2,
+          "X[6]": 2,
+          "X[7]": 2,
+          "Y[0]": 2,
+          "Y[10]": 2,
+          "Y[11]": 2,
+          "Y[12]": 2,
+          "Y[13]": 2,
+          "Y[14]": 2,
+          "Y[15]": 2,
+          "Y[1]": 2,
+          "Y[2]": 2,
+          "Y[3]": 2,
+          "Y[4]": 2,
+          "Y[5]": 2,
+          "Y[6]": 2,
+          "Y[7]": 2,
+          "Y[8]": 2,
+          "Y[9]": 2
+        },
+        "single_terminal": [],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 3
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 3
+          },
+          "WL[0]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[100]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[101]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[102]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[103]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[104]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[105]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[106]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[107]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[108]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[109]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[10]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[110]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[111]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[112]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[113]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[114]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[115]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[116]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[117]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[118]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[119]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[11]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[120]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[121]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[122]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[123]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[124]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[125]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[126]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[127]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[12]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[13]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[14]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[15]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[16]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[17]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[18]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[19]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[1]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[20]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[21]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[22]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[23]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[24]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[25]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[26]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[27]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[28]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[29]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[2]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[30]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[31]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[32]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[33]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[34]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[35]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[36]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[37]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[38]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[39]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[3]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[40]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[41]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[42]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[43]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[44]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[45]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[46]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[47]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[48]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[49]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[4]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[50]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[51]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[52]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[53]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[54]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[55]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[56]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[57]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[58]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[59]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[5]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[60]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[61]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[62]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[63]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[64]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[65]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[66]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[67]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[68]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[69]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[6]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[70]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[71]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[72]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[73]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[74]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[75]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[76]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[77]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[78]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[79]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[7]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[80]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[81]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[82]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[83]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[84]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[85]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[86]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[87]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[88]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[89]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[8]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[90]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[91]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[92]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[93]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[94]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[95]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[96]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[97]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[98]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[99]": {
+            "reason": "wordline",
+            "terminals": 1
+          },
+          "WL[9]": {
+            "reason": "wordline",
+            "terminals": 1
+          }
+        },
+        "failed": [],
+        "escaped": [
+          "WLEN",
+          "A[6]",
+          "A[5]",
+          "A[4]",
+          "A[3]",
+          "A[2]",
+          "A[1]",
+          "A[0]"
+        ]
+      },
+      "data_latch": {
+        "routed": {
+          "CLK": 33,
+          "CLKB": 33,
+          "Q[0]": 1,
+          "Q[10]": 1,
+          "Q[11]": 1,
+          "Q[12]": 1,
+          "Q[13]": 1,
+          "Q[14]": 1,
+          "Q[15]": 1,
+          "Q[16]": 1,
+          "Q[17]": 1,
+          "Q[18]": 1,
+          "Q[19]": 1,
+          "Q[1]": 1,
+          "Q[20]": 1,
+          "Q[21]": 1,
+          "Q[22]": 1,
+          "Q[23]": 1,
+          "Q[24]": 1,
+          "Q[25]": 1,
+          "Q[26]": 1,
+          "Q[27]": 1,
+          "Q[28]": 1,
+          "Q[29]": 1,
+          "Q[2]": 1,
+          "Q[30]": 1,
+          "Q[31]": 1,
+          "Q[3]": 1,
+          "Q[4]": 1,
+          "Q[5]": 1,
+          "Q[6]": 1,
+          "Q[7]": 1,
+          "Q[8]": 1,
+          "Q[9]": 1
+        },
+        "single_terminal": [
+          "D[0]",
+          "D[10]",
+          "D[11]",
+          "D[12]",
+          "D[13]",
+          "D[14]",
+          "D[15]",
+          "D[16]",
+          "D[17]",
+          "D[18]",
+          "D[19]",
+          "D[1]",
+          "D[20]",
+          "D[21]",
+          "D[22]",
+          "D[23]",
+          "D[24]",
+          "D[25]",
+          "D[26]",
+          "D[27]",
+          "D[28]",
+          "D[29]",
+          "D[2]",
+          "D[30]",
+          "D[31]",
+          "D[3]",
+          "D[4]",
+          "D[5]",
+          "D[6]",
+          "D[7]",
+          "D[8]",
+          "D[9]"
+        ],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 33
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 33
+          }
+        },
+        "failed": [],
+        "escaped": [
+          "CLK",
+          "Q[0]",
+          "Q[1]",
+          "Q[2]",
+          "Q[3]",
+          "Q[4]",
+          "Q[5]",
+          "Q[6]",
+          "Q[7]",
+          "Q[8]",
+          "Q[9]",
+          "Q[10]",
+          "Q[11]",
+          "Q[12]",
+          "Q[13]",
+          "Q[14]",
+          "Q[15]",
+          "Q[16]",
+          "Q[17]",
+          "Q[18]",
+          "Q[19]",
+          "Q[20]",
+          "Q[21]",
+          "Q[22]",
+          "Q[23]",
+          "Q[24]",
+          "Q[25]",
+          "Q[26]",
+          "Q[27]",
+          "Q[28]",
+          "Q[29]",
+          "Q[30]",
+          "Q[31]"
+        ]
+      },
+      "out_latch": {
+        "routed": {
+          "D[0]": 1,
+          "D[10]": 1,
+          "D[11]": 1,
+          "D[12]": 1,
+          "D[13]": 1,
+          "D[14]": 1,
+          "D[15]": 1,
+          "D[16]": 1,
+          "D[17]": 1,
+          "D[18]": 1,
+          "D[19]": 1,
+          "D[1]": 1,
+          "D[20]": 1,
+          "D[21]": 1,
+          "D[22]": 1,
+          "D[23]": 1,
+          "D[24]": 1,
+          "D[25]": 1,
+          "D[26]": 1,
+          "D[27]": 1,
+          "D[28]": 1,
+          "D[29]": 1,
+          "D[2]": 1,
+          "D[30]": 1,
+          "D[31]": 1,
+          "D[3]": 1,
+          "D[4]": 1,
+          "D[5]": 1,
+          "D[6]": 1,
+          "D[7]": 1,
+          "D[8]": 1,
+          "D[9]": 1,
+          "SAE": 33,
+          "SAEB": 33
+        },
+        "single_terminal": [
+          "Q[0]",
+          "Q[10]",
+          "Q[11]",
+          "Q[12]",
+          "Q[13]",
+          "Q[14]",
+          "Q[15]",
+          "Q[16]",
+          "Q[17]",
+          "Q[18]",
+          "Q[19]",
+          "Q[1]",
+          "Q[20]",
+          "Q[21]",
+          "Q[22]",
+          "Q[23]",
+          "Q[24]",
+          "Q[25]",
+          "Q[26]",
+          "Q[27]",
+          "Q[28]",
+          "Q[29]",
+          "Q[2]",
+          "Q[30]",
+          "Q[31]",
+          "Q[3]",
+          "Q[4]",
+          "Q[5]",
+          "Q[6]",
+          "Q[7]",
+          "Q[8]",
+          "Q[9]"
+        ],
+        "excluded": {
+          "VDD": {
+            "reason": "supply",
+            "terminals": 33
+          },
+          "VSS": {
+            "reason": "supply",
+            "terminals": 33
+          }
+        },
+        "failed": [],
+        "escaped": [
+          "SAE",
+          "D[0]",
+          "D[1]",
+          "D[2]",
+          "D[3]",
+          "D[4]",
+          "D[5]",
+          "D[6]",
+          "D[7]",
+          "D[8]",
+          "D[9]",
+          "D[10]",
+          "D[11]",
+          "D[12]",
+          "D[13]",
+          "D[14]",
+          "D[15]",
+          "D[16]",
+          "D[17]",
+          "D[18]",
+          "D[19]",
+          "D[20]",
+          "D[21]",
+          "D[22]",
+          "D[23]",
+          "D[24]",
+          "D[25]",
+          "D[26]",
+          "D[27]",
+          "D[28]",
+          "D[29]",
+          "D[30]",
+          "D[31]"
+        ]
+      }
+    },
+    "undrawn": []
+  },
+  "array_interface": {
+    "nets": 320,
+    "terminals_probed_per_net": {
+      "WL[0]": 3,
+      "WL[100]": 3,
+      "WL[101]": 3,
+      "WL[102]": 3,
+      "WL[103]": 3,
+      "WL[104]": 3,
+      "WL[105]": 3,
+      "WL[106]": 3,
+      "WL[107]": 3,
+      "WL[108]": 3,
+      "WL[109]": 3,
+      "WL[10]": 3,
+      "WL[110]": 3,
+      "WL[111]": 3,
+      "WL[112]": 3,
+      "WL[113]": 3,
+      "WL[114]": 3,
+      "WL[115]": 3,
+      "WL[116]": 3,
+      "WL[117]": 3,
+      "WL[118]": 3,
+      "WL[119]": 3,
+      "WL[11]": 3,
+      "WL[120]": 3,
+      "WL[121]": 3,
+      "WL[122]": 3,
+      "WL[123]": 3,
+      "WL[124]": 3,
+      "WL[125]": 3,
+      "WL[126]": 3,
+      "WL[127]": 3,
+      "WL[12]": 3,
+      "WL[13]": 3,
+      "WL[14]": 3,
+      "WL[15]": 3,
+      "WL[16]": 3,
+      "WL[17]": 3,
+      "WL[18]": 3,
+      "WL[19]": 3,
+      "WL[1]": 3,
+      "WL[20]": 3,
+      "WL[21]": 3,
+      "WL[22]": 3,
+      "WL[23]": 3,
+      "WL[24]": 3,
+      "WL[25]": 3,
+      "WL[26]": 3,
+      "WL[27]": 3,
+      "WL[28]": 3,
+      "WL[29]": 3,
+      "WL[2]": 3,
+      "WL[30]": 3,
+      "WL[31]": 3,
+      "WL[32]": 3,
+      "WL[33]": 3,
+      "WL[34]": 3,
+      "WL[35]": 3,
+      "WL[36]": 3,
+      "WL[37]": 3,
+      "WL[38]": 3,
+      "WL[39]": 3,
+      "WL[3]": 3,
+      "WL[40]": 3,
+      "WL[41]": 3,
+      "WL[42]": 3,
+      "WL[43]": 3,
+      "WL[44]": 3,
+      "WL[45]": 3,
+      "WL[46]": 3,
+      "WL[47]": 3,
+      "WL[48]": 3,
+      "WL[49]": 3,
+      "WL[4]": 3,
+      "WL[50]": 3,
+      "WL[51]": 3,
+      "WL[52]": 3,
+      "WL[53]": 3,
+      "WL[54]": 3,
+      "WL[55]": 3,
+      "WL[56]": 3,
+      "WL[57]": 3,
+      "WL[58]": 3,
+      "WL[59]": 3,
+      "WL[5]": 3,
+      "WL[60]": 3,
+      "WL[61]": 3,
+      "WL[62]": 3,
+      "WL[63]": 3,
+      "WL[64]": 3,
+      "WL[65]": 3,
+      "WL[66]": 3,
+      "WL[67]": 3,
+      "WL[68]": 3,
+      "WL[69]": 3,
+      "WL[6]": 3,
+      "WL[70]": 3,
+      "WL[71]": 3,
+      "WL[72]": 3,
+      "WL[73]": 3,
+      "WL[74]": 3,
+      "WL[75]": 3,
+      "WL[76]": 3,
+      "WL[77]": 3,
+      "WL[78]": 3,
+      "WL[79]": 3,
+      "WL[7]": 3,
+      "WL[80]": 3,
+      "WL[81]": 3,
+      "WL[82]": 3,
+      "WL[83]": 3,
+      "WL[84]": 3,
+      "WL[85]": 3,
+      "WL[86]": 3,
+      "WL[87]": 3,
+      "WL[88]": 3,
+      "WL[89]": 3,
+      "WL[8]": 3,
+      "WL[90]": 3,
+      "WL[91]": 3,
+      "WL[92]": 3,
+      "WL[93]": 3,
+      "WL[94]": 3,
+      "WL[95]": 3,
+      "WL[96]": 3,
+      "WL[97]": 3,
+      "WL[98]": 3,
+      "WL[99]": 3,
+      "WL[9]": 3,
+      "XS[0]/BL0": 5,
+      "XS[0]/BL1": 5,
+      "XS[0]/BLB0": 5,
+      "XS[0]/BLB1": 5,
+      "XS[0]/BLBM": 6,
+      "XS[0]/BLM": 6,
+      "XS[10]/BL0": 5,
+      "XS[10]/BL1": 5,
+      "XS[10]/BLB0": 5,
+      "XS[10]/BLB1": 5,
+      "XS[10]/BLBM": 6,
+      "XS[10]/BLM": 6,
+      "XS[11]/BL0": 5,
+      "XS[11]/BL1": 5,
+      "XS[11]/BLB0": 5,
+      "XS[11]/BLB1": 5,
+      "XS[11]/BLBM": 6,
+      "XS[11]/BLM": 6,
+      "XS[12]/BL0": 5,
+      "XS[12]/BL1": 5,
+      "XS[12]/BLB0": 5,
+      "XS[12]/BLB1": 5,
+      "XS[12]/BLBM": 6,
+      "XS[12]/BLM": 6,
+      "XS[13]/BL0": 5,
+      "XS[13]/BL1": 5,
+      "XS[13]/BLB0": 5,
+      "XS[13]/BLB1": 5,
+      "XS[13]/BLBM": 6,
+      "XS[13]/BLM": 6,
+      "XS[14]/BL0": 5,
+      "XS[14]/BL1": 5,
+      "XS[14]/BLB0": 5,
+      "XS[14]/BLB1": 5,
+      "XS[14]/BLBM": 6,
+      "XS[14]/BLM": 6,
+      "XS[15]/BL0": 5,
+      "XS[15]/BL1": 5,
+      "XS[15]/BLB0": 5,
+      "XS[15]/BLB1": 5,
+      "XS[15]/BLBM": 6,
+      "XS[15]/BLM": 6,
+      "XS[16]/BL0": 5,
+      "XS[16]/BL1": 5,
+      "XS[16]/BLB0": 5,
+      "XS[16]/BLB1": 5,
+      "XS[16]/BLBM": 6,
+      "XS[16]/BLM": 6,
+      "XS[17]/BL0": 5,
+      "XS[17]/BL1": 5,
+      "XS[17]/BLB0": 5,
+      "XS[17]/BLB1": 5,
+      "XS[17]/BLBM": 6,
+      "XS[17]/BLM": 6,
+      "XS[18]/BL0": 5,
+      "XS[18]/BL1": 5,
+      "XS[18]/BLB0": 5,
+      "XS[18]/BLB1": 5,
+      "XS[18]/BLBM": 6,
+      "XS[18]/BLM": 6,
+      "XS[19]/BL0": 5,
+      "XS[19]/BL1": 5,
+      "XS[19]/BLB0": 5,
+      "XS[19]/BLB1": 5,
+      "XS[19]/BLBM": 6,
+      "XS[19]/BLM": 6,
+      "XS[1]/BL0": 5,
+      "XS[1]/BL1": 5,
+      "XS[1]/BLB0": 5,
+      "XS[1]/BLB1": 5,
+      "XS[1]/BLBM": 6,
+      "XS[1]/BLM": 6,
+      "XS[20]/BL0": 5,
+      "XS[20]/BL1": 5,
+      "XS[20]/BLB0": 5,
+      "XS[20]/BLB1": 5,
+      "XS[20]/BLBM": 6,
+      "XS[20]/BLM": 6,
+      "XS[21]/BL0": 5,
+      "XS[21]/BL1": 5,
+      "XS[21]/BLB0": 5,
+      "XS[21]/BLB1": 5,
+      "XS[21]/BLBM": 6,
+      "XS[21]/BLM": 6,
+      "XS[22]/BL0": 5,
+      "XS[22]/BL1": 5,
+      "XS[22]/BLB0": 5,
+      "XS[22]/BLB1": 5,
+      "XS[22]/BLBM": 6,
+      "XS[22]/BLM": 6,
+      "XS[23]/BL0": 5,
+      "XS[23]/BL1": 5,
+      "XS[23]/BLB0": 5,
+      "XS[23]/BLB1": 5,
+      "XS[23]/BLBM": 6,
+      "XS[23]/BLM": 6,
+      "XS[24]/BL0": 5,
+      "XS[24]/BL1": 5,
+      "XS[24]/BLB0": 5,
+      "XS[24]/BLB1": 5,
+      "XS[24]/BLBM": 6,
+      "XS[24]/BLM": 6,
+      "XS[25]/BL0": 5,
+      "XS[25]/BL1": 5,
+      "XS[25]/BLB0": 5,
+      "XS[25]/BLB1": 5,
+      "XS[25]/BLBM": 6,
+      "XS[25]/BLM": 6,
+      "XS[26]/BL0": 5,
+      "XS[26]/BL1": 5,
+      "XS[26]/BLB0": 5,
+      "XS[26]/BLB1": 5,
+      "XS[26]/BLBM": 6,
+      "XS[26]/BLM": 6,
+      "XS[27]/BL0": 5,
+      "XS[27]/BL1": 5,
+      "XS[27]/BLB0": 5,
+      "XS[27]/BLB1": 5,
+      "XS[27]/BLBM": 6,
+      "XS[27]/BLM": 6,
+      "XS[28]/BL0": 5,
+      "XS[28]/BL1": 5,
+      "XS[28]/BLB0": 5,
+      "XS[28]/BLB1": 5,
+      "XS[28]/BLBM": 6,
+      "XS[28]/BLM": 6,
+      "XS[29]/BL0": 5,
+      "XS[29]/BL1": 5,
+      "XS[29]/BLB0": 5,
+      "XS[29]/BLB1": 5,
+      "XS[29]/BLBM": 6,
+      "XS[29]/BLM": 6,
+      "XS[2]/BL0": 5,
+      "XS[2]/BL1": 5,
+      "XS[2]/BLB0": 5,
+      "XS[2]/BLB1": 5,
+      "XS[2]/BLBM": 6,
+      "XS[2]/BLM": 6,
+      "XS[30]/BL0": 5,
+      "XS[30]/BL1": 5,
+      "XS[30]/BLB0": 5,
+      "XS[30]/BLB1": 5,
+      "XS[30]/BLBM": 6,
+      "XS[30]/BLM": 6,
+      "XS[31]/BL0": 5,
+      "XS[31]/BL1": 5,
+      "XS[31]/BLB0": 5,
+      "XS[31]/BLB1": 5,
+      "XS[31]/BLBM": 6,
+      "XS[31]/BLM": 6,
+      "XS[3]/BL0": 5,
+      "XS[3]/BL1": 5,
+      "XS[3]/BLB0": 5,
+      "XS[3]/BLB1": 5,
+      "XS[3]/BLBM": 6,
+      "XS[3]/BLM": 6,
+      "XS[4]/BL0": 5,
+      "XS[4]/BL1": 5,
+      "XS[4]/BLB0": 5,
+      "XS[4]/BLB1": 5,
+      "XS[4]/BLBM": 6,
+      "XS[4]/BLM": 6,
+      "XS[5]/BL0": 5,
+      "XS[5]/BL1": 5,
+      "XS[5]/BLB0": 5,
+      "XS[5]/BLB1": 5,
+      "XS[5]/BLBM": 6,
+      "XS[5]/BLM": 6,
+      "XS[6]/BL0": 5,
+      "XS[6]/BL1": 5,
+      "XS[6]/BLB0": 5,
+      "XS[6]/BLB1": 5,
+      "XS[6]/BLBM": 6,
+      "XS[6]/BLM": 6,
+      "XS[7]/BL0": 5,
+      "XS[7]/BL1": 5,
+      "XS[7]/BLB0": 5,
+      "XS[7]/BLB1": 5,
+      "XS[7]/BLBM": 6,
+      "XS[7]/BLM": 6,
+      "XS[8]/BL0": 5,
+      "XS[8]/BL1": 5,
+      "XS[8]/BLB0": 5,
+      "XS[8]/BLB1": 5,
+      "XS[8]/BLBM": 6,
+      "XS[8]/BLM": 6,
+      "XS[9]/BL0": 5,
+      "XS[9]/BL1": 5,
+      "XS[9]/BLB0": 5,
+      "XS[9]/BLB1": 5,
+      "XS[9]/BLBM": 6,
+      "XS[9]/BLM": 6
+    },
+    "device_terminals_per_net": {
+      "WL[r]": 2,
+      "XS[i]/BL0, BLB0, BL1, BLB1": 4,
+      "XS[i]/BLM, BLBM": 6
+    },
+    "array_side_probed": "WL[r]: Metal1 landing of the GatPoly row at the array edge; XS[i]/BL*, BLB*: Metal1 stripe in the array",
+    "opens": 0,
+    "shorts": 0
+  },
+  "inter_block_fanout": {
+    "nets_wired": [
+      "AL[0]",
+      "AL[1]",
+      "AL[2]",
+      "AL[3]",
+      "AL[4]",
+      "AL[5]",
+      "AL[6]",
+      "AL[7]",
+      "CENL",
+      "CLK",
+      "DL[0]",
+      "DL[10]",
+      "DL[11]",
+      "DL[12]",
+      "DL[13]",
+      "DL[14]",
+      "DL[15]",
+      "DL[16]",
+      "DL[17]",
+      "DL[18]",
+      "DL[19]",
+      "DL[1]",
+      "DL[20]",
+      "DL[21]",
+      "DL[22]",
+      "DL[23]",
+      "DL[24]",
+      "DL[25]",
+      "DL[26]",
+      "DL[27]",
+      "DL[28]",
+      "DL[29]",
+      "DL[2]",
+      "DL[30]",
+      "DL[31]",
+      "DL[3]",
+      "DL[4]",
+      "DL[5]",
+      "DL[6]",
+      "DL[7]",
+      "DL[8]",
+      "DL[9]",
+      "DOUT[0]",
+      "DOUT[10]",
+      "DOUT[11]",
+      "DOUT[12]",
+      "DOUT[13]",
+      "DOUT[14]",
+      "DOUT[15]",
+      "DOUT[16]",
+      "DOUT[17]",
+      "DOUT[18]",
+      "DOUT[19]",
+      "DOUT[1]",
+      "DOUT[20]",
+      "DOUT[21]",
+      "DOUT[22]",
+      "DOUT[23]",
+      "DOUT[24]",
+      "DOUT[25]",
+      "DOUT[26]",
+      "DOUT[27]",
+      "DOUT[28]",
+      "DOUT[29]",
+      "DOUT[2]",
+      "DOUT[30]",
+      "DOUT[31]",
+      "DOUT[3]",
+      "DOUT[4]",
+      "DOUT[5]",
+      "DOUT[6]",
+      "DOUT[7]",
+      "DOUT[8]",
+      "DOUT[9]",
+      "GWENL",
+      "PRE_B",
+      "SAE",
+      "SEL0",
+      "SEL0B",
+      "SEL1",
+      "SEL1B",
+      "WE",
+      "WENL",
+      "WLEN"
+    ],
+    "terminals_probed_per_net": {
+      "AL[0]": 2,
+      "AL[1]": 2,
+      "AL[2]": 2,
+      "AL[3]": 2,
+      "AL[4]": 2,
+      "AL[5]": 2,
+      "AL[6]": 2,
+      "AL[7]": 2,
+      "CENL": 2,
+      "CLK": 3,
+      "DL[0]": 2,
+      "DL[10]": 2,
+      "DL[11]": 2,
+      "DL[12]": 2,
+      "DL[13]": 2,
+      "DL[14]": 2,
+      "DL[15]": 2,
+      "DL[16]": 2,
+      "DL[17]": 2,
+      "DL[18]": 2,
+      "DL[19]": 2,
+      "DL[1]": 2,
+      "DL[20]": 2,
+      "DL[21]": 2,
+      "DL[22]": 2,
+      "DL[23]": 2,
+      "DL[24]": 2,
+      "DL[25]": 2,
+      "DL[26]": 2,
+      "DL[27]": 2,
+      "DL[28]": 2,
+      "DL[29]": 2,
+      "DL[2]": 2,
+      "DL[30]": 2,
+      "DL[31]": 2,
+      "DL[3]": 2,
+      "DL[4]": 2,
+      "DL[5]": 2,
+      "DL[6]": 2,
+      "DL[7]": 2,
+      "DL[8]": 2,
+      "DL[9]": 2,
+      "DOUT[0]": 2,
+      "DOUT[10]": 2,
+      "DOUT[11]": 2,
+      "DOUT[12]": 2,
+      "DOUT[13]": 2,
+      "DOUT[14]": 2,
+      "DOUT[15]": 2,
+      "DOUT[16]": 2,
+      "DOUT[17]": 2,
+      "DOUT[18]": 2,
+      "DOUT[19]": 2,
+      "DOUT[1]": 2,
+      "DOUT[20]": 2,
+      "DOUT[21]": 2,
+      "DOUT[22]": 2,
+      "DOUT[23]": 2,
+      "DOUT[24]": 2,
+      "DOUT[25]": 2,
+      "DOUT[26]": 2,
+      "DOUT[27]": 2,
+      "DOUT[28]": 2,
+      "DOUT[29]": 2,
+      "DOUT[2]": 2,
+      "DOUT[30]": 2,
+      "DOUT[31]": 2,
+      "DOUT[3]": 2,
+      "DOUT[4]": 2,
+      "DOUT[5]": 2,
+      "DOUT[6]": 2,
+      "DOUT[7]": 2,
+      "DOUT[8]": 2,
+      "DOUT[9]": 2,
+      "GWENL": 2,
+      "PRE_B": 65,
+      "SAE": 34,
+      "SEL0": 33,
+      "SEL0B": 33,
+      "SEL1": 33,
+      "SEL1B": 33,
+      "WE": 33,
+      "WENL": 2,
+      "WLEN": 2
+    },
+    "dangling_by_design": [
+      "DOUTB[0]",
+      "DOUTB[1]",
+      "DOUTB[2]",
+      "DOUTB[3]",
+      "DOUTB[4]",
+      "DOUTB[5]",
+      "DOUTB[6]",
+      "DOUTB[7]",
+      "DOUTB[8]",
+      "DOUTB[9]",
+      "DOUTB[10]",
+      "DOUTB[11]",
+      "DOUTB[12]",
+      "DOUTB[13]",
+      "DOUTB[14]",
+      "DOUTB[15]",
+      "DOUTB[16]",
+      "DOUTB[17]",
+      "DOUTB[18]",
+      "DOUTB[19]",
+      "DOUTB[20]",
+      "DOUTB[21]",
+      "DOUTB[22]",
+      "DOUTB[23]",
+      "DOUTB[24]",
+      "DOUTB[25]",
+      "DOUTB[26]",
+      "DOUTB[27]",
+      "DOUTB[28]",
+      "DOUTB[29]",
+      "DOUTB[30]",
+      "DOUTB[31]"
+    ],
+    "dangling_outputs_probed": 32,
+    "slice_internal_links": {
+      "BLBM": 3,
+      "BLM": 3
+    },
+    "escape_pins": {
+      "bit_slice": 9,
+      "addr_latch": 23,
+      "control": 13,
+      "predec3": 0,
+      "predec4": 0,
+      "wl_drivers": 0,
+      "row_decoder": 8,
+      "data_latch": 65,
+      "out_latch": 65
+    },
+    "pin_escapes": {
+      "addr_latch": {
+        "escaped": [
+          "A[7]",
+          "A[6]",
+          "A[5]",
+          "A[4]",
+          "A[3]",
+          "A[2]",
+          "A[1]",
+          "A[0]",
+          "CEN",
+          "GWEN",
+          "WEN"
+        ],
+        "failed": [],
+        "edge": "left"
+      },
+      "data_latch": {
+        "escaped": [
+          "D[0]",
+          "D[1]",
+          "D[2]",
+          "D[3]",
+          "D[4]",
+          "D[5]",
+          "D[6]",
+          "D[7]",
+          "D[8]",
+          "D[9]",
+          "D[10]",
+          "D[11]",
+          "D[12]",
+          "D[13]",
+          "D[14]",
+          "D[15]",
+          "D[16]",
+          "D[17]",
+          "D[18]",
+          "D[19]",
+          "D[20]",
+          "D[21]",
+          "D[22]",
+          "D[23]",
+          "D[24]",
+          "D[25]",
+          "D[26]",
+          "D[27]",
+          "D[28]",
+          "D[29]",
+          "D[30]",
+          "D[31]"
+        ],
+        "failed": [],
+        "edge": "right"
+      },
+      "out_latch": {
+        "escaped": [
+          "Q[0]",
+          "Q[1]",
+          "Q[2]",
+          "Q[3]",
+          "Q[4]",
+          "Q[5]",
+          "Q[6]",
+          "Q[7]",
+          "Q[8]",
+          "Q[9]",
+          "Q[10]",
+          "Q[11]",
+          "Q[12]",
+          "Q[13]",
+          "Q[14]",
+          "Q[15]",
+          "Q[16]",
+          "Q[17]",
+          "Q[18]",
+          "Q[19]",
+          "Q[20]",
+          "Q[21]",
+          "Q[22]",
+          "Q[23]",
+          "Q[24]",
+          "Q[25]",
+          "Q[26]",
+          "Q[27]",
+          "Q[28]",
+          "Q[29]",
+          "Q[30]",
+          "Q[31]"
+        ],
+        "failed": [],
+        "edge": "right"
+      }
+    },
+    "channel_height_um": 31.52
+  },
+  "pin_routes": {
+    "A[7]": {
+      "edge": "left",
+      "lane_x": -108.16,
+      "target": [
+        "addr_latch",
+        -96.51,
+        0.15
+      ],
+      "shapes": [
+        [
+          "Metal3",
+          [
+            -322.37,
+            -278.86,
+            -108.06,
+            -278.66
+          ]
+        ],
+        [
+          "Metal2",
+          [
+            -108.26,
+            -278.86,
+            -108.06,
+            0.25
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            -108.26,
+            0.05,
+            -96.41,
+            0.25
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          -322.27,
+          -278.76
+        ],
+        [
+          -108.16,
+          -278.76
+        ],
+        [
+          -108.16,
+          0.15
+        ]
+      ]
+    },
+    "A[6]": {
+      "edge": "left",
+      "lane_x": -108.61,
+      "target": [
+        "addr_latch",
+        -96.51,
+        31.7
+      ],
+      "shapes": [
+        [
+          "Metal3",
+          [
+            -322.37,
+            -277.86,
+            -108.51,
+            -277.66
+          ]
+        ],
+        [
+          "Metal2",
+          [
+            -108.71,
+            -277.86,
+            -108.51,
+            31.8
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            -108.71,
+            31.6,
+            -96.41,
+            31.8
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          -322.27,
+          -277.76
+        ],
+        [
+          -108.61,
+          -277.76
+        ],
+        [
+          -108.61,
+          31.7
+        ]
+      ]
+    },
+    "A[5]": {
+      "edge": "left",
+      "lane_x": -109.06,
+      "target": [
+        "addr_latch",
+        -96.51,
+        24.65
+      ],
+      "shapes": [
+        [
+          "Metal3",
+          [
+            -322.37,
+            -276.86,
+            -108.96,
+            -276.66
+          ]
+        ],
+        [
+          "Metal2",
+          [
+            -109.16,
+            -276.86,
+            -108.96,
+            24.75
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            -109.16,
+            24.55,
+            -96.41,
+            24.75
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          -322.27,
+          -276.76
+        ],
+        [
+          -109.06,
+          -276.76
+        ],
+        [
+          -109.06,
+          24.65
+        ]
+      ]
+    },
+    "A[4]": {
+      "edge": "left",
+      "lane_x": -109.51,
+      "target": [
+        "addr_latch",
+        -96.51,
+        25.55
+      ],
+      "shapes": [
+        [
+          "Metal3",
+          [
+            -322.37,
+            -275.86,
+            -109.41,
+            -275.66
+          ]
+        ],
+        [
+          "Metal2",
+          [
+            -109.61,
+            -275.86,
+            -109.41,
+            25.65
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            -109.61,
+            25.45,
+            -96.41,
+            25.65
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          -322.27,
+          -275.76
+        ],
+        [
+          -109.51,
+          -275.76
+        ],
+        [
+          -109.51,
+          25.55
+        ]
+      ]
+    },
+    "A[3]": {
+      "edge": "left",
+      "lane_x": -109.96,
+      "target": [
+        "addr_latch",
+        -96.51,
+        25.1
+      ],
+      "shapes": [
+        [
+          "Metal3",
+          [
+            -322.37,
+            -274.86,
+            -109.86,
+            -274.66
+          ]
+        ],
+        [
+          "Metal2",
+          [
+            -110.06,
+            -274.86,
+            -109.86,
+            25.2
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            -110.06,
+            25.0,
+            -96.41,
+            25.2
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          -322.27,
+          -274.76
+        ],
+        [
+          -109.96,
+          -274.76
+        ],
+        [
+          -109.96,
+          25.1
+        ]
+      ]
+    },
+    "A[2]": {
+      "edge": "left",
+      "lane_x": -110.41,
+      "target": [
+        "addr_latch",
+        -96.51,
+        11.0
+      ],
+      "shapes": [
+        [
+          "Metal3",
+          [
+            -322.37,
+            -273.86,
+            -110.31,
+            -273.66
+          ]
+        ],
+        [
+          "Metal2",
+          [
+            -110.51,
+            -273.86,
+            -110.31,
+            11.1
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            -110.51,
+            10.9,
+            -96.41,
+            11.1
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          -322.27,
+          -273.76
+        ],
+        [
+          -110.41,
+          -273.76
+        ],
+        [
+          -110.41,
+          11.0
+        ]
+      ]
+    },
+    "A[1]": {
+      "edge": "left",
+      "lane_x": -110.86,
+      "target": [
+        "addr_latch",
+        -96.51,
+        11.45
+      ],
+      "shapes": [
+        [
+          "Metal3",
+          [
+            -322.37,
+            -272.86,
+            -110.76,
+            -272.66
+          ]
+        ],
+        [
+          "Metal2",
+          [
+            -110.96,
+            -272.86,
+            -110.76,
+            11.55
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            -110.96,
+            11.35,
+            -96.41,
+            11.55
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          -322.27,
+          -272.76
+        ],
+        [
+          -110.86,
+          -272.76
+        ],
+        [
+          -110.86,
+          11.45
+        ]
+      ]
+    },
+    "A[0]": {
+      "edge": "left",
+      "lane_x": -111.31,
+      "target": [
+        "addr_latch",
+        -96.51,
+        11.9
+      ],
+      "shapes": [
+        [
+          "Metal3",
+          [
+            -322.37,
+            -271.86,
+            -111.21,
+            -271.66
+          ]
+        ],
+        [
+          "Metal2",
+          [
+            -111.41,
+            -271.86,
+            -111.21,
+            12.0
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            -111.41,
+            11.8,
+            -96.41,
+            12.0
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          -322.27,
+          -271.76
+        ],
+        [
+          -111.31,
+          -271.76
+        ],
+        [
+          -111.31,
+          11.9
+        ]
+      ]
+    },
+    "CEN": {
+      "edge": "left",
+      "lane_x": -111.76,
+      "target": [
+        "addr_latch",
+        -96.51,
+        32.15
+      ],
+      "shapes": [
+        [
+          "Metal3",
+          [
+            -322.37,
+            -270.86,
+            -111.66,
+            -270.66
+          ]
+        ],
+        [
+          "Metal2",
+          [
+            -111.86,
+            -270.86,
+            -111.66,
+            32.25
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            -111.86,
+            32.05,
+            -96.41,
+            32.25
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          -322.27,
+          -270.76
+        ],
+        [
+          -111.76,
+          -270.76
+        ],
+        [
+          -111.76,
+          32.15
+        ]
+      ]
+    },
+    "CLK": {
+      "edge": "left",
+      "lane_x": -112.21,
+      "target": [
+        "CLK trunk",
+        -101.26,
+        -98.27
+      ],
+      "shapes": [
+        [
+          "Metal3",
+          [
+            -322.37,
+            -269.86,
+            -112.11,
+            -269.66
+          ]
+        ],
+        [
+          "Metal2",
+          [
+            -112.31,
+            -269.86,
+            -112.11,
+            -98.17
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            -112.31,
+            -98.37,
+            -101.16,
+            -98.17
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          -322.27,
+          -269.76
+        ],
+        [
+          -112.21,
+          -269.76
+        ],
+        [
+          -112.21,
+          -98.27
+        ]
+      ]
+    },
+    "GWEN": {
+      "edge": "left",
+      "lane_x": -112.66,
+      "target": [
+        "addr_latch",
+        -96.51,
+        10.1
+      ],
+      "shapes": [
+        [
+          "Metal3",
+          [
+            -322.37,
+            -268.86,
+            -112.56,
+            -268.66
+          ]
+        ],
+        [
+          "Metal2",
+          [
+            -112.76,
+            -268.86,
+            -112.56,
+            10.2
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            -112.76,
+            10.0,
+            -96.41,
+            10.2
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          -322.27,
+          -268.76
+        ],
+        [
+          -112.66,
+          -268.76
+        ],
+        [
+          -112.66,
+          10.1
+        ]
+      ]
+    },
+    "WEN": {
+      "edge": "left",
+      "lane_x": -113.11,
+      "target": [
+        "addr_latch",
+        -96.51,
+        26.35
+      ],
+      "shapes": [
+        [
+          "Metal3",
+          [
+            -322.37,
+            -267.86,
+            -113.01,
+            -267.66
+          ]
+        ],
+        [
+          "Metal2",
+          [
+            -113.21,
+            -267.86,
+            -113.01,
+            26.45
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            -113.21,
+            26.25,
+            -96.41,
+            26.45
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          -322.27,
+          -267.76
+        ],
+        [
+          -113.11,
+          -267.76
+        ],
+        [
+          -113.11,
+          26.35
+        ]
+      ]
+    },
+    "D[0]": {
+      "edge": "bottom",
+      "lane_x": 75.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -136.965
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            75.82,
+            -280.57,
+            76.02,
+            -136.865
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -137.065,
+            76.02,
+            -136.865
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          75.92,
+          -136.965
+        ]
+      ]
+    },
+    "Q[0]": {
+      "edge": "bottom",
+      "lane_x": 76.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -206.21
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            76.82,
+            -280.57,
+            77.02,
+            -206.11
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -206.31,
+            77.02,
+            -206.11
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          76.92,
+          -206.21
+        ]
+      ]
+    },
+    "D[1]": {
+      "edge": "bottom",
+      "lane_x": 77.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -137.415
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            77.82,
+            -280.57,
+            78.02,
+            -137.315
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -137.515,
+            78.02,
+            -137.315
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          77.92,
+          -137.415
+        ]
+      ]
+    },
+    "Q[1]": {
+      "edge": "bottom",
+      "lane_x": 78.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -207.21
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            78.82,
+            -280.57,
+            79.02,
+            -207.11
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -207.31,
+            79.02,
+            -207.11
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          78.92,
+          -207.21
+        ]
+      ]
+    },
+    "D[2]": {
+      "edge": "bottom",
+      "lane_x": 79.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -137.865
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            79.82,
+            -280.57,
+            80.02,
+            -137.765
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -137.965,
+            80.02,
+            -137.765
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          79.92,
+          -137.865
+        ]
+      ]
+    },
+    "Q[2]": {
+      "edge": "bottom",
+      "lane_x": 80.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -216.81
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            80.82,
+            -280.57,
+            81.02,
+            -216.71
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -216.91,
+            81.02,
+            -216.71
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          80.92,
+          -216.81
+        ]
+      ]
+    },
+    "D[3]": {
+      "edge": "bottom",
+      "lane_x": 81.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -138.315
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            81.82,
+            -280.57,
+            82.02,
+            -138.215
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -138.415,
+            82.02,
+            -138.215
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          81.92,
+          -138.315
+        ]
+      ]
+    },
+    "Q[3]": {
+      "edge": "bottom",
+      "lane_x": 82.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -217.26
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            82.82,
+            -280.57,
+            83.02,
+            -217.16
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -217.36,
+            83.02,
+            -217.16
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          82.92,
+          -217.26
+        ]
+      ]
+    },
+    "D[4]": {
+      "edge": "bottom",
+      "lane_x": 83.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -138.765
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            83.82,
+            -280.57,
+            84.02,
+            -138.665
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -138.865,
+            84.02,
+            -138.665
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          83.92,
+          -138.765
+        ]
+      ]
+    },
+    "Q[4]": {
+      "edge": "bottom",
+      "lane_x": 84.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -217.71
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            84.82,
+            -280.57,
+            85.02,
+            -217.61
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -217.81,
+            85.02,
+            -217.61
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          84.92,
+          -217.71
+        ]
+      ]
+    },
+    "D[5]": {
+      "edge": "bottom",
+      "lane_x": 85.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -153.065
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            85.82,
+            -280.57,
+            86.02,
+            -152.965
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -153.165,
+            86.02,
+            -152.965
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          85.92,
+          -153.065
+        ]
+      ]
+    },
+    "Q[5]": {
+      "edge": "bottom",
+      "lane_x": 86.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -222.31
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            86.82,
+            -280.57,
+            87.02,
+            -222.21
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -222.41,
+            87.02,
+            -222.21
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          86.92,
+          -222.31
+        ]
+      ]
+    },
+    "D[6]": {
+      "edge": "bottom",
+      "lane_x": 87.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -154.415
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            87.82,
+            -280.57,
+            88.02,
+            -154.315
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -154.515,
+            88.02,
+            -154.315
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          87.92,
+          -154.415
+        ]
+      ]
+    },
+    "Q[6]": {
+      "edge": "bottom",
+      "lane_x": 88.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -219.86
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            88.82,
+            -280.57,
+            89.02,
+            -219.76
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -219.96,
+            89.02,
+            -219.76
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          88.92,
+          -219.86
+        ]
+      ]
+    },
+    "D[7]": {
+      "edge": "bottom",
+      "lane_x": 89.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -154.865
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            89.82,
+            -280.57,
+            90.02,
+            -154.765
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -154.965,
+            90.02,
+            -154.765
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          89.92,
+          -154.865
+        ]
+      ]
+    },
+    "Q[7]": {
+      "edge": "bottom",
+      "lane_x": 90.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -219.41
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            90.82,
+            -280.57,
+            91.02,
+            -219.31
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -219.51,
+            91.02,
+            -219.31
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          90.92,
+          -219.41
+        ]
+      ]
+    },
+    "D[8]": {
+      "edge": "bottom",
+      "lane_x": 91.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -155.315
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            91.82,
+            -280.57,
+            92.02,
+            -155.215
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -155.415,
+            92.02,
+            -155.215
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          91.92,
+          -155.315
+        ]
+      ]
+    },
+    "Q[8]": {
+      "edge": "bottom",
+      "lane_x": 92.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -218.96
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            92.82,
+            -280.57,
+            93.02,
+            -218.86
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -219.06,
+            93.02,
+            -218.86
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          92.92,
+          -218.96
+        ]
+      ]
+    },
+    "D[9]": {
+      "edge": "bottom",
+      "lane_x": 93.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -155.765
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            93.82,
+            -280.57,
+            94.02,
+            -155.665
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -155.865,
+            94.02,
+            -155.665
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          93.92,
+          -155.765
+        ]
+      ]
+    },
+    "Q[9]": {
+      "edge": "bottom",
+      "lane_x": 94.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -218.51
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            94.82,
+            -280.57,
+            95.02,
+            -218.41
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -218.61,
+            95.02,
+            -218.41
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          94.92,
+          -218.51
+        ]
+      ]
+    },
+    "D[10]": {
+      "edge": "bottom",
+      "lane_x": 95.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -153.515
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            95.82,
+            -280.57,
+            96.02,
+            -153.415
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -153.615,
+            96.02,
+            -153.415
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          95.92,
+          -153.515
+        ]
+      ]
+    },
+    "Q[10]": {
+      "edge": "bottom",
+      "lane_x": 96.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -220.31
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            96.82,
+            -280.57,
+            97.02,
+            -220.21
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -220.41,
+            97.02,
+            -220.21
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          96.92,
+          -220.31
+        ]
+      ]
+    },
+    "D[11]": {
+      "edge": "bottom",
+      "lane_x": 97.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -153.965
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            97.82,
+            -280.57,
+            98.02,
+            -153.865
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -154.065,
+            98.02,
+            -153.865
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          97.92,
+          -153.965
+        ]
+      ]
+    },
+    "Q[11]": {
+      "edge": "bottom",
+      "lane_x": 98.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -223.31
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            98.82,
+            -280.57,
+            99.02,
+            -223.21
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -223.41,
+            99.02,
+            -223.21
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          98.92,
+          -223.31
+        ]
+      ]
+    },
+    "D[12]": {
+      "edge": "bottom",
+      "lane_x": 99.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -169.165
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            99.82,
+            -280.57,
+            100.02,
+            -169.065
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -169.265,
+            100.02,
+            -169.065
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          99.92,
+          -169.165
+        ]
+      ]
+    },
+    "Q[12]": {
+      "edge": "bottom",
+      "lane_x": 100.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -238.41
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            100.82,
+            -280.57,
+            101.02,
+            -238.31
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -238.51,
+            101.02,
+            -238.31
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          100.92,
+          -238.41
+        ]
+      ]
+    },
+    "D[13]": {
+      "edge": "bottom",
+      "lane_x": 101.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -169.615
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            101.82,
+            -280.57,
+            102.02,
+            -169.515
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -169.715,
+            102.02,
+            -169.515
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          101.92,
+          -169.615
+        ]
+      ]
+    },
+    "Q[13]": {
+      "edge": "bottom",
+      "lane_x": 102.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -236.41
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            102.82,
+            -280.57,
+            103.02,
+            -236.31
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -236.51,
+            103.02,
+            -236.31
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          102.92,
+          -236.41
+        ]
+      ]
+    },
+    "D[14]": {
+      "edge": "bottom",
+      "lane_x": 103.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -170.065
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            103.82,
+            -280.57,
+            104.02,
+            -169.965
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -170.165,
+            104.02,
+            -169.965
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          103.92,
+          -170.065
+        ]
+      ]
+    },
+    "Q[14]": {
+      "edge": "bottom",
+      "lane_x": 104.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -239.41
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            104.82,
+            -280.57,
+            105.02,
+            -239.31
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -239.51,
+            105.02,
+            -239.31
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          104.92,
+          -239.41
+        ]
+      ]
+    },
+    "D[15]": {
+      "edge": "bottom",
+      "lane_x": 105.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -170.515
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            105.82,
+            -280.57,
+            106.02,
+            -170.415
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -170.615,
+            106.02,
+            -170.415
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          105.92,
+          -170.515
+        ]
+      ]
+    },
+    "Q[15]": {
+      "edge": "bottom",
+      "lane_x": 106.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -235.96
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            106.82,
+            -280.57,
+            107.02,
+            -235.86
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -236.06,
+            107.02,
+            -235.86
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          106.92,
+          -235.96
+        ]
+      ]
+    },
+    "D[16]": {
+      "edge": "bottom",
+      "lane_x": 107.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -170.965
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            107.82,
+            -280.57,
+            108.02,
+            -170.865
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -171.065,
+            108.02,
+            -170.865
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          107.92,
+          -170.965
+        ]
+      ]
+    },
+    "Q[16]": {
+      "edge": "bottom",
+      "lane_x": 108.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -235.51
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            108.82,
+            -280.57,
+            109.02,
+            -235.41
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -235.61,
+            109.02,
+            -235.41
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          108.92,
+          -235.51
+        ]
+      ]
+    },
+    "D[17]": {
+      "edge": "bottom",
+      "lane_x": 109.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -171.415
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            109.82,
+            -280.57,
+            110.02,
+            -171.315
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -171.515,
+            110.02,
+            -171.315
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          109.92,
+          -171.415
+        ]
+      ]
+    },
+    "Q[17]": {
+      "edge": "bottom",
+      "lane_x": 110.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -235.06
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            110.82,
+            -280.57,
+            111.02,
+            -234.96
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -235.16,
+            111.02,
+            -234.96
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          110.92,
+          -235.06
+        ]
+      ]
+    },
+    "D[18]": {
+      "edge": "bottom",
+      "lane_x": 111.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -171.865
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            111.82,
+            -280.57,
+            112.02,
+            -171.765
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -171.965,
+            112.02,
+            -171.765
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          111.92,
+          -171.865
+        ]
+      ]
+    },
+    "Q[18]": {
+      "edge": "bottom",
+      "lane_x": 112.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -234.61
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            112.82,
+            -280.57,
+            113.02,
+            -234.51
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -234.71,
+            113.02,
+            -234.51
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          112.92,
+          -234.61
+        ]
+      ]
+    },
+    "D[19]": {
+      "edge": "bottom",
+      "lane_x": 113.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -185.265
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            113.82,
+            -280.57,
+            114.02,
+            -185.165
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -185.365,
+            114.02,
+            -185.165
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          113.92,
+          -185.265
+        ]
+      ]
+    },
+    "Q[19]": {
+      "edge": "bottom",
+      "lane_x": 114.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -254.51
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            114.82,
+            -280.57,
+            115.02,
+            -254.41
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -254.61,
+            115.02,
+            -254.41
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          114.92,
+          -254.51
+        ]
+      ]
+    },
+    "D[20]": {
+      "edge": "bottom",
+      "lane_x": 115.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -185.715
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            115.82,
+            -280.57,
+            116.02,
+            -185.615
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -185.815,
+            116.02,
+            -185.615
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          115.92,
+          -185.715
+        ]
+      ]
+    },
+    "Q[20]": {
+      "edge": "bottom",
+      "lane_x": 116.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -252.51
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            116.82,
+            -280.57,
+            117.02,
+            -252.41
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -252.61,
+            117.02,
+            -252.41
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          116.92,
+          -252.51
+        ]
+      ]
+    },
+    "D[21]": {
+      "edge": "bottom",
+      "lane_x": 117.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -186.165
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            117.82,
+            -280.57,
+            118.02,
+            -186.065
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -186.265,
+            118.02,
+            -186.065
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          117.92,
+          -186.165
+        ]
+      ]
+    },
+    "Q[21]": {
+      "edge": "bottom",
+      "lane_x": 118.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -255.51
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            118.82,
+            -280.57,
+            119.02,
+            -255.41
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -255.61,
+            119.02,
+            -255.41
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          118.92,
+          -255.51
+        ]
+      ]
+    },
+    "D[22]": {
+      "edge": "bottom",
+      "lane_x": 119.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -186.615
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            119.82,
+            -280.57,
+            120.02,
+            -186.515
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -186.715,
+            120.02,
+            -186.515
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          119.92,
+          -186.615
+        ]
+      ]
+    },
+    "Q[22]": {
+      "edge": "bottom",
+      "lane_x": 120.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -252.06
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            120.82,
+            -280.57,
+            121.02,
+            -251.96
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -252.16,
+            121.02,
+            -251.96
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          120.92,
+          -252.06
+        ]
+      ]
+    },
+    "D[23]": {
+      "edge": "bottom",
+      "lane_x": 121.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -187.065
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            121.82,
+            -280.57,
+            122.02,
+            -186.965
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -187.165,
+            122.02,
+            -186.965
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          121.92,
+          -187.065
+        ]
+      ]
+    },
+    "Q[23]": {
+      "edge": "bottom",
+      "lane_x": 122.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -251.61
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            122.82,
+            -280.57,
+            123.02,
+            -251.51
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -251.71,
+            123.02,
+            -251.51
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          122.92,
+          -251.61
+        ]
+      ]
+    },
+    "D[24]": {
+      "edge": "bottom",
+      "lane_x": 123.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -187.515
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            123.82,
+            -280.57,
+            124.02,
+            -187.415
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -187.615,
+            124.02,
+            -187.415
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          123.92,
+          -187.515
+        ]
+      ]
+    },
+    "Q[24]": {
+      "edge": "bottom",
+      "lane_x": 124.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -251.16
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            124.82,
+            -280.57,
+            125.02,
+            -251.06
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -251.26,
+            125.02,
+            -251.06
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          124.92,
+          -251.16
+        ]
+      ]
+    },
+    "D[25]": {
+      "edge": "bottom",
+      "lane_x": 125.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -187.965
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            125.82,
+            -280.57,
+            126.02,
+            -187.865
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -188.065,
+            126.02,
+            -187.865
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          125.92,
+          -187.965
+        ]
+      ]
+    },
+    "Q[25]": {
+      "edge": "bottom",
+      "lane_x": 126.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -250.71
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            126.82,
+            -280.57,
+            127.02,
+            -250.61
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -250.81,
+            127.02,
+            -250.61
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          126.92,
+          -250.71
+        ]
+      ]
+    },
+    "D[26]": {
+      "edge": "bottom",
+      "lane_x": 127.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -201.365
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            127.82,
+            -280.57,
+            128.02,
+            -201.265
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -201.465,
+            128.02,
+            -201.265
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          127.92,
+          -201.365
+        ]
+      ]
+    },
+    "Q[26]": {
+      "edge": "bottom",
+      "lane_x": 128.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -270.61
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            128.82,
+            -280.57,
+            129.02,
+            -270.51
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -270.71,
+            129.02,
+            -270.51
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          128.92,
+          -270.61
+        ]
+      ]
+    },
+    "D[27]": {
+      "edge": "bottom",
+      "lane_x": 129.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -193.365
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            129.82,
+            -280.57,
+            130.02,
+            -193.265
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -193.465,
+            130.02,
+            -193.265
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          129.92,
+          -193.365
+        ]
+      ]
+    },
+    "Q[27]": {
+      "edge": "bottom",
+      "lane_x": 130.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -273.81
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            130.82,
+            -280.57,
+            131.02,
+            -273.71
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -273.91,
+            131.02,
+            -273.71
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          130.92,
+          -273.81
+        ]
+      ]
+    },
+    "D[28]": {
+      "edge": "bottom",
+      "lane_x": 131.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -190.115
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            131.82,
+            -280.57,
+            132.02,
+            -190.015
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -190.215,
+            132.02,
+            -190.015
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          131.92,
+          -190.115
+        ]
+      ]
+    },
+    "Q[28]": {
+      "edge": "bottom",
+      "lane_x": 132.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -268.61
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            132.82,
+            -280.57,
+            133.02,
+            -268.51
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -268.71,
+            133.02,
+            -268.51
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          132.92,
+          -268.61
+        ]
+      ]
+    },
+    "D[29]": {
+      "edge": "bottom",
+      "lane_x": 133.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -189.665
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            133.82,
+            -280.57,
+            134.02,
+            -189.565
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -189.765,
+            134.02,
+            -189.565
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          133.92,
+          -189.665
+        ]
+      ]
+    },
+    "Q[29]": {
+      "edge": "bottom",
+      "lane_x": 134.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -271.61
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            134.82,
+            -280.57,
+            135.02,
+            -271.51
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -271.71,
+            135.02,
+            -271.51
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          134.92,
+          -271.61
+        ]
+      ]
+    },
+    "D[30]": {
+      "edge": "bottom",
+      "lane_x": 135.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -189.215
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            135.82,
+            -280.57,
+            136.02,
+            -189.115
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -189.315,
+            136.02,
+            -189.115
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          135.92,
+          -189.215
+        ]
+      ]
+    },
+    "Q[30]": {
+      "edge": "bottom",
+      "lane_x": 136.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -268.16
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            136.82,
+            -280.57,
+            137.02,
+            -268.06
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -268.26,
+            137.02,
+            -268.06
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          136.92,
+          -268.16
+        ]
+      ]
+    },
+    "D[31]": {
+      "edge": "bottom",
+      "lane_x": 137.92,
+      "target": [
+        "data_latch",
+        69.05,
+        -188.765
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            137.82,
+            -280.57,
+            138.02,
+            -188.665
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -188.865,
+            138.02,
+            -188.665
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          137.92,
+          -188.765
+        ]
+      ]
+    },
+    "Q[31]": {
+      "edge": "bottom",
+      "lane_x": 138.92,
+      "target": [
+        "out_latch",
+        69.05,
+        -267.71
+      ],
+      "shapes": [
+        [
+          "Metal2",
+          [
+            138.82,
+            -280.57,
+            139.02,
+            -267.61
+          ]
+        ],
+        [
+          "Metal3",
+          [
+            68.95,
+            -267.81,
+            139.02,
+            -267.61
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          138.92,
+          -267.71
+        ]
+      ]
+    },
+    "VSS": {
+      "edge": "left",
+      "lane_y": -265.76,
+      "target": [
+        "trunk",
+        185.18,
+        -279.33
+      ],
+      "shapes": [
+        [
+          "Metal3",
+          [
+            -322.46,
+            -265.95,
+            -322.08,
+            -265.57
+          ]
+        ],
+        [
+          "Metal4",
+          [
+            -322.46,
+            -265.95,
+            -322.08,
+            -265.57
+          ]
+        ],
+        [
+          "Metal4",
+          [
+            -322.47,
+            -265.96,
+            185.37,
+            -265.56
+          ]
+        ],
+        [
+          "Metal4",
+          [
+            184.99,
+            -265.95,
+            185.37,
+            -265.57
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          -322.27,
+          -265.76
+        ],
+        [
+          -322.27,
+          -265.76
+        ],
+        [
+          185.18,
+          -265.76
+        ]
+      ]
+    },
+    "VDD": {
+      "edge": "left",
+      "lane_y": -266.76,
+      "target": [
+        "trunk",
+        186.58,
+        -278.67
+      ],
+      "shapes": [
+        [
+          "Metal3",
+          [
+            -322.46,
+            -266.95,
+            -322.08,
+            -266.57
+          ]
+        ],
+        [
+          "Metal4",
+          [
+            -322.46,
+            -266.95,
+            -322.08,
+            -266.57
+          ]
+        ],
+        [
+          "Metal4",
+          [
+            -322.47,
+            -266.96,
+            186.77,
+            -266.56
+          ]
+        ],
+        [
+          "Metal4",
+          [
+            186.39,
+            -266.95,
+            186.77,
+            -266.57
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          -322.27,
+          -266.76
+        ],
+        [
+          -322.27,
+          -266.76
+        ],
+        [
+          186.58,
+          -266.76
+        ]
+      ]
+    }
+  },
+  "rails_vs_wordline_gap": {
+    "gap_um": [
+      -55.34,
+      0.0
+    ],
+    "rail_shapes_in_gap_below_metal4": {
+      "m1": 0,
+      "v1": 0,
+      "m2": 0,
+      "v2": 0,
+      "m3": 0,
+      "v3": 0,
+      "v4": 0
+    },
+    "total": 0
+  },
+  "rails_connectivity": {
+    "ties_expected": 2796,
+    "ties_on_own_rail": 2796,
+    "ties_on_other_rail": 0,
+    "ties_floating": 0,
+    "floating_ties": [],
+    "supply_ds_pads": {
+      "VDD": {
+        "expected": 1038,
+        "on_own_rail": 1038,
+        "on_other_rail": 0,
+        "floating": 0,
+        "floating_samples": []
+      },
+      "VSS": {
+        "expected": 620,
+        "on_own_rail": 620,
+        "on_other_rail": 0,
+        "floating": 0,
+        "floating_samples": []
+      }
+    },
+    "vdd_vss_short_polygons": 0,
+    "bitcell_risers": {
+      "VDD": {
+        "expected": 8192,
+        "on_rail": 8192,
+        "on_other_rail": 0
+      },
+      "VSS": {
+        "expected": 8192,
+        "on_rail": 8192,
+        "on_other_rail": 0
+      }
+    },
+    "polygons_on_rail": {
+      "VDD": {
+        "m1": 5542,
+        "v1": 5542,
+        "m2": 1497,
+        "v2": 1563,
+        "m3": 1537,
+        "v3": 1511,
+        "m4": 166,
+        "v4": 166,
+        "m5": 1
+      },
+      "VSS": {
+        "m1": 5510,
+        "v1": 5510,
+        "m2": 1466,
+        "v2": 1569,
+        "m3": 1524,
+        "v3": 1479,
+        "m4": 157,
+        "v4": 157,
+        "m5": 1
+      }
+    }
+  },
+  "not_drawn": {
+    "dangling_by_design": [
+      "DOUTB[0]",
+      "DOUTB[1]",
+      "DOUTB[2]",
+      "DOUTB[3]",
+      "DOUTB[4]",
+      "DOUTB[5]",
+      "DOUTB[6]",
+      "DOUTB[7]",
+      "DOUTB[8]",
+      "DOUTB[9]",
+      "DOUTB[10]",
+      "DOUTB[11]",
+      "DOUTB[12]",
+      "DOUTB[13]",
+      "DOUTB[14]",
+      "DOUTB[15]",
+      "DOUTB[16]",
+      "DOUTB[17]",
+      "DOUTB[18]",
+      "DOUTB[19]",
+      "DOUTB[20]",
+      "DOUTB[21]",
+      "DOUTB[22]",
+      "DOUTB[23]",
+      "DOUTB[24]",
+      "DOUTB[25]",
+      "DOUTB[26]",
+      "DOUTB[27]",
+      "DOUTB[28]",
+      "DOUTB[29]",
+      "DOUTB[30]",
+      "DOUTB[31]"
+    ],
+    "tracking": {
+      "per-bit WEN[31:0] layout pins": "#126 (PR #130, #372)",
+      "macro LVS": "#30",
+      "power delivery signoff": "#31"
+    }
+  },
+  "inputs": {
+    "design/macro/macro.spice": "5637521969c90e9dfffbf8fa731f69ec3c2e322f23c4296d739518ff71c221a1",
+    "layout/bitcell/generate.py": "39ac9cc61230b26c0fbd7e0a1547a0acd8d0541a93c22a9e55aa1214d6c8df47",
+    "layout/sram_256x32/generate.py": "816632eaee3966c122cd4a3d8817c340d1967dbca27444d419cb5531cc01f7ff",
+    "layout/sram_256x32/rails_check.py": "af30afac75024fd2e0ed6ed23a7a76b4639b0f269d2d0435cc39cdf8be382d0d",
+    "layout/sram_256x32/macro.supply.json": "267a32f1990d349297bcb70cb943fe628e0015578d39181da021275843ec197c"
+  }
+}

@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import generate as g  # noqa: E402
 from check_signals import check_signals  # noqa: E402
 
-LEF = os.path.join(g.PINROUTED_DIR, "macro.lef")
+LEF = os.path.join(g.NATIVE_DIR, "macro.lef")
 
 
 @cache
@@ -53,7 +53,7 @@ def test_deterministic(tmp_path):
 
 def test_committed_gds_is_current(tmp_path):
     generated = _bytes(_cached_build()[0], tmp_path / "c.gds")
-    assert generated == Path(g.PINROUTED_GDS_PATH).read_bytes()
+    assert generated == Path(g.NATIVE_GDS_PATH).read_bytes()
 
 
 def test_bitcell_count_and_top():
@@ -1053,13 +1053,13 @@ def test_pin_detects_an_open_at_the_second_latch_terminal():
 
 
 def _signal_record():
-    return json.loads((Path(g.ROOT) / "layout/reports/macro-record-signals.json").read_text())
+    return json.loads((Path(g.ROOT) / "layout/reports/macro-record-signals-native.json").read_text())
 
 
 def test_recorded_probes_replay_on_the_committed_gds():
     rec = _signal_record()
     layout = kdb.Layout()
-    layout.read(g.PINROUTED_GDS_PATH)
+    layout.read(g.NATIVE_GDS_PATH)
     top = layout.cell(g.TOP)
     top.flatten(True)
     net = _probe_nets(layout, top, stack=_STACK_TOP)

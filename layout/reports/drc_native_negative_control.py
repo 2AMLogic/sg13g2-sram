@@ -43,7 +43,9 @@ def main(src: str, dst: str) -> None:
             was_near = not (kdb.Region(box.enlarged(reach, reach)) & gates).is_empty()
             if on_activ and off_poly and near and not was_near:
                 shape.box = moved
-                layout.write(dst)
+                options = kdb.SaveLayoutOptions()
+                options.gds2_write_timestamps = False
+                layout.write(dst, options)
                 print(f"moved Cont {box} by ({dx}, {dy}) dbu -> {moved}")
                 return
     sys.exit("FAIL: no diffusion contact could be moved toward a gate")

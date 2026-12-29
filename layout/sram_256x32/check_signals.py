@@ -4,23 +4,29 @@ import hashlib
 import json
 from pathlib import Path
 
-CANDIDATE = Path("layout/sram_256x32/pin-routed")
+CANDIDATE = Path("layout/sram_256x32/pin-routed-native")
 INPUTS = ("design/macro/macro.spice", "layout/bitcell/generate.py", "layout/sram_256x32/generate.py",
           "layout/sram_256x32/rails_check.py", "layout/sram_256x32/macro.supply.json")
 
 
-def check_signals(rec):
+def check_signals(rec, candidate=CANDIDATE):
     """Cross-check the extraction summary against its inputs and the candidate socket."""
     for key, filename in (("gds", "macro.gds"), ("socket", "macro.socket.json"), ("lef", "macro.lef")):
-        if set(rec[key]) != {str(CANDIDATE / filename)}:
+        if set(rec[key]) != {str(candidate / filename)}:
             raise ValueError(f"unexpected {key} artifact")
     if set(rec["inputs"]) != set(INPUTS):
         raise ValueError("unexpected generator inputs")
     for path, digest in rec["inputs"].items():
-        if hashlib.sha256(Path(path).read_bytes()).hexdigest() != digest:
+        # #108's geometry and records are archived alongside the new candidate.
+        # Its generator is the one at 8a329550, before the native DRC changes.
+        if candidate.name == "pin-routed" and path == "layout/sram_256x32/generate.py":
+            expected = "e2f62cd1359309d87c98b3efa624056a83155390985818a9f3e35462f501c65a"
+        else:
+            expected = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        if digest != expected:
             raise ValueError(f"stale input hash for {path}")
 
-    socket = json.loads((CANDIDATE / "macro.socket.json").read_text())
+    socket = json.loads((candidate / "macro.socket.json").read_text())
     points = {p["name"]: [p["x"], p["y"]] for p in socket["pins"]}
     supplies = rec["supply_pins"]
     if set(supplies) != {"VDD", "VSS"}:

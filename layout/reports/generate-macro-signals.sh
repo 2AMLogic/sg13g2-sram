@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Mint the pin-routed candidate views and evidence for #108 at the signoff tool pin: the GDS, socket and LEF
-# under layout/sram_256x32/pin-routed/, the extraction with point-to-net probes (every macro pin square against
-# the device terminals of its net), DRC, ERC and layout/reports/macro-record-signals.json. The #107 candidate
+# Mint the pin-routed candidate views and evidence with native DRC repairs (#395) at the signoff tool pin: the GDS, socket and LEF
+# under layout/sram_256x32/pin-routed-native/, the extraction with point-to-net probes (every macro pin square against
+# the device terminals of its net), DRC, ERC and layout/reports/macro-record-signals-native.json. The #107 candidate
 # under fanout/ and the signoff stream in layout/sram_256x32/ are earlier layouts and are not touched.
 # LEF abstraction uses the installed IHP SG13G2 PDK's technology LEF.
 set -euo pipefail
@@ -10,14 +10,14 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 source scripts/klt_pin.sh
 D=layout/sram_256x32
-OUT="$D/pin-routed"
+OUT="$D/pin-routed-native"
 REPORTS=layout/reports
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 PIN="$(signoff_klt_pin)"
 K=(uv run --with "klayout-tools==$PIN" --with klayout==0.30.12 klt)
 
-mkdir "$WORK/pin-routed"
+mkdir "$WORK/pin-routed-native"
 (cd "$D" && uv run --with klayout==0.30.12 python - "$WORK" <<'PY'
 import json
 from pathlib import Path
@@ -28,8 +28,8 @@ import rails_check
 
 work = Path(sys.argv[1])
 layout, gen, top = g.build()
-g.write_gds(layout, str(work / "pin-routed/macro.gds"))
-g.write_socket(gen, top, str(work / "pin-routed/macro.socket.json"))
+g.write_gds(layout, str(work / "pin-routed-native/macro.gds"))
+g.write_socket(gen, top, str(work / "pin-routed-native/macro.socket.json"))
 
 probes = gen.fanout_probes()
 # DOUTB has terminals in only one slice. Check that every complementary
@@ -86,7 +86,7 @@ analysis = {
 PY
 )
 
-CANDIDATE="$WORK/pin-routed"
+CANDIDATE="$WORK/pin-routed-native"
 "${K[@]}" socket-check --socket "$CANDIDATE/macro.socket.json" "$CANDIDATE/macro.gds" \
   --format json > "$WORK/socket.json"
 "${K[@]}" lef-abstract "$CANDIDATE/macro.gds" --socket "$CANDIDATE/macro.socket.json" --macro-name macro \
@@ -217,7 +217,7 @@ if supply["VDD"]["clusters"] == supply["VSS"]["clusters"]:
 if open_or_short:
     sys.exit(f"FAIL: macro ports not connected or shorted: {open_or_short}")
 
-gds = work / "pin-routed/macro.gds"
+gds = work / "pin-routed-native/macro.gds"
 drc = read("drc.json")
 erc = read("erc.json")
 for report in (drc, erc):
@@ -242,14 +242,14 @@ def routing_record(reports):
     return {"cells": reports, "undrawn": undrawn}
 
 
-outline = read("pin-routed/macro.socket.json")["outline"]
+outline = read("pin-routed-native/macro.socket.json")["outline"]
 area = round(outline["x1"] * outline["y1"], 1)
-before = json.loads(Path("layout/reports/macro-record-fanout.json").read_text())["macro_size_um"]
+before = json.loads(Path("layout/reports/macro-record-signals.json").read_text())["macro_size_um"]
 devices = {"extracted": extracted["device_count"], "schematic_flattened": analysis["schematic_device_count"]}
 devices["match"] = devices["extracted"] == devices["schematic_flattened"]
 if not devices["match"]:
     sys.exit(f"FAIL: extracted device count differs from the schematic: {devices}")
-artifact = lambda name: {str(out / name): sha(work / "pin-routed" / name)}
+artifact = lambda name: {str(out / name): sha(work / "pin-routed-native" / name)}
 record = {
     "record_command": "./layout/reports/generate-macro-signals.sh",
     "gds": artifact("macro.gds"),
@@ -259,11 +259,9 @@ record = {
     "macro_size_um": {"x": outline["x1"], "y": outline["y1"]},
     "area_um2": area,
     "area_ratio_vs_shipped_macro": round(area / REFERENCE_AREA_UM2, 2),
-    "outline_change_from_fanout_candidate": {
+    "outline_change_from_pin_routed_candidate": {
         "before_um": before, "after_um": {"x": outline["x1"], "y": outline["y1"]},
         "area_growth_um2": round(area - round(before["x"] * before["y"], 1), 1),
-        "why": "the latch blocks' children are packed 5 um apart instead of 4 (LATCH_PACK_GAP), so every D / Q port "
-               "can still leave its block after the rail stubs; the pins and the routes themselves add nothing",
     },
     "pin_assignment": {
         "left_edge": "A[7:0], CEN, CLK, GWEN, WEN, VDD, VSS at the lower-left corner, as in the #107 candidate",
@@ -331,6 +329,6 @@ mkdir -p "$OUT"
 for file in macro.gds macro.socket.json macro.lef; do
   mv "$CANDIDATE/$file" "$OUT/$file"
 done
-mv "$WORK/drc.json" "$REPORTS/drc-macro-signals.json"
-mv "$WORK/erc.json" "$REPORTS/erc-macro-signals.json"
-mv "$WORK/record.json" "$REPORTS/macro-record-signals.json"
+mv "$WORK/drc.json" "$REPORTS/drc-macro-signals-native.json"
+mv "$WORK/erc.json" "$REPORTS/erc-macro-signals-native.json"
+mv "$WORK/record.json" "$REPORTS/macro-record-signals-native.json"
