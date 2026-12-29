@@ -6,7 +6,7 @@ refreshes this file. Date the snapshot with `git log -1 -- WORK_PLAN.md`.
 Only the region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-29T15:21:19Z (snapshot; compare against live labels)_
+_Generated: 2026-12-29T18:54:30Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -87,6 +87,7 @@ Issues carrying `loom:curated`.
 - **#402**: Isolate transient simulation requests in each run’s work directory *(hermit)* *(held)*
 - **#416**: Share the 2x2 bitcell tile LVS reference between verification and report minting *(hermit)*
 - **#420**: Move the duplicated _num / _err / _join_continuations / _sha256 post-processing helpers into post_common *(hermit)*
+- **#425**: Route macro and extracted-write single requests through run_klt *(hermit)*
 
 ## Epics
 
@@ -104,7 +105,7 @@ _None._
 | Held, no other bucket | 1 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 7 |
-| Architect / Hermit proposals | 5 |
+| Curated | 8 |
+| Architect / Hermit proposals | 6 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
