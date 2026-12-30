@@ -94,7 +94,25 @@ Batch only (`klt sim --backend batch --wait-for-capacity 600`, and `batch.capaci
 each request). A failed submit exits 6 and does not fall back to a local grid. Each request is
 split into jobs of 15 corners (`batch.max_units_per_job`), which run at once on a 16-worker instance
 and in two rounds on an 8-worker one, either way inside the fleet's 3600 s whole-job ceiling;
-the artifacts directory of a record keeps the shard maps, so lost shards can be finished with `klt sim <request> --backend batch --resume`.
+the record keeps the batch receipts and shard maps under `artifacts/<kind>/`.
+
+To resume a request generated under `sim/build/`, copy the interrupted record to another checkout
+of the same revision. From the repo root, set `record` to the copied record directory and `kind` to
+the interrupted bench. Regenerate the request at its original depth so its relative bench path
+matches the receipt. Add `--typical` to the request command if the original run used it.
+
+```bash
+(
+  set -eu
+  mkdir -p sim/build
+  work=$(mktemp -d sim/build/run.XXXXXXXX)
+  trap 'rm -rf "$work"' EXIT
+  request="$work/.req_${kind}.json"
+  python3 -I sim/macro/macro_post.py request "$kind" "$request" --netlist "$PWD/sim/macro/bench_${kind}.cir"
+  klt sim "$request" --backend batch --resume --wait-for-capacity 600 \
+    -o "$record/artifacts/$kind" --report-out "$record/reports/${kind}.json.gz" --format json
+)
+```
 
 ## Records
 

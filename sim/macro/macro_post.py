@@ -66,6 +66,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 from collections import Counter, defaultdict
@@ -838,9 +839,13 @@ def main() -> int:
         parser.add_argument("--netlist")
         opts = parser.parse_args(a[3:])
         req = make_request(a[1], opts.typical, opts.probe)
+        out = Path(a[2])
         if opts.netlist:
-            req["netlist"] = opts.netlist
-        Path(a[2]).write_text(json.dumps(req, indent=2) + "\n")
+            # klt includes this spelling in the receipt used by --resume.
+            bench = Path(opts.netlist)
+            req["netlist"] = (os.path.relpath(bench.resolve(), out.parent.resolve())
+                              if bench.is_absolute() else opts.netlist)
+        out.write_text(json.dumps(req, indent=2) + "\n")
     elif a[0] == "pulse" and len(a) == 4:
         print(json.dumps(cmd_pulse(a[1], a[2], a[3]), indent=1))
     elif a[0] == "check" and len(a) >= 3:

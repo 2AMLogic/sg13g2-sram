@@ -262,7 +262,9 @@ check "new_record needs a record parent" 2 "${rc}"
 # Interleave two invocations of the real array runner at the SNM submit. While
 # the typical request is in use, the fleet stub runs the grid up to that same
 # submit and fails it. Then the typical submit reads its still-live request.
-sb="$(new_sandbox "overlap")"
+# Exercise logical and physical spellings even on hosts with a physical TMPDIR.
+ln -s "$(new_sandbox "overlap")" "${TMP}/overlap-link"
+sb="${TMP}/overlap-link"
 echo "sibling request" > "${sb}/sim/array/.req_snm.json"
 typ=20000101T000001Z
 grid=20000101T000002Z
@@ -302,9 +304,9 @@ for stamp, processes in zip(sys.argv[2:], [1, 5]):
     path = Path((sb / f"{stamp}.path").read_text().strip())
     request = json.loads((sb / f"{stamp}.json").read_text())
     assert len(request["corners"]["process"]) == processes, (stamp, request["corners"])
-    assert (path.parent / request["netlist"]).resolve() == array / "bench_snm.cir"
-    assert path.is_relative_to(sb / "sim/build") and not path.parent.exists(), path
-    work_dirs.add(path.parent)
+    assert (path.parent / request["netlist"]).resolve().samefile(array / "bench_snm.cir")
+    assert path.parent.parent.samefile(sb / "sim/build") and not path.parent.exists(), path
+    work_dirs.add(path.parent.resolve())
     assert (array / "records" / stamp / "negctl/request_snm.json").is_file()
 assert len(work_dirs) == 2, work_dirs
 PY_OVERLAP
