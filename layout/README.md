@@ -709,8 +709,9 @@ Metal5 roles. There are no findings: no open supply, no VDD-VSS short (metal or 
 Both tie classes (`nwell_vdd`, `psub_vss`) are checked and none is skipped.
 
 **Coverage.** `psub_vss` is declared as the complement of NWell, because SG13G2's p bulk draws no layer, so its well
-side is asserted (`checked_by_well_assertion`; the signoff record names it). No layer in the stream is undeclared
-(`layers_in_stream_without_declaration: []`). Antenna checks are **not** run (no `--pdk`,
+side is asserted (`checked_by_well_assertion`; the signoff record names it). No deck conductor or drawn text layer
+in the stream is undeclared (`layers_in_stream_without_declaration: []`). That list does not cover every drawn
+layer: the `prBoundary` polygon on 189/4 is not declared in the supply spec. Antenna checks are **not** run (no `--pdk`,
 `--omit-antenna-tables`), so the report's overall `status` is `not_checked` and `klt erc` exits 4; item 11 grades
 `erc_status`, which is `clean`. IR drop and electromigration are outside this item.
 
@@ -727,7 +728,12 @@ klt erc --check layout/reports/erc-macro-signals.json
 python3 -I layout/reports/check_macro_erc.py layout/sram_256x32/pin-routed/macro.gds \
     layout/reports/erc-macro-signals.json layout/reports/macro-record-signals.json
 python3 -I layout/reports/lvs_macro.py check
+python3 -I scripts/test_manifest_pins.py
 ```
+
+The last command, also run by the signoff job, reads the manifest-selected reports: item 11 must reuse item 4's LVS
+citation, and the ERC's GDS hash and the LVS netlist hash must be the two sides of the extraction in
+`lvs-macro-record.json`.
 
 Then regenerate the signoff record as in [`manifests/README.md`](../manifests/README.md). The ERC negative controls
 described below run on the partly routed `macro.gds`; they and the rail reachability tests are unchanged.
