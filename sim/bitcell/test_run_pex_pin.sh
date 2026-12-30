@@ -102,7 +102,7 @@ mint() {
 
 # normalize DIR < argv-log: the sandbox and its scratch dir are unpredictable;
 # everything else in the argv must be exactly the shared helper's command.
-normalize() { sed -E "s#$1/tmp/tmp\.[A-Za-z0-9]+#<WORK>#g; s#$1#<ROOT>#g"; }
+normalize() { sed -E "s#$1/sim/build/run\.[A-Za-z0-9]{8}/#<WORK>/#g; s#$1#<ROOT>#g"; }
 
 argv_matches() { # argv_matches <sandbox> <call-file> <expected-file>
   [[ -f "$1/calls/$2" ]] && normalize "$1" < "$1/calls/$2" | diff -u "$3" - >/dev/null

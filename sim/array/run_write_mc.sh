@@ -39,16 +39,16 @@ APOST=(python3 -I "${HERE}/array_post.py")
 [[ "${CHECK}" == 0 ]] || "${REPO}/design/netlist.sh" --check column/column >/dev/null \
   || { echo "run_write_mc.sh: design/column netlist drifted from its schematic (regenerate: design/README.md)" >&2; exit 5; }
 
-new_record --scratch .req_wmc_main.json --scratch .req_wmc_repeat.json "${HERE}/records" reports negctl yield
+new_record "${HERE}/records" reports negctl yield
 
 "${APOST[@]}" weaken "${REPO}/design/column/column.spice" "${REC}/negctl/column_weakdrv.spice" write \
   || { echo "run_write_mc.sh: write-driver weakening matched nothing" >&2; exit 7; }
 "${APOST[@]}" negctl-bench "${HERE}/bench_write_mc.cir" "${REC}/negctl/bench_write_mc.cir" --replace column.spice=./column_weakdrv.spice
-"${POST[@]}" request "${HERE}/.req_wmc_main.json" --n "${N}"
-"${POST[@]}" request "${HERE}/.req_wmc_repeat.json" --n 2
+"${POST[@]}" request "${WORK}/.req_wmc_main.json" --n "${N}" --netlist "${HERE}/bench_write_mc.cir"
+"${POST[@]}" request "${WORK}/.req_wmc_repeat.json" --n 2 --netlist "${HERE}/bench_write_mc.cir"
 "${POST[@]}" request "${REC}/negctl/request.json" --n "${NC}"
 
-run_klt_set write_mc 1 "${HERE}/.req_wmc_main.json" "${REC}/negctl/request.json" "${HERE}/.req_wmc_repeat.json"
+run_klt_set write_mc 1 "${WORK}/.req_wmc_main.json" "${REC}/negctl/request.json" "${WORK}/.req_wmc_repeat.json"
 python3 -I "${SIM_DIR}/harness/common/archive_members.py" "${REC}/reports/write_mc.json" "${REC}/reports" \
   .req_wmc_main.json=main request.json=negctl .req_wmc_repeat.json=repeat
 for k in main negctl repeat; do

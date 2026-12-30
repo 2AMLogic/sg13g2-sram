@@ -25,14 +25,13 @@ sim_setup --post column_post.py
 "${REPO}/design/netlist.sh" --check bitcell/bitcell column/column >/dev/null \
   || { echo "run_column.sh: a design/ netlist drifted from its schematic (regenerate: design/README.md)" >&2; exit 5; }
 
-new_record --scratch .req_read.json --scratch .req_write.json "${HERE}/records" reports negctl
-
+new_record "${HERE}/records" reports negctl
 
 # --- nominal read and write ---------------------------------------------------
-"${POST[@]}" request read "${HERE}/.req_read.json"
-"${POST[@]}" request write "${HERE}/.req_write.json"
-run_klt "${HERE}/.req_read.json" read
-run_klt "${HERE}/.req_write.json" write
+"${POST[@]}" request read "${WORK}/.req_read.json" --netlist "${HERE}/bench_read.cir"
+"${POST[@]}" request write "${WORK}/.req_write.json" --netlist "${HERE}/bench_write.cir"
+run_klt "${WORK}/.req_read.json" read
+run_klt "${WORK}/.req_write.json" write
 
 # --- negative controls ----------------------------------------------------------
 # column.spice embeds the write driver and the benches include nothing else, so weaken the embedded copy.

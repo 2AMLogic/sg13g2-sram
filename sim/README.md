@@ -13,8 +13,9 @@ Spec values (bitcell device, supply, swing, corners) live in `spec/`, not here.
   paths are the ones here.
 - `harness/common/setup.sh`: the setup contract every `sim/*/run_*.sh` sources
   once -- `sim_setup` (paths, the PDK environment, the tool guards, `POST`),
-  `new_record` (the append-only record directory, its subdirectories and the
-  caller-declared scratch-cleanup trap) and `pdk_release_tag`.
+  `new_record` (the append-only record directory and its subdirectories), and
+  `pdk_release_tag`. Transient requests live in a private work directory under
+  `sim/build/` that the runner removes on exit.
 - `harness/common/run_klt.sh`: the batch-only `klt sim` wrappers (`run_klt` for
   one request, `run_klt_set` for a `--batch-set`) with one exit-code policy,
   one fleet-capacity flag set and the bucket redaction; sourced by `sim_setup`

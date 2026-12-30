@@ -17,12 +17,8 @@
 #      it, end to end, for a stubbed `klt sim` exit of 0, 3, 4 and 5 -- plus
 #      run_sizing.sh now REFUSING an exit 4 that produced no envelope, which
 #      is the one intentional behaviour change of issue #157.
-#   3. new_record's trap ordering: a failure part-way through a series of
-#      scratch-request writes leaves no .*.json behind in the checkout. And
-#      its scope (issue #171): the trap removes only the scratch requests the
-#      caller declared to new_record -- never a sibling run script's files
-#      sharing the same HERE directory, and nothing at all when the caller
-#      declares none.
+#   3. Each invocation owns its scratch requests. Overlapping runs read their
+#      own requests and a mid-series failure cleans up that run's work directory.
 #   4. The append-only record guard (exit 4) and the fleet-bucket redaction.
 #
 # Usage: sim/harness/common/test_setup.sh      (quiet unless something fails)
@@ -108,21 +104,18 @@ echo "i(Vd) = -1.234560e-04"
 exit 0
 STUB
 
-# Fault-injecting python3: fails the FAULT_AT'th invocation whose argv contains
-# FAULT_MATCH and passes everything else through. Used to kill a run script
-# between two scratch-request writes, which is the failure new_record's trap
-# ordering has to survive.
+# Fail the named request write only after its predecessor exists beside it.
 REAL_PYTHON3="$(command -v python3)"
 cat > "${BIN}/python3" <<STUB
 #!/usr/bin/env bash
 set -uo pipefail
-if [[ -n "\${FAULT_MATCH:-}" && "\$*" == *"\${FAULT_MATCH}"* ]]; then
-  n=\$(( \$(cat "\${FAULT_COUNT_FILE}" 2>/dev/null || echo 0) + 1 ))
-  echo "\${n}" > "\${FAULT_COUNT_FILE}"
-  if [[ "\${n}" == "\${FAULT_AT:-0}" ]]; then
-    echo "stub python3: injected failure on match \${n} (\${FAULT_MATCH})" >&2
-    exit 9
-  fi
+if [[ -n "\${FAULT_ON:-}" ]]; then
+  for arg in "\$@"; do
+    if [[ "\${arg##*/}" == "\${FAULT_ON}" ]]; then
+      [[ -s "\${arg%/*}/\${FAULT_AFTER}" ]] || exit 8
+      exit 9
+    fi
+  done
 fi
 exec "${REAL_PYTHON3}" "\$@"
 STUB
@@ -208,17 +201,17 @@ check "batch-set: exit 5 is a fleet error"                6 "$(policy 5 1 0 1 se
 
 echo "2. new_record: append-only guard and directory layout"
 
+sb="$(new_sandbox "layout")"
 # REC/WORK/STAMP are set by new_record inside this subshell on purpose: the
 # assertions below are the subshell, so the values never need to escape it.
 # shellcheck disable=SC2030,SC2031
 if (
   set -euo pipefail
-  HERE="${TMP}"   # the trap's scratch pattern is scoped to the caller's HERE
   # shellcheck source=/dev/null
-  source "${REPO}/sim/harness/common/setup.sh"
+  source "${sb}/sim/harness/common/setup.sh"
   parent="${TMP}/rec-parent"; mkdir -p "${parent}"
   new_record "${parent}" reports curves
-  [[ -d "${REC}/reports" && -d "${REC}/curves" && -d "${WORK}" ]] || exit 91
+  [[ -d "${REC}/reports" && -d "${REC}/curves" && -d "${WORK}" && "${WORK}" == "${sb}/sim/build/"* ]] || exit 91
   [[ "${REC}" == "${parent}/${STAMP}" ]] || exit 92
 ); then
   pass "new_record creates <parent>/<STAMP> with its subdirectories"
@@ -233,9 +226,8 @@ for _ in 1 2 3; do
   rc=0
   (
     set -euo pipefail
-    HERE="${TMP}"
     # shellcheck source=/dev/null
-    source "${REPO}/sim/harness/common/setup.sh"
+    source "${sb}/sim/harness/common/setup.sh"
     parent="${TMP}/rec-dup"; mkdir -p "${parent}/$(date -u +%Y%m%dT%H%M%SZ)"
     new_record "${parent}" reports
   ) >/dev/null 2>&1 || rc=$?
@@ -249,9 +241,8 @@ race="${TMP}/rec-race"
 for i in 1 2 3 4 5 6 7 8; do
   (
     set -euo pipefail
-    HERE="${TMP}"
     # shellcheck source=/dev/null
-    source "${REPO}/sim/harness/common/setup.sh"
+    source "${sb}/sim/harness/common/setup.sh"
     date() { echo 20000101T000000Z; }
     new_record "${race}" reports && : > "${TMP}/race-won.${i}"
   ) >/dev/null 2>&1 &
@@ -260,80 +251,68 @@ wait
 won=("${TMP}"/race-won.*)
 check "new_record gives a raced stamp to exactly one run" 1 "${#won[@]}"
 
-# Sibling isolation (issue #171): the EXIT trap must remove only the scratch
-# requests the caller declared, not every .*.json in the shared HERE directory.
-# .req_read.json and .typ_snm.json stand in for sibling scripts' in-flight
-# scratch (run_column.sh / run_bitcell.sh share sim/column/ exactly this way
-# one directionally); this test fails against the directory-wide ".*.json"
-# trap setup.sh had before the issue.
-sib="${TMP}/sib-here"; mkdir -p "${sib}"
-: > "${sib}/.req_read.json"   # a sibling script's scratch request, in flight
-: > "${sib}/.typ_snm.json"    # another sibling's
-: > "${sib}/.own.json"        # this caller's own, declared below
-sib_ok=0
-# WORK/REC are set by new_record inside this subshell on purpose, as above.
-# shellcheck disable=SC2030,SC2031
+rc=0
 (
-  set -euo pipefail
-  cd "${TMP}"     # a pre-fix new_record would create its record relative to cwd
-  HERE="${sib}"   # scoped to this subshell; the trap reads it when it fires
   # shellcheck source=/dev/null
-  source "${REPO}/sim/harness/common/setup.sh"
-  parent="${TMP}/rec-sib"; mkdir -p "${parent}"
-  new_record --scratch .own.json "${parent}" reports
-  [[ -d "${WORK}" && -d "${REC}/reports" ]] || exit 93
-) || sib_ok=$?
-check "new_record --scratch sets up the record normally" 0 "${sib_ok}"
-left="$(find "${sib}" -maxdepth 1 -name '.*.json' -printf '%f\n' 2>/dev/null | sort | tr '\n' ' ')"
-check "a new_record caller's exit leaves sibling scratch files alone" ".req_read.json .typ_snm.json " "${left}"
-if [[ ! -f "${sib}/.own.json" ]]; then
-  pass "the caller's own declared scratch request is removed on exit"
+  source "${sb}/sim/harness/common/setup.sh"
+  new_record
+) >/dev/null 2>&1 || rc=$?
+check "new_record needs a record parent" 2 "${rc}"
+
+# Interleave two invocations of the real array runner at the SNM submit. While
+# the typical request is in use, the fleet stub runs the grid up to that same
+# submit and fails it. Then the typical submit reads its still-live request.
+sb="$(new_sandbox "overlap")"
+echo "sibling request" > "${sb}/sim/array/.req_snm.json"
+typ=20000101T000001Z
+grid=20000101T000002Z
+rc=0
+(
+  export sb grid stamp="${typ}"
+  export PATH="${BIN}:${PATH}" PDK_ROOT="${STUB_PDK}" PDK=ihp-sg13g2
+  date() { echo "${stamp}"; }
+  klt() {
+    if [[ "$1" == sim && "$2" == */.req_snm.json ]]; then
+      echo "$2" > "${sb}/${stamp}.path"
+      if [[ "${stamp}" != "${grid}" ]]; then
+        local inner_rc=0
+        stamp="${grid}" "${sb}/sim/array/run_array.sh" || inner_rc=$?
+        echo "${inner_rc}" > "${sb}/grid.rc"
+      fi
+      cp "$2" "${sb}/${stamp}.json"
+      return 5
+    fi
+    command klt "$@"
+  }
+  export -f date klt
+  "${sb}/sim/array/run_array.sh" --typical
+) >"${TMP}/overlap.out" 2>"${TMP}/overlap.err" || rc=$?
+check "typical run reached its injected fleet failure" 6 "${rc}"
+check "grid run reached its injected fleet failure" 6 "$(cat "${sb}/grid.rc")"
+check "a request beside the benches survives both runs" "sibling request" "$(cat "${sb}/sim/array/.req_snm.json")"
+if python3 -I - "${sb}" "${typ}" "${grid}" <<'PY_OVERLAP'
+import json
+import sys
+from pathlib import Path
+
+sb = Path(sys.argv[1])
+array = sb / "sim/array"
+work_dirs = set()
+for stamp, processes in zip(sys.argv[2:], [1, 5]):
+    path = Path((sb / f"{stamp}.path").read_text().strip())
+    request = json.loads((sb / f"{stamp}.json").read_text())
+    assert len(request["corners"]["process"]) == processes, (stamp, request["corners"])
+    assert (path.parent / request["netlist"]).resolve() == array / "bench_snm.cir"
+    assert path.is_relative_to(sb / "sim/build") and not path.parent.exists(), path
+    work_dirs.add(path.parent)
+    assert (array / "records" / stamp / "negctl/request_snm.json").is_file()
+assert len(work_dirs) == 2, work_dirs
+PY_OVERLAP
+then
+  pass "overlapping runs submit their own SNM requests, clean up and keep both records"
 else
-  fail "the caller's own declared scratch request is removed on exit"
+  fail "overlapping runs submit their own SNM requests, clean up and keep both records"
 fi
-
-# Degenerate case: a caller that declares no scratch traps WORK only and
-# removes nothing from HERE.
-deg="${TMP}/deg-here"; mkdir -p "${deg}"
-: > "${deg}/.req_read.json"; : > "${deg}/.other.json"
-deg_ok=0
-# WORK/REC are set by new_record inside this subshell on purpose, as above.
-# shellcheck disable=SC2030,SC2031
-(
-  set -euo pipefail
-  HERE="${deg}"
-  # shellcheck source=/dev/null
-  source "${REPO}/sim/harness/common/setup.sh"
-  parent="${TMP}/rec-deg"; mkdir -p "${parent}"
-  new_record "${parent}" reports
-  [[ -d "${WORK}" ]] || exit 93
-) || deg_ok=$?
-check "new_record with no --scratch sets up the record normally" 0 "${deg_ok}"
-left="$(find "${deg}" -maxdepth 1 -name '.*.json' -printf '%f\n' 2>/dev/null | sort | tr '\n' ' ')"
-check "new_record with no --scratch leaves every dot-json in HERE alone" ".other.json .req_read.json " "${left}"
-
-# Usage errors: --scratch with no value must be a loud exit 2, and must not
-# silently swallow the record parent as its value.
-rc=0
-(
-  set -euo pipefail
-  cd "${TMP}"     # a pre-fix new_record would create its record relative to cwd
-  HERE="${TMP}"
-  # shellcheck source=/dev/null
-  source "${REPO}/sim/harness/common/setup.sh"
-  new_record --scratch
-) >/dev/null 2>&1 || rc=$?
-check "new_record --scratch with no value is a usage error" 2 "${rc}"
-
-rc=0
-(
-  set -euo pipefail
-  HERE="${TMP}"
-  # shellcheck source=/dev/null
-  source "${REPO}/sim/harness/common/setup.sh"
-  new_record --scratch "${TMP}/would-be-parent"
-) >/dev/null 2>&1 || rc=$?
-check "new_record --scratch does not swallow the parent argument" 2 "${rc}"
 
 echo "3. run script exit codes for each stubbed klt sim outcome"
 
@@ -505,41 +484,29 @@ if [[ -n "${word_rec}" ]]; then
   fi
 fi
 
-echo "4. new_record's trap leaves no scratch request in the checkout"
+echo "4. a mid-series failure removes the private work directory"
 
-# Kill each script between two scratch-request writes. The first write has
-# landed; the trap set by new_record -- before any write, unlike the inline
-# copies it replaces -- must still remove it.
-leak_check() { # leak_check <script> <fault-match> <fault-at> <scratch-dir>
-  local script="$1" match="$2" at="$3" dir="$4"
-  local sb; sb="$(new_sandbox "leak")"
-  local rc=0
-  # shellcheck disable=SC2031
-  (
-    cd "${sb}"
-    PATH="${BIN}:${PATH}" PDK_ROOT="${STUB_PDK}" PDK=ihp-sg13g2 \
-      FAULT_MATCH="${match}" FAULT_AT="${at}" FAULT_COUNT_FILE="${TMP}/fault.count" \
-      "${sb}/${script}" >"${TMP}/run.out" 2>"${TMP}/run.err"
-  ) || rc=$?
-  rm -f "${TMP}/fault.count"
-  local left
-  left="$(find "${sb}/${dir}" -maxdepth 1 -name '.*.json' -printf '%f\n' 2>/dev/null | sort | tr '\n' ' ')"
-  if [[ "${rc}" == 0 ]]; then
-    fail "${script}: fault injection did not stop the run"
-  elif [[ -n "${left}" ]]; then
-    fail "${script}: scratch request(s) left in the checkout: ${left}"
+leak_check() { # <runner> <completed-request> <failing-request> [runner args...]
+  local runner="$1" first="$2" second="$3" sb rc
+  shift 3
+  local label="${runner}${*:+ $*}"
+  sb="$(new_sandbox "leak")"
+  rc="$(FAULT_AFTER="${first}" FAULT_ON="${second}" run_script "${sb}" "sim/${runner}" "$@")"
+  check "${label}: injected failure after ${first} was written" 9 "${rc}"
+  if [[ -d "${sb}/sim/build" && -z "$(find "${sb}/sim/build" -mindepth 1 -print -quit)" &&
+        -z "$(find "${sb}/sim/${runner%/*}" -maxdepth 1 -name '.*.json' -print -quit)" ]]; then
+    pass "${label}: all transient requests cleaned up"
   else
-    pass "${script}: no scratch request left after a mid-series failure"
+    fail "${label}: expected an empty sim/build and no transient requests beside the benches"
   fi
 }
 
-# run_bitcell.sh writes .typ_snm.json then .typ_write.json; fail the second.
-leak_check sim/bitcell/run_bitcell.sh "typical-request" 2 sim/bitcell
-# run_column.sh writes .req_read.json then .req_write.json; fail the write one
-# (the only invocation matching "request write").
-leak_check sim/column/run_column.sh "request write" 1 sim/column
-# run_array.sh writes .req_snm/.req_write/.req_access.json in a loop.
-leak_check sim/array/run_array.sh "request write" 1 sim/array
+leak_check bitcell/run_bitcell.sh .typ_snm.json .typ_write.json
+leak_check column/run_column.sh .req_read.json .req_write.json
+leak_check array/run_array.sh .req_snm.json .req_write.json
+leak_check array/run_write_mc.sh .req_wmc_main.json .req_wmc_repeat.json
+leak_check macro/run_macro.sh .req_pulse_high.json .req_pulse_low.json
+leak_check macro/run_macro.sh .req_pulse_high.json .req_pulse_low.json --probe
 
 echo "5. run_smoke.sh (local ngspice, no klt) still runs end to end"
 

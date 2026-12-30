@@ -40,14 +40,13 @@ klt netlist "${REPO}/design/bitcell/bitcell.sch" -o "${REPO}/design/bitcell/bitc
   --block --check --rcfile "${REPO}/design/xschemrc" --pdk "${PDK}" --pdk-root "${PDK_ROOT}" >/dev/null \
   || { echo "run_bitcell.sh: bitcell.spice drifted from bitcell.sch (regenerate: design/README.md)" >&2; exit 5; }
 
-new_record --scratch .typ_snm.json --scratch .typ_write.json "${HERE}/records" reports curves negctl sweep
-
+new_record "${HERE}/records" reports curves negctl sweep
 
 # --- typical point -----------------------------------------------------------
-"${POST[@]}" typical-request "${HERE}/request_snm.json" "${HERE}/.typ_snm.json" --netlist bench_snm.cir
-"${POST[@]}" typical-request "${HERE}/request_write.json" "${HERE}/.typ_write.json" --netlist bench_write.cir
-run_klt "${HERE}/.typ_snm.json" typical_snm
-run_klt "${HERE}/.typ_write.json" typical_write
+"${POST[@]}" typical-request "${HERE}/request_snm.json" "${WORK}/.typ_snm.json" --netlist "${HERE}/bench_snm.cir"
+"${POST[@]}" typical-request "${HERE}/request_write.json" "${WORK}/.typ_write.json" --netlist "${HERE}/bench_write.cir"
+run_klt "${WORK}/.typ_snm.json" typical_snm
+run_klt "${WORK}/.typ_write.json" typical_write
 
 # --- negative control: pull-downs halved and access devices doubled (beta 0.25) ---------------------------
 "${POST[@]}" weaken "${REPO}/design/bitcell/bitcell.spice" "${REC}/negctl/bitcell_negctl.spice" snm \

@@ -9,7 +9,7 @@ Subcommands (reports are `klt sim` envelopes, plain or .json.gz):
       Write the bench's circuit body from the macro's own top-level connectivity (the DUT is
       array_post.dut_lines, the representative macro of sim/array/bench_access.cir); with --check,
       exit 1 if the committed file differs from what would be generated.
-  request <kind> <out.json> [--typical] [--probe]
+  request <kind> <out.json> [--typical] [--probe] [--netlist PATH]
       The `klt sim` request: the spec's 45-corner grid (5 process x 3 supply x 3 temperature,
       spec/sram.md), or with --typical the single point mos_tt / 1.20 V / 25 C. --probe writes a
       three-nanosecond deck-validation request (one corner, every measurement form of the kind).
@@ -63,6 +63,7 @@ dropped. Everything printed is labelled `simulated`. No pass threshold is applie
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import re
@@ -831,7 +832,15 @@ def main() -> int:
         else:
             Path(a[3]).write_text(text)
     elif a[0] == "request" and len(a) >= 3:
-        Path(a[2]).write_text(json.dumps(make_request(a[1], "--typical" in a[3:], "--probe" in a[3:]), indent=2) + "\n")
+        parser = argparse.ArgumentParser(prog="macro_post.py request")
+        parser.add_argument("--typical", action="store_true")
+        parser.add_argument("--probe", action="store_true")
+        parser.add_argument("--netlist")
+        opts = parser.parse_args(a[3:])
+        req = make_request(a[1], opts.typical, opts.probe)
+        if opts.netlist:
+            req["netlist"] = opts.netlist
+        Path(a[2]).write_text(json.dumps(req, indent=2) + "\n")
     elif a[0] == "pulse" and len(a) == 4:
         print(json.dumps(cmd_pulse(a[1], a[2], a[3]), indent=1))
     elif a[0] == "check" and len(a) >= 3:

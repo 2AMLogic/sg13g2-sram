@@ -103,23 +103,26 @@ run_group() {
   local k p rc=0
   local pids=()
   for k in "$@"; do
-    ( run_klt_wait "${REQ[$k]}" "${k}" 1 ) & pids+=("$!")
+    ( run_klt_wait "${WORK}/.req_${k}.json" "${k}" 1 ) & pids+=("$!")
   done
   for p in "${pids[@]}"; do wait "${p}" || rc=$?; done
   [[ "${rc}" -eq 0 ]] || { echo "run_macro.sh: a request of the group ($*) failed (exit ${rc})" >&2; exit 6; }
 }
 
-declare -A REQ
+if [[ "${PROBE}" == 1 ]]; then
+  new_work
+  REC="${WORK}/rec"; mkdir -p "${REC}/reports"
+  RUN=("${KINDS[@]}")
+  request_flags=(--probe)
+else
+  new_record "${HERE}/records" reports artifacts
+  request_flags=("${TYPICAL[@]}")
+fi
+for k in "${RUN[@]}"; do
+  "${POST[@]}" request "${k}" "${WORK}/.req_${k}.json" --netlist "${HERE}/bench_${k}.cir" "${request_flags[@]}"
+done
 
 if [[ "${PROBE}" == 1 ]]; then
-  WORK="$(mktemp -d)"
-  # shellcheck disable=SC2064
-  trap 'rm -rf "${WORK}"; rm -f "${HERE}"/.req_probe_*.$$.json' EXIT
-  for k in "${KINDS[@]}"; do
-    "${POST[@]}" request "${k}" "${HERE}/.req_probe_${k}.$$.json" --probe
-    REQ[$k]="${HERE}/.req_probe_${k}.$$.json"
-  done
-  REC="${WORK}/rec"; mkdir -p "${REC}/reports"
   run_group "${KINDS[@]}"
   rc=0
   for k in "${KINDS[@]}"; do
@@ -139,15 +142,6 @@ PY
   exit "${rc}"
 fi
 
-# request names carry the PID: a concurrent run in this checkout neither overwrites nor removes them
-# (they stay beside the benches because netlist includes resolve from the request's directory)
-SCRATCH=()
-for k in "${KINDS[@]}"; do SCRATCH+=(--scratch ".req_${k}.$$.json"); done
-new_record "${SCRATCH[@]}" "${HERE}/records" reports artifacts
-for k in "${RUN[@]}"; do
-  "${POST[@]}" request "${k}" "${HERE}/.req_${k}.$$.json" "${TYPICAL[@]}"
-  REQ[$k]="${HERE}/.req_${k}.$$.json"
-done
 CARRIED=()
 if [[ ${#ONLY[@]} -gt 0 || "${REPROCESS}" == 1 ]]; then
   for k in "${KINDS[@]}"; do
@@ -240,8 +234,9 @@ out = {
                "latch (32-bit banks), bit slice 0 (2 bit-line pairs x 128 cells, precharge, mux, sense amp, write driver), the other "
                "31 I/O as load only (31 dummy slices on private bit lines, 62 bitcells on the selected wordline); one rail; schematic "
                "level, no wire parasitics. Not the whole 256 x 32 array: the cells of the other 31 bit slices are not in it.",
-  "commands": {k: f"sim/macro/run_macro.sh: klt sim sim/macro/.req_{k}.json --backend batch --wait-for-capacity 600 "
-                  f"(request: python3 -I sim/macro/macro_post.py request {k} <out.json>; bench sim/macro/bench_{k}.cir; "
+  "commands": {k: f'sim/macro/run_macro.sh: klt sim "$WORK/.req_{k}.json" --backend batch --wait-for-capacity 600 '
+                  f'(request: python3 -I sim/macro/macro_post.py request {k} "$WORK/.req_{k}.json" '
+                  f'--netlist "$PWD/sim/macro/bench_{k}.cir"{" --typical" if typical else ""}; '
                   f"report reports/{k}.json.gz)" for k in kinds},
   "engine": dict(engine, instance_types=sorted(x for x in instances if x), batch_job_ids=jobs, corner_runtime=runtimes),
   "minimum_clock_pulse": {
