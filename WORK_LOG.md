@@ -9,8 +9,21 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-30
+
+- **PR #430**: fix: isolate simulation requests in per-run work directories
+- **PR #429**: Cite macro supply ERC and LVS as T1 item 11 evidence (#31)
+- **PR #422**: layout: full-macro LVS match for the pin-routed SRAM, T1 item 4 (#30)
+- **PR #427**: data(sim/bitcell): complete the write-margin cost pilot record (#230)
+- **Issue #402** (closed): Isolate transient simulation requests in each run’s work directory
+- **Issue #31** (closed): T1 item 11 (power delivery): klt erc supply spec for the macro rails
+- **Issue #88** (closed): Macro layout: route periphery, array-to-column-path and pins so the macro is extractable
+- **Issue #230** (closed): T1 item 6, pilot: size the write-margin Monte Carlo cost at small n and move the level search onto klt's built-in bisection (feeds the #68 budget decision)
+- **Issue #30** (closed): T1 item 4 (LVS clean): klt lvs of the full macro vs the item-1 netlist
+
 ### 2026-12-29
 
+- **PR #424**: Repair pin-routed SRAM geometry for both native DRC decks
 - **PR #426**: chore(loom): resync installed Loom to v0.20.203
 - **PR #421**: data(sim/bitcell): partial write-margin cost pilot and launcher fixes (part of #230)
 - **PR #403**: layout: connect macro pins, signals record, verify and README (#108)
@@ -338,27 +351,4 @@ triage agent. Newest first.
 
 - **PR #121**: feat: route the decoder nets on main's router, one HIER_ROUTED for eight cells
 - **Issue #119** (closed): Rebase decoder-net routing (PR #116) onto main's leaf-cell router
-
-### 2026-10-30
-
-- **PR #115**: feat: route latch and control nets between leaf cells
-- **Issue #106** (closed): layout: route latch and control block internals
-- **PR #112**: feat: net-aware Metal2/Metal3 router and leaf-cell signal nets with flat-net resolution
-- **Issue #104** (closed): layout: signal router core, flat-net resolution and leaf-cell nets
-- **PR #110**: chore: remove generate-macro.sh, which always refuses to run
-- **Issue #100** (closed): Remove layout/reports/generate-macro.sh: always refuses to run
-- **PR #99**: feat: wire periphery ties and bitcell risers to VDD/VSS rails
-- **Issue #92** (closed): layout: macro supply rails and tie-to-rail connection
-- **PR #91**: fix: clear macro NWell spacing and add full-array DRC evidence for item 3
-- **Issue #29** (closed): T1 item 3 (DRC clean): klt drc on the full macro with coverage disclosed
-- **PR #97**: feat: route macro wordlines and bit lines between array and periphery
-- **Issue #94** (closed): layout: macro array-to-column-path and wordline routing
-- **PR #96**: feat: add per-device body ties to the macro periphery
-- **Issue #93** (closed): layout: macro supply rails and tie-to-rail connection
-- **PR #83**: docs: verify SRAM comp row against primary Liberty/LEF/datasheet
-- **Issue #76** (closed): spec: verify comp data against primary Liberty/LEF
-- **PR #87**: feat: add SG13G2 macro layout generator, GDS, LEF and item 2 attestation
-- **Issue #28** (closed): T1 item 2 (layout): 256x32 macro layout generator, GDS and LEF
-- **PR #86**: feat: add SG13G2 6T bitcell generator with 2x2 tile and DRC/LVS evidence
-- **Issue #27** (closed): T1 item 2 (layout): generated 6T bitcell layout with cell-level DRC/LVS pre-check
 
