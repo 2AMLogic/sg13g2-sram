@@ -34,9 +34,7 @@ TYPICAL=()
 "${POST[@]}" gen-access "${REPO}/design/macro/macro.spice" "${HERE}/bench_access.cir" --check \
   || { echo "run_array.sh: bench_access.cir is stale (regenerate: array_post.py gen-access)" >&2; exit 5; }
 
-new_record --scratch .req_snm.json --scratch .req_write.json --scratch .req_access.json \
-  "${HERE}/records" reports curves negctl
-
+new_record "${HERE}/records" reports curves negctl
 
 # --- negative controls (mos_tt, 1.20 V, 25 C, a grid corner) --------------------------------------------------------
 COL="${REPO}/design/column/column.spice"
@@ -57,8 +55,8 @@ done
 
 # --- the grid ---------------------------------------------------------------------------------
 for b in snm write access; do
-  "${POST[@]}" request "${b}" "${HERE}/.req_${b}.json" "${TYPICAL[@]}"
-  run_klt "${HERE}/.req_${b}.json" "${b}" 1
+  "${POST[@]}" request "${b}" "${WORK}/.req_${b}.json" --netlist "${HERE}/bench_${b}.cir" "${TYPICAL[@]}"
+  run_klt "${WORK}/.req_${b}.json" "${b}" 1
 done
 
 # --- post-process and record --------------------------------------------------------------------

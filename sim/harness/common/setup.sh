@@ -58,37 +58,19 @@ sim_setup() {
   return 0
 }
 
-# new_record [--scratch <basename>] ... <parent-dir> [subdir ...]
-#
-#   --scratch <basename>  a scratch request file, relative to HERE, that this
-#                         caller will write and the EXIT trap should remove.
-#                         Repeatable; declare exactly the files this script
-#                         writes -- a sibling run script sharing the directory
-#                         is never in reach, and a caller that declares none
-#                         traps WORK only.
-#   <parent-dir>  the append-only parent to add a record to (records/, sizing/).
-#   [subdir ...]  directories to create inside the new record.
-#
-# Sets STAMP (UTC), REC=<parent-dir>/<STAMP> and WORK (a scratch mktemp dir),
-# and installs the EXIT trap that removes WORK together with the caller's
-# declared scratch requests. Exits 2 on a malformed argument list and 4 if the
-# record already exists: records are append-only evidence and are never
-# overwritten.
-#
-# The trap is installed BEFORE the caller writes any scratch request, so a
-# failure part-way through a series of writes cannot leave a .json behind in
-# the checkout. run_array.sh had this ordering; the copies in run_bitcell.sh
-# and run_column.sh trapped WORK first and widened the trap only after their
-# scratch writes, so a failure between two writes leaked the first one.
+# Keep transient requests inside the checkout so klt can record repo-relative
+# netlist provenance. Each invocation owns its directory and its EXIT cleanup.
+new_work() {
+  mkdir -p "${SIM_DIR}/build" || return 1
+  WORK="$(mktemp -d "${SIM_DIR}/build/run.XXXXXXXX")" || return 1
+  trap 'rm -rf "${WORK}"' EXIT
+}
+
+# new_record <parent-dir> [subdir ...]
+# Reserve REC=<parent-dir>/<UTC STAMP> and create its subdirectories, then set
+# up WORK before the caller writes any requests. Exit 4 on a record collision.
 new_record() {
-  local scratch=() parent d b t
-  while [[ "${1:-}" == --scratch ]]; do
-    if [[ $# -lt 2 ]]; then
-      echo "${0##*/}: new_record: --scratch needs a basename" >&2
-      exit 2
-    fi
-    scratch+=("$2"); shift 2
-  done
+  local parent d
   if [[ $# -lt 1 ]]; then
     echo "${0##*/}: new_record: no record parent given" >&2
     exit 2
@@ -106,20 +88,7 @@ new_record() {
   for d in "$@"; do
     mkdir -p "${REC}/${d}"
   done
-  WORK="$(mktemp -d)"
-  # The removal list names only the basenames the caller declared, so the trap
-  # can never reach a sibling run script's files in the shared HERE directory.
-  # HERE and WORK are expanded when the trap runs, not now, matching the inline
-  # traps this replaces; a declared name that matches nothing is silent by -f.
-  # The trap string is built unexpanded on purpose (SC2016 here, SC2064 below).
-  # shellcheck disable=SC2016
-  local t='rm -rf "${WORK}"'
-  for b in "${scratch[@]}"; do
-    t+=" \"\${HERE}/${b}\""
-  done
-  # shellcheck disable=SC2064
-  trap "${t}" EXIT
-  return 0
+  new_work
 }
 
 # pdk_release_tag: the pinned PDK release tag from sim/pdk.json, on stdout.

@@ -65,6 +65,9 @@ jobs:
           PIN="$(signoff_klt_pin)"
           pip install "klayout-tools==${PIN}"
 
+      - name: Resume a macro job from another checkout
+        run: python3 -I sim/macro/test_resume.py
+
       - name: Item 1 attestation has not drifted
         run: klt signoff --attest 1 --inventory attest/item1.json --check attest/item1.envelope.json
 
