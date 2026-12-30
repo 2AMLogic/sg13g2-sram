@@ -18,15 +18,17 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${HERE}/../harness/common/setup.sh"
 sim_setup --no-klt
 # ngspice runs from WORK below, so a relative PDK_ROOT must be resolved first.
-PDK_ROOT="$(cd "${PDK_ROOT}" && pwd)"
-MODELS="${PDK_ROOT}/${PDK}/libs.tech/ngspice/models"
-OSDI_DIR="${PDK_ROOT}/${PDK}/libs.tech/ngspice/osdi"
+PDK_ROOT="$(CDPATH='' cd -P -- "${PDK_ROOT}" && pwd -P)"
+ngspice_subdir="${PDK}/libs.tech/ngspice"
 for m in psp103 psp103_nqs r3_cmc mosvar; do
-  [[ -f "${OSDI_DIR}/${m}.osdi" ]] || { echo "run_smoke.sh: ${m}.osdi missing; run build-osdi.sh" >&2; exit 3; }
+  [[ -f "${PDK_ROOT}/${ngspice_subdir}/osdi/${m}.osdi" ]] || { echo "run_smoke.sh: ${m}.osdi missing; run build-osdi.sh" >&2; exit 3; }
 done
 command -v ngspice >/dev/null || { echo "run_smoke.sh: ngspice not on PATH" >&2; exit 3; }
 
 new_record "${HERE}/records" netlists logs
+# Keep host path characters out of ngspice's command parser.
+ln -s "${PDK_ROOT}" "${WORK}/pdk"
+archive_ngspice_dir="\${PDK_ROOT}/${ngspice_subdir}"
 
 # name | corner lib | W | L | polarity sign | Vds | Vgs max
 DEVICES=(
@@ -41,19 +43,19 @@ for d in "${DEVICES[@]}"; do
   IFS='|' read -r name lib w l sgn vds vgmax <<<"${d}"
   vd=$(python3 -I -c "print(${sgn}*${vds})"); vg=$(python3 -I -c "print(${sgn}*${vgmax}/2)")
   vgend=$(python3 -I -c "print(${sgn}*${vgmax})"); step=$(python3 -I -c "print(${sgn}*${vgmax}/${STEP_DIV})")
-  deck="${WORK}/${name}.cir"
+  deck="${REC}/netlists/${name}.cir"
   cat > "${deck}" <<DECK
 * ${name} smoke: DC op + Id-Vgs, mos_tt, 27 C. Toolchain check only, not a spec bias.
-.lib "${MODELS}/${lib}" mos_tt
+.lib "${archive_ngspice_dir}/models/${lib}" mos_tt
 .temp 27
 Vd d 0 dc ${vd}
 Vg g 0 dc ${vg}
 XM d g 0 0 ${name} w=${w} l=${l} ng=1 m=1
 .control
-pre_osdi ${OSDI_DIR}/psp103.osdi
-pre_osdi ${OSDI_DIR}/psp103_nqs.osdi
-pre_osdi ${OSDI_DIR}/r3_cmc.osdi
-pre_osdi ${OSDI_DIR}/mosvar.osdi
+pre_osdi '${archive_ngspice_dir}/osdi/psp103.osdi'
+pre_osdi '${archive_ngspice_dir}/osdi/psp103_nqs.osdi'
+pre_osdi '${archive_ngspice_dir}/osdi/r3_cmc.osdi'
+pre_osdi '${archive_ngspice_dir}/osdi/mosvar.osdi'
 op
 print i(Vd)
 dc Vg 0 ${vgend} ${step}
@@ -61,16 +63,22 @@ wrdata ${name}.sweep.txt i(Vd)
 .endc
 .end
 DECK
-  # Committed deck: host-specific PDK_ROOT replaced by a literal placeholder.
-  sed "s|${PDK_ROOT}|\${PDK_ROOT}|g" "${deck}" > "${REC}/netlists/${name}.cir"
-  set +e
-  # wrdata splits its filename at spaces, so run from WORK and keep the
-  # checkout path out of the deck.
-  (cd "${WORK}" && ngspice -b "${name}.cir") > "${REC}/logs/${name}.log" 2>&1
-  echo "$?" > "${WORK}/${name}.rc"
-  set -e
+  # Only the live deck uses the private link. The saved deck can be replayed
+  # by substituting a new PDK_ROOT, including one with spaces.
+  sed 's|${PDK_ROOT}|./pdk|g' "${deck}" > "${WORK}/${name}.cir"
+  # Record ngspice's status even on non-convergence. Redact the literal PDK
+  # path as the log is written, preserving the rest of the simulator output.
+  {
+    rc=0
+    (cd "${WORK}" && ngspice -b "${name}.cir") || rc=$?
+    echo "${rc}" > "${WORK}/${name}.rc"
+  } 2>&1 | python3 -I -c '
+import os, sys
+root = os.fsencode(os.environ["PDK_ROOT"])
+for line in sys.stdin.buffer:
+    sys.stdout.buffer.write(line.replace(root, b"${PDK_ROOT}"))
+' > "${REC}/logs/${name}.log"
   cp "${WORK}/${name}.sweep.txt" "${REC}/logs/${name}.sweep.txt" 2>/dev/null || true
-  sed -i "s|${PDK_ROOT}|\${PDK_ROOT}|g" "${REC}/logs/${name}.log"
 done
 
 OV="$(bash "${SIM_DIR}/harness/common/tools/build-osdi.sh" --print-pins | sed -n 's/^ *"openvaf_tag": *"\([^"]*\)".*/\1/p' | head -1)"

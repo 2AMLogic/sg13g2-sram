@@ -87,21 +87,35 @@ esac
 STUB
 
 cat > "${BIN}/ngspice" <<'STUB'
-#!/usr/bin/env bash
-# Stub ngspice: converges. Reads the deck's `wrdata <path> i(Vd)` line and
-# writes a monotonic Id-Vgs sweep there, then prints an operating point.
-set -uo pipefail
-if [[ "${1:-}" == "--version" ]]; then echo "ngspice-46 stub"; exit 0; fi
-deck="${2:-}"
-sweep="$(sed -n 's/^wrdata \([^ ]*\) .*/\1/p' "${deck}" | head -1)"
-if [[ -n "${sweep}" ]]; then
-  : > "${sweep}"
-  for i in $(seq 0 33); do
-    python3 -I -c "print(${i}/33.0, 1e-12 + ${i}*3e-5)" >> "${sweep}"
-  done
-fi
-echo "i(Vd) = -1.234560e-04"
-exit 0
+#!/usr/bin/env python3
+import shlex
+import sys
+from pathlib import Path
+
+if sys.argv[1:] == ["--version"]:
+    print("ngspice-46 stub")
+    sys.exit(0)
+
+models = []
+for line in Path(sys.argv[2]).read_text().splitlines():
+    if line.startswith("pre_osdi "):
+        # ngspice accepts single quotes here and retains double quotes literally.
+        words = shlex.shlex(line, posix=True)
+        words.whitespace_split = True
+        words.quotes = "'"
+        _, model = words
+        assert Path(model).is_file(), model
+        models.append(Path(model).name)
+    elif line.startswith(".lib "):
+        _, library, _ = shlex.split(line)
+        assert Path(library).is_file(), library
+        print(f"Loading {Path(library).resolve()}")
+    elif line.startswith("wrdata "):
+        _, sweep, _ = line.split()
+
+assert sorted(models) == ["mosvar.osdi", "psp103.osdi", "psp103_nqs.osdi", "r3_cmc.osdi"]
+Path(sweep).write_text("".join(f"{i / 33.0} {1e-12 + i * 3e-5}\n" for i in range(34)))
+print("i(Vd) = -1.234560e-04")
 STUB
 
 # Fail the named request write only after its predecessor exists beside it.
@@ -512,21 +526,32 @@ leak_check macro/run_macro.sh .req_pulse_high.json .req_pulse_low.json --probe
 
 echo "5. run_smoke.sh (local ngspice, no klt) still runs end to end"
 
-sb="$(new_sandbox "smoke")"
-rc=0
-# shellcheck disable=SC2031
-(
-  cd "${sb}"
-  PATH="${BIN}:${PATH}" PDK_ROOT="${STUB_PDK}" PDK=ihp-sg13g2 \
-    "${sb}/sim/pdk-smoke/run_smoke.sh" >"${TMP}/smoke.out" 2>"${TMP}/smoke.err"
-) || rc=$?
-check "run_smoke.sh exits 0 against a converging stub ngspice" 0 "${rc}"
+sb="$(new_sandbox "engineer's checkout | smoke")"
+cp -R "${STUB_PDK}" "${sb}/local-pdk"
+rc="$(STUB_PDK=local-pdk run_script "${sb}" sim/pdk-smoke/run_smoke.sh)"
+check "run_smoke.sh loads the checkout-relative PDK from a path containing spaces" 0 "${rc}"
 rec="$(find "${sb}/sim/pdk-smoke/records" -mindepth 1 -maxdepth 1 -type d | head -1)"
 if [[ -n "${rec}" && -f "${rec}/record.json" && -d "${rec}/netlists" && -d "${rec}/logs" ]]; then
   pass "run_smoke.sh writes records/<STAMP>/ with netlists/, logs/ and record.json"
 else
   fail "run_smoke.sh writes records/<STAMP>/ with netlists/, logs/ and record.json"
 fi
+check "all four logs redact the local PDK path" 4 \
+  "$(grep -lF 'Loading ${PDK_ROOT}/' "${rec}"/logs/*.log | wc -l)"
+# Relocate the PDK and replay the archived decks after the runner cleaned up WORK.
+replay="${TMP}/smoke-replay"
+mkdir "${replay}"
+mv "${sb}/local-pdk" "${replay}/relocated pdk"
+decks=("${rec}"/netlists/*.cir)
+check "four smoke decks are archived" 4 "${#decks[@]}"
+for deck in "${decks[@]}"; do
+  sed 's|${PDK_ROOT}|./relocated pdk|g' "${deck}" > "${replay}/replay.cir"
+  if (cd "${replay}" && "${BIN}/ngspice" -b replay.cir >/dev/null); then
+    pass "archived ${deck##*/} resolves the relocated PDK"
+  else
+    fail "archived ${deck##*/} resolves the relocated PDK"
+  fi
+done
 # run_smoke.sh never needs klt: prove it by running with klt off PATH entirely.
 rc=0
 sb="$(new_sandbox "smoke-noklt")"
