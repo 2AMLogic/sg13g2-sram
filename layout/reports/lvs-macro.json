@@ -123275,11 +123275,11 @@
   ],
   "timing": {
     "stages": {
-      "reference_preparation": 0.255,
-      "netlist_preparation": 0.045,
-      "compare": 2.958
+      "reference_preparation": 0.161,
+      "netlist_preparation": 0.021,
+      "compare": 2.095
     },
-    "total_seconds": 6.737,
-    "unattributed_seconds": 3.478
+    "total_seconds": 3.045,
+    "unattributed_seconds": 0.768
   }
 }

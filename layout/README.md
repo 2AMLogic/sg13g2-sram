@@ -484,7 +484,10 @@ reference flattening.
 **Tool versions, and what that changes.** The signoff pin (0.9.2) has neither `layout.abstract_cell_pins` nor
 `options.derive_net_anchors`, so the macro extraction and compare use klayout-tools 0.10.14 (KLayout 0.30.14), whose
 released `sg13g2` deck (`sha256:789879d4...`) differs from the pin's (`sha256:cf6dfead...`). The bitcell report and
-the census's flat extraction stay on 0.9.2 and its deck, and 0.9.2 runs `lvs --check` and `signoff` on the result.
+the census's flat extraction stay on 0.9.2 and its deck, and 0.9.2 runs `signoff` on the result.
+The pinned `lvs --check` is not run: it reports `drifted` (exit 3) on both reports, which record no input paths
+for it to re-hash, and the macro report also differs from the pin in tool version. The generator ends with
+0.10.14's `lvs --check --rerun` on the macro report.
 
 **Binding the GDS to signoff.** The macro report compares the saved netlist
 (`macro-lvs-extracted.spice`) because the in-memory comparison reached no verdict. The report and manifest

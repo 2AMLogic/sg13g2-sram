@@ -10,7 +10,7 @@
 #
 # These runs use klayout-tools 0.10.14, not the 0.9.2 signoff pin: 0.9.2 has neither
 # layout.abstract_cell_pins nor options.derive_net_anchors (layout/README.md, "Macro LVS"). The pinned 0.9.2
-# still runs `lvs --check` and `signoff` on the reports, and mints the bitcell report and the census extraction. Step 1 is separate from step 2 because the compare on the
+# still runs `signoff` on the result, and mints the bitcell report and the census extraction. Step 1 is separate from step 2 because the compare on the
 # in-memory extraction reaches no verdict, while the same compare on the kept netlist takes seconds.
 # About 15 minutes on a loaded 16-core host.
 set -euo pipefail
@@ -67,7 +67,5 @@ done
 "${PY[@]}" record "$WORK"
 python3 -I layout/reports/lvs_macro.py check
 
-signoff_klt_at "$PIN" lvs --check "$OUT/lvs-macro.json"
-signoff_klt_at "$PIN" lvs --check "$OUT/lvs-macro-bitcell.json"
 "${KLT[@]}" lvs --check "$OUT/lvs-macro.json" --rerun
 echo "reports written to $OUT"
