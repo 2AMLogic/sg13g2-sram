@@ -18,10 +18,10 @@ write driver, access time and write completion — with records under
 (`sim/column/records/`); the testbenches are T1 item 9, attested by
 [`attest/item9.envelope.json`](attest/item9.envelope.json). The archived
 `pin-routed/macro.gds` is LVS `match` against the schematic (T1 item 4,
-[`layout/README.md`](layout/README.md) "Macro LVS"). It is **not** finished:
+[`layout/README.md`](layout/README.md) "Macro LVS"), and passes structural
+power delivery (T1 item 11, "Power delivery" there). It is **not** finished:
 the layout, LEF and DRC signoff items still cite the earlier, partly routed
-stream (see "What this macro is not" before citing it), power delivery signoff
-(T1 item 11) is open, and none of the simulation above is Monte Carlo (T1
+stream (see "What this macro is not" before citing it), and none of the simulation above is Monte Carlo (T1
 item 6) or post-layout (T1 item 7) evidence, and there is no aggregated
 characterization report yet (T1 item 8): every corner result cited here is
 schematic-level, measured against a spec that is proposed, not ratified

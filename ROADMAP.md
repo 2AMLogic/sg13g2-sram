@@ -16,8 +16,8 @@ evidence of record is the signoff record, `layout/reports/`, `sim/*/records/` an
 
 ## Where it stands
 
-`manifests/sg13g2-sram.signoff.json` is the verdict of record: **6 of 11 T1 items
-met, `tier: null`** (item 4 added by #30).
+`manifests/sg13g2-sram.signoff.json` is the verdict of record: **7 of 11 T1 items
+met, `tier: null`** (item 4 added by #30, item 11 by #31).
 
 | T1 item | Grade | Evidence or gap |
 |---|---|---|
@@ -31,7 +31,7 @@ met, `tier: null`** (item 4 added by #30).
 | 8 Characterization report | unmet | table exists ([`sim/characterization/`](sim/characterization/README.md), #361) with its gaps listed; needs items 5 to 7 |
 | 9 Testbenches shipped | met | `attest/item9.envelope.json`, cold start `sim/run_all.sh` |
 | 10 Repo hygiene | met | `attest/item10.envelope.json` |
-| 11 Power delivery | unmet | as-built ERC reports detached VDD/VSS pins (#229). Item 11 needs clean ERC after the pin connections (#108) and supply pairing from item 4 (#30). |
+| 11 Power delivery | met | clean `klt erc` (`layout/reports/erc-macro-signals.json`) with both supplies paired in the item 4 LVS, on the pin-routed candidate (#31); structural only, no IR drop or EM |
 
 **Layout**, per `layout/reports/macro-record-supply-terminals.json`: array
 interface, body ties, supply rails, every leaf-cell and in-block signal net
@@ -101,10 +101,6 @@ In dependency order after #107:
   record lists expected vs connected nets. Closes #95 and #88.
 - **Layout pins for per-bit `WEN[31:0]`**: after PR #130; the generator and LEF
   draw one `WEN` pin today. Needs an issue, or #108 rescoped.
-- **Power delivery, T1 item 11** (#31). Connect the detached VDD and VSS pins
-  to their rails in #108, then pair both supplies in the macro LVS report
-  (#30). Rerun `klt erc` on that same layout and cite the clean report
-  alongside the LVS pairing.
 - **Macro post-layout re-run, T1 item 7**: the spec benches on the extracted
   macro netlist, recorded beside the schematic results
   (`sim/bitcell/records/20261120T230551Z/record.json`, `not_established`).

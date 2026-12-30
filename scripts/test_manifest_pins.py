@@ -11,7 +11,13 @@ REPO = Path(__file__).resolve().parent.parent
 
 manifest = json.loads((REPO / "manifests/sg13g2-sram.json").read_text())
 stale = []
-for item, cited in manifest["evidence"].items():
+# Item 11 is compound: its entry is a list of citations.
+citations = [
+    (item, cited)
+    for item, entry in manifest["evidence"].items()
+    for cited in (entry if isinstance(entry, list) else [entry])
+]
+for item, cited in citations:
     if not cited["file"].startswith("attest/"):
         continue
     envelope = json.loads((REPO / cited["file"]).read_text())
