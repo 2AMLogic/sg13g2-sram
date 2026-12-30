@@ -537,6 +537,20 @@ cp "${BIN}/ngspice" "${BIN}/python3" "${NOKLT}/"
 ) || rc=$?
 check "run_smoke.sh runs with no klt on PATH (sim_setup --no-klt)" 0 "${rc}"
 
+# wrdata splits its filename at spaces (the stub does too), so a checkout path
+# with a space must not reach the deck. The PDK path stays space-free.
+sb="$(new_sandbox "smoke space")"
+got="$(run_script "${sb}" sim/pdk-smoke/run_smoke.sh)"
+check "run_smoke.sh exits 0 from a checkout path with a space" 0 "${got}"
+rec="$(find "${sb}/sim/pdk-smoke/records" -mindepth 1 -maxdepth 1 -type d | head -1)"
+check "every sweep is archived from a checkout path with a space" 4 \
+  "$(find "${rec}/logs" -name '*.sweep.txt' -size +0 | wc -l)"
+if grep -qF "${sb}" "${rec}"/netlists/*.cir; then
+  fail "run_smoke.sh keeps the checkout path out of the archived decks"
+else
+  pass "run_smoke.sh keeps the checkout path out of the archived decks"
+fi
+
 echo "6. sim_setup guards"
 
 sb="$(new_sandbox "guards")"

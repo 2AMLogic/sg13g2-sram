@@ -17,6 +17,8 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=/dev/null
 source "${HERE}/../harness/common/setup.sh"
 sim_setup --no-klt
+# ngspice runs from WORK below, so a relative PDK_ROOT must be resolved first.
+PDK_ROOT="$(cd "${PDK_ROOT}" && pwd)"
 MODELS="${PDK_ROOT}/${PDK}/libs.tech/ngspice/models"
 OSDI_DIR="${PDK_ROOT}/${PDK}/libs.tech/ngspice/osdi"
 for m in psp103 psp103_nqs r3_cmc mosvar; do
@@ -55,14 +57,16 @@ pre_osdi ${OSDI_DIR}/mosvar.osdi
 op
 print i(Vd)
 dc Vg 0 ${vgend} ${step}
-wrdata ${WORK}/${name}.sweep.txt i(Vd)
+wrdata ${name}.sweep.txt i(Vd)
 .endc
 .end
 DECK
   # Committed deck: host-specific PDK_ROOT replaced by a literal placeholder.
   sed "s|${PDK_ROOT}|\${PDK_ROOT}|g" "${deck}" > "${REC}/netlists/${name}.cir"
   set +e
-  ngspice -b "${deck}" > "${REC}/logs/${name}.log" 2>&1
+  # wrdata splits its filename at spaces, so run from WORK and keep the
+  # checkout path out of the deck.
+  (cd "${WORK}" && ngspice -b "${name}.cir") > "${REC}/logs/${name}.log" 2>&1
   echo "$?" > "${WORK}/${name}.rc"
   set -e
   cp "${WORK}/${name}.sweep.txt" "${REC}/logs/${name}.sweep.txt" 2>/dev/null || true
