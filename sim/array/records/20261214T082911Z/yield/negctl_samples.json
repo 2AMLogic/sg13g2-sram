@@ -1,0 +1,109 @@
+{
+  "provenance": {
+    "corner_matrix": [
+      "mos_tt_mismatch/1.200V/25C"
+    ],
+    "seed": 20261029,
+    "draws_per_population": 16
+  },
+  "measurements": [
+    {
+      "name": "write_margin_certain_v",
+      "unit": "V",
+      "samples": [
+        -0.080227,
+        -0.084471,
+        -0.022582,
+        -0.083209,
+        -0.050328,
+        -0.128756,
+        -0.067223,
+        -0.028597,
+        -0.05216,
+        -0.101876,
+        -0.072187,
+        -0.112799,
+        -0.054187,
+        -0.115433,
+        -0.035475,
+        -0.076069
+      ],
+      "failed_unmeasurable": 0,
+      "limits": {
+        "min": 0.025,
+        "exclusive_min": false
+      },
+      "spec_row": "write_margin_v",
+      "source_corners": [
+        "mos_tt_mismatch/1.200V/25C"
+      ],
+      "sample_corners": [
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C"
+      ]
+    },
+    {
+      "name": "write_margin_possible_v",
+      "unit": "V",
+      "samples": [
+        -0.055227,
+        -0.059471,
+        0.002418,
+        -0.058209,
+        -0.025328,
+        -0.103756,
+        -0.042223,
+        -0.003597,
+        -0.02716,
+        -0.076876,
+        -0.047187,
+        -0.087799,
+        -0.029187,
+        -0.090433,
+        -0.010475,
+        -0.051069
+      ],
+      "failed_unmeasurable": 0,
+      "limits": {
+        "min": 0.025,
+        "exclusive_min": false
+      },
+      "spec_row": "write_margin_v",
+      "source_corners": [
+        "mos_tt_mismatch/1.200V/25C"
+      ],
+      "sample_corners": [
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "provenance": {
+    "corner_matrix": [
+      "mos_tt_mismatch/1.200V/25C"
+    ],
+    "seed": 20261029,
+    "draws_per_population": 2
+  },
+  "measurements": [
+    {
+      "name": "write_margin_certain_v",
+      "unit": "V",
+      "samples": [
+        0.37478,
+        0.399803
+      ],
+      "failed_unmeasurable": 0,
+      "limits": {
+        "min": 0.025,
+        "exclusive_min": false
+      },
+      "spec_row": "write_margin_v",
+      "source_corners": [
+        "mos_tt_mismatch/1.200V/25C"
+      ],
+      "sample_corners": [
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C"
+      ]
+    },
+    {
+      "name": "write_margin_possible_v",
+      "unit": "V",
+      "samples": [
+        0.39978,
+        0.424803
+      ],
+      "failed_unmeasurable": 0,
+      "limits": {
+        "min": 0.025,
+        "exclusive_min": false
+      },
+      "spec_row": "write_margin_v",
+      "source_corners": [
+        "mos_tt_mismatch/1.200V/25C"
+      ],
+      "sample_corners": [
+        "mos_tt_mismatch/1.200V/25C",
+        "mos_tt_mismatch/1.200V/25C"
+      ]
+    }
+  ]
+}

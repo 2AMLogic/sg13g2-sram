@@ -17,14 +17,14 @@
         "role": "testbench",
         "path": "sim/README.md",
         "passed": true,
-        "content_hash": "sha256:c4d54059587285a96bda7815d6a34e7f94bad7d160b7606c217a8b1c9d765147"
+        "content_hash": "sha256:e8766208ff87dcc3accb6ef5d5bfbe5a144f5471d92b2d6edab2675ecdfbcd0e"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/array/README.md",
         "passed": true,
-        "content_hash": "sha256:68b6b222dc4c911eabee0dd82cf241d8a8b12cbf8d37cbda3ac1c537b7e1a642"
+        "content_hash": "sha256:0d7ce3748b4babcd922b3f62219e3596cb54092486d9ac2f407f522123af857a"
       },
       {
         "check": "present",
@@ -192,7 +192,7 @@
         "role": "testbench",
         "path": "sim/harness/common/test_setup.sh",
         "passed": true,
-        "content_hash": "sha256:5308c113885ab3e33bd091c298f9739c7e36f499c804f17df6cb868470bab196"
+        "content_hash": "sha256:e880526ab2e9ed02bef78c98ad9faeda2fd8dbf1c929eea69917537089903e15"
       },
       {
         "check": "present",

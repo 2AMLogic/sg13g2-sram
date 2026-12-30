@@ -33,9 +33,9 @@ REPO="$(cd "${HERE}/../../.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "${TMP}"' EXIT
 
-FAILED=0
+failures=()
 pass() { printf '  ok   %s\n' "$1"; }
-fail() { printf '  FAIL %s\n' "$1" >&2; FAILED=1; }
+fail() { failures+=("$1"); }
 check() { # check <description> <expected> <actual>
   if [[ "$2" == "$3" ]]; then pass "$1"; else fail "$1 (expected '$2', got '$3')"; fi
 }
@@ -143,12 +143,27 @@ new_sandbox() {
   rm -rf "${sb}"; mkdir -p "${sb}"
   # --cached --others: an uncommitted new helper under sim/harness/common/ must
   # be part of the sandbox too, or this test silently exercises nothing.
-  git -C "${REPO}" ls-files --cached --others --exclude-standard sim design \
+  # An active sibling campaign owns its hidden request files. Copying them
+  # would make leak_check attribute those requests to the script under test.
+  git -C "${REPO}" ls-files --cached --others --exclude-standard sim design ':(exclude,glob)sim/*/.*.json' \
     | grep -vE '^sim/[^/]+/(records|sizing)/' \
     | tar -C "${REPO}" -cf - -T - \
     | tar -C "${sb}" -xf -
   printf '%s' "${sb}"
 }
+
+# Model a checkout during run_write_mc.sh without touching the real checkout.
+live="${TMP}/live"
+git init -q "${live}"
+mkdir -p "${live}/sim/array" "${live}/design"
+: > "${live}/sim/array/.req_wmc_main.json"
+: > "${live}/sim/array/helper.py"
+copy="$(REPO="${live}" new_sandbox live)"
+if [[ -f "${copy}/sim/array/helper.py" && ! -e "${copy}/sim/array/.req_wmc_main.json" ]]; then
+  pass "sandbox copies new helpers and excludes in-flight campaign requests"
+else
+  fail "sandbox must copy new helpers and exclude in-flight campaign requests"
+fi
 
 # run_script <sandbox> <script-path-relative-to-sandbox> [args...]
 # Runs it with the stubs on PATH and the stub PDK; echoes its exit code.
@@ -226,22 +241,18 @@ else
   fail "new_record creates <parent>/<STAMP> with its subdirectories"
 fi
 
-# The guard fires when the stamp already exists. STAMP is second-resolution, so
-# retry if the clock ticks between pre-creating the directory and the call.
-guard_rc=""
-for _ in 1 2 3; do
-  rc=0
-  (
-    set -euo pipefail
-    HERE="${TMP}"
-    # shellcheck source=/dev/null
-    source "${REPO}/sim/harness/common/setup.sh"
-    parent="${TMP}/rec-dup"; mkdir -p "${parent}/$(date -u +%Y%m%dT%H%M%SZ)"
-    new_record "${parent}" reports
-  ) >/dev/null 2>&1 || rc=$?
-  if [[ "${rc}" != 0 ]]; then guard_rc="${rc}"; break; fi
-  rm -rf "${TMP}/rec-dup"
-done
+# Pin the clock so the pre-existing record and new_record use the same stamp.
+date() { echo 20000101T000000Z; }
+guard_rc=0
+(
+  set -euo pipefail
+  HERE="${TMP}"
+  # shellcheck source=/dev/null
+  source "${REPO}/sim/harness/common/setup.sh"
+  parent="${TMP}/rec-dup"
+  mkdir -p "${parent}/$(date -u +%Y%m%dT%H%M%SZ)"
+  new_record "${parent}" reports
+) >/dev/null 2>&1 || guard_rc=$?
 check "new_record refuses an existing record (append-only)" 4 "${guard_rc}"
 
 # Runs racing for one stamp (date is pinned): exactly one may get the record.
@@ -252,11 +263,11 @@ for i in 1 2 3 4 5 6 7 8; do
     HERE="${TMP}"
     # shellcheck source=/dev/null
     source "${REPO}/sim/harness/common/setup.sh"
-    date() { echo 20000101T000000Z; }
     new_record "${race}" reports && : > "${TMP}/race-won.${i}"
   ) >/dev/null 2>&1 &
 done
 wait
+unset -f date
 won=("${TMP}"/race-won.*)
 check "new_record gives a raced stamp to exactly one run" 1 "${#won[@]}"
 
@@ -591,9 +602,11 @@ NOTOOL="${TMP}/bin-noklt2"; mkdir -p "${NOTOOL}"; cp "${BIN}/python3" "${NOTOOL}
 ) || rc=$?
 check "klt missing from PATH stops a batch run" 3 "${rc}"
 
-if [[ "${FAILED}" == 0 ]]; then
+if (( ${#failures[@]} == 0 )); then
   echo "test_setup.sh: all checks passed"
 else
-  echo "test_setup.sh: FAILURES above" >&2
+  # The signoff audit prints only the tail of npm test on failure.
+  printf '  FAIL %s\n' "${failures[@]}" >&2
+  echo "test_setup.sh: ${#failures[@]} failed" >&2
   exit 1
 fi
