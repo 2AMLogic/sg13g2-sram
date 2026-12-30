@@ -1,0 +1,24 @@
+{
+  "measurements": [
+    {
+      "name": "write_margin_v",
+      "unit": "V",
+      "samples": [
+        0.428125,
+        0.440625,
+        0.459375,
+        0.403125,
+        0.434375,
+        0.42187500000000006,
+        0.4078125,
+        0.403125
+      ],
+      "errored": 2,
+      "failed_unmeasurable": 0,
+      "limits": {
+        "min": 0.0,
+        "exclusive_min": true
+      }
+    }
+  ]
+}
