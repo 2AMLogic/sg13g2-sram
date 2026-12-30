@@ -27,6 +27,12 @@ jobs:
       - name: Install pinned klayout-tools
         run: pip install "klayout-tools==${KLT_VERSION}"
 
+      - name: Verify macro LVS evidence against the pin-routed GDS
+        run: python3 -I layout/reports/lvs_macro.py check
+
+      - name: Run macro LVS regression tests
+        run: python3 -m unittest discover -s layout/reports -p 'test_lvs_macro.py'
+
       - name: Re-run the grader (exit 0 and 3 are valid grader runs)
         run: |
           rc=0

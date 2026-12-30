@@ -1,0 +1,198 @@
+{
+  "record_command": "./layout/reports/generate-lvs-macro.sh",
+  "inputs_and_outputs": {
+    "layout/sram_256x32/pin-routed/macro.gds": "0d1a9a2e7102257af2488bffbb2b4ae864dea26196d5a072e9280b067eb28b7e",
+    "design/macro/macro.spice": "5637521969c90e9dfffbf8fa731f69ec3c2e322f23c4296d739518ff71c221a1",
+    "layout/bitcell/sg13g2_sram_bitcell_6t.gds": "11ffd230b36f461794f02d47105869caa66f20ee457919ac7264c61b32b41091",
+    "layout/sram_256x32/pin-routed/macro.socket.json": "9145322a3a13884f5779ba96b18bb5fb0abb42e73c310d911da57f8a7136361c",
+    "layout/reports/macro-lvs-reference.spice": "c3d7a18647e20665d19f7337ab6885a6fb000b6a5913e187aaf3092504b0703d",
+    "layout/reports/macro-lvs-extracted.spice": "ae997f5e7ab276dd14561d15353054e7dc606ea643793bd610a3d203a32fe547",
+    "layout/reports/generate-lvs-macro.sh": "471478ece63a7fa4c3e93e0fca37c6f97a53bce555033bcb54e20b7d60fc3159",
+    "layout/reports/lvs_macro.py": "48e8189c2a7bad4bcada4ea78a27c631b15f64b3f7c6d8f69530d94940618381",
+    "layout/reports/lvs-macro.json": "f086cfd4bfeb660c2d6e2235373a45bf80bc35f2d7a45087603ff5924dee63f1",
+    "layout/reports/lvs-macro-bitcell.json": "5175829a20f52b2252dc1f070cd77f3a6b3df04c1b233254ad3dd96cd33539d3"
+  },
+  "tool": {
+    "klt_version": "0.10.14",
+    "klayout_version": "0.30.14",
+    "engine": "klayout"
+  },
+  "extraction": {
+    "layout_sha256": "0d1a9a2e7102257af2488bffbb2b4ae864dea26196d5a072e9280b067eb28b7e",
+    "deck": {
+      "name": "sg13g2",
+      "content_hash": "sha256:789879d45726d1c53e23e10c81beadab09be23121de330965428cb7df882d592",
+      "released": true
+    },
+    "netlist_sha256": "ae997f5e7ab276dd14561d15353054e7dc606ea643793bd610a3d203a32fe547",
+    "abstract_cells": [
+      {
+        "cell": "bitcell",
+        "instance_count": 8192,
+        "pin_count": 5,
+        "resolution_source": "request",
+        "lef_path": null
+      }
+    ]
+  },
+  "compare": {
+    "status": "match",
+    "counts": {
+      "nets": {
+        "layout": 1321,
+        "reference": 1321,
+        "matched": 1326
+      },
+      "devices": {
+        "layout": 2796,
+        "reference": 2796,
+        "matched": 2796
+      },
+      "pins": {
+        "layout": 78,
+        "reference": 78,
+        "matched": 83
+      }
+    },
+    "boundary_ports_paired": 78,
+    "power_connectivity": "unchecked",
+    "warnings": [
+      {
+        "category": "topology.flattened",
+        "description": "options.flatten_reference flattened the reference netlist before comparing: 23 circuit(s) were collapsed into 1 top-level circuit(s), substituting every subcircuit-call instance in place -- this compare verified topology only after removing the original hierarchy boundaries on this side (kept un-flattened: BITCELL) (see docs/cli/lvs.md, \"topology.flattened\")"
+      },
+      {
+        "category": "topology.net_anchors_derived",
+        "description": "1243 net pair(s) were asserted before comparing from a joint connectivity refinement of the two prepared top circuits (options.derive_net_anchors, method 'connectivity_refinement'): each layout net is tied to the reference net whose pin-seeded neighbourhood is unique on both sides, which the comparer's topology-only pairing does not otherwise require. A pair the comparer refuses is reported as hints.rejected carrying details.derived_net_anchor -- see docs/cli/lvs.md, \"Derived net anchors\""
+      },
+      {
+        "category": "topology.top_level_pins_anchored",
+        "description": "78 top-level pin name(s) declared on both sides were anchored by name before comparing (options.anchor_top_level_pins): each one's layout net is asserted to match the reference net of the same-named pin, which the comparer's own topology-only net pairing does not otherwise require. Without it, two boundary nets with identical topology (e.g. two bits of a black-box macro's bus) are interchangeable and a swap between them compares clean -- see docs/cli/lvs.md, \"Top-level pin anchoring\""
+      }
+    ]
+  },
+  "bitcell_geometry_identical_to_standalone": true,
+  "bitcell_lvs": {
+    "status": "match",
+    "klt_version": "0.9.2",
+    "deck": {
+      "name": "sg13g2",
+      "content_hash": "sha256:cf6dfeadf75bd95bf89beb0a64e06ed43b65f6ff782df10ae200ea200a73d8e9",
+      "released": true
+    }
+  },
+  "census_extraction": {
+    "layout_sha256": "0d1a9a2e7102257af2488bffbb2b4ae864dea26196d5a072e9280b067eb28b7e",
+    "netlist_sha256": "ed91fc441443bd513690cfcd75076b9ecc115c091172ed1e431df762d3fd74a2",
+    "klt_version": "0.9.2",
+    "klayout_version": "0.30.12",
+    "deck": {
+      "name": "sg13g2",
+      "content_hash": "sha256:cf6dfeadf75bd95bf89beb0a64e06ed43b65f6ff782df10ae200ea200a73d8e9",
+      "released": true
+    },
+    "warnings": {
+      "total": 379,
+      "categories": {
+        "merged_net_labels": {
+          "count": 347,
+          "scope": "One net carries several label texts and is named after all of them. The census and the compare pair nets by device terminals and hierarchy, not by these internal names."
+        },
+        "split_net_labels": {
+          "count": 30,
+          "scope": "One label text is on several unconnected nets, which get numbered names. The labels do not connect them; the census pairs each by its device terminals."
+        },
+        "pin_promotion": {
+          "count": 1,
+          "scope": "Labels below the top cell became pins of the flat netlist. The 78 declared boundary ports are checked on the abstract extraction, not on this pin list."
+        },
+        "ignored_layers": {
+          "count": 1,
+          "scope": "Shapes on a layer the deck does not connect: 189/4, the prBoundary outline, which conducts nothing."
+        }
+      }
+    }
+  },
+  "mos_voltage_class": {
+    "required": [
+      "sg13_lv_nmos",
+      "sg13_lv_pmos"
+    ],
+    "schematic_models_checked": true,
+    "layouts_free_of_marker": [
+      44,
+      0
+    ]
+  },
+  "census": {
+    "flat_devices": 51948,
+    "bitcells": 8192,
+    "devices_in_bitcells": 49152,
+    "devices_outside_bitcells": {
+      "nfet": 1350,
+      "pfet": 1446
+    },
+    "storage_nodes_private_to_their_cell": 16384,
+    "bit_line_pairs": 64,
+    "wordlines": 128,
+    "cells_per_wordline": 64,
+    "peripheral_nets_paired_by_device_terminals": 1321,
+    "in_place_bitcells_matching_schematic_devices_and_connections": 8192
+  },
+  "negative_controls": {
+    "clk-pin": {
+      "reference_names_in_errors": [
+        "AL_CB_N",
+        "AL_CB_P",
+        "AL_LA[0]_NF",
+        "AL_LA[0]_PI",
+        "AL_LA[1]_NF",
+        "AL_LA[1]_PI",
+        "AL_LA[2]_NF",
+        "AL_LA[2]_PI"
+      ],
+      "removed_via": {
+        "layer": [
+          29,
+          0
+        ],
+        "at_dbu": [
+          250,
+          10960
+        ],
+        "cell": "macro"
+      },
+      "status": "mismatch",
+      "error_count": 95,
+      "error_categories": [
+        "device.unmatched",
+        "hints.rejected",
+        "net.unmatched",
+        "pin.open"
+      ]
+    },
+    "wordline": {
+      "reference_names_in_errors": [
+        "DEC_WD_D[4]_ND",
+        "DEC_WD_D[4]_PD"
+      ],
+      "removed_via": {
+        "layer": [
+          19,
+          0
+        ],
+        "at_dbu": [
+          230650,
+          310150
+        ],
+        "cell": "macro"
+      },
+      "status": "mismatch",
+      "error_count": 3,
+      "error_categories": [
+        "device.unmatched",
+        "net.split"
+      ]
+    }
+  }
+}

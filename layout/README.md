@@ -1,7 +1,7 @@
 # layout
 
 Bitcell layout for the SG13G2 6T SRAM (issue #27) and the macro layout generator
-(issue #28), both T1 checklist item 2. Macro DRC (#29) is in the section below; LVS and power delivery are #30-#31.
+(issue #28), both T1 checklist item 2. Macro DRC (#29) and [macro LVS](#macro-lvs-issue-30-t1-item-4) (#30) are in the sections below; power delivery is #31.
 
 ## Entry points
 
@@ -10,6 +10,7 @@ Bitcell layout for the SG13G2 6T SRAM (issue #27) and the macro layout generator
 | Regenerate the bitcell and the 2x2 tile | `uv run --with klayout python3 layout/bitcell/generate.py` |
 | Regenerate, then DRC / extract / LVS / tests | `./layout/verify.sh` |
 | Re-mint the evidence reports | `./layout/reports/generate.sh` |
+| Re-run the full-macro LVS with its negative controls and device census (~10 min) | `./layout/reports/generate-lvs-macro.sh` |
 | Generator tests (CI runs these: `layout-tests` in `ci.yml`; the slow macro tests in `layout-macro-tests.yml`, on `main` and PRs touching the macro) | `cd layout/bitcell && uv run --with pytest --with klayout pytest test_bitcell.py` |
 | Regenerate the pin-routed candidate GDS and socket (`layout/sram_256x32/pin-routed-native/`) | `uv run --with klayout==0.30.12 python3 layout/sram_256x32/generate.py` |
 | Mint the pin-routed candidate views, socket check, LEF, point-to-net extraction, DRC and ERC evidence and `macro-record-signals-native.json` | `./layout/reports/generate-macro-signals.sh` |
@@ -426,9 +427,74 @@ the NMOS still reaches `D[0]`. The tests also replay the recorded probes on the 
 the `VDD` square's lane floats only that square.
 
 **Remaining work** (the record's `not_drawn`): the per-bit `WEN[31:0]` interface (#126, PR #130), and `DOUTB[i]`, dangling by design.
-Nothing else is known to be undrawn: with #108 the macro is routed, and the checks that must run on it are the
-macro LVS (#30, T1 item 4) and the power delivery signoff (#31, item 11). The archived #108 view passed curated DRC. The native results for its successor are in
+Nothing else is known to be undrawn: with #108 the macro is routed. [Macro LVS](#macro-lvs-issue-30-t1-item-4)
+matches the pin-routed stream; the power delivery signoff (#31, item 11) is still to run. The archived #108 view
+passed curated DRC. The native results for its successor are in
 [PDK-native DRC](#pdk-native-drc-issues-388-395).
+
+### Macro LVS (issue #30, T1 item 4)
+
+`layout/reports/lvs-macro.json` is `match` (0 errors): the pin-routed GDS (`pin-routed/macro.gds`) against
+`design/macro/macro.spice`, with all 78 boundary ports paired to their own names and `VDD` and `VSS` each paired to
+their own reference net in `net_correspondence` (the pairings #31 consumes). `power_connectivity.status` is
+`unchecked`: that separate check covers gate-level references only, so the ordinary pairings are the supply evidence.
+`lvs-macro-record.json` binds the GDS, schematic, derived netlists, reports, decks and tool versions by hash.
+
+**Note the stream.** Items 2 and 3 in the manifest still cite the partly routed `layout/sram_256x32/macro.gds`;
+item 4 is measured on the pin-routed candidate.
+
+**How it is decomposed.** A flat compare of the 51,948 devices reached no verdict (30 minutes, klayout-tools 0.10.14),
+so the bitcell is a black box in the macro compare (2,796 peripheral devices + 8,192 instances):
+
+| What | Covered by |
+|---|---|
+| Periphery and wiring to the five terminals of each abstract bitcell | `lvs-macro.json` compares the abstracted macro to the reduced schematic |
+| Standalone bitcell and its five boundary pin positions | `lvs-macro-bitcell.json` compares the standalone cell against the schematic. The generator checks its geometry against the macro's bitcell definition before abstracting it |
+| In-place bitcell devices and wiring | The flat extraction contains 51,948 devices. The census pairs all 2,796 peripheral transistors by location, class and W/L, then pairs the 1,321 nets at their corresponding terminals. Each of the 8,192 bitcells must reach its expected bit-line pair, decoder output and supplies through those nets |
+
+Cutting the flat device graph at the peripheral nets leaves six transistors and two private storage nodes per
+cell. Each group's class, W/L, gate, bulk and channel connections must match the item 1 bitcell, with one group
+at each of the 64 × 128 crossings. The two private nodes can exchange names.
+
+The reference used in the compare (`macro-lvs-reference.spice`) is generated from `macro.spice`. Before dropping
+`Q` and `QB`, the generator checks KLayout's parsed connectivity at every bitcell call. Each storage net must
+have exactly one subcircuit pin and no parent port or device terminal.
+
+**Negative controls** (scratch copies, one top-cell via removed; both must give `mismatch` and name what was opened):
+the Via2 under the `CLK` pin, and one wordline's Via1 landing, which is a connection into the black-boxed array.
+The signoff job runs small regression fixtures for grounded or misdirected wordlines, changes in device class
+or dimensions, storage-node aliases and stale or missing evidence bindings.
+
+**MOS voltage class.** The design uses only `sg13_lv_nmos` and `sg13_lv_pmos`, and the compared netlists carry
+only `NFET` / `PFET`. The generator therefore requires both sides to be all low-voltage: every MOS in the schematic
+names an LV model, and neither GDS has any shape on `ThickGateOx` (44/0), the deck's only HV marker, in any cell.
+
+**Geometry parameters and ports.** The reduced reference keeps only W and L of a MOS call, so the generator
+requires `ng=1` and `m=1`, rejects any other parameter that is not a junction parasitic, and rejects parameters on
+hierarchical calls. The schematic's `macro` ports must equal the socket's 78, the compare sets
+`strict_top_level_pin_count`, and the record fails on a pin present on only one side.
+
+**Flat-extraction warnings.** `census_extraction.warnings` in `lvs-macro-record.json` counts them by category and
+says what each one affects. A warning of an unlisted category, or another ignored layer, fails the record.
+
+**Correspondence hints.** `options.anchor_top_level_pins` ties each port by name and `options.derive_net_anchors`
+asserts 1,243 further net pairs derived from connectivity. The report's three warnings record these two and the
+reference flattening.
+
+**Tool versions, and what that changes.** The signoff pin (0.9.2) has neither `layout.abstract_cell_pins` nor
+`options.derive_net_anchors`, so the macro extraction and compare use klayout-tools 0.10.14 (KLayout 0.30.14), whose
+released `sg13g2` deck (`sha256:789879d4...`) differs from the pin's (`sha256:cf6dfead...`). The bitcell report and
+the census's flat extraction stay on 0.9.2 and its deck, and 0.9.2 runs `signoff` on the result.
+The pinned `lvs --check` is not run: it reports `drifted` (exit 3) on both reports, which record no input paths
+for it to re-hash, and the macro report also differs from the pin in tool version. The generator ends with
+0.10.14's `lvs --check --rerun` on the macro report.
+
+**Binding the GDS to signoff.** The macro report compares the saved netlist
+(`macro-lvs-extracted.spice`) because the in-memory comparison reached no verdict. The report and manifest
+identify that netlist by hash. Both the signoff CI job and
+`./layout/verify.sh` step 8 run `python3 -I layout/reports/lvs_macro.py check`. It requires the GDS, schematic,
+socket, generator, derived netlists and reports at their expected paths and checks their hashes against the
+record. It also checks that the flat and abstract extractions identify the committed pin-routed GDS.
 
 #### Supply rails (issue #92, re-planned in #102)
 
@@ -457,7 +523,7 @@ it, and `RAIL_LANE_PITCH` (4 um, the rail lane pitch) is named apart from `LANE_
   rules now checked (they had no geometry before).
 - **Not covered**: no current or electromigration analysis of the rail widths; the Via1 sits
   directly over the tie Cont and the curated deck does not test stacking; extraction-level
-  netlist comparison is #30. Area 417.960 x 588.365 um = 245,913.0 um2, **4.97x** the reference
+  netlist comparison is in "Macro LVS" above. Area 417.960 x 588.365 um = 245,913.0 um2, **4.97x** the reference
   (trunks widen x by 3.08 um; the D/Q pins sit 0.5 um outside the content).
 
 ### Macro DRC (issue #29, T1 item 3)

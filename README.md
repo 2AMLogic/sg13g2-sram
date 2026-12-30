@@ -16,12 +16,12 @@ in situ over the same 45 corners — read SNM, write margin through the real
 write driver, access time and write completion — with records under
 `sim/array/records/`, plus a nominal functional bench of the I/O column
 (`sim/column/records/`); the testbenches are T1 item 9, attested by
-[`attest/item9.envelope.json`](attest/item9.envelope.json). It is **not**
-finished: the periphery signal nets and the macro pin connections are not
-routed, so the macro is not LVS-able yet —
-see [`layout/README.md`](layout/README.md) "What this macro is not" before
-citing it. Macro-level LVS and power ERC (T1 items 4 and 11) are blocked
-behind that routing, and none of the simulation above is Monte Carlo (T1
+[`attest/item9.envelope.json`](attest/item9.envelope.json). The archived
+`pin-routed/macro.gds` is LVS `match` against the schematic (T1 item 4,
+[`layout/README.md`](layout/README.md) "Macro LVS"). It is **not** finished:
+the layout, LEF and DRC signoff items still cite the earlier, partly routed
+stream (see "What this macro is not" before citing it), power delivery signoff
+(T1 item 11) is open, and none of the simulation above is Monte Carlo (T1
 item 6) or post-layout (T1 item 7) evidence, and there is no aggregated
 characterization report yet (T1 item 8): every corner result cited here is
 schematic-level, measured against a spec that is proposed, not ratified
@@ -89,10 +89,16 @@ fails if the two diverge; `spec/sram.md` is the source):
 Maturity ladder: bitcell question answered → porting plan recorded → spec
 ratified → bitcell characterized → array assembled → DRC/LVS-clean →
 abstract and Liberty views generated and checked → shuttle seat → measured
-silicon. **Current position: spec proposed, awaiting ratification** (bitcell question
-answered, porting plan recorded, bitcell characterized at schematic level,
-array assembled — the 256 × 32 macro is placed and partly routed with its
-macro DRC clean, but it is not yet LVS-clean).
+silicon. **Current position: spec proposed, awaiting ratification.** The bitcell
+question is answered, the porting plan is recorded, the bitcell is characterized
+at schematic level and the 256 × 32 array is assembled.
+
+The archived `pin-routed/macro.gds` matches the schematic in LVS and has zero
+violations under the curated `sg13g2` DRC deck. The PDK v0.3.0 maximal deck
+reports 12,857 findings on that GDS. The repaired `pin-routed-native/macro.gds`
+has zero findings under both the PDK main and maximal decks. T1 layout and DRC
+items 2 and 3 still cite the partly routed `layout/sram_256x32/macro.gds`.
+[DRC results by stream and deck](layout/README.md#pdk-native-drc-issues-388-395)
 
 ## Repo layout
 
