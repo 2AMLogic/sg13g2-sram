@@ -30,6 +30,9 @@ jobs:
       - name: Verify macro LVS evidence against the pin-routed GDS
         run: python3 -I layout/reports/lvs_macro.py check
 
+      - name: Verify manifest pins and item 11's same-layout ERC/LVS pair
+        run: python3 -I scripts/test_manifest_pins.py
+
       - name: Run macro LVS regression tests
         run: python3 -m unittest discover -s layout/reports -p 'test_lvs_macro.py'
 

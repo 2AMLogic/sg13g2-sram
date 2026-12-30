@@ -1,7 +1,7 @@
 # layout
 
 Bitcell layout for the SG13G2 6T SRAM (issue #27) and the macro layout generator
-(issue #28), both T1 checklist item 2. Macro DRC (#29) and [macro LVS](#macro-lvs-issue-30-t1-item-4) (#30) are in the sections below; power delivery is #31.
+(issue #28), both T1 checklist item 2. Macro DRC (#29) and [macro LVS](#macro-lvs-issue-30-t1-item-4) (#30) are in the sections below, as is [power delivery](#power-delivery-t1-item-11-issue-31) (#31).
 
 ## Entry points
 
@@ -428,7 +428,7 @@ the `VDD` square's lane floats only that square.
 
 **Remaining work** (the record's `not_drawn`): the per-bit `WEN[31:0]` interface (#126, PR #130), and `DOUTB[i]`, dangling by design.
 Nothing else is known to be undrawn: with #108 the macro is routed. [Macro LVS](#macro-lvs-issue-30-t1-item-4)
-matches the pin-routed stream; the power delivery signoff (#31, item 11) is still to run. The archived #108 view
+matches the pin-routed stream; [power delivery](#power-delivery-t1-item-11-issue-31) (#31, item 11) cites the same stream. The archived #108 view
 passed curated DRC. The native results for its successor are in
 [PDK-native DRC](#pdk-native-drc-issues-388-395).
 
@@ -693,6 +693,50 @@ overlaps on a geometrically perfect array), the absence of a shared-edge / expec
 distinct from a measurement tolerance, and `array-check --format json` omitting the `provenance`
 block its sibling verbs emit plus leaving `file` unanchored -- which is why the mint script adds
 provenance itself.
+
+### Power delivery (T1 item 11, issue #31)
+
+The manifest's item 11 cites a same-layout pair on `pin-routed/macro.gds` (top `macro`, SHA-256 `0d1a9a2e…`):
+
+- **ERC**: [`reports/erc-macro-signals.json`](reports/erc-macro-signals.json) against `macro.supply.json`
+  (SHA-256 `267a32f1…`), klayout-tools 0.9.2, released `sg13g2` deck (`sha256:cf6dfead…`).
+- **LVS**: [`reports/lvs-macro.json`](reports/lvs-macro.json), the item 4 report ([Macro LVS](#macro-lvs-issue-30-t1-item-4)).
+  It compares the extracted netlist `ae997f5e…`, which `lvs-macro-record.json` binds to the GDS above, and pairs
+  top-level `MACRO` `VDD` with `VDD` and `VSS` with `VSS`.
+
+**Result.** VDD and VSS are each one of one expected island, with zero unlabelled islands on the owned Metal4 and
+Metal5 roles. There are no findings: no open supply, no VDD-VSS short (metal or substrate) and no missing tie.
+Both tie classes (`nwell_vdd`, `psub_vss`) are checked and none is skipped.
+
+**Coverage.** `psub_vss` is declared as the complement of NWell, because SG13G2's p bulk draws no layer, so its well
+side is asserted (`checked_by_well_assertion`; the signoff record names it). No deck conductor or drawn text layer
+in the stream is undeclared (`layers_in_stream_without_declaration: []`). That list does not cover every drawn
+layer: the `prBoundary` polygon on 189/4 is not declared in the supply spec. Antenna checks are **not** run (no `--pdk`,
+`--omit-antenna-tables`), so the report's overall `status` is `not_checked` and `klt erc` exits 4; item 11 grades
+`erc_status`, which is `clean`. IR drop and electromigration are outside this item.
+
+**Reproduce** (repo root). The `klayout==0.30.12` pin makes the output byte-identical to the committed report;
+other KLayout versions differ in `provenance.klayout_version`.
+
+```
+klt() { uvx --from klayout-tools==0.9.2 --with klayout==0.30.12 klt "$@"; }
+klt erc --validate-spec layout/sram_256x32/macro.supply.json
+klt erc layout/sram_256x32/pin-routed/macro.gds layout/sram_256x32/macro.supply.json \
+    --top macro --deck sg13g2 --omit-antenna-tables --format json \
+    | cmp - layout/reports/erc-macro-signals.json
+klt erc --check layout/reports/erc-macro-signals.json
+python3 -I layout/reports/check_macro_erc.py layout/sram_256x32/pin-routed/macro.gds \
+    layout/reports/erc-macro-signals.json layout/reports/macro-record-signals.json
+python3 -I layout/reports/lvs_macro.py check
+python3 -I scripts/test_manifest_pins.py
+```
+
+The last command, also run by the signoff job, reads the manifest-selected reports: item 11 must reuse item 4's LVS
+citation, and the ERC's GDS hash and the LVS netlist hash must be the two sides of the extraction in
+`lvs-macro-record.json`.
+
+Then regenerate the signoff record as in [`manifests/README.md`](../manifests/README.md). The ERC negative controls
+described below run on the partly routed `macro.gds`; they and the rail reachability tests are unchanged.
 
 ### Supply ERC (`klt erc`, issue #229)
 

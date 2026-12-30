@@ -7,6 +7,10 @@
     "3": {"file": "layout/reports/drc-macro.json", "content_hash": "sha256:14516e853e1c1c9013604dc9c7769464814cee30c484a729bcf32e33e5bde8fe"},
     "4": {"file": "layout/reports/lvs-macro.json", "content_hash": "sha256:ae997f5e7ab276dd14561d15353054e7dc606ea643793bd610a3d203a32fe547"},
     "9": {"file": "attest/item9.envelope.json", "content_hash": "sha256:0396514909dfc6de2f8d860f153a59e20dc7e44680375a1ad651a9629488fa9b"},
-    "10": {"file": "attest/item10.envelope.json", "content_hash": "sha256:c832c41b5efc0695a644af8245a849fc590fbe41cdc7e0c4d7b057825cb8aa09"}
+    "10": {"file": "attest/item10.envelope.json", "content_hash": "sha256:c832c41b5efc0695a644af8245a849fc590fbe41cdc7e0c4d7b057825cb8aa09"},
+    "11": [
+      {"file": "layout/reports/erc-macro-signals.json", "content_hash": "sha256:0d1a9a2e7102257af2488bffbb2b4ae864dea26196d5a072e9280b067eb28b7e"},
+      {"file": "layout/reports/lvs-macro.json", "content_hash": "sha256:ae997f5e7ab276dd14561d15353054e7dc606ea643793bd610a3d203a32fe547"}
+    ]
   }
 }
