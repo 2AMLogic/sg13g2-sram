@@ -185,14 +185,14 @@
         "role": "testbench",
         "path": "sim/harness/common/setup.sh",
         "passed": true,
-        "content_hash": "sha256:6795eed4bf501f9d985b9eca39e7ad2dc41af9c776356f07c6053115c6d5b730"
+        "content_hash": "sha256:8af28a981cdbab64926f84c5563bf3ba98901b8a617235bf4b9db3864aa66ad9"
       },
       {
         "check": "present",
         "role": "testbench",
         "path": "sim/harness/common/test_setup.sh",
         "passed": true,
-        "content_hash": "sha256:a07ebeb48fb60f7589d538169df196c966e4ad35046730f48ea3da3ccd3791e5"
+        "content_hash": "sha256:35c7a05ec57485cc6f88b65843bea1cc4cce6ba20cdf0cc181d706a92fec5aa3"
       },
       {
         "check": "present",

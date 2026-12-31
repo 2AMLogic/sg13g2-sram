@@ -277,20 +277,66 @@ for _ in 1 2 3; do
 done
 check "new_record refuses an existing record (append-only)" 4 "${guard_rc}"
 
+# uutils mkdir (Ubuntu 26.04) can exit 0 without -p for a directory a racing caller has just
+# created (issue #437). Stand in for the losing side of that race on any host: a mkdir that
+# succeeds for an existing directory. The reservation must still refuse it.
+LAX="${TMP}/bin-lax-mkdir"; mkdir -p "${LAX}"
+cat > "${LAX}/mkdir" <<STUB
+#!/usr/bin/env bash
+[[ \$# == 1 && -d "\$1" ]] && exit 0
+exec "$(command -v mkdir)" "\$@"
+STUB
+chmod +x "${LAX}/mkdir"
+rc=0
+(
+  set -euo pipefail
+  PATH="${LAX}:${PATH}"
+  # shellcheck source=/dev/null
+  source "${sb}/sim/harness/common/setup.sh"
+  date() { echo 20000101T000000Z; }
+  mkdir -p "${TMP}/rec-lax/20000101T000000Z"
+  new_record "${TMP}/rec-lax" reports
+) >/dev/null 2>&1 || rc=$?
+check "new_record refuses an existing record when mkdir reports success for it" 4 "${rc}"
+
 # Runs racing for one stamp (date is pinned): exactly one may get the record.
 race="${TMP}/rec-race"
+pids=()
 for i in 1 2 3 4 5 6 7 8; do
   (
     set -euo pipefail
     # shellcheck source=/dev/null
     source "${sb}/sim/harness/common/setup.sh"
     date() { echo 20000101T000000Z; }
-    new_record "${race}" reports && : > "${TMP}/race-won.${i}"
-  ) >/dev/null 2>&1 &
+    # a refused caller exits inside new_record; new_work replaces this trap for the winner
+    trap 'echo "${REC:-}" > "${TMP}/race.${i}.rec"' EXIT
+    new_record "${race}" reports
+    echo "${REC}" > "${TMP}/race.${i}.rec"
+    echo "${i}" >> "${REC}/reports/owner"
+    rm -rf "${WORK}"
+  ) >/dev/null 2>"${TMP}/race.${i}.err" &
+  pids+=("$!")
 done
-wait
-won=("${TMP}"/race-won.*)
-check "new_record gives a raced stamp to exactly one run" 1 "${#won[@]}"
+won=(); lost=0; statuses=()
+for i in 1 2 3 4 5 6 7 8; do
+  rc=0
+  wait "${pids[i-1]}" || rc=$?
+  statuses+=("${rc}")
+  case "${rc}" in
+    0) won+=("${i}") ;;
+    4) lost=$((lost + 1)) ;;
+  esac
+done
+owner="$(cat "${race}/20000101T000000Z/reports/owner" 2>/dev/null || true)"
+if [[ "${#won[@]}" == 1 && "${lost}" == 7 && "${owner}" == "${won[0]}" ]]; then
+  pass "new_record gives a raced stamp to exactly one run (seven exit 4, winner's record intact)"
+else
+  fail "new_record race: ${#won[@]} winners, ${lost} exit 4, owner file '${owner}' (want 1, 7, the winner)"
+  for i in 1 2 3 4 5 6 7 8; do
+    printf '    worker %s: exit %s, record %s, stderr: %s\n' "${i}" "${statuses[i-1]}" \
+      "$(cat "${TMP}/race.${i}.rec" 2>/dev/null)" "$(cat "${TMP}/race.${i}.err")" >&2
+  done
+fi
 
 rc=0
 (

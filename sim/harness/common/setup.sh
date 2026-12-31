@@ -78,9 +78,11 @@ new_record() {
   parent="$1"; shift
   STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
   REC="${parent}/${STAMP}"
-  # one exclusive mkdir reserves the record: of two runs in the same UTC second only one gets it
+  # One exclusive mkdir(2) reserves the record: of two runs in the same UTC second only one gets
+  # it. Not the mkdir command: uutils' (Ubuntu 26.04) can exit 0 for a directory a racing
+  # caller has just created (issue #437).
   mkdir -p "${parent}"
-  if ! mkdir "${REC}" 2>/dev/null; then
+  if ! python3 -I -c 'import os, sys; os.mkdir(sys.argv[1])' "${REC}" 2>/dev/null; then
     [[ -e "${REC}" ]] && echo "${0##*/}: ${REC} exists (records are append-only)" >&2 \
       || echo "${0##*/}: cannot create ${REC}" >&2
     exit 4
