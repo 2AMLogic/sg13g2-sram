@@ -33,7 +33,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import array_post as ap  # noqa: E402
-from post_common import base_request, flip_within, load_report, meas as _meas  # noqa: E402
+from post_common import _num, base_request, flip_within, load_report, meas as _meas  # noqa: E402
 
 N_LEVELS = ap.N_LEVELS
 BL_STEP_V = ap.BL_STEP_V
@@ -139,10 +139,6 @@ def make_request(n: int = 10, seed: int = SEED, netlist: str = "bench_write_mc.c
 
 
 # --- reduction ----------------------------------------------------------------------------
-
-def _num(v) -> bool:
-    return ap._num(v)
-
 
 def trip_bracket(m: dict, pol: str) -> dict:
     """Trip level from the 33 flip measurements of polarity a (write-0) or b (write-1)."""
