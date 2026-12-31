@@ -18,9 +18,15 @@ KLT_BATCH_SET_FLAGS=(--max-in-flight 2 --capacity-retries 4)
 # shellcheck disable=SC2034
 KLT_LAST_RC=0
 
-# klt_redact_bucket: stdin -> stdout. Progress lines name the fleet bucket (an
-# account id); keep it out of the record.
-klt_redact_bucket() { sed -E 's#s3://[^ /]+#s3://<bucket>#g'; }
+# klt_redact_bucket [--json]: redact the fleet bucket in S3 URIs on stdin.
+# Receipts and status documents also name it in a separate "bucket" field.
+klt_redact_bucket() {
+  local filter='s#s3://[^ /]+#s3://<bucket>#g'
+  if [[ "${1:-}" == --json ]]; then
+    filter+='; s#("bucket": )"[^"]*"#\1"<bucket>"#'
+  fi
+  sed -E "${filter}"
+}
 
 # _klt_finish <name> <report> <rc> <tolerate_exit4> <what>
 # The post-submit policy shared by run_klt and run_klt_set: redact the stderr

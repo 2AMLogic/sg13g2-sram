@@ -178,7 +178,7 @@
         "role": "testbench",
         "path": "sim/harness/common/run_klt.sh",
         "passed": true,
-        "content_hash": "sha256:2fd7af0cda83ecfbc7b3b9d68cb0a73e33a4ebe846cf235f72db1793e21b4e0c"
+        "content_hash": "sha256:82be2ce8b6a8401d77f29dc8b8429046c4ee0c0671892820b86dd2003c0b05da"
       },
       {
         "check": "present",
@@ -192,7 +192,7 @@
         "role": "testbench",
         "path": "sim/harness/common/test_setup.sh",
         "passed": true,
-        "content_hash": "sha256:35c7a05ec57485cc6f88b65843bea1cc4cce6ba20cdf0cc181d706a92fec5aa3"
+        "content_hash": "sha256:ae5360951eda221f0531e78fb5993fdb3dd9f14c7881a709e87779d2f55ba3c1"
       },
       {
         "check": "present",

@@ -1094,7 +1094,8 @@ fi
             response.write_text(json.dumps({**reclaimed, "state": state, "detail": ""}))
             assert collect().returncode == 7
             assert not (rec / "pilot.json").exists()
-        response.write_bytes(original)
+        # The fleet returns the bucket name in both the field and the job URI.
+        response.write_bytes(original.replace(b"<bucket>", b"test-fleet-bucket"))
         # The submit response can be the sole surviving receipt for both a lost job and a completed one.
         for label in ("d50", "r50"):
             (rec / f"receipts/pilot_{label}/batch-receipt.json").unlink()

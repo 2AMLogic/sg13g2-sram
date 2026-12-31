@@ -74,6 +74,8 @@ for field in ("capacity_wait_s", "max_concurrent_jobs"):
     del request["batch"][field]
 payload = json.dumps(request, sort_keys=True, separators=(",", ":")).encode()
 receipt = json.loads(sys.argv[2])
+receipt["bucket"] = "real-account-id-1234"
+receipt["job_uri"] = f"s3://{receipt['bucket']}/jobs/{receipt['job_id']}"
 receipt["request_sha256"] = hashlib.sha256(payload).hexdigest()
 print(json.dumps(receipt))
 PY
@@ -527,10 +529,13 @@ elif [[ -z "${word_rec}" ]]; then
 else
   ok=1
   for label in d500 d50 r500 r50; do
-    [[ -s "${word_rec}/receipts/pilot_${label}/submit.json" && -s "${word_rec}/requests/request_pilot_${label}.submission.json" ]] || ok=0
+    rdir="${word_rec}/receipts/pilot_${label}"
+    [[ -s "${rdir}/submit.json" && -s "${word_rec}/requests/request_pilot_${label}.submission.json" ]] || ok=0
+    jq -e '.job_id == "klt-sim-stub00001" and .bucket == "<bucket>" and
+           .job_uri == ("s3://<bucket>/jobs/" + .job_id)' "${rdir}/submit.json" >/dev/null || ok=0
+    grep -qF 's3://<bucket>/jobs/stub' "${rdir}/submit.stderr" || ok=0
   done
   [[ "$(grep -c 'submit-only' "${TMP}/stub.log")" == 4 ]] || ok=0
-  grep -rq 's3://<bucket>' "${word_rec}/receipts" || ok=0
   grep -rq 'real-account-id' "${word_rec}" && ok=0
   if [[ "${ok}" == 1 ]]; then
     pass "sim/array/run_word_readback.sh pilot: 4 submit-only receipts archived, bucket redacted (exit 0)"
