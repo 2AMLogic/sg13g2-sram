@@ -39,9 +39,11 @@ REF=design/bitcell/bitcell.spice
 hr() { printf '\n=== %s ===\n' "$1"; }
 
 hr "1. generator tests (determinism, committed GDS match, W/L read-back, LVS teeth)"
-# Ambient pytest settings (PYTEST_ADDOPTS, a parent directory's pytest.ini or conftest.py) must not
-# deselect the byte comparisons.
-(cd layout/bitcell && env -u PYTEST_ADDOPTS uv run --with pytest --with klayout \
+# Ambient pytest settings (environment variables, a parent directory's pytest.ini or conftest.py,
+# installed plugins) must not deselect the byte comparisons. The variables are cleared inside `uv run`
+# because a uv env file (UV_ENV_FILE) can set them again.
+(cd layout/bitcell && uv run --with pytest --with klayout \
+  env -u PYTEST_ADDOPTS -u PYTEST_PLUGINS PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 \
   pytest -c /dev/null --rootdir=. --noconftest -q test_bitcell.py)
 if git diff --quiet -- "$CELL" "$TILE"; then
   echo "PASS: generator output is byte-identical to the committed GDS"
