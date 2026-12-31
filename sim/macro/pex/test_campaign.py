@@ -30,22 +30,44 @@ def expected_models():
             "submitter_osdi_sha256": c.lvs.load(PILOT / "record.json")["submitter_osdi_sha256"]}
 
 
+TT = "mos_tt/1.200V/25C"
+
+
+def launch_receipt(directory, job, **changes):
+    """The launch receipt KLT writes for a job that runs exactly the submitted request."""
+    receipt = c.lvs.load(directory / "submission.json")
+    launch = {"job_id": job, "netlist_sha256": receipt["bench_sha256"],
+              "netlist_closure": [{"sha256": h} for h in receipt["includes"].values()],
+              "request_sha256": word.receipt_request_sha256(c.lvs.load(directory / "request.json")), **changes}
+    (directory / "receipts").mkdir(exist_ok=True)
+    c.save(directory / "receipts" / f"{job}.json", launch)
+
+
 def synthetic_access(directory, crossing_ns):
     """Use a real worker metadata schema with synthetic crossings in a temporary pilot."""
     template = c.ROOT / "sim/array/records/20261222T041951Z/reports/pilot_d500.json.gz"
     report = word.load_report(str(template))
     receipt = c.lvs.load(directory / "submission.json")
     receipt["exit_code"] = 0
+    # A real run stages a deck whose digest differs from the local bench.
+    receipt["staged_bench_sha256"] = "d" * 64
     c.save(directory / "submission.json", receipt)
     env = report["environment"]
     env["netlist_closure"] = [{"sha256": h} for h in [receipt["bench_sha256"], *receipt["includes"].values()]]
+    worker = env["remote"]
+    worker["corner_ids"] = [TT]
+    worker["runner_netlist_closure"] = [{"sha256": h}
+                                        for h in ["d" * 64, *receipt["includes"].values()]]
+    worker["runner_models_lib_sha256"], = [f["sha256"] for f in env["staged_model_inputs"]
+                                           if f["kind"] == "library"]
+    launch_receipt(directory, worker["job_id"])
     raw = {"vdd_check": 1.2}
     # The read settles. The write crosses but returns to its initial state.
     for name, before, after in (("read0_clk_to_q_ns", 1.2, 0.0), ("write1_completion_ns", -1.2, -1.2)):
         start = word.EDGES_NS[a.ROWS[name][0]] * 1e-9
         raw.update({name + "_clk": start + 50e-12, name + "_event": start + crossing_ns * 1e-9,
                     name + "_before": before, name + "_after": after})
-    report["corners"] = [{"corner_id": "mos_tt/1.200V/25C", "status": "pass", "engine_exit_code": 0,
+    report["corners"] = [{"corner_id": TT, "status": "pass", "engine_exit_code": 0,
                           "supply_v": {"vdd": 1.2}, "measurements": samples(raw)}]
     return report
 
@@ -54,7 +76,7 @@ def archive_access(directory, report):
     c.save(directory / "batch.json.gz", report)
     provenance = word.ws.extract_provenance(report, c.lvs.load(c.PDK_PIN))
     c.save(directory / "provenance.json", provenance)
-    c.save(directory / "samples.json.gz", c.evidence.source_samples(report, "access", load_waveforms=True))
+    c.save(directory / "samples.json.gz", c.evidence.source_samples(report, "access", archive=directory))
     return provenance
 
 
@@ -209,15 +231,27 @@ class MacroPexTest(unittest.TestCase):
             shutil.copytree(PILOT / "extracted", side)
             dut_sha = c.lvs.load(PILOT / "record.json")["extracted_sha256"]
             bench = side / "access"
-            for fault in ("missing", "missing shard", "source", "worker", "staged", "osdi"):
+            for fault in ("missing", "lost shard", "source", "worker", "staged", "osdi", "library",
+                          "other DUT", "other request", "no launch receipt", "another corner"):
                 with self.subTest(fault=fault):
                     report = synthetic_access(bench, 1)
                     env = report["environment"]
                     worker = env["remote"]
                     if fault == "missing":
                         del env["remote"], env["staged_model_inputs"], env["osdi_preload_runner_resolved"]
-                    elif fault == "missing shard":
-                        env["remote"] = {"fleet": [worker, None]}
+                    elif fault == "lost shard":
+                        env["remote"] = {"fleet": [None]}
+                    elif fault == "library":
+                        worker["runner_models_lib_sha256"] = "e" * 64
+                    elif fault == "other DUT":
+                        worker["runner_netlist_closure"][1] = {"sha256": "e" * 64}
+                    elif fault == "other request":
+                        # For example, the same circuit launched with relaxed solver tolerances.
+                        launch_receipt(bench, worker["job_id"], request_sha256="e" * 64)
+                    elif fault == "no launch receipt":
+                        (bench / "receipts" / f"{worker['job_id']}.json").unlink()
+                    elif fault == "another corner":
+                        worker["corner_ids"] = ["mos_ff/1.200V/25C"]
                     elif fault == "source":
                         env["staged_model_inputs"][0]["source_sha256"] = "a" * 64
                     elif fault == "worker":
@@ -237,22 +271,67 @@ class MacroPexTest(unittest.TestCase):
                     self.assertFalse(checks["extracted/access"])
                     for row in doc["corners"][0]["measurements"][:len(a.ROWS)]:
                         self.assertEqual(row["status"], "error")
-                        self.assertEqual(row["message"], "unverified worker model inputs")
+                        self.assertEqual(row["message"], "unverified worker evidence")
                         self.assertIsNone(row["value"])
                     raw = word.load_report(str(bench / "samples.json.gz"))
                     self.assertEqual(raw[doc["corners"][0]["corner_id"]]["measurements"],
                                      report["corners"][0]["measurements"])
 
-    def test_one_worker_cannot_attest_two_single_unit_jobs(self):
+    def test_each_corner_is_verified_against_its_own_job(self):
+        hot = "mos_tt/1.200V/85C"
         with tempfile.TemporaryDirectory() as tmp:
             bench = Path(tmp) / "access"
             shutil.copytree(PILOT / "schematic/access", bench)
             report = synthetic_access(bench, 1)
-            report["corners"].append({**report["corners"][0], "corner_id": "mos_tt/1.200V/85C"})
-            archive_access(bench, report)
-            raw = word.load_report(str(bench / "samples.json.gz"))
-            receipt = c.lvs.load(bench / "submission.json")
-            self.assertFalse(c.evidence.verify_worker(bench, "access", receipt, raw, expected_models(), 1))
+            report["corners"].append({**report["corners"][0], "corner_id": hot})
+            env = report["environment"]
+            first = env["remote"]
+            second = {**first, "job_id": "klt-sim-second", "corner_ids": [hot]}
+            launch_receipt(bench, "klt-sim-second")
+            request = c.lvs.load(bench / "request.json")
+
+            def verified(*blocks):
+                env["remote"] = {"fleet": list(blocks)}
+                archive_access(bench, report)
+                raw = word.load_report(str(bench / "samples.json.gz"))
+                return c.evidence.verify_worker(bench, "access", c.lvs.load(bench / "submission.json"), raw,
+                                                expected_models(), request)
+
+            self.assertEqual(verified(first, second), {TT, hot})
+            self.assertEqual(verified(first, None), {TT})
+            self.assertEqual(verified(first, {**second, "runner_models_lib_sha256": "e" * 64}), {TT})
+            # One single-unit job cannot attest two corners, and two jobs cannot both claim one.
+            self.assertEqual(verified({**first, "corner_ids": [TT, hot]}), set())
+            self.assertEqual(verified(first, {**second, "corner_ids": [TT]}), set())
+
+    def test_snm_is_rederived_from_the_archived_waveform(self):
+        x = [i * 1.2 / 200 for i in range(201)]
+        inv = [1.2 if v < 0.6 else 0.0 for v in x]
+        names = ("v(forced)", "v(sensea)", "v(senseb)", "v(vdd)")
+        with tempfile.TemporaryDirectory() as tmp:
+            bench = Path(tmp)
+            wave = bench / "returned.json"
+            c.save(wave, {"variables": [{"name": n} for n in names],
+                          "points": [list(p) for p in zip(x, inv, inv, [1.2] * len(x))]})
+            corner = {"corner_id": TT, "status": "pass", "engine_exit_code": 0, "supply_v": {"vdd": 1.2},
+                      "artifacts": {"waveform": str(wave)}}
+            request = {"corners": word.ap._corners(True)}
+            samples = c.evidence.source_samples({"corners": [corner]}, "read", archive=bench)
+            wave.unlink()
+
+            def value(raw):
+                return c.evidence.reduce_bench(request, "read", raw, {TT}, bench)[TT]["measurements"][0]["value"]
+
+            self.assertGreater(value(samples), 0)
+            # Cached vectors are never graded when no waveform was returned.
+            cached = {TT: {**samples[TT], "vectors": dict(zip(names, (x, inv, inv, [1.2] * len(x))))}}
+            del cached[TT]["waveform_sha256"]
+            self.assertIsNone(value(cached))
+            with self.assertRaisesRegex(ValueError, "waveform"):
+                value({TT: {**samples[TT], "waveform_source": None}})
+            (bench / c.evidence.waveform_name(TT)).unlink()
+            with self.assertRaisesRegex(ValueError, "waveform"):
+                value(samples)
 
     def test_replay_from_both_sources(self):
         with tempfile.TemporaryDirectory() as tmp:

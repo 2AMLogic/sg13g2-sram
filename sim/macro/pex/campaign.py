@@ -66,8 +66,13 @@ def batch(stage, dest, req, kind, dry):
     report_path = dest / "batch.json.gz"
     cmd += ["--dry-run"] if dry else ["--report-out", str(report_path)]
     result = subprocess.run(cmd, capture_output=True, text=True)
+    # KLT writes one launch receipt per job under the output directory.
+    for i, path in enumerate(sorted((stage / "out").rglob("batch-receipt*.json"))):
+        (dest / "receipts").mkdir(exist_ok=True)
+        (dest / "receipts" / f"{i:03}.json").write_bytes(path.read_bytes())
     receipt = {"client_version": CLIENT_VERSION, "request_sha256": lvs.sha(dest / "request.json"),
                "bench_sha256": lvs.sha(bench), "includes": closure,
+               "staged_bench_sha256": evidence.staged_bench_sha256(bench),
                "dry_run": dry, "exit_code": result.returncode}
     if dry and result.returncode == 0:
         plan = json.loads(result.stdout)
@@ -88,7 +93,7 @@ def batch(stage, dest, req, kind, dry):
     elif not dry:
         report = word.load_report(str(report_path))
         save(dest / "provenance.json", word.ws.extract_provenance(report, lvs.load(PDK_PIN)))
-        save(dest / "samples.json.gz", evidence.source_samples(report, kind, load_waveforms=True))
+        save(dest / "samples.json.gz", evidence.source_samples(report, kind, archive=dest))
     return receipt
 
 
