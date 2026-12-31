@@ -537,7 +537,9 @@ def extract_provenance(report: dict, pdk_pin: dict) -> dict:
     env = report.get("environment") or {}
     prov = report.get("provenance") or {}
     remote = env.get("remote") or {}
-    fleet = remote.get("fleet", [remote] if remote else [])
+    # A batch retry can leave null placeholders for uncollected shards.
+    # Keep each one as a shard with missing evidence in the all-shards checks.
+    fleet = [entry or {} for entry in remote.get("fleet", [remote] if remote else [])]
     sources = pdk_pin["ngspice_model_sources"]
     staged = env.get("staged_model_inputs") or []
     source_match = bool(staged) and _file_digests(staged, "source_sha256") == sources["sha256"]

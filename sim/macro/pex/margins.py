@@ -82,7 +82,7 @@ def make_bench(kind, header, probes, drivers):
         if write:
             half, half_b = [node(n.replace("xa0", "xa1")) for n in CELL_NODES]
             bit = CELL_NODES[copy]
-            bl = probes[bit]["bitline"] if probes else f"xs[1].bl{'b' if copy else ''}0"
+            bl = probes[bit]["access_bitline"] if probes else f"xs[1].bl{'b' if copy else ''}0"
             lines += [f"E{tag}low low{tag} 0 {x}.{bl} 0 1", f"E{tag}diff diff{tag} 0 {q} {qb} 1",
                       f"E{tag}hs hs{tag} 0 {x}.{half} {x}.{half_b} 1"]
         else:

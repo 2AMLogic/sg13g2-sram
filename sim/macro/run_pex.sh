@@ -28,7 +28,7 @@ pin="$(signoff_klt_pin)"
 KLT=(uvx --from "klayout-tools==$pin" --with klayout==0.30.12 klt)
 PY=(uv run --no-project --with "klayout-tools==$pin" --with klayout==0.30.12 python -I)
 tool="sim/macro/pex/campaign.py"
-"${PY[@]}" "$tool" check
+"${PY[@]}" "$tool" check "$WORK"
 
 gds=layout/sram_256x32/pin-routed/macro.gds
 socket=layout/sram_256x32/pin-routed/macro.socket.json

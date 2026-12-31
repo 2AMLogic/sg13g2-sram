@@ -2,6 +2,7 @@
 
 import gzip
 import hashlib
+import shutil
 from pathlib import Path
 import sys
 import tempfile
@@ -16,6 +17,45 @@ word = c.word
 
 def samples(values):
     return [{"name": k, "value": v} for k, v in values.items()]
+
+
+RECORDS = Path(__file__).resolve().parent / "records"
+PILOT = RECORDS / "20261231T033438Z"
+PREPARE = RECORDS / "20261231T033444Z"
+
+
+def expected_models():
+    plan = c.lvs.load(PREPARE / "schematic/access/submission.json")
+    return {"staged_model_sha256": c.evidence.staged_model_hashes(plan["staged_model_inputs"]),
+            "submitter_osdi_sha256": c.lvs.load(PILOT / "record.json")["submitter_osdi_sha256"]}
+
+
+def synthetic_access(directory, crossing_ns):
+    """Use a real worker metadata schema with synthetic crossings in a temporary pilot."""
+    template = c.ROOT / "sim/array/records/20261222T041951Z/reports/pilot_d500.json.gz"
+    report = word.load_report(str(template))
+    receipt = c.lvs.load(directory / "submission.json")
+    receipt["exit_code"] = 0
+    c.save(directory / "submission.json", receipt)
+    env = report["environment"]
+    env["netlist_closure"] = [{"sha256": h} for h in [receipt["bench_sha256"], *receipt["includes"].values()]]
+    raw = {"vdd_check": 1.2}
+    # The read settles. The write crosses but returns to its initial state.
+    for name, before, after in (("read0_clk_to_q_ns", 1.2, 0.0), ("write1_completion_ns", -1.2, -1.2)):
+        start = word.EDGES_NS[a.ROWS[name][0]] * 1e-9
+        raw.update({name + "_clk": start + 50e-12, name + "_event": start + crossing_ns * 1e-9,
+                    name + "_before": before, name + "_after": after})
+    report["corners"] = [{"corner_id": "mos_tt/1.200V/25C", "status": "pass", "engine_exit_code": 0,
+                          "supply_v": {"vdd": 1.2}, "measurements": samples(raw)}]
+    return report
+
+
+def archive_access(directory, report):
+    c.save(directory / "batch.json.gz", report)
+    provenance = word.ws.extract_provenance(report, c.lvs.load(c.PDK_PIN))
+    c.save(directory / "provenance.json", provenance)
+    c.save(directory / "samples.json.gz", c.evidence.source_samples(report, "access", load_waveforms=True))
+    return provenance
 
 
 class MacroPexTest(unittest.TestCase):
@@ -40,6 +80,17 @@ class MacroPexTest(unittest.TestCase):
             dut.write_text(".subckt macro " + " ".join(pins[1:]) + "\n.ends\n")
             with self.assertRaisesRegex(ValueError, "pins differ"):
                 a.prepare(dut, root / "other", "extracted", binding, typical=True)
+
+    def test_write_monitors_reach_the_cell_end_of_each_terminal_leg(self):
+        mapping = word.load_report(str(PILOT / "probes.json.gz"))
+        drivers = c.lvs.load(PILOT / "margin-drivers.json")
+        header = c.lvs.load(PILOT / "record.json")["pins"]["extracted"]
+        bench = c.margins.make_bench("write", header, mapping, drivers).splitlines()
+        for tag, node in zip(("c", "d"), a.CELL_NODES):
+            target = mapping[node]
+            self.assertNotEqual(target["access_bitline"], target["bitline"])
+            monitors = [line for line in bench if line.startswith(f"E{tag}low ")]
+            self.assertEqual(monitors, [f"E{tag}low low{tag} 0 x{tag}.{target['access_bitline']} 0 1"])
 
     def test_snm_requires_both_lobes_and_the_requested_grid(self):
         x = [i * 1.2 / 200 for i in range(201)]
@@ -83,7 +134,10 @@ class MacroPexTest(unittest.TestCase):
             self.assertEqual(run()["status"], "pass")
             self.assertAlmostEqual(run()["value"], 0.95)
             raw[name + "_after"] = before
-            self.assertEqual(run()["status"], "fail")
+            failed = run()
+            self.assertEqual(failed["status"], "fail")
+            self.assertEqual(failed["crossing_s"], raw[name + "_event"])
+            self.assertIsNone(failed["value"])
             raw[name + "_after"] = after
             raw[name + "_event"] += word.PERIOD_NS * 1e-9
             self.assertIsNone(run()["value"])
@@ -105,52 +159,143 @@ class MacroPexTest(unittest.TestCase):
         rows, _ = c.margins.reduce("write", {"measurements": samples(raw)}, 1.2)
         self.assertTrue(all(r["value"] is None and r["status"] == "error" for r in rows))
 
-    def test_replay_from_both_sources(self):
-        # Exercise the same replay path used with Batch reports. This fixture is
-        # deliberately synthetic and never leaves the temporary record directory.
+    def test_replay_hashes_archived_requests_in_both_modes(self):
         with tempfile.TemporaryDirectory() as tmp:
-            rec = Path(tmp)
-            axes = word.ap._corners(True)
-            cid, = word.requested_supplies(axes)
-            envelope = {"delta": []}
-            for side in ("schematic", "extracted"):
-                for kind, names in c.BENCHES.items():
-                    directory = rec / side / kind
-                    directory.mkdir(parents=True)
-                    request = directory / "request.json"
-                    c.save(request, {"corners": axes})
-                    c.save(directory / "submission.json", {"request_sha256": c.lvs.sha(request)})
-                    raw = {}
-                    if kind == "access":
-                        name = names[0]
-                        t = word.EDGES_NS[a.ROWS[name][0]] * 1e-9
-                        raw = {cid: {"status": "pass", "engine_exit_code": 0, "supply_v": {"vdd": 1.2},
-                                     "measurements": samples({"vdd_check": 1.2, name + "_clk": t + 50e-12,
-                                          name + "_event": t + (1 if side == "schematic" else 2) * 1e-9,
-                                          name + "_before": 1.2, name + "_after": 0})}}
-                    c.save(directory / "samples.json.gz", raw)
-                    reduced = c.reduce_bench({"corners": axes}, kind, raw)[cid]["measurements"]
-                    for row in reduced:
-                        if side == "schematic":
-                            envelope["delta"].append({"corner_id": cid, "spec_row": row["name"],
-                                 "schematic_value": row["value"], "schematic_status": row["status"]})
-                        else:
-                            entry = next(d for d in envelope["delta"] if d["spec_row"] == row["name"])
-                            s, e = entry["schematic_value"], row["value"]
-                            entry.update(extracted_value=e, extracted_status=row["status"],
-                                         delta_pct=round(100 * (e - s) / abs(s), 3) if s and e else None)
-            deltas, worst = c.compare_sources(envelope, rec)
-            self.assertEqual(len(deltas), 9)
+            for source in (PREPARE, PILOT):
+                rec = Path(tmp) / source.name
+                shutil.copytree(source, rec)
+                request = rec / "extracted/write/request.json"
+                request.write_bytes(request.read_bytes() + b"\n")
+                receipt_path = request.with_name("submission.json")
+                receipt = c.lvs.load(receipt_path)
+                with self.subTest(source=source), self.assertRaisesRegex(ValueError, "request digest"):
+                    c.replay(rec, source)
+                receipt["request_sha256"] = c.lvs.sha(request)
+                c.save(receipt_path, receipt)
+                with self.subTest(source=source), self.assertRaisesRegex(SystemExit, "extracted write"):
+                    c.replay(rec, source)
+
+    def test_replay_rejects_edits_to_archived_pilot(self):
+        for filename, keys, replacement in (
+            ("record.json", ("coverage_by_row", "write_margin_v"), {"paired": 45, "missing": []}),
+            ("record.json", ("corners_with_a_paired_value",), 1),
+            ("record.json", ("missing_corners",), []),
+            ("record.json", ("extracted_sha256",), "0" * 64),
+            ("record.json", ("worker_model_hashes_verified", "extracted/access"), True),
+            ("extracted/access/submission.json", ("includes", "dut.spice"), "0" * 64),
+            ("extracted/measurements.json", ("source_dut_sha256",), "0" * 64),
+            ("schematic/measurements.json", ("corners", 0, "measurements", 0),
+             {"name": "read0_clk_to_q_ns", "value": 9.99, "unit": "ns", "status": "pass"}),
+        ):
+            with self.subTest(file=filename, field=keys), tempfile.TemporaryDirectory() as tmp:
+                rec = Path(tmp) / "pilot"
+                shutil.copytree(PILOT, rec)
+                path = rec / filename
+                doc = c.lvs.load(path)
+                parent = doc
+                for key in keys[:-1]:
+                    parent = parent[key]
+                parent[keys[-1]] = replacement
+                c.save(path, doc)
+                with self.assertRaises(ValueError):
+                    c.check_deltas(rec)
+                with self.assertRaises((SystemExit, ValueError)):
+                    c.replay(rec, PILOT)
+
+    def test_unverified_workers_keep_raw_samples_and_cannot_grade(self):
+        models = expected_models()
+        with tempfile.TemporaryDirectory() as tmp:
+            side = Path(tmp) / "extracted"
+            shutil.copytree(PILOT / "extracted", side)
+            dut_sha = c.lvs.load(PILOT / "record.json")["extracted_sha256"]
+            bench = side / "access"
+            for fault in ("missing", "missing shard", "source", "worker", "staged", "osdi"):
+                with self.subTest(fault=fault):
+                    report = synthetic_access(bench, 1)
+                    env = report["environment"]
+                    worker = env["remote"]
+                    if fault == "missing":
+                        del env["remote"], env["staged_model_inputs"], env["osdi_preload_runner_resolved"]
+                    elif fault == "missing shard":
+                        env["remote"] = {"fleet": [worker, None]}
+                    elif fault == "source":
+                        env["staged_model_inputs"][0]["source_sha256"] = "a" * 64
+                    elif fault == "worker":
+                        worker["runner_model_inputs"].pop()
+                    elif fault == "staged":
+                        for files in (env["staged_model_inputs"], worker["runner_model_inputs"],
+                                      worker["worker_environment"]["model_inputs"]):
+                            files[0]["sha256"] = "b" * 64
+                    else:
+                        env["osdi_preload_runner_resolved"][0]["sha256"] = "c" * 64
+                        worker["runner_osdi_preload"][0]["sha256"] = "c" * 64
+                    provenance = archive_access(bench, report)
+                    if fault in ("staged", "osdi"):
+                        self.assertTrue(provenance["all_shards_staged_models_match"])
+                        self.assertTrue(provenance["all_shards_osdi_preload_match"])
+                    doc, checks = c.evidence.read_leg(side, dut_sha, typical=True, dry=False, models=models)
+                    self.assertFalse(checks["extracted/access"])
+                    for row in doc["corners"][0]["measurements"][:len(a.ROWS)]:
+                        self.assertEqual(row["status"], "error")
+                        self.assertEqual(row["message"], "unverified worker model inputs")
+                        self.assertIsNone(row["value"])
+                    raw = word.load_report(str(bench / "samples.json.gz"))
+                    self.assertEqual(raw[doc["corners"][0]["corner_id"]]["measurements"],
+                                     report["corners"][0]["measurements"])
+
+    def test_one_worker_cannot_attest_two_single_unit_jobs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bench = Path(tmp) / "access"
+            shutil.copytree(PILOT / "schematic/access", bench)
+            report = synthetic_access(bench, 1)
+            report["corners"].append({**report["corners"][0], "corner_id": "mos_tt/1.200V/85C"})
+            archive_access(bench, report)
+            raw = word.load_report(str(bench / "samples.json.gz"))
+            receipt = c.lvs.load(bench / "submission.json")
+            self.assertFalse(c.evidence.verify_worker(bench, "access", receipt, raw, expected_models(), 1))
+
+    def test_replay_from_both_sources(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rec = Path(tmp) / "pilot"
+            shutil.copytree(PILOT, rec)
+            models = expected_models()
+            summary = c.lvs.load(rec / "record.json")
+            envelope = word.load_report(str(rec / "pex-envelope.json.gz"))
+            for side, delay in (("schematic", 1), ("extracted", 2)):
+                directory = rec / side
+                bench = directory / "access"
+                archive_access(bench, synthetic_access(bench, delay))
+                dut = c.lvs.load(bench / "submission.json")["includes"]["dut.spice"]
+                doc, checks = c.evidence.read_leg(directory, dut, typical=True, dry=False, models=models)
+                self.assertTrue(checks[f"{side}/access"])
+                c.save(directory / "measurements.json", doc)
+                rows = {m["name"]: m for m in doc["corners"][0]["measurements"]}
+                for d in envelope["delta"]:
+                    m = rows[d["spec_row"]]
+                    d[side + "_value"], d[side + "_status"] = m["value"], m["status"]
+            for d in envelope["delta"]:
+                s, e = d["schematic_value"], d["extracted_value"]
+                d["delta_pct"] = round(100 * (e - s) / abs(s), 3) if s is not None and e is not None else None
+
+            result = c.evidence.comparison(envelope, rec, "pilot", "pilot", models)
+            worst = result["largest_absolute_delta_by_row"]
+            self.assertEqual(set(worst), {"read0_clk_to_q_ns"})
             self.assertAlmostEqual(worst["read0_clk_to_q_ns"]["delta"], 1.0)
+            self.assertEqual(result["corners_with_a_paired_value"], 1)
+            self.assertEqual(len(result["coverage_by_row"]["read0_clk_to_q_ns"]["missing"]), 44)
+            self.assertEqual(result["coverage_by_row"]["write1_completion_ns"]["paired"], 0)
+            failed = next(r for r in result["delta_rows"] if r["name"] == "write1_completion_ns")
+            self.assertIsNone(failed["delta"])
+            self.assertEqual((failed["schematic_status"], failed["extracted_status"]), ("fail", "fail"))
+
             archive = rec / "pex-envelope.json.gz"
             c.save(archive, envelope)
             digest = hashlib.sha256(gzip.decompress(archive.read_bytes())).hexdigest()
-            c.save(rec / "record.json", {"mode": "pilot", "pex_envelope_sha256": digest,
-                   "delta_rows": deltas, "largest_absolute_delta_by_row": worst})
+            c.save(rec / "record.json", {**summary, **models, **result, "pex_envelope_sha256": digest})
             c.check_deltas(rec)
             envelope["delta"][0]["extracted_value"] = 100
             with self.assertRaisesRegex(ValueError, "source measurements"):
-                c.compare_sources(envelope, rec)
+                c.evidence.comparison(envelope, rec, "pilot", "pilot", models)
             c.save(archive, envelope)
             with self.assertRaisesRegex(SystemExit, "digest mismatch"):
                 c.check_deltas(rec)

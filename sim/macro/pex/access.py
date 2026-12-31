@@ -75,7 +75,6 @@ def timing(corner, name, vdd):
     end = word.sample_ns(cycle) * 1e-9
     in_cycle = (all(word.ap._num(v) for v in (event, clk))
                 and start <= clk <= start + 0.1e-9 and clk < event <= end)
-    value = (event - clk) * 1e9 if in_cycle else None
     direction = 1 if polarity else -1
     # Check both held levels as well as the direction/time of the crossing.
     if name.startswith("read"):
@@ -85,13 +84,13 @@ def timing(corner, name, vdd):
     states_valid = all(word.ap._num(v) for v in (before, after))
     passed = states_valid and direction * (before - level) < -swing and direction * (after - level) > swing
     if not states_valid or not word.ap._num(raw.get("vdd_check")) or abs(raw["vdd_check"] - vdd) > word.VDD_TOLERANCE_V:
-        value = None
         status = "error"
     elif not passed:
         status = "fail"
-    elif value is None:
+    elif not in_cycle:
         status = "error"
     else:
         status = "pass"
+    value = (event - clk) * 1e9 if status == "pass" else None
     return {"name": name, "value": value, "status": status, "unit": "ns",
             "clock_s": clk, "crossing_s": event, "before_v": before, "after_v": after}
