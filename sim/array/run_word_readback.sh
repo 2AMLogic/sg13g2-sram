@@ -57,11 +57,6 @@ if [[ ( "${phase}" == grid || "${phase}" == assemble ) && $# -eq 1 ]]; then
 fi
 sim_setup --post word_readback.py
 
-# klt_redact_json: a klt receipt or status document on stdin -> stdout with the fleet bucket
-# (an account id) replaced, as klt_redact_bucket does for stderr. The job id, which the record
-# needs to re-attach, is untouched.
-klt_redact_json() { sed -E 's#s3://[^ /]+#s3://<bucket>#g; s#("bucket": )"[^"]*"#\1"<bucket>"#'; }
-
 PILOT_LABELS=(d500 d50 r500 r50)
 GRID_IN_FLIGHT="${KLT_GRID_IN_FLIGHT:-2}"
 
@@ -121,7 +116,7 @@ case "${phase}" in
       fi
       if python3 -I -c 'import json,sys; assert json.load(open(sys.argv[1]))["job_id"]' \
           "${WORK}/${label}.submit.json" 2>/dev/null; then
-        klt_redact_json < "${WORK}/${label}.submit.json" > "${rdir}/.submit.json.tmp"
+        klt_redact_bucket --json < "${WORK}/${label}.submit.json" > "${rdir}/.submit.json.tmp"
         mv "${rdir}/.submit.json.tmp" "${rdir}/submit.json"
       fi
       job="$("${POST[@]}" pilot-job "${REC}" "${label}")"
@@ -154,7 +149,7 @@ case "${phase}" in
     for label in "${PILOT_LABELS[@]}"; do
       rdir="${REC}/receipts/pilot_${label}"
       job="${jobs[${label}]}"
-      klt sim --job-status "${job}" --format json | klt_redact_json > "${WORK}/status.json"
+      klt sim --job-status "${job}" --format json | klt_redact_bucket --json > "${WORK}/status.json"
       observation="$(python3 -I - "${WORK}/status.json" "${job}" "${label}" <<'PY_STATUS'
 import json, sys
 
