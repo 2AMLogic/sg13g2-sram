@@ -1,0 +1,74 @@
+{
+  "corners": [
+    {
+      "corner_id": "mos_tt/1.200V/25C",
+      "measurements": [
+        {
+          "name": "read0_clk_to_q_ns",
+          "value": null,
+          "unit": "ns",
+          "status": "error",
+          "message": "no batch result for corner"
+        },
+        {
+          "name": "read1_clk_to_q_ns",
+          "value": null,
+          "unit": "ns",
+          "status": "error",
+          "message": "no batch result for corner"
+        },
+        {
+          "name": "write1_completion_ns",
+          "value": null,
+          "unit": "ns",
+          "status": "error",
+          "message": "no batch result for corner"
+        },
+        {
+          "name": "write0_completion_ns",
+          "value": null,
+          "unit": "ns",
+          "status": "error",
+          "message": "no batch result for corner"
+        },
+        {
+          "name": "read_snm_v",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "message": "no batch result for corner"
+        },
+        {
+          "name": "hold_snm_v",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "message": "no batch result for corner"
+        },
+        {
+          "name": "write0_margin_v",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "message": "no batch result for corner"
+        },
+        {
+          "name": "write1_margin_v",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "message": "no batch result for corner"
+        },
+        {
+          "name": "write_margin_v",
+          "value": null,
+          "unit": "V",
+          "status": "error",
+          "message": "no batch result for corner"
+        }
+      ],
+      "details": {}
+    }
+  ],
+  "source_dut_sha256": "5637521969c90e9dfffbf8fa731f69ec3c2e322f23c4296d739518ff71c221a1"
+}

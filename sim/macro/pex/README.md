@@ -1,0 +1,55 @@
+# Paired schematic and extracted macro measurements
+
+The two DUTs are the 256 × 32 macro schematic and the flat, PDK-bound parasitic extraction of its item 4 LVS GDS. This campaign measures deterministic margins on one addressed cell and timing at the synchronous macro port. The intended grid has 45 MOS, VDD and temperature combinations.
+
+**Measured coverage is 0/45 corners for each row.** The typical pilot attempted all four benches on both legs. The batch client could not find `batch-fleet-provision.sh`, so it launched zero jobs. Its nine paired rows retain null values and the verification status for item 7 remains unmet. See the [pilot record](records/20261231T033438Z/record.json) and [submission diagnostic](records/20261231T033438Z/schematic/access/batch.stderr).
+
+The [full-grid preparation record](records/20261231T033444Z/record.json) contains eight validated 45-corner requests. Independent re-extraction reproduced both DUTs' staged bench and include digests. Ngspice 47 loaded all eight circuits with the four compiled PDK models. It reported about 8 GB of data while loading the two-copy extracted read and write benches. Transposing the physical Q[0] and Q[1] output nets in a scratch copy caused the probe audit to reject the pin correspondence.
+
+The routed macro extracted to 51,948 MOS devices, 207,793 resistors (including the substrate tie) and 36,580 capacitors. Two independent extractions reproduced SHA-256 `3415be22e2edf0f8e4ab7399c64787f345431860b81b66b9a682c5c9d0f055eb`. KLT checked 17,705 nets and reported zero integrity findings. The controlled-bias target has the following directly extracted loads.
+
+| Node at 0x5A, lane 1 | Extracted hub | Terminal legs | Largest leg (Ω) | Substrate C (fF) | Coupling C (fF) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| WL[45] | `\$6871` | 130 | 5.986 | 19.846 | 0.368 |
+| BL0 | `\$498` | 132 | 4.741 | 44.006 | 0.609 |
+| BLB0 | `\$530` | 132 | 4.560 | 43.340 | 0.771 |
+
+## Run and replay
+
+Use the IHP SG13G2 v0.3.0 installation identified by `sim/pdk.json`, including its four compiled OSDI models. From the repository root, set `PDK_ROOT` to the directory containing `ihp-sg13g2`. The runner uses `uv`, `jq`, the repository's signoff KLT pin and KLayout 0.30.12. Simulation uses the KLT 0.10.14 batch client, staged PDK model sources and the `simlong` worker profile. Run `pilot` and `grid` on a fleet submitter. Set `KLT_BATCH_PROVISION_SCRIPT` to the installed `batch-fleet-provision.sh` when the client cannot discover it.
+
+```sh
+sim/macro/run_pex.sh prepare
+sim/macro/run_pex.sh pilot
+sim/macro/run_pex.sh grid
+sim/macro/run_pex.sh replay sim/macro/pex/records/<UTC>
+python3 -I sim/macro/pex/campaign.py check-deltas sim/macro/pex/records/<UTC>
+```
+
+Each run reserves a fresh UTC directory. `prepare` extracts the design and dry-runs the four requests on both DUTs over the full grid. `pilot` requests the typical corner at 1.20 V and 25 °C. `grid` requests all 45 corners. Both measurement modes preserve the exit status of `klt pex`. Check the pilot results and single-unit runtime before budgeting a grid. The full-word bench uses a 50 ps maximum step and default tolerances. Earlier full-word pilot results and worker limits are documented in [the array campaign](../../array/README.md).
+
+`replay` re-extracts into a fresh scratch directory and verifies the SHA-256 of the physical DUT, the complete probe map, the model inputs, and each staged request, bench and include. On measurement records it also regrades the source samples and checks every signed difference against the archived results. The record contains the source-file digests needed to select the corresponding revision.
+
+`check-deltas` performs just the envelope and source-measurement checks using Python's standard library. The signed difference is extracted minus schematic in the row's physical unit. A zero schematic reference permits an absolute difference and leaves the percentage undefined.
+
+## Bench definitions
+
+| Row | Address and observation | Definition |
+| --- | --- | --- |
+| Read SNM and hold SNM (V) | 0x5A, lane 1, row 45, column 0, Q and QB metal hubs | Two full macros trace the opposite DC transfer curves at 201 voltage points from ground to VDD. Both bit lines are precharged. The selected WL is high for read and low for hold. The shared signed butterfly reducer grades both lobes. |
+| Write-0 and write-1 margin (V) | Same cell, BL0 for write-0 and BLB0 for write-1, sensed at the loaded bit-line hub | Apply the column bench's 1 ns WL pulse to two full macros initialized to opposite states. Sample each driven low at 1.95 ns, even on a failed flip. Subtract it from the highest standalone write-0 low that flips and holds on the 0–0.8 V, 25 mV grid. Both deterministic polarities use the same symmetric standalone trip. The column reducer checks the driven flip, final state, half-select retention, trip bracket and rounded 25 mV guard band. The smaller margin is the spec row. |
+| Read-0 and read-1 access (ns) | Separate reads of 0x5A and 0x5B respectively, lane 0, observed at output Q[0] | Reuse the full-word complement-and-neighbor stimulus. Measure CLK's 50% rise to the 10% falling or 90% rising Q[0] crossing within that read cycle. Both legs use the same 100 ps clock edge, native output circuitry, and unloaded voltage monitors. |
+| Write-1 and write-0 completion (ns) | Writes of 0xA5A55A5A and its complement to 0x5A, lane 1 | Measure CLK's 50% rise to the selected storage pair's directed Q = QB crossing. Require the pre-write and post-write differential to exceed 90% of VDD in opposite directions. |
+
+The timing bench operates the original DUT at its public pins. Each margin fixture disconnects the native drivers' outputs on PRE_B, WE and WL[45] and biases their original load nodes. Both sides retain the 8,192 cells, column muxes, write drivers and shared precharge loading. In the extracted fixture only the six output diffusion terminals are redirected. The extracted wire networks and other device terminals retain their original connections. The two write copies use independent loaded columns and a common standalone trip ladder. These controlled-bias measurements have a different stimulus from port timing.
+
+## Physical correspondence and evidence
+
+The socket supplies the 78 external pin names. Each instance connects by the DUT's own header order. The probe audit pairs all peripheral MOS terminals by physical site with the item 4 extraction and checks every 6T crossing against the schematic, including W/L, bulk terminals, decoder output, and BL versus BLB. It contracts series resistors only while auditing connectivity. Each of the 16,384 storage entries names its metal hub, WL and bit-line hubs, and the actual access MOS's gate and bit-line terminal.
+
+The deck models quasi-static lumped resistance at device terminals, capacitance to the substrate, and vertical-overlap coupling. Local Metal1 and poly text are suppressed to give distinct internal nets distinct names. No critical-net or distributed-RC option is set. The substrate has the deck's 1 TΩ DC tie. KLT reports body-bias status, integrity findings, and a model-set diagnostic for the hierarchical schematic versus the flat physical netlist. Both legs use the SG13G2 LV MOS models. Extracted instances additionally carry layout diffusion areas and perimeters. A measured difference can include their effects as well as wire RC.
+
+- `pex-envelope.json.gz` is the original KLT report with per-corner statuses, source values, percentage deltas, and extraction diagnostics.
+- `record.json` binds the inputs, request grid and ordered interfaces. It lists coverage and missing corners per row, signed differences in V or ns, and the largest absolute difference for each measured row. `probe_groups` and `hub_parasitics` identify the relevant physical nodes, terminal-leg resistance and capacitance. These associations alone cannot establish the cause of a delta.
+- `probes.json.gz` and `margin-drivers.json` give the full storage-node map and controlled-bias driver cuts. Each side's bench directory holds the request and submission hashes. Measured runs additionally retain the batch report when available, worker model evidence and samples used by the reducer. Missing source results produce null values. A failed driven write can still have a numerical margin.
+- The standalone and column reference measurements have separate paths in `record.json`. The dedicated far-cell wire-delay study uses [its own procedure](../../../spec/wordline-rc-decision.md).
