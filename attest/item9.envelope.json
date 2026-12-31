@@ -73,7 +73,7 @@
         "role": "testbench",
         "path": "sim/bitcell/README.md",
         "passed": true,
-        "content_hash": "sha256:b63111d7b672c0181a06d69fabe2e1ad408d139128ceeb315a0dbab3166d3cce"
+        "content_hash": "sha256:86ff5eac8c334a6850d4fed0d87d5c1d100ba118a93f5cf05e655ab4498690d0"
       },
       {
         "check": "present",

@@ -1,0 +1,39 @@
+{
+  "mode": "grid",
+  "inputs": {
+    "layout/sram_256x32/pin-routed/macro.gds": "0d1a9a2e7102257af2488bffbb2b4ae864dea26196d5a072e9280b067eb28b7e",
+    "design/macro/macro.spice": "5637521969c90e9dfffbf8fa731f69ec3c2e322f23c4296d739518ff71c221a1",
+    "layout/sram_256x32/pin-routed/macro.socket.json": "9145322a3a13884f5779ba96b18bb5fb0abb42e73c310d911da57f8a7136361c",
+    "layout/reports/lvs-macro-record.json": "2fe291442e7d390931f747c414cb0d606c7314e3645a7d9154f8f8fbbac1227b",
+    "layout/reports/macro-lvs-extracted.spice": "ae997f5e7ab276dd14561d15353054e7dc606ea643793bd610a3d203a32fe547",
+    "sim/pdk.json": "51070b4308eb9638b45c30a861027c89328b35705bde791d318a6f283446b21f",
+    "sim/macro/run_pex.sh": "da2b0296f020d3b44f2d862f59319cd62474c8fc25abc6b8117899528a9b494d",
+    "sim/macro/pex/campaign.py": "7bb5c7e7cd9c31e1d2a2b96418e5cc17d2a9a34e2ad5f3ff0816b4ec827241dc",
+    "sim/macro/pex/probes.py": "6518c526a2b1b5032cd9890a3925fc712504d1a29ab5f76f4d7338851a0e5ba8",
+    "sim/macro/pex/access.py": "da7b1acd008efdab83a1b78e5679c9a53f5fdca68ae449f3a5d8bc6fa5ae2c4f",
+    "sim/macro/pex/margins.py": "89f280bfa1781586ec4cfb45c10e96f528143870b03786505fba0479d6cb8aee",
+    "sim/macro/pex/evidence.py": "6fe0b47b972ad0e08ee7eda8703fa461d547a383f4b9c790bc4bb6fab072c59f",
+    "sim/array/word_readback.py": "2d3a246c5768e15882a11d76e3c74d17d8f06076fd50e158cb9f3711689fc808",
+    "sim/array/array_post.py": "5e177029d17cc967f6f68938284780dca094dc825d0358f3ba90a92a1b1f4176",
+    "sim/array/write_signoff.py": "20d9ae3d0af8735ba0c0a9be0adf2714289f56f2cd3aaa44ac7a1be012fbdc13",
+    "sim/lib/common/post_common.py": "5eb35efd88c0c110ed8bc33cd05215676dee700f7ef7cb923e4bf9322358edb8",
+    "sim/lib/common/snm_extract.py": "56c044cda6ccb4190a6b159a0113f7528c7c7cf91a7f1426ba917a7398b36080",
+    "sim/array/bench_write.cir": "35e70e21efcb6f65013570f3c179e684fc11fbfca9031089d15f8a7cd27ffb4c",
+    "design/bitcell/bitcell.spice": "1fdf13f2753259b1c751a19f21fed5b57487d71883ad935a604b957a0c959fda",
+    "layout/reports/lvs_macro.py": "48e8189c2a7bad4bcada4ea78a27c631b15f64b3f7c6d8f69530d94940618381"
+  },
+  "staged_model_sha256": {
+    "cornerMOSlv.lib": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+    "sg13g2_moslv_mod.lib": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332",
+    "sg13g2_moslv_mismatch.lib": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e",
+    "sg13g2_moslv_mod_mismatch.lib": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b",
+    "sg13g2_moslv_stat.lib": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52",
+    "sg13g2_moslv_parm.lib": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+  },
+  "submitter_osdi_sha256": {
+    "psp103.osdi": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+    "psp103_nqs.osdi": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+    "r3_cmc.osdi": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350",
+    "mosvar.osdi": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+  }
+}

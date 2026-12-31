@@ -2,9 +2,11 @@
 
 The two DUTs are the 256 × 32 macro schematic and the flat, PDK-bound parasitic extraction of its item 4 LVS GDS. This campaign measures deterministic margins on one addressed cell and timing at the synchronous macro port. The intended grid has 45 MOS, VDD and temperature combinations.
 
-**Measured coverage is 0/45 corners for each row.** The typical pilot attempted all four benches on both legs. The batch client could not find `batch-fleet-provision.sh`, so it launched zero jobs. Its nine paired rows retain null values and the verification status for item 7 remains unmet. See the [pilot record](records/20261231T033438Z/record.json) and [submission diagnostic](records/20261231T033438Z/schematic/access/batch.stderr).
+**Measured coverage is 0/45 corners for each of the nine rows.** The [typical pilot](records/20261231T082022Z/record.json) and [45-corner grid](records/20261231T083716Z/record.json) used the cell-end write probes on revision `e9530ac`. Both found the provisioner. All four benches on both legs failed during upload because the submitter lacked the `batch-runner-submit` AWS profile. The pilot retained eight submission errors. The eight grid batch reports retain a `batch_launch_credentials` error in `corners[].diagnostics` for every requested corner. See the [pilot upload error](records/20261231T082022Z/schematic/access/batch.stderr) and an [extracted grid batch report](records/20261231T083716Z/extracted/access/batch.json.gz).
 
-The [full-grid preparation record](records/20261231T073844Z/record.json) contains eight validated 45-corner requests with cell-end write probes and worker-staged deck digests. The [earlier preparation](records/20261231T033444Z/record.json) and the pilot used bit-line hub probes. Ngspice 47 loaded all eight earlier circuits with the four compiled PDK models. It reported about 8 GB of data while loading the two-copy extracted read and write benches. Transposing the physical Q[0] and Q[1] output nets in a scratch copy caused the probe audit to reject the pin correspondence.
+The grid shard maps allocated job IDs, but every `submitted_at` and `launched_at` field is null. No worker ran. The 405 comparisons have null values on both legs, so there is no single-unit runtime or worst numerical delta to report. Item 7 remains unmet. Start a fresh pilot on a submitter with the fleet profile.
+
+The [full-grid preparation](records/20261231T073844Z/record.json) contains eight validated requests with the same cell-end probes and worker-staged deck digests. The [earlier preparation](records/20261231T033444Z/record.json) and [original pilot](records/20261231T033438Z/record.json) used bit-line hub probes. The original pilot stopped at provisioner discovery. Ngspice 47 loaded all eight earlier circuits with the four compiled PDK models. It reported about 8 GB of data while loading the two-copy extracted read and write benches. Transposing the physical Q[0] and Q[1] output nets in a scratch copy caused the probe audit to reject the pin correspondence.
 
 The routed macro extracted to 51,948 MOS devices, 207,793 resistors (including the substrate tie) and 36,580 capacitors. Two independent extractions reproduced SHA-256 `3415be22e2edf0f8e4ab7399c64787f345431860b81b66b9a682c5c9d0f055eb`. KLT checked 17,705 nets and reported zero integrity findings. The controlled-bias target has the following directly extracted loads.
 
@@ -17,6 +19,8 @@ The routed macro extracted to 51,948 MOS devices, 207,793 resistors (including t
 ## Run and replay
 
 Use the IHP SG13G2 v0.3.0 installation identified by `sim/pdk.json`, including its four compiled OSDI models. From the repository root, set `PDK_ROOT` to the directory containing `ihp-sg13g2`. The runner uses `uv`, `jq`, the repository's signoff KLT pin and KLayout 0.30.12. Simulation uses the KLT 0.10.14 batch client, staged PDK model sources and the `simlong` worker profile. Run `pilot` and `grid` on a fleet submitter. Set `KLT_BATCH_PROVISION_SCRIPT` to the installed `batch-fleet-provision.sh` when the client cannot discover it.
+
+With the default fleet configuration, check the submitter identity with `aws sts get-caller-identity --profile batch-runner-submit` before extracting. The pilot then tests upload and launch and measures worker runtime.
 
 ```sh
 sim/macro/run_pex.sh prepare

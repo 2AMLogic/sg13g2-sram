@@ -1,0 +1,163 @@
+{
+  "job_ids": [
+    null
+  ],
+  "shard_count": 1,
+  "client_klt_version": "0.10.14",
+  "runner_klt_versions": [],
+  "pdk_pin": {
+    "source": "IHP-GmbH/IHP-Open-PDK",
+    "release_tag": "v0.3.0",
+    "tarball_sha256": "f6afb7a8d2adf3e40acd3fd2c7892fc93510e6f760565409a8df2b5b242254fc",
+    "variant": "ihp-sg13g2",
+    "ngspice_model_sources": {
+      "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e",
+      "directory": "ihp-sg13g2/libs.tech/ngspice/models",
+      "sha256": {
+        "cornerMOSlv.lib": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+        "sg13g2_moslv_mod.lib": "124c48af28aee8f4788170b50dbb4d798e7d830c6bb37516f749e16f676fa9db",
+        "sg13g2_moslv_mismatch.lib": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e",
+        "sg13g2_moslv_mod_mismatch.lib": "67672ffa1f224294a90270f687d11b804a24dbf268071c5cd98923ab1b3e2f84",
+        "sg13g2_moslv_stat.lib": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52",
+        "sg13g2_moslv_parm.lib": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+      }
+    }
+  },
+  "client_pdk": {
+    "name": "ihp-sg13g2",
+    "source": "PDK_ROOT environment variable",
+    "version": null,
+    "linked_trees": [
+      {
+        "name": "ihp-sg13g2",
+        "version": "fetched:0.3.0"
+      }
+    ],
+    "install": null,
+    "store_layout": "flat"
+  },
+  "pdk_revision_asserted": {
+    "value": "v0.3.0",
+    "scope": "caller-asserted"
+  },
+  "pdk_revision_comparison": null,
+  "model_sources_match_pin": true,
+  "all_shards_staged_models_match": false,
+  "all_shards_osdi_preload_match": false,
+  "client_engine_build": {
+    "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******",
+    "binary_sha256": "ac0358a190b4e7349223b0d49eb2e090a5a832275146ff7fa679e878e9ad39eb",
+    "probe": "ok",
+    "reason": null
+  },
+  "all_shards_engine_banner_match": false,
+  "all_shards_engine_binary_match": false,
+  "shards": [
+    {
+      "job_id": null,
+      "worker_pdk": null,
+      "worker_model_inputs": [],
+      "staged_models_match": false,
+      "worker_osdi_preload": [],
+      "osdi_preload_matches": false,
+      "worker_engine_build": {
+        "version_banner": "",
+        "binary_sha256": null
+      },
+      "banner_matches_client": false,
+      "binary_matches_client": false
+    }
+  ],
+  "sections_loaded": [
+    "mos_ff",
+    "mos_fs",
+    "mos_sf",
+    "mos_ss",
+    "mos_tt"
+  ],
+  "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+  "staged_model_files": [
+    {
+      "name": "cornerMOSlv.lib",
+      "field": "models.lib",
+      "kind": "library",
+      "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+      "rewritten": true,
+      "source_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+      "transform": "include-path-rewrite"
+    },
+    {
+      "name": "sg13g2_moslv_mod.lib",
+      "field": "models.lib",
+      "kind": "dependency",
+      "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332",
+      "rewritten": true,
+      "source_sha256": "124c48af28aee8f4788170b50dbb4d798e7d830c6bb37516f749e16f676fa9db",
+      "transform": "include-path-rewrite"
+    },
+    {
+      "name": "sg13g2_moslv_mismatch.lib",
+      "field": "models.lib",
+      "kind": "dependency",
+      "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e",
+      "rewritten": false,
+      "source_sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+    },
+    {
+      "name": "sg13g2_moslv_mod_mismatch.lib",
+      "field": "models.lib",
+      "kind": "dependency",
+      "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b",
+      "rewritten": true,
+      "source_sha256": "67672ffa1f224294a90270f687d11b804a24dbf268071c5cd98923ab1b3e2f84",
+      "transform": "include-path-rewrite"
+    },
+    {
+      "name": "sg13g2_moslv_stat.lib",
+      "field": "models.lib",
+      "kind": "dependency",
+      "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52",
+      "rewritten": false,
+      "source_sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+    },
+    {
+      "name": "sg13g2_moslv_parm.lib",
+      "field": "models.lib",
+      "kind": "dependency",
+      "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+      "rewritten": false,
+      "source_sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+    }
+  ],
+  "osdi_preload_runner_resolved": [
+    {
+      "name": "psp103.osdi",
+      "sha256": null
+    },
+    {
+      "name": "psp103_nqs.osdi",
+      "sha256": null
+    },
+    {
+      "name": "r3_cmc.osdi",
+      "sha256": null
+    },
+    {
+      "name": "mosvar.osdi",
+      "sha256": null
+    }
+  ],
+  "netlist_closure": [
+    {
+      "path": null,
+      "scope": "external",
+      "sha256": "8876b1856dc98838884b76ec67d9c724d6e23fd6936873f7ab23f08c68f39d22"
+    },
+    {
+      "path": null,
+      "scope": "external",
+      "sha256": "12343470cdbc937e690c474701d99e182822d8f22f5a0e78a3c8d5ff02fa1f84"
+    }
+  ],
+  "netlist_identity": "sha256:e42bbf78c27f69ef7552fab66e9b5daea2acccf895ee28c35bbd1eefe68e04a2"
+}

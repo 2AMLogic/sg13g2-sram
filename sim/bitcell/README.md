@@ -213,7 +213,9 @@ both legs drive the wordline as an ideal net and this comparison says
 nothing about degradation from wordline interconnect parasitics (the
 macro-level wordline wire-RC check stays a separate item).
 
-This is bitcell-level evidence for the T1 item 7 method on this repo; the
-item itself stays `unmet` until the macro-level run after #30 (the spec's
-signoff row is on the full array -- `ROADMAP.md`). Monte Carlo (#68) and the
-wordline/bit-line wire-RC check remain separate items.
+The four operating points above establish the bitcell comparison. T1 item 7
+requires paired measurements on the LVS-matched macro. Each of its nine
+measurement rows has 0/45 paired corners, so item 7 remains `unmet`.
+See the [macro campaign records](../macro/pex/README.md) for the submission
+outcomes. Monte Carlo (#68) and the wordline/bit-line wire-RC check remain
+separate items.

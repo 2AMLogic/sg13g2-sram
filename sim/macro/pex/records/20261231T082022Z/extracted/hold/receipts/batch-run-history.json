@@ -1,0 +1,10 @@
+{
+  "closed": false,
+  "declared_hosts": 1,
+  "fingerprint": "3b96a4fe85e92eacb7a85f115e763ac3cd7c73e436df91e343eebb6b93fb723f",
+  "from_start": true,
+  "jobs": [],
+  "observed_rounds": 1,
+  "request_sha256": "370e97810e2b46ea9478676604bf690d8ead31eae081b4c8fe70b9f7b31e839e",
+  "schema_version": 1
+}

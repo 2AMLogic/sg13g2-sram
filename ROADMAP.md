@@ -27,7 +27,7 @@ met, `tier: null`** (item 4 added by #30, item 11 by #31).
 | 4 LVS clean | met | `layout/reports/lvs-macro.json` on the pin-routed candidate (#30); items 2 and 3 still cite the partly routed stream |
 | 5 Corners vs a ratified spec | unmet | 45-corner records exist; [`spec/sram.md`](spec/sram.md) is Proposed, not ratified |
 | 6 Monte Carlo | unmet | ten-sample driven-column pilot at typical conditions (#349). The standalone bitcell campaign (#68) and paired loaded-column campaign (#359) remain open. |
-| 7 Post-layout verification | unmet | bitcell half done (#228); the macro run is open |
+| 7 Post-layout verification | unmet | bitcell compared at four operating points (#228). The [macro campaign](sim/macro/pex/README.md) has 0/45 paired corners on each of nine rows (#374) |
 | 8 Characterization report | unmet | table exists ([`sim/characterization/`](sim/characterization/README.md), #361) with its gaps listed; needs items 5 to 7 |
 | 9 Testbenches shipped | met | `attest/item9.envelope.json`, cold start `sim/run_all.sh` |
 | 10 Repo hygiene | met | `attest/item10.envelope.json` |
@@ -101,9 +101,10 @@ In dependency order after #107:
   record lists expected vs connected nets. Closes #95 and #88.
 - **Layout pins for per-bit `WEN[31:0]`**: after PR #130; the generator and LEF
   draw one `WEN` pin today. Needs an issue, or #108 rescoped.
-- **Macro post-layout re-run, T1 item 7**: the spec benches on the extracted
-  macro netlist, recorded beside the schematic results
-  (`sim/bitcell/records/20261120T230551Z/record.json`, `not_established`).
+- **Macro post-layout re-run, T1 item 7 (#374).** Run the paired typical
+  pilot on a submitter with a working `batch-runner-submit` profile. Use
+  its single-corner runtime to budget the 45-corner grid. The [macro bench
+  guide](sim/macro/pex/README.md) links the records for both legs.
 - **Wordline and bit-line wire-RC check**
   ([`spec/wordline-rc-decision.md`](spec/wordline-rc-decision.md)), and the
   cell-end write measurements with column wire resistance, capacitance and the
