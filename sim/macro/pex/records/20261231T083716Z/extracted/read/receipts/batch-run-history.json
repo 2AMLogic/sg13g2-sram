@@ -1,0 +1,146 @@
+{
+  "closed": false,
+  "declared_hosts": 1,
+  "fingerprint": "629a547a99412873d56b3d96c918d6ee9a650bbf85870fd054fcf5aa3e9c7d97",
+  "from_start": true,
+  "jobs": [
+    {
+      "job_id": "klt-sim-4686a9df37ee"
+    },
+    {
+      "job_id": "klt-sim-a096c3788485"
+    },
+    {
+      "job_id": "klt-sim-eb08c54384dd"
+    },
+    {
+      "job_id": "klt-sim-ce7a69125e8a"
+    },
+    {
+      "job_id": "klt-sim-8297907abee1"
+    },
+    {
+      "job_id": "klt-sim-58decd1242a2"
+    },
+    {
+      "job_id": "klt-sim-ecee278280b1"
+    },
+    {
+      "job_id": "klt-sim-26e066a190df"
+    },
+    {
+      "job_id": "klt-sim-bea448d5ab7b"
+    },
+    {
+      "job_id": "klt-sim-604cfdd644e3"
+    },
+    {
+      "job_id": "klt-sim-13292a4d7b8d"
+    },
+    {
+      "job_id": "klt-sim-4b5a65be81a5"
+    },
+    {
+      "job_id": "klt-sim-4d714d558bc9"
+    },
+    {
+      "job_id": "klt-sim-1df49665d305"
+    },
+    {
+      "job_id": "klt-sim-9742d10232f6"
+    },
+    {
+      "job_id": "klt-sim-d59b43520499"
+    },
+    {
+      "job_id": "klt-sim-3510fa730f78"
+    },
+    {
+      "job_id": "klt-sim-1c2fe373bc5b"
+    },
+    {
+      "job_id": "klt-sim-43cce1a0a6dc"
+    },
+    {
+      "job_id": "klt-sim-206879884bc4"
+    },
+    {
+      "job_id": "klt-sim-c4ee807ba3af"
+    },
+    {
+      "job_id": "klt-sim-020a12cb6831"
+    },
+    {
+      "job_id": "klt-sim-933c639268ea"
+    },
+    {
+      "job_id": "klt-sim-d346b32ebbcf"
+    },
+    {
+      "job_id": "klt-sim-e297fb31723f"
+    },
+    {
+      "job_id": "klt-sim-e02e9a07c559"
+    },
+    {
+      "job_id": "klt-sim-9a1b80a6069c"
+    },
+    {
+      "job_id": "klt-sim-c61a35a68512"
+    },
+    {
+      "job_id": "klt-sim-95763b57ca83"
+    },
+    {
+      "job_id": "klt-sim-be758ca75bf9"
+    },
+    {
+      "job_id": "klt-sim-1a6f51fdaf35"
+    },
+    {
+      "job_id": "klt-sim-95cacc719b28"
+    },
+    {
+      "job_id": "klt-sim-819f2f100fef"
+    },
+    {
+      "job_id": "klt-sim-0f1c69b1d0ed"
+    },
+    {
+      "job_id": "klt-sim-658edbd39f4f"
+    },
+    {
+      "job_id": "klt-sim-2ca91fd42c31"
+    },
+    {
+      "job_id": "klt-sim-6ed48945d218"
+    },
+    {
+      "job_id": "klt-sim-04e6137ef329"
+    },
+    {
+      "job_id": "klt-sim-6d9da07e786f"
+    },
+    {
+      "job_id": "klt-sim-93b7e1e07c92"
+    },
+    {
+      "job_id": "klt-sim-ef5eeeffff4c"
+    },
+    {
+      "job_id": "klt-sim-c65bb9176682"
+    },
+    {
+      "job_id": "klt-sim-b8f94476d585"
+    },
+    {
+      "job_id": "klt-sim-726479a606b4"
+    },
+    {
+      "job_id": "klt-sim-fcc40d9412ac"
+    }
+  ],
+  "observed_rounds": 1,
+  "request_sha256": "003f1d0880f7e45db7b7c33510f62bd5e6c30e82c87d1adbef27163dabff0bab",
+  "schema_version": 1
+}

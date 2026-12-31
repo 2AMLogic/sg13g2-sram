@@ -1,0 +1,12 @@
+{
+  "client_version": "0.10.14",
+  "request_sha256": "87af144b9114f467e18583ff3c484353bdf13a258c053ba1d8886c76c2124b51",
+  "bench_sha256": "6f0e1dacdfae0fa1fd8b6d2c82ce7c16a4a030916b68e5ed722937bfee523e5b",
+  "includes": {
+    "margin-dut.spice": "12343470cdbc937e690c474701d99e182822d8f22f5a0e78a3c8d5ff02fa1f84",
+    "trip.spice": "5b91878b7668c3c2fee0fe845f18e083cf9b15155e2a6c165f510ef0db69b905"
+  },
+  "dry_run": false,
+  "staged_bench_sha256": "04ce8444bb821f5b35cd7761ed13ecb66f4ecfcffb5ffa36359df56c41547fce",
+  "exit_code": 4
+}
