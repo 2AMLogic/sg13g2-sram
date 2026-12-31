@@ -1,0 +1,65 @@
+{
+  "client_version": "0.10.14",
+  "request_sha256": "87af144b9114f467e18583ff3c484353bdf13a258c053ba1d8886c76c2124b51",
+  "bench_sha256": "6f0e1dacdfae0fa1fd8b6d2c82ce7c16a4a030916b68e5ed722937bfee523e5b",
+  "includes": {
+    "margin-dut.spice": "12343470cdbc937e690c474701d99e182822d8f22f5a0e78a3c8d5ff02fa1f84",
+    "trip.spice": "5b91878b7668c3c2fee0fe845f18e083cf9b15155e2a6c165f510ef0db69b905"
+  },
+  "dry_run": true,
+  "exit_code": 0,
+  "unit_count": 45,
+  "staged_model_inputs": [
+    {
+      "name": "cornerMOSlv.lib",
+      "field": "models.lib",
+      "kind": "library",
+      "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+      "rewritten": true,
+      "source_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+      "transform": "include-path-rewrite"
+    },
+    {
+      "name": "sg13g2_moslv_mod.lib",
+      "field": "models.lib",
+      "kind": "dependency",
+      "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332",
+      "rewritten": true,
+      "source_sha256": "124c48af28aee8f4788170b50dbb4d798e7d830c6bb37516f749e16f676fa9db",
+      "transform": "include-path-rewrite"
+    },
+    {
+      "name": "sg13g2_moslv_mismatch.lib",
+      "field": "models.lib",
+      "kind": "dependency",
+      "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e",
+      "rewritten": false,
+      "source_sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+    },
+    {
+      "name": "sg13g2_moslv_mod_mismatch.lib",
+      "field": "models.lib",
+      "kind": "dependency",
+      "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b",
+      "rewritten": true,
+      "source_sha256": "67672ffa1f224294a90270f687d11b804a24dbf268071c5cd98923ab1b3e2f84",
+      "transform": "include-path-rewrite"
+    },
+    {
+      "name": "sg13g2_moslv_stat.lib",
+      "field": "models.lib",
+      "kind": "dependency",
+      "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52",
+      "rewritten": false,
+      "source_sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+    },
+    {
+      "name": "sg13g2_moslv_parm.lib",
+      "field": "models.lib",
+      "kind": "dependency",
+      "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+      "rewritten": false,
+      "source_sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+    }
+  ]
+}
