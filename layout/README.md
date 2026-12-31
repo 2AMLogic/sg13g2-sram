@@ -8,7 +8,7 @@ Bitcell layout for the SG13G2 6T SRAM (issue #27) and the macro layout generator
 | What | Command |
 |---|---|
 | Regenerate the bitcell and the 2x2 tile | `uv run --with klayout python3 layout/bitcell/generate.py` |
-| Regenerate, then DRC / extract / LVS / tests | `./layout/verify.sh` |
+| Tests and GDS byte check (read-only for the bitcell streams), then DRC / extract / LVS | `./layout/verify.sh` |
 | Re-mint the evidence reports | `./layout/reports/generate.sh` |
 | Re-run the full-macro LVS with its negative controls and device census (~10 min) | `./layout/reports/generate-lvs-macro.sh` |
 | Generator tests (CI runs these: `layout-tests` in `ci.yml`; the slow macro tests in `layout-macro-tests.yml`, on `main` and PRs touching the macro) | `cd layout/bitcell && uv run --with pytest --with klayout pytest test_bitcell.py` |

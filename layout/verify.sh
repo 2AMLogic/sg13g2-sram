@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerate the bitcell layout and re-run its cell-level checks (DRC, extract,
+# Check the committed bitcell layout against its generator and re-run its cell-level checks (DRC, extract,
 # LVS) -- a pre-check, not the macro signoff flow. Run from anywhere:
 #
 #     ./layout/verify.sh
@@ -15,7 +15,8 @@
 # Step 12 (issue #229) validates the supply spec, checks layout/reports/erc-macro.json against its
 # committed inputs and runs the erc negative controls (test_erc_controls.py; the controls
 # run on the signoff-pinned klt through uvx, never the host klt). Nothing
-# here writes into sim/.
+# here writes into sim/. Step 1 builds in pytest scratch and never rewrites the committed bitcell GDS
+# (issue #428). There is no step 5 (folded into step 1); later numbers are kept because other files cite them.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -31,19 +32,23 @@ trap 'rm -rf "$WORK"' EXIT
 # mktemp returns a relative path under a relative TMPDIR; steps that cd elsewhere need it absolute.
 [[ $WORK == /* ]] || WORK="$PWD/$WORK"
 
-PY="uv run --with klayout python3"
 CELL=layout/bitcell/sg13g2_sram_bitcell_6t.gds
 TILE=layout/bitcell/sg13g2_sram_bitcell_tile2x2.gds
 REF=design/bitcell/bitcell.spice
 
 hr() { printf '\n=== %s ===\n' "$1"; }
 
-hr "1. regenerate (the committed GDS must not change)"
-$PY layout/bitcell/generate.py
+hr "1. generator tests (determinism, committed GDS match, W/L read-back, LVS teeth)"
+# Ambient pytest settings (environment variables, a parent directory's pytest.ini or conftest.py,
+# installed plugins) must not deselect the byte comparisons. The variables are cleared inside `uv run`
+# because a uv env file (UV_ENV_FILE) can set them again.
+(cd layout/bitcell && uv run --with pytest --with klayout \
+  env -u PYTEST_ADDOPTS -u PYTEST_PLUGINS PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 \
+  pytest -c /dev/null --rootdir=. --noconftest -q test_bitcell.py)
 if git diff --quiet -- "$CELL" "$TILE"; then
-  echo "PASS: regenerated GDS is byte-identical to the committed GDS"
+  echo "PASS: generator output is byte-identical to the committed GDS"
 else
-  echo "FAIL: regenerated GDS differs from the committed GDS"; exit 1
+  echo "FAIL: the bitcell GDS differs from the Git index; commit the regenerated streams"; exit 1
 fi
 
 hr "2. DRC: bitcell and 2x2 mirror tile (klt drc --deck sg13g2)"
@@ -64,9 +69,6 @@ klt extract --deck sg13g2 "$TILE" -o "$WORK/tile.spice"
 klt lvs "{\"layout\":{\"netlist\":\"$WORK/tile.spice\",\"top\":\"sg13g2_sram_bitcell_tile2x2\"},\
 \"reference\":{\"netlist\":\"$WORK/tile_ref.spice\",\"top\":\"tile2x2\",\"form\":\"subckt-call\"},\
 \"options\":{\"flatten_reference\":true}}"
-
-hr "5. generator tests (determinism, W/L read-back, LVS teeth)"
-(cd layout/bitcell && uv run --with pytest --with klayout pytest -q test_bitcell.py)
 
 hr "6. pin-routed candidate: regenerate GDS, socket and LEF"
 D=layout/sram_256x32
