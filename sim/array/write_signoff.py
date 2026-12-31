@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import csv
-import hashlib
 import json
 import os
 import re
@@ -17,14 +16,13 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "lib" / "common"))
 
 import array_post as ap
-from post_common import OSDI, base_request, flip_within, load_report
+from post_common import OSDI, _join_continuations, _num, _sha256, base_request, flip_within, load_report
 from post_common import meas as _meas
 
 EXTRACTED_SUBCKT = "sg13g2_sram_bitcell_6t"
 EXTRACTED_PINS = ["BL", "BLB", "Q", "QB", "VDD", "VSS", "WL"]
 SCHEMATIC_PINS = ["BL", "BLB", "WL", "VDD", "VSS", "Q", "QB"]
 EXTRACTED_DUT_REL = "sim/bitcell/records/20261120T230551Z/measure/extracted-dut.spice"
-EXTRACTED_RAW_REL = "sim/bitcell/records/20261120T230551Z/extract-parasitic-pdk.spice"
 PEX_RECORD_REL = "sim/bitcell/records/20261120T230551Z/record.json"
 LVS_BITCELL_REL = "layout/reports/lvs-bitcell.json"
 BITCELL_GDS_REL = "layout/bitcell/sg13g2_sram_bitcell_6t.gds"
@@ -39,24 +37,6 @@ PEX_CORNERS = [
 DIFF_BAR_V = 0.5
 PRIMARY_LEVELS = [round(ap.BL_STEP_V * k, 6) for k in range(ap.N_LEVELS)]
 FINE_STEP_V = 0.002
-
-
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def _join_continuations(text: str) -> list[str]:
-    out: list[str] = []
-    for line in text.splitlines():
-        if line.startswith("+") and out:
-            out[-1] += " " + line[1:].strip()
-        else:
-            out.append(line)
-    return out
-
-
-def _num(v) -> bool:
-    return ap._num(v)
 
 
 def _delta(a, b, digits=6):

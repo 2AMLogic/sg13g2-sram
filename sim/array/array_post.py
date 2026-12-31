@@ -40,7 +40,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "lib" / "common"))
 import post_common  # noqa: E402  (load_report / columns / write_csv / signed_snm / request + bench helpers)
-from post_common import base_request, cmd_weaken, flip_within, load_report, meas as _meas, negctl_bench, parse_negctl_args  # noqa: E402
+from post_common import _err, _join_continuations, _num, base_request, cmd_weaken, flip_within, load_report, meas as _meas, negctl_bench, parse_negctl_args  # noqa: E402
 
 PROCESS = ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"]
 SUPPLY_V = [1.08, 1.2, 1.32]
@@ -148,16 +148,6 @@ def make_request(kind: str, typical: bool = False, netlist: str | None = None) -
 
 
 # --- bench generation / negative-control netlists ---------------------------------------------
-
-def _join_continuations(text: str) -> list[str]:
-    out: list[str] = []
-    for line in text.splitlines():
-        if line.startswith("+") and out:
-            out[-1] += " " + line[1:].strip()
-        else:
-            out.append(line)
-    return out
-
 
 def _wrap(line: str, width: int = 130) -> str:
     words, rows, cur = line.split(), [], ""
@@ -329,14 +319,6 @@ def _ic_cell(q: str, qb: str, value: int) -> str:
 
 def _meas_dict(corner: dict) -> dict:
     return {x["name"]: x["value"] for x in corner.get("measurements", [])}
-
-
-def _err(corner: dict) -> str:
-    return "; ".join(d["message"] for d in corner.get("diagnostics", []))[:300] or "missing or non-numeric measurement"
-
-
-def _num(v) -> bool:
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and abs(v) != float("inf")
 
 
 def cmd_snm(report: str, curves_dir: str, label: str) -> dict:

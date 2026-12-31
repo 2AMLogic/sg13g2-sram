@@ -1,12 +1,14 @@
 """Helpers shared by the SPICE post-processors (sim/bitcell, sim/column, sim/array).
 
-Report loading, `klt sim` request boilerplate, the negative-control bench and device-width
+Report loading, the measurement numeric-validity and error-text rules, file hashing and SPICE
+continuation joining, `klt sim` request boilerplate, the negative-control bench and device-width
 rewrites, the write verdict's pulse-window rule, waveform column/CSV helpers and the SNM
 reduction. Pure Python, no simulator.
 """
 from __future__ import annotations
 
 import gzip
+import hashlib
 import json
 import os
 import re
@@ -24,6 +26,28 @@ def load_report(path: str) -> dict:
     p = Path(path)
     with (gzip.open if p.suffix == ".gz" else open)(p, "rt") as f:
         return json.load(f)
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _join_continuations(text: str) -> list[str]:
+    out: list[str] = []
+    for line in text.splitlines():
+        if line.startswith("+") and out:
+            out[-1] += " " + line[1:].strip()
+        else:
+            out.append(line)
+    return out
+
+
+def _err(corner: dict) -> str:
+    return "; ".join(d["message"] for d in corner.get("diagnostics", []))[:300] or "missing or non-numeric measurement"
+
+
+def _num(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and abs(v) != float("inf")
 
 
 def meas(name: str, expr: str, at: str, unit: str = "V") -> dict:
