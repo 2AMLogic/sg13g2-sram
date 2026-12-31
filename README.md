@@ -140,8 +140,8 @@ Records are append-only: each run writes a new `records/<UTC>/` directory.
    `python3 sim/column/test_column_post.py` and
    `python3 sim/array/test_array_post.py`.
 5. **Layout generation and checks** (`layout/`): `./layout/verify.sh`
-   regenerates the bitcell and the 2 × 2 tile and re-runs their cell-level
-   DRC, extract and LVS — a pre-check, not the macro signoff flow. The macro
+   checks the committed bitcell and 2 × 2 tile against the generator, without
+   overwriting them, and re-runs their cell-level DRC, extract and LVS — a pre-check, not the macro signoff flow. The macro
    itself is generated with
    `uv run --with klayout python3 layout/sram_256x32/generate.py`, and its
    current record, socket and LEF re-minted with

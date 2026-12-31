@@ -27,14 +27,19 @@ def _bytes(layout: kdb.Layout, tmp: Path, name: str) -> bytes:
     return p.read_bytes()
 
 
-def test_deterministic(tmp_path):
-    assert _bytes(g.build(), tmp_path, "a.gds") == _bytes(g.build(), tmp_path, "b.gds")
-    assert _bytes(g.build_tile(), tmp_path, "c.gds") == _bytes(g.build_tile(), tmp_path, "d.gds")
+STREAMS = pytest.mark.parametrize(
+    "build, cell", [(g.build, g.TOP_CELL), (g.build_tile, g.TILE_CELL)], ids=["cell", "tile2x2"])
 
 
-def test_committed_gds_matches_generator(tmp_path):
-    committed = ROOT / "layout" / "bitcell" / f"{g.TOP_CELL}.gds"
-    assert committed.read_bytes() == _bytes(g.build(), tmp_path, "x.gds")
+@STREAMS
+def test_deterministic(tmp_path, build, cell):
+    assert _bytes(build(), tmp_path, "a.gds") == _bytes(build(), tmp_path, "b.gds")
+
+
+@STREAMS
+def test_committed_gds_matches_generator(tmp_path, build, cell):
+    committed = ROOT / "layout" / "bitcell" / f"{cell}.gds"
+    assert committed.read_bytes() == _bytes(build(), tmp_path, "x.gds")
 
 
 def _spice_sizes() -> dict[str, list[tuple[float, float]]]:
