@@ -75,8 +75,10 @@ def reduce_bench(req, kind, samples, verified, directory=None):
     for cid, vdd in sorted(supplies.items()):
         c = samples.get(cid) or {}
         detail = {}
-        if (cid in verified and c.get("status") in ("pass", "fail", "error") and c.get("engine_exit_code") == 0
-                and not c.get("engine_killed_by_signal") and (c.get("supply_v") or {}).get("vdd") == vdd):
+        errors = [d for d in c.get("diagnostics") or [] if d.get("severity") == "error"]
+        if (cid in verified and c.get("status") in ("pass", "fail") and not errors
+                and c.get("engine_exit_code") == 0 and not c.get("engine_killed_by_signal")
+                and (c.get("supply_v") or {}).get("vdd") == vdd):
             if kind == "access":
                 measured = [access.timing(c, name, vdd) for name in BENCHES[kind]]
             else:
@@ -86,6 +88,8 @@ def reduce_bench(req, kind, samples, verified, directory=None):
             reason = c.get("status") or "no batch result for corner"
             if c and cid not in verified:
                 reason = "unverified worker evidence"
+            elif errors:
+                reason = ", ".join(d.get("code") or "engine error" for d in errors)
             measured = [{"name": n, "value": None, "unit": "ns" if kind == "access" else "V",
                          "status": "error", "message": reason}
                         for n in BENCHES[kind]]
@@ -113,36 +117,75 @@ def staged_model_hashes(files):
 def launch_receipts(directory):
     """KLT's own record of what each job was launched with."""
     receipts = {}
-    for path in sorted((directory / "receipts").glob("*.json")):
+    # The current output directory retains KLT's original receipt filenames
+    # and shard subdirectories. Earlier archives copied receipts to NNN.json.
+    folder = directory / "receipts"
+    paths = [*folder.rglob("batch-receipt*.json"), *folder.glob("[0-9][0-9][0-9].json")]
+    for path in sorted(paths):
         receipt = lvs.load(path)
         first = receipts.setdefault(receipt.get("job_id"), receipt)
-        if any(first.get(k) != receipt.get(k) for k in ("request_sha256", "netlist_sha256", "netlist_closure")):
+        if any(first.get(k) != receipt.get(k) for k in (
+                "request_sha256", "unit_count", "units_sha256", "netlist_sha256", "netlist_closure")):
             raise ValueError(f"{directory}: launch receipts disagree for job {receipt.get('job_id')}")
     return receipts
 
 
-def client_models_verified(provenance, models):
-    staged = word.ws._file_digests(provenance["staged_model_files"], "sha256")
-    osdi = word.ws._file_digests(provenance["osdi_preload_runner_resolved"], "sha256")
-    return (provenance["model_sources_match_pin"]
-            and staged == models.get("staged_model_sha256") and osdi == models["submitter_osdi_sha256"])
+def launch_matches(launch, receipt, request_digest, ids):
+    # KLT 0.10.14 hashes the ordered list of corner IDs as default JSON.
+    if (not launch or launch.get("request_sha256") != request_digest or launch.get("unit_count") != len(ids)
+            or launch.get("units_sha256") != hashlib.sha256(json.dumps(ids).encode()).hexdigest()):
+        return False
+    # Single-job receipts also carry the source circuit. Grid receipts
+    # identify their units, with the circuit verified by the two reports.
+    if "netlist_sha256" in launch and launch["netlist_sha256"] != receipt["bench_sha256"]:
+        return False
+    if "netlist_closure" in launch:
+        hashes = [entry.get("sha256") or "" for entry in launch["netlist_closure"] or []]
+        return sorted(hashes) == sorted(receipt["includes"].values())
+    return True
 
 
-def job_verified(block, shard, launch, receipt, request, provenance):
-    """One worker job ran this request, this circuit and these models."""
-    includes = sorted(receipt["includes"].values())
+def worker_matches(block, shard, receipt, library_digest, osdi):
     closure = [entry.get("sha256") for entry in block.get("runner_netlist_closure") or []]
-    libraries = [f["sha256"] for f in provenance["staged_model_files"]
-                 if f.get("kind") == "library" and f.get("field") == "models.lib"]
-    return bool(
-        launch
-        and launch.get("request_sha256") == word.receipt_request_sha256(request)
-        and launch.get("netlist_sha256") == receipt["bench_sha256"]
-        and sorted(e.get("sha256") or "" for e in launch.get("netlist_closure") or []) == includes
-        and closure[:1] == [receipt.get("staged_bench_sha256")]
-        and sorted(d or "" for d in closure[1:]) == includes
-        and libraries == [block.get("runner_models_lib_sha256")]
-        and shard["staged_models_match"] and shard["osdi_preload_matches"])
+    return (bool(receipt.get("staged_bench_sha256")) and closure[:1] == [receipt["staged_bench_sha256"]]
+            and sorted(d or "" for d in closure[1:]) == sorted(receipt["includes"].values())
+            and block.get("runner_models_lib_sha256") == library_digest and shard["staged_models_match"]
+            and word.ws._file_digests(shard["worker_osdi_preload"], "sha256") == osdi)
+
+
+def report_jobs(directory, report, receipt, models, request, launches, provenance):
+    """Return verified corners and requested corners absent from this collection of jobs."""
+    env = report["environment"]
+    hashes = [entry["sha256"] for entry in env["netlist_closure"]]
+    if (env["backend"]["resolved"] != "batch" or not hashes or hashes[0] != receipt["bench_sha256"]
+            or sorted(hashes[1:]) != sorted(receipt["includes"].values())):
+        raise ValueError(f"{directory}: batch circuit differs from the submitted circuit")
+    files = provenance["staged_model_files"]
+    libraries = [f["sha256"] for f in files if f.get("kind") == "library" and f.get("field") == "models.lib"]
+    osdi = models["submitter_osdi_sha256"]
+    if (not provenance["model_sources_match_pin"] or len(libraries) != 1
+            or word.ws._file_digests(files, "sha256") != models.get("staged_model_sha256")
+            or set(osdi) != {f"{name}.osdi" for name in word.ws.OSDI}):
+        return set(), set()
+
+    remote = env.get("remote") or {}
+    blocks = remote.get("fleet", [remote])
+    request_digest = word.receipt_request_sha256(request)
+    requested = word.requested_supplies(request["corners"])
+    claims, verified = {}, set()
+    jobs = [block.get("job_id") for block in blocks if block]
+    for block, shard in zip(blocks, provenance["shards"]):
+        if not block:
+            continue
+        job, ids = block.get("job_id"), block.get("corner_ids") or []
+        for cid in ids:
+            claims[cid] = claims.get(cid, 0) + 1
+        if (job and jobs.count(job) == 1 and 0 < len(ids) <= request["batch"]["max_units_per_job"]
+                and set(ids) <= requested.keys()
+                and launch_matches(launches.get(job), receipt, request_digest, ids)
+                and worker_matches(block, shard, receipt, libraries[0], osdi)):
+            verified.update(ids)
+    return {cid for cid in verified if claims[cid] == 1}, requested.keys() - claims.keys()
 
 
 def verify_worker(directory, kind, receipt, samples, models, request):
@@ -153,11 +196,6 @@ def verify_worker(directory, kind, receipt, samples, models, request):
             raise ValueError(f"{directory}: no completed batch report for archived provenance")
         return set()
     report = word.load_report(str(report_path))
-    env = report["environment"]
-    hashes = [entry["sha256"] for entry in env["netlist_closure"]]
-    if (env["backend"]["resolved"] != "batch" or not hashes or hashes[0] != receipt["bench_sha256"]
-            or sorted(hashes[1:]) != sorted(receipt["includes"].values())):
-        raise ValueError(f"{directory}: batch circuit differs from the submitted circuit")
     provenance = word.ws.extract_provenance(report, lvs.load(PDK_PIN))
     if provenance != lvs.load(directory / "provenance.json"):
         raise ValueError(f"{directory}: archived model provenance differs from the batch report")
@@ -166,24 +204,30 @@ def verify_worker(directory, kind, receipt, samples, models, request):
     scalars = {cid: {k: v for k, v in row.items() if k != "waveform_sha256"} for cid, row in samples.items()}
     if scalars != source_samples(report, kind):
         raise ValueError(f"{directory}: source samples differ from the batch report")
-    if not client_models_verified(provenance, models):
-        return set()
-
-    remote = env.get("remote") or {}
-    blocks = remote.get("fleet", [remote])
     launches = launch_receipts(directory)
-    claims, verified = {}, set()
-    jobs = [block.get("job_id") for block in blocks if block]
-    for block, shard in zip(blocks, provenance["shards"]):
-        if not block:
-            continue
-        job, ids = block.get("job_id"), block.get("corner_ids") or []
-        for cid in ids:
-            claims[cid] = claims.get(cid, 0) + 1
-        if (job and jobs.count(job) == 1 and len(ids) <= request["batch"]["max_units_per_job"]
-                and job_verified(block, shard, launches.get(job), receipt, request, provenance)):
-            verified.update(ids)
-    return {cid for cid in verified if claims[cid] == 1}
+    verified, absent = report_jobs(directory, report, receipt, models, request, launches, provenance)
+    # KLT can return checkpointed samples without their job blocks after a
+    # second resume. Require the identical corner in a directly verified
+    # earlier report. A current job's claim always takes precedence.
+    reused = (report["environment"].get("resume") or {}).get("resumed_corners", 0)
+    if reused > 0 and absent:
+        unclaimed = {row["corner_id"]: row for row in report["corners"] if row["corner_id"] in absent}
+        recovered = set()
+        for digest in receipt.get("prior_report_sha256", []):
+            if not re.fullmatch(r"[0-9a-f]{64}", digest):
+                raise ValueError(f"{directory}: invalid prior report digest")
+            path = directory / "prior" / (digest + ".json.gz")
+            if lvs.sha(path) != digest:
+                raise ValueError(f"{path}: prior batch report digest mismatch")
+            earlier = word.load_report(str(path))
+            prov = word.ws.extract_provenance(earlier, lvs.load(PDK_PIN))
+            proven, _ = report_jobs(directory, earlier, receipt, models, request, launches, prov)
+            recovered.update(row["corner_id"] for row in earlier["corners"]
+                             if row["corner_id"] in proven and row == unclaimed.get(row["corner_id"]))
+        if len(recovered) > reused:
+            raise ValueError(f"{directory}: prior reports exceed KLT's count of reused corners")
+        verified.update(recovered)
+    return verified
 
 
 def read_leg(directory, dut_sha, typical, dry, models):

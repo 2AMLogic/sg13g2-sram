@@ -7,12 +7,18 @@ source "${HERE}/../harness/common/setup.sh"
 sim_setup --no-klt
 # shellcheck source=scripts/klt_pin.sh
 source "${REPO}/scripts/klt_pin.sh"
-cd "$REPO"
 
 mode="${1:-}"
+export MACRO_PEX_RESUME=0
 case "$mode:$#" in
   prepare:1|pilot:1|grid:1)
     new_record "$HERE/pex/records"
+    ;;
+  pilot:2|grid:2)
+    REC="$(realpath "$2")"
+    [[ -f "$REC/campaign.json" ]] || { echo "expected a resumable campaign at $REC" >&2; exit 2; }
+    MACRO_PEX_RESUME=1
+    new_work
     ;;
   replay:2)
     original="$(realpath "$2")"
@@ -21,9 +27,19 @@ case "$mode:$#" in
     REC="$WORK/replay"
     mkdir "$REC"
     ;;
-  *) echo "usage: ${0##*/} prepare | pilot | grid | replay RECORD" >&2; exit 2 ;;
+  *) echo "usage: ${0##*/} prepare | pilot [RECORD] | grid [RECORD] | replay RECORD" >&2; exit 2 ;;
 esac
 
+if [[ "$mode" == pilot || "$mode" == grid ]]; then
+  exec {record_lock}<"$REC"
+  flock -n "$record_lock" || { echo "campaign already running at $REC" >&2; exit 7; }
+  [[ ! -e "$REC/record.json" ]] || { echo "campaign already finalized at $REC" >&2; exit 2; }
+  echo "Campaign directory: $REC" >&2
+  printf 'To resume an interrupted run, use %q %q %q\n' "$HERE/run_pex.sh" "$mode" "$REC" >&2
+fi
+
+cd "$REPO"
+export MACRO_PEX_RECORD="$REC" MACRO_PEX_WORK="$WORK" MACRO_PEX_MODE="$mode"
 pin="$(signoff_klt_pin)"
 KLT=(uvx --from "klayout-tools==$pin" --with klayout==0.30.12 klt)
 PY=(uv run --no-project --with "klayout-tools==$pin" --with klayout==0.30.12 python -I)
@@ -33,7 +49,6 @@ tool="sim/macro/pex/campaign.py"
 gds=layout/sram_256x32/pin-routed/macro.gds
 socket=layout/sram_256x32/pin-routed/macro.socket.json
 pins="$(jq -er '[.pins[].name] | join(",")' "$socket")"
-export MACRO_PEX_RECORD="$REC" MACRO_PEX_WORK="$WORK" MACRO_PEX_MODE="$mode"
 export MACRO_PEX_GRID=grid
 if [[ "$mode" == pilot ]]; then MACRO_PEX_GRID=pilot; fi
 if [[ "$mode" == replay ]]; then MACRO_PEX_GRID="$(jq -er .grid "$original/record.json")"; fi

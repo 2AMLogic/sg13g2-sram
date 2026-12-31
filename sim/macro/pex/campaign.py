@@ -38,7 +38,9 @@ FIXTURE_SOURCES = (
 
 def save(path, document):
     data = (json.dumps(document, indent=2, allow_nan=False) + "\n").encode()
-    path.write_bytes(gzip.compress(data, mtime=0) if path.suffix == ".gz" else data)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_bytes(gzip.compress(data, mtime=0) if path.suffix == ".gz" else data)
+    tmp.replace(path)
 
 
 def check_inputs():
@@ -56,24 +58,43 @@ def pins(dut):
 
 
 def batch(stage, dest, req, kind, dry):
-    dest.mkdir(parents=True)
+    dest.mkdir(parents=True, exist_ok=True)
     save(stage / "request.json", req)
-    save(dest / "request.json", req)
     bench = stage / req["netlist"]
     closure = {p.name: lvs.sha(p) for p in stage.glob("*.spice")}
+    identity = {"client_version": CLIENT_VERSION, "request_sha256": lvs.sha(stage / "request.json"),
+                "bench_sha256": lvs.sha(bench), "includes": closure, "dry_run": dry,
+                "staged_bench_sha256": evidence.staged_bench_sha256(bench)}
+    # A pending submission and KLT's own output directory survive loss of
+    # the PEX scratch tree. The exit code is published last, after collection.
+    submission = dest / "submission.json"
+    resume = submission.exists()
+    out = stage / "out" if dry else dest / "receipts"
+    if resume:
+        previous = evidence.checked_submission(dest)
+        if any(previous.get(k) != value for k, value in identity.items()):
+            raise ValueError(f"{dest}: inputs differ from the submission to resume")
+        if previous.get("exit_code") is not None:
+            return previous
+    else:
+        if out.exists() and not dry:
+            raise ValueError(f"{out}: cannot identify the previous submission")
+        save(dest / "request.json", req)
+        save(submission, identity)
     cmd = ["uvx", "--from", f"klayout-tools=={CLIENT_VERSION}", "klt", "sim", str(stage / "request.json"),
-           "--backend", "batch", "--wait-for-capacity", "600", "-o", str(stage / "out"), "--format", "json"]
+           "--backend", "batch", "--wait-for-capacity", "600", "-o", str(out), "--format", "json"]
     report_path = dest / "batch.json.gz"
     cmd += ["--dry-run"] if dry else ["--report-out", str(report_path)]
+    prior = dest / "prior"
+    if resume and not dry:
+        if report_path.is_file():
+            prior.mkdir(exist_ok=True)
+            report_path.replace(prior / (lvs.sha(report_path) + ".json.gz"))
+        cmd.append("--resume")
     result = subprocess.run(cmd, capture_output=True, text=True)
-    # KLT writes one launch receipt per job under the output directory.
-    for i, path in enumerate(sorted((stage / "out").rglob("batch-receipt*.json"))):
-        (dest / "receipts").mkdir(exist_ok=True)
-        (dest / "receipts" / f"{i:03}.json").write_bytes(path.read_bytes())
-    receipt = {"client_version": CLIENT_VERSION, "request_sha256": lvs.sha(dest / "request.json"),
-               "bench_sha256": lvs.sha(bench), "includes": closure,
-               "staged_bench_sha256": evidence.staged_bench_sha256(bench),
-               "dry_run": dry, "exit_code": result.returncode}
+    receipt = {**identity, "exit_code": result.returncode}
+    if prior.is_dir():
+        receipt["prior_report_sha256"] = sorted(p.name.removesuffix(".json.gz") for p in prior.glob("*.json.gz"))
     if dry and result.returncode == 0:
         plan = json.loads(result.stdout)
         if (plan["status"] != "valid" or plan["backend"] != "batch"
@@ -81,20 +102,34 @@ def batch(stage, dest, req, kind, dry):
                 or {f["name"]: f["sha256"] for f in plan["staged_includes"]} != closure):
             raise ValueError(f"{kind}: batch staging disagrees with requested circuit or corners")
         receipt.update(unit_count=plan["unit_count"], staged_model_inputs=plan["staged_files"])
-    save(dest / "submission.json", receipt)
     if result.returncode not in ((0,) if dry else (0, 3, 4)) or (not dry and not report_path.is_file()):
         log = re.sub(r"s3://[^/\s]+", "s3://<bucket>", result.stderr or result.stdout)
         (dest / "batch.stderr").write_text(log)
         if dry:
             sys.exit(f"{kind}: batch validation failed (exit {result.returncode}): {log[-1000:]}")
+        if (result.returncode < 0 or result.returncode in (130, 143)
+                or any(out.rglob("batch-receipt*.json")) or (out / "batch-shards.json").exists()):
+            raise RuntimeError(f"{kind}: batch collection interrupted (exit {result.returncode}); resume the campaign at {dest.parents[1]}")
         # A submission failure has no source measurements. Keep the evidence
         # and let PEX emit its null/error rows, including the other leg.
         save(dest / "samples.json.gz", {})
     elif not dry:
-        report = word.load_report(str(report_path))
-        save(dest / "provenance.json", word.ws.extract_provenance(report, lvs.load(PDK_PIN)))
-        save(dest / "samples.json.gz", evidence.source_samples(report, kind, archive=dest))
+        archive_batch_report(dest, kind, report_path)
+    save(submission, receipt)
     return receipt
+
+
+def archive_batch_report(dest, kind, report_path):
+    report = word.load_report(str(report_path))
+    save(dest / "provenance.json", word.ws.extract_provenance(report, lvs.load(PDK_PIN)))
+    save(dest / "samples.json.gz", evidence.source_samples(report, kind, archive=dest))
+    # KLT can return a partial report after an interrupt, or when a job
+    # outlives the client's poll budget. Its map and running jobs are live.
+    remote = report["environment"].get("remote") or {}
+    if remote.get("interrupted") or any(
+            d.get("code") in ("batch_poll_timeout", "batch_job_interrupted")
+            for corner in report["corners"] for d in corner.get("diagnostics") or []):
+        raise RuntimeError(f"{kind}: collection unfinished; resume the campaign at {dest.parents[1]}")
 
 
 def model_inputs(work):
@@ -129,6 +164,12 @@ def leg(netlist, stage, rec, side, typical, dry, models):
         return doc
 
 
+def input_hashes():
+    return {str(p.relative_to(ROOT)): lvs.sha(p) for p in (
+        lvs.GDS, lvs.SCHEMATIC, lvs.SOCKET, lvs.RECORD, lvs.EXTRACTED, PDK_PIN,
+        *(ROOT / name for name in FIXTURE_SOURCES))}
+
+
 def record(mode, rec, work):
     env = lvs.load(work / "envelope.json")
     if env["provenance"]["input"]["content_hash"] != "sha256:" + lvs.sha(lvs.GDS):
@@ -158,9 +199,7 @@ def record(mode, rec, work):
         "kind": "macro_pex", "mode": mode, "schematic_git_revision": subprocess.check_output(
             ["git", "log", "-1", "--format=%H", "--", str(lvs.SCHEMATIC)], cwd=ROOT, text=True).strip(),
         "grid": grid,
-        "inputs": {str(p.relative_to(ROOT)): lvs.sha(p) for p in (
-            lvs.GDS, lvs.SCHEMATIC, lvs.SOCKET, lvs.RECORD, lvs.EXTRACTED, PDK_PIN,
-            *(ROOT / name for name in FIXTURE_SOURCES))},
+        "inputs": input_hashes(),
         "pex_envelope_sha256": lvs.sha(work / "envelope.json"), "extracted_sha256": lvs.sha(netlist),
         "pins": {side: pins(dut) for side, dut in pairs},
         **models,
@@ -207,7 +246,8 @@ def replay(original, fresh):
     for side in ("schematic", "extracted"):
         for kind in BENCHES:
             before, after = [evidence.checked_submission(d / side / kind) for d in (original, fresh)]
-            if any(before[k] != after[k] for k in ("bench_sha256", "request_sha256", "includes")):
+            if (any(before[k] != after[k] for k in ("bench_sha256", "request_sha256", "includes"))
+                    or before.get("staged_bench_sha256") != after.get("staged_bench_sha256")):
                 sys.exit(f"replay mismatch: {side} {kind} bench or DUT")
     check_deltas(original)
     print("Reproduced the extracted netlist, probe bindings and all eight benches:", b["extracted_sha256"])
@@ -226,7 +266,17 @@ def main():
     if args.action == "check":
         check_inputs()
         if args.path is not None:
-            save(args.path / "model-inputs.json", model_inputs(args.path))
+            models = model_inputs(args.path)
+            save(args.path / "model-inputs.json", models)
+            mode = os.getenv("MACRO_PEX_MODE")
+            if mode in ("pilot", "grid"):
+                path = Path(os.environ["MACRO_PEX_RECORD"]) / "campaign.json"
+                identity = {"mode": mode, "inputs": input_hashes(), **models}
+                if os.environ["MACRO_PEX_RESUME"] == "1":
+                    if lvs.load(path) != identity:
+                        sys.exit("resume requires the original mode, fixtures and models")
+                else:
+                    save(path, identity)
         return
     rec = Path(os.environ["MACRO_PEX_RECORD"])
     mode = os.environ["MACRO_PEX_MODE"]

@@ -2,6 +2,7 @@
 
 import gzip
 import hashlib
+import json
 import shutil
 from pathlib import Path
 import sys
@@ -33,14 +34,16 @@ def expected_models():
 TT = "mos_tt/1.200V/25C"
 
 
-def launch_receipt(directory, job, **changes):
+def launch_receipt(directory, job, ids=(TT,), *, sharded=False, **changes):
     """The launch receipt KLT writes for a job that runs exactly the submitted request."""
     receipt = c.lvs.load(directory / "submission.json")
-    launch = {"job_id": job, "netlist_sha256": receipt["bench_sha256"],
-              "netlist_closure": [{"sha256": h} for h in receipt["includes"].values()],
-              "request_sha256": word.receipt_request_sha256(c.lvs.load(directory / "request.json")), **changes}
+    launch = {"job_id": job, "unit_count": len(ids), "units_sha256": hashlib.sha256(json.dumps(ids).encode()).hexdigest(),
+              "request_sha256": word.receipt_request_sha256(c.lvs.load(directory / "request.json"))}
+    if not sharded:
+        launch.update(netlist_sha256=receipt["bench_sha256"],
+                      netlist_closure=[{"sha256": h} for h in receipt["includes"].values()])
     (directory / "receipts").mkdir(exist_ok=True)
-    c.save(directory / "receipts" / f"{job}.json", launch)
+    c.save(directory / "receipts" / f"batch-receipt-{job}.json", {**launch, **changes})
 
 
 def synthetic_access(directory, crossing_ns):
@@ -197,6 +200,23 @@ class MacroPexTest(unittest.TestCase):
                 with self.subTest(source=source), self.assertRaisesRegex(SystemExit, "extracted write"):
                     c.replay(rec, source)
 
+    def test_replay_checks_regenerated_staged_bench(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            original, fresh = (Path(tmp) / n for n in ("original", "fresh"))
+            for root in (original, fresh):
+                shutil.copytree(PREPARE, root)
+                path = root / "schematic/access/submission.json"
+                submission = c.lvs.load(path)
+                stage = Path(tmp) / "regenerated"
+                req = a.prepare(c.lvs.SCHEMATIC, stage, "schematic", {}, typical=False)
+                submission["staged_bench_sha256"] = c.evidence.staged_bench_sha256(stage / req["netlist"])
+                c.save(path, submission)
+            c.replay(original, fresh)
+            path = original / "schematic/access/submission.json"
+            c.save(path, {**c.lvs.load(path), "staged_bench_sha256": "d" * 64})
+            with self.assertRaisesRegex(SystemExit, "schematic access"):
+                c.replay(original, fresh)
+
     def test_replay_rejects_edits_to_archived_pilot(self):
         for filename, keys, replacement in (
             ("record.json", ("coverage_by_row", "write_margin_v"), {"paired": 45, "missing": []}),
@@ -232,7 +252,8 @@ class MacroPexTest(unittest.TestCase):
             dut_sha = c.lvs.load(PILOT / "record.json")["extracted_sha256"]
             bench = side / "access"
             for fault in ("missing", "lost shard", "source", "worker", "staged", "osdi", "library",
-                          "other DUT", "other request", "no launch receipt", "another corner"):
+                          "other DUT", "other request", "no launch receipt", "another corner",
+                          "wrong units", "wrong unit count", "wrong source deck", "wrong source closure"):
                 with self.subTest(fault=fault):
                     report = synthetic_access(bench, 1)
                     env = report["environment"]
@@ -249,9 +270,17 @@ class MacroPexTest(unittest.TestCase):
                         # For example, the same circuit launched with relaxed solver tolerances.
                         launch_receipt(bench, worker["job_id"], request_sha256="e" * 64)
                     elif fault == "no launch receipt":
-                        (bench / "receipts" / f"{worker['job_id']}.json").unlink()
+                        (bench / "receipts" / f"batch-receipt-{worker['job_id']}.json").unlink()
                     elif fault == "another corner":
                         worker["corner_ids"] = ["mos_ff/1.200V/25C"]
+                    elif fault == "wrong units":
+                        launch_receipt(bench, worker["job_id"], ["mos_ff/1.200V/25C"], sharded=True)
+                    elif fault == "wrong unit count":
+                        launch_receipt(bench, worker["job_id"], unit_count=2)
+                    elif fault == "wrong source deck":
+                        launch_receipt(bench, worker["job_id"], netlist_sha256="f" * 64)
+                    elif fault == "wrong source closure":
+                        launch_receipt(bench, worker["job_id"], netlist_closure=[])
                     elif fault == "source":
                         env["staged_model_inputs"][0]["source_sha256"] = "a" * 64
                     elif fault == "worker":
@@ -278,16 +307,20 @@ class MacroPexTest(unittest.TestCase):
                                      report["corners"][0]["measurements"])
 
     def test_each_corner_is_verified_against_its_own_job(self):
-        hot = "mos_tt/1.200V/85C"
+        other = "mos_ff/1.200V/25C"
         with tempfile.TemporaryDirectory() as tmp:
             bench = Path(tmp) / "access"
             shutil.copytree(PILOT / "schematic/access", bench)
+            shutil.copyfile(PREPARE / "schematic/access/request.json", bench / "request.json")
+            submission = c.lvs.load(bench / "submission.json")
+            c.save(bench / "submission.json", {**submission, "request_sha256": c.lvs.sha(bench / "request.json")})
             report = synthetic_access(bench, 1)
-            report["corners"].append({**report["corners"][0], "corner_id": hot})
+            report["corners"].append({**report["corners"][0], "corner_id": other})
             env = report["environment"]
             first = env["remote"]
-            second = {**first, "job_id": "klt-sim-second", "corner_ids": [hot]}
-            launch_receipt(bench, "klt-sim-second")
+            second = {**first, "job_id": "klt-sim-second", "corner_ids": [other]}
+            launch_receipt(bench, first["job_id"], sharded=True)
+            launch_receipt(bench, second["job_id"], [other], sharded=True)
             request = c.lvs.load(bench / "request.json")
 
             def verified(*blocks):
@@ -297,12 +330,32 @@ class MacroPexTest(unittest.TestCase):
                 return c.evidence.verify_worker(bench, "access", c.lvs.load(bench / "submission.json"), raw,
                                                 expected_models(), request)
 
-            self.assertEqual(verified(first, second), {TT, hot})
+            self.assertEqual(verified(first, second), {TT, other})
+            for entry in env["osdi_preload_runner_resolved"]:
+                entry["sha256"] = None
             self.assertEqual(verified(first, None), {TT})
             self.assertEqual(verified(first, {**second, "runner_models_lib_sha256": "e" * 64}), {TT})
+            self.assertEqual(verified(first, {**second, "runner_osdi_preload": []}), {TT})
             # One single-unit job cannot attest two corners, and two jobs cannot both claim one.
-            self.assertEqual(verified({**first, "corner_ids": [TT, hot]}), set())
+            self.assertEqual(verified({**first, "corner_ids": [TT, other]}), set())
             self.assertEqual(verified(first, {**second, "corner_ids": [TT]}), set())
+
+    def test_engine_error_invalidates_retained_measurements(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bench = Path(tmp) / "access"
+            shutil.copytree(PILOT / "schematic/access", bench)
+            report = synthetic_access(bench, 1)
+            corner = report["corners"][0]
+            req = c.lvs.load(bench / "request.json")
+            for status, diagnostics in (("error", []), ("error", [{"code": "nonconvergence", "severity": "error"}]),
+                                        ("pass", [{"code": "nonconvergence", "severity": "error"}])):
+                with self.subTest(status=status, diagnostics=diagnostics):
+                    corner.update(status=status, diagnostics=diagnostics)
+                    raw = c.evidence.source_samples(report, "access")
+                    rows = c.evidence.reduce_bench(req, "access", raw, {TT})[TT]["measurements"]
+                    self.assertEqual(raw[TT]["diagnostics"], diagnostics)
+                    self.assertEqual(raw[TT]["measurements"], corner["measurements"])
+                    self.assertTrue(all(r["status"] == "error" and r["value"] is None for r in rows))
 
     def test_snm_is_rederived_from_the_archived_waveform(self):
         x = [i * 1.2 / 200 for i in range(201)]
