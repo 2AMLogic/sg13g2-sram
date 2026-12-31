@@ -76,3 +76,8 @@ jobs:
 
       - name: Item 9 attestation has not drifted
         run: klt signoff --attest 9 --inventory attest/item9.json --check attest/item9.envelope.json
+
+      - name: Macro PEX pilot, grid and interrupted batch collection
+        run: |
+          pip install "klayout-tools==0.10.14"
+          python3 -I sim/macro/pex/test_batch_client.py
