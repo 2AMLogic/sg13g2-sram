@@ -39,8 +39,10 @@ REF=design/bitcell/bitcell.spice
 hr() { printf '\n=== %s ===\n' "$1"; }
 
 hr "1. generator tests (determinism, committed GDS match, W/L read-back, LVS teeth)"
-# Inherited pytest options (e.g. --last-failed, -k) must not deselect the byte comparisons.
-(cd layout/bitcell && env -u PYTEST_ADDOPTS uv run --with pytest --with klayout pytest -q test_bitcell.py)
+# Ambient pytest settings (PYTEST_ADDOPTS, a parent directory's pytest.ini or conftest.py) must not
+# deselect the byte comparisons.
+(cd layout/bitcell && env -u PYTEST_ADDOPTS uv run --with pytest --with klayout \
+  pytest -c /dev/null --rootdir=. --noconftest -q test_bitcell.py)
 if git diff --quiet -- "$CELL" "$TILE"; then
   echo "PASS: generator output is byte-identical to the committed GDS"
 else
