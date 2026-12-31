@@ -25,11 +25,7 @@ new_record "${HERE}/records" benches requests reports waveforms
 "${POST[@]}" make-grid-requests "${REC}"
 
 # Phase 1: extracted-XC0 write waveforms (TT 1.20V 27C and FS 1.08V -40C)
-rc=0
-klt sim "${REC}/requests/request_pex_waveforms.json" --backend batch --wait-for-capacity 600 \
-  -o "${WORK}/pex_waveforms" --report-out "${REC}/reports/pex_waveforms.json.gz" --format json \
-  > "${WORK}/pex_waveforms.out" 2> "${WORK}/pex_waveforms.stderr" || rc=$?
-_klt_finish pex_waveforms "${REC}/reports/pex_waveforms.json.gz" "${rc}" 1 "klt sim pex_waveforms"
+run_klt "${REC}/requests/request_pex_waveforms.json" pex_waveforms 1 600
 
 "${POST[@]}" process-pex-waveforms "${REC}/reports/pex_waveforms.json.gz" "${REC}"
 

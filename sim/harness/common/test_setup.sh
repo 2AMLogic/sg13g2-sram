@@ -54,6 +54,7 @@ case "${sub}" in
   sim)
     echo "stub klt sim: submitted to s3://real-account-id-1234/jobs/stub" >&2
     [[ -n "${STUB_KLT_LOG:-}" ]] && printf '%s\n' "$*" >> "${STUB_KLT_LOG}"
+    [[ -n "${STUB_KLT_ARGV:-}" ]] && printf '%s\n' "$@" > "${STUB_KLT_ARGV}"
     out=""; prev=""
     for a in "$@"; do
       [[ "${prev}" == "--report-out" ]] && out="${a}"
@@ -212,6 +213,32 @@ check "batch-set: exit 4 tolerated with an envelope"      0 "$(policy 4 1 0 1 se
 check "batch-set: exit 4 tolerated WITHOUT an envelope"   6 "$(policy 4 1 0 0 set)"
 check "batch-set: exit 4 untolerated"                     6 "$(policy 4 0 0 1 set)"
 check "batch-set: exit 5 is a fleet error"                6 "$(policy 5 1 0 1 set)"
+
+# Capture one argument per line so a split path cannot look like a quoted one.
+check_single_options() {
+  local WORK="${TMP}/single work" REC="${TMP}/single record"
+  local req="${WORK}/request.json" report="${REC}/reports/probe.json.gz"
+  local report_args=(--report-out "${report}" --format json)
+  local -x PATH="${BIN}:${PATH}" STUB_KLT_ARGV="${WORK}/argv"
+  mkdir -p "${WORK}" "${REC}/reports"
+  # shellcheck source=/dev/null
+  source "${REPO}/sim/harness/common/run_klt.sh"
+  run_klt "${req}" probe
+  check "single: default scratch artifacts and no capacity wait" \
+    "$(printf '%s\n' "${req}" --backend batch -o "${WORK}/probe" "${report_args[@]}")" "$(cat "${STUB_KLT_ARGV}")"
+  run_klt "${req}" probe 1 600
+  check "single: wait with scratch artifacts" \
+    "$(printf '%s\n' "${req}" --backend batch --wait-for-capacity 600 -o "${WORK}/probe" "${report_args[@]}")" \
+    "$(cat "${STUB_KLT_ARGV}")"
+  STUB_KLT_REPORT=1 STUB_KLT_SIM_RC=4 run_klt "${req}" probe 1 37 "${REC}/resume artifacts"
+  check "single: capacity wait and persistent artifact directory" \
+    "$(printf '%s\n' "${req}" --backend batch --wait-for-capacity 37 -o "${REC}/resume artifacts" "${report_args[@]}")" \
+    "$(cat "${STUB_KLT_ARGV}")"
+  check "single: preserves the tolerated tool status" 4 "${KLT_LAST_RC}"
+  check "single: archives redacted stderr alongside the report" \
+    "stub klt sim: submitted to s3://<bucket>/jobs/stub" "$(cat "${REC}/reports/probe.stderr")"
+}
+check_single_options
 
 echo "2. new_record: append-only guard and directory layout"
 

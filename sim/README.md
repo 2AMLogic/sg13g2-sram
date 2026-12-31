@@ -17,9 +17,10 @@ Spec values (bitcell device, supply, swing, corners) live in `spec/`, not here.
   `pdk_release_tag`. Transient requests live in a private work directory under
   `sim/build/` that the runner removes on exit.
 - `harness/common/run_klt.sh`: the batch-only `klt sim` wrappers (`run_klt` for
-  one request, `run_klt_set` for a `--batch-set`) with one exit-code policy,
-  one fleet-capacity flag set and the bucket redaction; sourced by `sim_setup`
-  unless the caller passes `--no-klt`.
+  one request, `run_klt_set` for a `--batch-set`) share exit handling and
+  bucket redaction. A single request can set a capacity wait and an artifact
+  directory for resuming. `sim_setup` loads the wrappers unless called with
+  `--no-klt`.
 - `harness/common/test_setup.sh`: PDK-free, simulation-free regression test for
   both of the above (run by `npm test`); stubs `klt` and `ngspice` and never
   touches an append-only record directory.
