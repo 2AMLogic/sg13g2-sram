@@ -72,8 +72,6 @@ RUN=(${ONLY[@]+"${ONLY[@]}"})
 if [[ "${REPROCESS}" == 1 && ( -z "${CARRY}" || ${#ONLY[@]} -gt 0 ) ]]; then
   echo "run_macro.sh: --reprocess needs --carry <record-dir> and no --only" >&2; exit 2
 fi
-# fleet capacity policy: every submit waits out a capacity refusal (2am#6872) instead of failing
-KLT_CAPACITY_WAIT_S=600
 
 "${REPO}/design/netlist.sh" --check bitcell/bitcell column/column >/dev/null \
   || { echo "run_macro.sh: a design/ netlist drifted from its schematic (regenerate: design/README.md)" >&2; exit 5; }
@@ -84,26 +82,17 @@ for k in "${KINDS[@]}"; do
     || { echo "run_macro.sh: bench_${k}.cir is stale (regenerate: macro_post.py gen ${k})" >&2; exit 5; }
 done
 
-# run_klt_wait <request> <name> [tolerate_exit4]: run_klt's policy (run_klt.sh, _klt_finish) with
-# the capacity wait and the artifacts kept under the record, so a sharded run that lost shards to a
-# capacity refusal can be finished with
-#   klt sim <request> --backend batch --resume -o <same artifacts dir> --report-out <same report>
-run_klt_wait() {
-  local req="$1" name="$2" tolerate4="${3:-0}" rc=0
-  klt sim "${req}" --backend batch --wait-for-capacity "${KLT_CAPACITY_WAIT_S}" -o "${REC}/artifacts/${name}" \
-    --report-out "${REC}/reports/${name}.json.gz" --format json \
-    > "${WORK}/${name}.out" 2> "${WORK}/${name}.stderr" || rc=$?
-  _klt_finish "${name}" "${REC}/reports/${name}.json.gz" "${rc}" "${tolerate4}" "klt sim ${name}"
-  # klt's completion record is a second copy of the report (about 650 kB per request); the report is the evidence
-  rm -f "${REC}/artifacts/${name}/batch-complete.json"
-}
-
 # run_group <kind> ...: the kinds' requests on the fleet at the same time, one process each.
 run_group() {
   local k p rc=0
   local pids=()
   for k in "$@"; do
-    ( run_klt_wait "${WORK}/.req_${k}.json" "${k}" 1 ) & pids+=("$!")
+    (
+      artifacts="${REC}/artifacts/${k}"
+      run_klt "${WORK}/.req_${k}.json" "${k}" 1 600 "${artifacts}"
+      # Keep the shard maps for --resume and drop the duplicate of the archived report.
+      rm -f "${artifacts}/batch-complete.json"
+    ) & pids+=("$!")
   done
   for p in "${pids[@]}"; do wait "${p}" || rc=$?; done
   [[ "${rc}" -eq 0 ]] || { echo "run_macro.sh: a request of the group ($*) failed (exit ${rc})" >&2; exit 6; }

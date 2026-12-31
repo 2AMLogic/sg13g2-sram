@@ -17,7 +17,7 @@
         "role": "testbench",
         "path": "sim/README.md",
         "passed": true,
-        "content_hash": "sha256:954417c1fb96242761a911a0c5bd1882db34b9dd0f84ae631f0bbfb56442943f"
+        "content_hash": "sha256:5395fed97b96fbcf18acfa8377a37d1aa14c3f35014236667dbd8712d84f22f3"
       },
       {
         "check": "present",
@@ -178,7 +178,7 @@
         "role": "testbench",
         "path": "sim/harness/common/run_klt.sh",
         "passed": true,
-        "content_hash": "sha256:02098e3456b8e7e2b79c91f8ea565930161a517df5cfc679e9322cf310fdadf9"
+        "content_hash": "sha256:2fd7af0cda83ecfbc7b3b9d68cb0a73e33a4ebe846cf235f72db1793e21b4e0c"
       },
       {
         "check": "present",
@@ -192,7 +192,7 @@
         "role": "testbench",
         "path": "sim/harness/common/test_setup.sh",
         "passed": true,
-        "content_hash": "sha256:9f52346121af4786dd7349375de14ed62ab441decade7406a6f231e448001a72"
+        "content_hash": "sha256:a07ebeb48fb60f7589d538169df196c966e4ad35046730f48ea3da3ccd3791e5"
       },
       {
         "check": "present",
@@ -276,7 +276,7 @@
         "role": "testbench",
         "path": "sim/macro/run_macro.sh",
         "passed": true,
-        "content_hash": "sha256:01d53fc2a9647b6ea2c27420404cb7239bab2f40319d7b8329b20e47ee384a59"
+        "content_hash": "sha256:b7ae9e85555eff8b44d3e35149f4d0a1da14f75bd30b63a8bce92a8d4fa9bb62"
       },
       {
         "check": "present",

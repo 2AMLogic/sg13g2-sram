@@ -43,17 +43,21 @@ _klt_finish() {
   fi
 }
 
-# run_klt <request> <name> [tolerate_exit4]
+# run_klt <request> <name> [tolerate_exit4] [capacity_wait_s] [artifact_dir]
 # Caller sets WORK (scratch dir) and
 # REC (record dir, with reports/ already created).
 # Runs the request on the batch fleet; report -> ${REC}/reports/<name>.json.gz,
-# redacted stderr -> ${REC}/reports/<name>.stderr, artifacts -> ${WORK}/<name>.
+# redacted stderr -> ${REC}/reports/<name>.stderr. By default, artifacts go to
+# ${WORK}/<name> and no --wait-for-capacity flag is passed.
 run_klt() {
   local req="$1" name="$2" tolerate4="${3:-0}" rc=0
-  klt sim "${req}" --backend batch -o "${WORK}/${name}" \
-    --report-out "${REC}/reports/${name}.json.gz" --format json \
+  local artifact_dir="${5:-${WORK}/${name}}" report="${REC}/reports/${name}.json.gz"
+  local batch_args=(--backend batch)
+  if [[ -n "${4:-}" ]]; then batch_args+=(--wait-for-capacity "$4"); fi
+  klt sim "${req}" "${batch_args[@]}" -o "${artifact_dir}" \
+    --report-out "${report}" --format json \
     > "${WORK}/${name}.out" 2> "${WORK}/${name}.stderr" || rc=$?
-  _klt_finish "${name}" "${REC}/reports/${name}.json.gz" "${rc}" "${tolerate4}" "klt sim ${name}"
+  _klt_finish "${name}" "${report}" "${rc}" "${tolerate4}" "klt sim ${name}"
 }
 
 # run_klt_set <name> <tolerate_exit4> <request> [request ...]
