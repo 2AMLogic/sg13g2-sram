@@ -39,7 +39,8 @@ REF=design/bitcell/bitcell.spice
 hr() { printf '\n=== %s ===\n' "$1"; }
 
 hr "1. generator tests (determinism, committed GDS match, W/L read-back, LVS teeth)"
-(cd layout/bitcell && uv run --with pytest --with klayout pytest -q test_bitcell.py)
+# Inherited pytest options (e.g. --last-failed, -k) must not deselect the byte comparisons.
+(cd layout/bitcell && env -u PYTEST_ADDOPTS uv run --with pytest --with klayout pytest -q test_bitcell.py)
 if git diff --quiet -- "$CELL" "$TILE"; then
   echo "PASS: generator output is byte-identical to the committed GDS"
 else
