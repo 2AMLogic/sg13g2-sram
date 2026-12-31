@@ -66,7 +66,12 @@ class BatchClientTest(unittest.TestCase):
                        "submitter_osdi_sha256": c.lvs.load(PILOT / "record.json")["submitter_osdi_sha256"]}
         pin = self.root / "pdk.json"
         c.save(pin, {**c.lvs.load(c.PDK_PIN), "ngspice_model_sources": {"sha256": staged}})
-        self.enterContext(patch.dict(os.environ, PDK_ROOT=str(pdks)))
+        # Batch preflight queries the submitter's engine version even though
+        # these tests only dispatch jobs. No local simulation is needed.
+        engine = self.root / "ngspice"
+        engine.write_text('#!/bin/sh\n[ "$1" = --version ] || exit 1\necho ngspice-47\n')
+        engine.chmod(0o755)
+        self.enterContext(patch.dict(os.environ, PDK_ROOT=str(pdks), KLT_NGSPICE_BINARY=str(engine)))
         self.enterContext(patch.object(c.evidence, "PDK_PIN", pin))
         self.enterContext(patch.object(c, "PDK_PIN", pin))
         self.enterContext(patch.object(c, "subprocess")).run.side_effect = run_client
