@@ -66,7 +66,7 @@ sys.path.insert(0, str(HERE.parent / "lib" / "common"))
 
 import array_post as ap  # noqa: E402
 import write_signoff as ws  # noqa: E402
-from post_common import base_request, load_report, negctl_bench, parse_negctl_args, weaken  # noqa: E402
+from post_common import _sha256, base_request, load_report, negctl_bench, parse_negctl_args, weaken  # noqa: E402
 
 # bench_word.cir: cycles of 8 ns, CLK high 3 ns (the control timing bench_access.cir verified).
 # Address, data and write controls change in the CLK-low phase (latches transparent), 3 ns before an edge.
@@ -124,7 +124,6 @@ VDD_TOLERANCE_V = 0.001  # Absolute tolerance on the ideal supply sampled by vdd
 TIMEOUT_S = 3480
 VERIFY, WRITE, READ = "verify", "write", "read"
 STAGE = {"v": "preload verify", "a": "after pattern A", "b": "after complement of A"}
-CHECKS = ("preload_verified", "after_a_target", "after_a_neighbors", "after_b_target", "after_b_neighbors")
 MACRO_INSTANCE = "XU"
 MACRO_SPICE = "design/macro/macro.spice"
 
@@ -862,10 +861,6 @@ def stimulus(request: dict) -> dict:
         "unit_timeout_s": request["options"]["timeout_s"],
         "job_profile": request.get("batch", {}).get("image_profile", "sim"),
     }
-
-
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def _git(*args: str) -> str:

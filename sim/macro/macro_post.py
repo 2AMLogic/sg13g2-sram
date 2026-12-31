@@ -77,7 +77,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "array"))
 sys.path.insert(0, str(HERE.parent / "lib" / "common"))
 import array_post as ap  # noqa: E402  (the access bench's constants, DUT block and verdicts)
-from post_common import base_request, load_report  # noqa: E402
+from post_common import _err, _num, base_request, load_report  # noqa: E402
 
 PROCESS = ap.PROCESS
 SUPPLY_V = ap.SUPPLY_V
@@ -416,14 +416,6 @@ def _meas_dict(corner: dict) -> dict:
     return out
 
 
-def _err(corner: dict) -> str:
-    return "; ".join(d["message"] for d in corner.get("diagnostics", []))[:300] or "missing or non-numeric measurement"
-
-
-def _num(v) -> bool:
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and abs(v) != float("inf")
-
-
 def _level(v, vdd: float) -> int:
     """+1 above 90 % of VDD, -1 below 10 %, 0 in between or not a number."""
     if not _num(v):
@@ -718,7 +710,6 @@ def verdict_energy(m: dict, access: dict, standby_w: dict) -> dict:
 
 TABLE_BEGIN = "<!-- macro-figures:begin (sim/macro/macro_post.py table sim/macro/records/<UTC>) -->"
 TABLE_END = "<!-- macro-figures:end -->"
-CANDIDATE_LEAK_CORNER = "mos_ff/1.320V/125C"
 
 
 def _f(v, scale: float = 1.0, nd: int = 3) -> str:

@@ -54,6 +54,7 @@ case "${sub}" in
   sim)
     echo "stub klt sim: submitted to s3://real-account-id-1234/jobs/stub" >&2
     [[ -n "${STUB_KLT_LOG:-}" ]] && printf '%s\n' "$*" >> "${STUB_KLT_LOG}"
+    [[ -n "${STUB_KLT_ARGV:-}" ]] && printf '%s\n' "$@" > "${STUB_KLT_ARGV}"
     out=""; prev=""
     for a in "$@"; do
       [[ "${prev}" == "--report-out" ]] && out="${a}"
@@ -215,6 +216,32 @@ check "batch-set: exit 4 tolerated WITHOUT an envelope"   6 "$(policy 4 1 0 0 se
 check "batch-set: exit 4 untolerated"                     6 "$(policy 4 0 0 1 set)"
 check "batch-set: exit 5 is a fleet error"                6 "$(policy 5 1 0 1 set)"
 
+# Capture one argument per line so a split path cannot look like a quoted one.
+check_single_options() {
+  local WORK="${TMP}/single work" REC="${TMP}/single record"
+  local req="${WORK}/request.json" report="${REC}/reports/probe.json.gz"
+  local report_args=(--report-out "${report}" --format json)
+  local -x PATH="${BIN}:${PATH}" STUB_KLT_ARGV="${WORK}/argv"
+  mkdir -p "${WORK}" "${REC}/reports"
+  # shellcheck source=/dev/null
+  source "${REPO}/sim/harness/common/run_klt.sh"
+  run_klt "${req}" probe
+  check "single: default scratch artifacts and no capacity wait" \
+    "$(printf '%s\n' "${req}" --backend batch -o "${WORK}/probe" "${report_args[@]}")" "$(cat "${STUB_KLT_ARGV}")"
+  run_klt "${req}" probe 1 600
+  check "single: wait with scratch artifacts" \
+    "$(printf '%s\n' "${req}" --backend batch --wait-for-capacity 600 -o "${WORK}/probe" "${report_args[@]}")" \
+    "$(cat "${STUB_KLT_ARGV}")"
+  STUB_KLT_REPORT=1 STUB_KLT_SIM_RC=4 run_klt "${req}" probe 1 37 "${REC}/resume artifacts"
+  check "single: capacity wait and persistent artifact directory" \
+    "$(printf '%s\n' "${req}" --backend batch --wait-for-capacity 37 -o "${REC}/resume artifacts" "${report_args[@]}")" \
+    "$(cat "${STUB_KLT_ARGV}")"
+  check "single: preserves the tolerated tool status" 4 "${KLT_LAST_RC}"
+  check "single: archives redacted stderr alongside the report" \
+    "stub klt sim: submitted to s3://<bucket>/jobs/stub" "$(cat "${REC}/reports/probe.stderr")"
+}
+check_single_options
+
 echo "2. new_record: append-only guard and directory layout"
 
 sb="$(new_sandbox "layout")"
@@ -252,20 +279,66 @@ for _ in 1 2 3; do
 done
 check "new_record refuses an existing record (append-only)" 4 "${guard_rc}"
 
+# uutils mkdir (Ubuntu 26.04) can exit 0 without -p for a directory a racing caller has just
+# created (issue #437). Stand in for the losing side of that race on any host: a mkdir that
+# succeeds for an existing directory. The reservation must still refuse it.
+LAX="${TMP}/bin-lax-mkdir"; mkdir -p "${LAX}"
+cat > "${LAX}/mkdir" <<STUB
+#!/usr/bin/env bash
+[[ \$# == 1 && -d "\$1" ]] && exit 0
+exec "$(command -v mkdir)" "\$@"
+STUB
+chmod +x "${LAX}/mkdir"
+rc=0
+(
+  set -euo pipefail
+  PATH="${LAX}:${PATH}"
+  # shellcheck source=/dev/null
+  source "${sb}/sim/harness/common/setup.sh"
+  date() { echo 20000101T000000Z; }
+  mkdir -p "${TMP}/rec-lax/20000101T000000Z"
+  new_record "${TMP}/rec-lax" reports
+) >/dev/null 2>&1 || rc=$?
+check "new_record refuses an existing record when mkdir reports success for it" 4 "${rc}"
+
 # Runs racing for one stamp (date is pinned): exactly one may get the record.
 race="${TMP}/rec-race"
+pids=()
 for i in 1 2 3 4 5 6 7 8; do
   (
     set -euo pipefail
     # shellcheck source=/dev/null
     source "${sb}/sim/harness/common/setup.sh"
     date() { echo 20000101T000000Z; }
-    new_record "${race}" reports && : > "${TMP}/race-won.${i}"
-  ) >/dev/null 2>&1 &
+    # a refused caller exits inside new_record; new_work replaces this trap for the winner
+    trap 'echo "${REC:-}" > "${TMP}/race.${i}.rec"' EXIT
+    new_record "${race}" reports
+    echo "${REC}" > "${TMP}/race.${i}.rec"
+    echo "${i}" >> "${REC}/reports/owner"
+    rm -rf "${WORK}"
+  ) >/dev/null 2>"${TMP}/race.${i}.err" &
+  pids+=("$!")
 done
-wait
-won=("${TMP}"/race-won.*)
-check "new_record gives a raced stamp to exactly one run" 1 "${#won[@]}"
+won=(); lost=0; statuses=()
+for i in 1 2 3 4 5 6 7 8; do
+  rc=0
+  wait "${pids[i-1]}" || rc=$?
+  statuses+=("${rc}")
+  case "${rc}" in
+    0) won+=("${i}") ;;
+    4) lost=$((lost + 1)) ;;
+  esac
+done
+owner="$(cat "${race}/20000101T000000Z/reports/owner" 2>/dev/null || true)"
+if [[ "${#won[@]}" == 1 && "${lost}" == 7 && "${owner}" == "${won[0]}" ]]; then
+  pass "new_record gives a raced stamp to exactly one run (seven exit 4, winner's record intact)"
+else
+  fail "new_record race: ${#won[@]} winners, ${lost} exit 4, owner file '${owner}' (want 1, 7, the winner)"
+  for i in 1 2 3 4 5 6 7 8; do
+    printf '    worker %s: exit %s, record %s, stderr: %s\n' "${i}" "${statuses[i-1]}" \
+      "$(cat "${TMP}/race.${i}.rec" 2>/dev/null)" "$(cat "${TMP}/race.${i}.err")" >&2
+  done
+fi
 
 rc=0
 (
