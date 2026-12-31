@@ -57,14 +57,9 @@ klt lvs "{\"layout\":{\"netlist\":\"$WORK/bitcell.spice\",\"top\":\"sg13g2_sram_
 
 hr "4. extract + LVS: 2x2 tile vs four bitcell instances"
 klt extract --deck sg13g2 "$TILE" -o "$WORK/tile.spice"
-{ grep -v '^\*' "$REF"; cat <<'EOF'
-.subckt tile2x2 BL0 BLB0 BL1 BLB1 WL0 WL1 VDD VSS
-Xc00 BL0 BLB0 WL0 VDD VSS q00 qb00 bitcell
-Xc10 BL1 BLB1 WL0 VDD VSS q10 qb10 bitcell
-Xc01 BL0 BLB0 WL1 VDD VSS q01 qb01 bitcell
-Xc11 BL1 BLB1 WL1 VDD VSS q11 qb11 bitcell
-.ends
-EOF
+{
+  grep -v '^\*' "$REF"
+  cat layout/bitcell/tile2x2.spice
 } > "$WORK/tile_ref.spice"
 klt lvs "{\"layout\":{\"netlist\":\"$WORK/tile.spice\",\"top\":\"sg13g2_sram_bitcell_tile2x2\"},\
 \"reference\":{\"netlist\":\"$WORK/tile_ref.spice\",\"top\":\"tile2x2\",\"form\":\"subckt-call\"},\
