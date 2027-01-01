@@ -5,9 +5,27 @@ triage agent. Newest first.
 
 ## Archives
 
+- [2026-11](work_log/WORK_LOG_2026-11.md)
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
 ## Entries
+
+### 2026-12-31
+
+- **PR #442**: test: record macro PEX pilot and grid submission failures
+- **PR #441**: feat: stage paired full-macro PEX measurements
+- **PR #439**: Verify bitcell GDS without overwriting tracked streams
+- **PR #433**: Share fleet bucket redaction across logs and word-readback JSON
+- **PR #438**: Reserve run records with mkdir(2) so racing runs cannot share one
+- **PR #434**: Share the 2x2 bitcell tile LVS reference
+- **PR #436**: refactor(sim): move duplicated post-processing helpers into post_common
+- **PR #435**: refactor(sim): share single-request batch submissions
+- **Issue #428** (closed): Verify bitcell GDS without overwriting tracked streams
+- **Issue #431** (closed): Share the fleet bucket redaction rule between stderr and word-readback JSON
+- **Issue #437** (closed): Diagnose the intermittent two-winner new_record race in CI
+- **Issue #416** (closed): Share the 2x2 bitcell tile LVS reference between verification and report minting
+- **Issue #420** (closed): Move the duplicated _num / _err / _join_continuations / _sha256 post-processing helpers into post_common
+- **Issue #425** (closed): Route macro and extracted-write single requests through run_klt
 
 ### 2026-12-30
 
@@ -338,17 +356,4 @@ triage agent. Newest first.
 - **Issue #70** (closed): spec: no wire-RC check or physical organization
 - **PR #85**: docs: propose access-time pass threshold relative to the shipped comp
 - **Issue #73** (closed): spec: no access-time target value
-
-### 2026-11-01
-
-- **PR #128**: docs: move Views row to Re-derived in porting plan
-- **Issue #89** (closed): spec/porting-plan.md: Deliverables row still says inherited after views decision
-- **PR #79**: docs: record Verilog/CDL as target views and Liberty at all 45 corners
-- **Issue #75** (closed): spec: Verilog and CDL views are only stretch; Liberty corner count unspecified
-- **PR #123**: Bump Repo Skills 0.24.7 -> 0.25.1
-
-### 2026-10-31
-
-- **PR #121**: feat: route the decoder nets on main's router, one HIER_ROUTED for eight cells
-- **Issue #119** (closed): Rebase decoder-net routing (PR #116) onto main's leaf-cell router
 

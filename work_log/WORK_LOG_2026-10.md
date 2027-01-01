@@ -2,6 +2,10 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-31
+
+- **PR #121**: feat: route the decoder nets on main's router, one HIER_ROUTED for eight cells
+- **Issue #119** (closed): Rebase decoder-net routing (PR #116) onto main's leaf-cell router
 ### 2026-10-30
 
 - **PR #115**: feat: route latch and control nets between leaf cells
