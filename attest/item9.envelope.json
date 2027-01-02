@@ -94,7 +94,7 @@
         "role": "testbench",
         "path": "sim/bitcell/bitcell_post.py",
         "passed": true,
-        "content_hash": "sha256:a4d9520f7f9b7e1d979465814546927a86244f04f690e54ee2a650fc808aa65f"
+        "content_hash": "sha256:ea6c2ff60122a1b6ce632c762460a2f9f1282d63ac6164fb1a30c3c68c57fdc0"
       },
       {
         "check": "present",
@@ -122,7 +122,7 @@
         "role": "testbench",
         "path": "sim/bitcell/test_bitcell_post.py",
         "passed": true,
-        "content_hash": "sha256:cdfa3db37587cbb2dc6de082a89b0a91636405afc6f268f16936370f0da1fc41"
+        "content_hash": "sha256:a00d8fc88c5a30644524b616b05027b0fda1e96c6ce1aba822c58bce3438f51a"
       },
       {
         "check": "present",

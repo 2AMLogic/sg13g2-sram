@@ -12,7 +12,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import bitcell_post  # noqa: E402
+import bitcell_post  # noqa: E402  (puts sim/lib/common on sys.path)
+import post_common  # noqa: E402
 import run_write_pilot  # noqa: E402
 
 
@@ -120,7 +121,7 @@ def test_write_sweep(tmp: Path) -> None:
 
 def main() -> int:
     ideal = step_vtc(0.5, 0.005)
-    sq = bitcell_post.signed_snm(ideal, ideal)[0]
+    sq = post_common.signed_snm(ideal, ideal)[0]
     assert sq is not None and abs(sq - 0.5) < 0.02, sq  # two 0.5 x 0.5 eyes
     # the vertical-gap method of snm_extract.py over-reads the square
     import snm_extract
@@ -128,9 +129,9 @@ def main() -> int:
     assert vgap > sq, (vgap, sq)
     # a gain < 1 inverter pair is monostable: no eyes, caller falls back
     flat = [(i / 100, 1.0 - 0.2 * (i / 100) - 0.4) for i in range(101)]
-    assert bitcell_post.signed_snm(flat, flat)[0] < 0
+    assert post_common.signed_snm(flat, flat)[0] < 0
     # a weaker, skewed pair (switch point 0.4 / 0.6) shrinks the smaller eye
-    skew = bitcell_post.square_snm(step_vtc(0.4, 0.005), step_vtc(0.6, 0.005))
+    skew = post_common.square_snm(step_vtc(0.4, 0.005), step_vtc(0.6, 0.005))
     assert skew is not None and skew < sq, skew
     with tempfile.TemporaryDirectory() as d:
         test_flip_time(Path(d))
