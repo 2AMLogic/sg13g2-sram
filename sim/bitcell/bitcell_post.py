@@ -42,9 +42,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "lib" / "common"))
-import snm_extract  # noqa: E402,F401  (re-exported for the tests)
-from post_common import (  # noqa: E402,F401
-    columns as _columns, cmd_weaken, load_report, signed_snm, square_snm, write_csv as _write_csv)
+from post_common import (  # noqa: E402
+    columns as _columns, cmd_weaken, load_report, signed_snm, write_csv as _write_csv)
 
 BL_STEP_V = 0.025
 N_LEVELS = 33
